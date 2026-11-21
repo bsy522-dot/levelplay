@@ -860,9 +860,16 @@ export async function wildBattle(wild) {
   const m = M.makeMon(e.species ? DB.byKey[e.species].id : e[0], e.level || e[1]);
   return runBattle({ kind: 'wild', foes: [m] });
 }
+/* 지도(npcs.trainerClass)와 트레이너 목록(trainers.json) 이름이 다른 직업.
+ * 원작 자료에서 초능력자 트레이너는 PSYCHIC_TR 인데 지도에는 'Psychic' 으로 적혀 있다.
+ * (2026-11-21: 노랑시티 체육관 초능력자 4명과 붙으면 상대가 0마리 → 전투 시작 화면에서 멈춤) */
+const CLS_ALIAS = { Psychic: 'PsychicTr' };
 export async function trainerBattle(o) {
-  const party = o.party || (DB.trainers[o.cls] || [])[o.set] || (DB.trainers[o.cls] || [])[0] || [];
+  const cls = DB.trainers[o.cls] ? o.cls : (CLS_ALIAS[o.cls] || o.cls);
+  const party = o.party || (DB.trainers[cls] || [])[o.set] || (DB.trainers[cls] || [])[0] || [];
   let foes = party.map(([id, lv]) => M.makeMon(id, lv, { iv: { atk: 9, def: 8, spe: 8, spc: 8 } }));
+  // 상대 포켓몬 목록을 못 찾으면 전투를 열지 않는다 (열면 화면이 멈춰 아이가 더 못 논다)
+  if (!foes.length) { console.error('트레이너 포켓몬 목록 없음:', o.cls, o.set); return 'win'; }
   if (o.cls === 'Brock') { // 원작처럼 롱스톤은 참기(Bide)를 쓴다
     const onix = foes.find((m) => m.sp === 95); if (onix) onix.moves = ['Tackle', 'Screech', 'Bide', 'RockThrow'].map((id) => ({ id, pp: DB.moves[id].pp }));
   }
