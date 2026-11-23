@@ -511,7 +511,7 @@ export class WorldScene extends Phaser.Scene {
   navTo(targets) {
     if (!this.map || !targets || !targets.length) return null;
     const W2 = this.map.w, H2 = this.map.h, sx = G.s.x, sy = G.s.y;
-    const key = (x, y) => y * W2 + x;
+    const key = (x, y) => y * W2 + x, N = W2 * H2;
     const prev = new Map([[key(sx, sy), -1]]);
     const q = [[sx, sy]];
     const want = new Map(targets.map((t, i) => [key(t[0], t[1]), i]));
@@ -526,12 +526,22 @@ export class WorldScene extends Phaser.Scene {
     for (let qi = 0; qi < q.length && !found; qi++) {
       const [cx, cy] = q[qi];
       if (want.has(key(cx, cy))) { found = [cx, cy]; break; }
-      const jump = selfWarp.get(key(cx, cy));
-      if (jump && (cx !== sx || cy !== sy) && !prev.has(key(jump[0], jump[1]))) { prev.set(key(jump[0], jump[1]), key(cx, cy)); q.push(jump); }
       for (const [d, [dx, dy]] of Object.entries(DIRV)) {
         const nx = cx + dx, ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= W2 || ny >= H2 || prev.has(key(nx, ny))) continue;
+        if (nx < 0 || ny < 0 || nx >= W2 || ny >= H2) continue;
         const c = this.cell(nx, ny);
+        // 발판을 밟으면 곧바로 순간이동한다 — 발판 위를 바닥처럼 걸어 지나가는 길은 없다
+        // (맨 아래 줄 발판은 afterStep 과 같이 아래로 밟을 때만 움직이고, 옆에서 밟으면 그냥 바닥)
+        const jump = selfWarp.get(key(nx, ny));
+        if (jump && !want.has(key(nx, ny)) && (!(c === 'D' && ny === H2 - 1) || d === 'down')) {
+          // '발판을 밟아 떠남'은 '순간이동으로 그 발판에 내려섬'과 다른 상태로 센다 (N 을 더한 번호) — 섞으면 길을 잃는다
+          const fk = N + key(nx, ny);
+          if (prev.has(fk)) continue;
+          prev.set(fk, key(cx, cy));
+          if (!prev.has(key(jump[0], jump[1]))) { prev.set(key(jump[0], jump[1]), fk); q.push(jump); }
+          continue;
+        }
+        if (prev.has(key(nx, ny))) continue;
         // 턱은 그 방향으로만 뛰어내린다 (한 칸 건너 착지)
         if ((c === 'v' && d === 'down') || (c === '<' && d === 'left') || (c === '>' && d === 'right')) {
           const lx = nx + dx, ly = ny + dy;
@@ -548,11 +558,33 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if (!found) return null;
-    let k = key(found[0], found[1]), dist = 0, first = k;
-    while (prev.get(k) !== -1) { first = k; k = prev.get(k); dist++; }
-    const fx = first % W2, fy = Math.floor(first / W2);
+    const chain = []; // 출발 다음 칸 → 목표 칸 (pad = 그 발판을 밟아 순간이동)
+    for (let k = key(found[0], found[1]); prev.get(k) !== -1; k = prev.get(k)) { const c = k % N; chain.unshift([c % W2, Math.floor(c / W2), k >= N]); }
+    const label = targets[want.get(key(found[0], found[1]))][2] || '';
+    if (!chain.length) return { dir: '', dist: 0, label, path: [] };
+    const [fx, fy] = chain[0];
     const dir = fx > sx ? '→' : fx < sx ? '←' : fy > sy ? '↓' : fy < sy ? '↑' : '';
-    return { dir, dist, label: targets[want.get(key(found[0], found[1]))][2] || '' };
+    // 가는 길에 발판이 있으면 '첫 발판까지'만 센다 — 순간이동 뒤 길은 도착한 방에서 다시 알려 준다 (턱 뛰어내리기는 발판 아님)
+    const p = chain.findIndex((c) => c[2]);
+    if (p >= 0) return { dir, dist: p + 1, label: '발판 밟기', path: chain.slice(0, p + 1), pad: true };
+    return { dir, dist: chain.length, label, path: chain };
+  }
+
+  /** 발판 미로(같은 지도 순간이동)에서만: 바닥에 다음 발판까지 발자국 점을 찍는다 */
+  drawTrail(nav) {
+    for (const o of this.trail || []) { this.tweens.killTweensOf(o); if (o.scene) o.destroy(); } // 지도를 바꾸면 clearMap 이 먼저 지웠을 수 있다
+    this.trail = [];
+    if (!this.map || !nav || !nav.path?.length || !(this.map.warps || []).some((w) => w.to === this.map.id)) return;
+    const px = (x) => (x + this.M) * T + T / 2, py = (y) => (y + this.M) * T + T / 2;
+    nav.path.forEach(([x, y], i) => {
+      const last = i === nav.path.length - 1;
+      const o = last
+        ? this.add.circle(px(x), py(y), T * 0.36).setStrokeStyle(5, 0xff5a1f).setFillStyle(0xffd23f, 0.35)
+        : this.add.circle(px(x), py(y), 7, 0xff5a1f, 0.85);
+      o.setDepth(1);
+      if (last) this.tweens.add({ targets: o, scale: 1.18, duration: 520, yoyo: true, repeat: -1 });
+      this.trail.push(o); this.mapObjs.push(o);
+    });
   }
 
   /* ── 트레이너 시선 ── */

@@ -145,6 +145,7 @@ function updateGoal() {
   }
   goalEl.innerHTML = '';
   const nav = o.targets && W.scene?.navTo(o.targets);
+  W.scene?.drawTrail?.(nav);
   const navTxt = nav ? (nav.dist === 0 ? ' 📍 도착!' : ` ${nav.dir} ${nav.dist}걸음${nav.label ? ' (' + nav.label + ')' : ''}`) : (o.dir ? ' ' + o.dir : '');
   goalEl.append(el('span', {}, '🎯 ' + o.text), navTxt ? el('b', {}, navTxt) : '', el('small', {}, '  💡'));
 }

@@ -865,8 +865,10 @@ export function objective() {
   // 건물 안인데 여기서 할 일이 없으면 → 출구(맨 아래 매트)로 안내
   const m = DB.maps[G.s.map];
   if (!o.targets && m && !m.outdoor && m.tileset !== 'Cavern') {
+    // 같은 지도 안 순간이동 발판(노랑시티 체육관 맨 아래 줄 발판)은 출구가 아니다 — 거기로 보내면 '도착!'만 뜨고 갇혔다
+    const pad = (x, y) => (m.warps || []).some((w) => w.x === x && w.y === y && w.to === m.id);
     const exits = [];
-    m.grid[m.h - 1].split('').forEach((c, x) => { if (c === 'D') exits.push([x, m.h - 1, exits.length ? '' : '출구']); });
+    m.grid[m.h - 1].split('').forEach((c, x) => { if (c === 'D' && !pad(x, m.h - 1)) exits.push([x, m.h - 1, '출구']); });
     if (exits.length) o.targets = exits;
   }
   return o;
