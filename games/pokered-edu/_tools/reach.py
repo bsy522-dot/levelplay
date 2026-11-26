@@ -33,10 +33,14 @@ def warp_target(mid, wx, wy, last_outdoor):
             tw = dm['warps'][w['toWarp']] if w['toWarp'] < len(dm['warps']) else dm['warps'][0]
             tx, ty = tw['x'], tw['y']
             if dm['outdoor']:  # 게임과 같은 규칙 (overworld.js useWarp)
-                below = cell(dm, tx, ty + 1)
                 if tx == 0: tx = 1
                 elif tx == dm['w'] - 1: tx = dm['w'] - 2
-                else: ty = ty + 1 if below and below in WALK and below != 'D' else ty - 1
+                else:  # 아래 → 위 → 왼 → 오른 중 걸을 수 있는 첫 칸 (게임 WALK 기준, 물·풀베기 나무 제외)
+                    for dx, dy in ((0, 1), (0, -1), (-1, 0), (1, 0)):
+                        c2 = cell(dm, tx + dx, ty + dy)
+                        if c2 and c2 in set('.,"*_m') :
+                            tx, ty = tx + dx, ty + dy; break
+                    else: ty -= 1
             return dest, tx, ty
     return None
 

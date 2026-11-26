@@ -12,6 +12,10 @@ import * as EV from './events.js';
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const DIRI = { down: 0, up: 1, left: 2, right: 3 };
 const WALK_MS = 185, RUN_MS = 110;
+// 예전 버그로만 들어갈 수 있던 '출구 없는 칸' → 켤 때 옮길 자리 (_tools/traptest.py 가 0칸이어야 정상)
+const STUCK_FIX = {
+  Route15: { inside: (x, y) => y <= 2 || (y <= 6 && x <= 13), to: [6, 8, 'left'] }, // 관문 북서쪽 풀밭 → 관문 서쪽 문 앞
+};
 
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
@@ -39,6 +43,8 @@ export class WorldScene extends Phaser.Scene {
 
   /* ── 지도 불러오기 ── */
   async loadMap(id, x, y, facing, opts = {}) {
+    const st = STUCK_FIX[id]; // 예전 버그로 갇힌 채 저장된 세이브는 켤 때 밖으로 꺼낸다
+    if (st && st.inside(x, y)) [x, y, facing] = st.to;
     const map = F.effectiveMap(DB.maps[id]); // 벤 나무는 풀밭으로
     this.clearMap();
     this.strengthOn = false; // 괴력은 지도마다 다시 쓴다(원작과 같음)
@@ -296,10 +302,16 @@ export class WorldScene extends Phaser.Scene {
     if (dm.outdoor) {
       // 밖으로 나오면 문 앞 한 칸 (문이 건물 아래쪽이면 아래로, 위쪽이면 위로)
       // 지도 왼쪽·오른쪽 끝의 출입구(사파리존 구역 사이)는 안쪽 옆 칸으로 — 위아래로 서면 나무 속에 갇혔다
-      const below = dm.grid[ty + 1]?.[tx];
+      // 그 밖은 아래 → 위 → 왼쪽 → 오른쪽 중 걸을 수 있는 첫 칸 (2026-11-26: 15번도로 관문 서쪽 위 문은
+      // 아래가 문·위가 나무라 나무 속에 섰고, 위로 가면 출구 없는 풀밭에 갇혔다 → 옆 문은 옆으로 나온다. _tools/traptest.py)
       if (tx === 0) { tx = 1; face = 'right'; }
       else if (tx === dm.w - 1) { tx = dm.w - 2; face = 'left'; }
-      else if (below && isWalkable(below) && below !== 'D') { ty += 1; face = 'down'; } else { ty -= 1; face = 'up'; }
+      else {
+        const opts = [[0, 1, 'down'], [0, -1, 'up'], [-1, 0, 'left'], [1, 0, 'right']];
+        const ok = opts.find(([dx, dy]) => { const c = dm.grid[ty + dy]?.[tx + dx]; return c && isWalkable(c) && c !== 'D' && c !== 'U'; });
+        const [dx, dy, f] = ok || [0, -1, 'up'];
+        tx += dx; ty += dy; face = f;
+      }
     } else face = dm.grid[ty]?.[tx] === 'D' ? 'up' : face;
     await this.loadMap(dest, tx, ty, face, { quiet: !dm.outdoor && !EV.announceIndoor(dest) });
     save();

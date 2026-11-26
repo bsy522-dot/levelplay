@@ -12,7 +12,7 @@ SUITES = [
     ('slottest', {}), ('savepicktest', {}), ('lessontest', {}), ('lecturetest', {}), ('settingstest', {}),
     ('boxtest', {}), ('playtest', {}), ('playtest(폰)', {'VIEW': 'phone'}), ('touchtest', {}),
     ('compattest', {}), ('ch2test', {}), ('ch3test', {}),
-    ('ch4test', {}), ('ch5test', {}), ('ch6test', {}), ('ch7test', {}), ('padtest', {}), ('ch8test', {}), ('ch9test', {}),
+    ('ch4test', {}), ('ch5test', {}), ('ch6test', {}), ('ch7test', {}), ('padtest', {}), ('ch8test', {}), ('ch9test', {}), ('route15test', {}),
 ]
 bad = 0
 # compattest 는 예전 판(지금 기기에 깔린 판 = 마지막 커밋) 코드가 필요하다.
