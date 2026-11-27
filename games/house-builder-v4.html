@@ -34,7 +34,7 @@ body{background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-ser
 #budgetDisp{font-size:12px;color:#ffd700;font-weight:700;flex-shrink:0}
 #floorDisp{font-size:11px;color:#aaa;flex-shrink:0}
 #weatherIcon,#timeIcon{font-size:16px;cursor:pointer;flex-shrink:0}
-#fpsDisp{font-size:10px;color:#5a8;flex-shrink:0}
+#fpsDisp{font-size:10px;color:#5a8;flex-shrink:0;display:none} body.dbg #fpsDisp{display:inline}
 
 #cvs3d{position:fixed;top:44px;left:0;bottom:70px;right:0;display:block;outline:none}
 
@@ -124,7 +124,7 @@ body.trad-on #gameHud{visibility:hidden}
 <span id="budgetDisp">💰 500,000</span>
 <span id="weatherIcon" title="날씨 변경">☀️</span>
 <span id="timeIcon" title="시간 변경">🌞</span>
-<span id="fpsDisp">--</span>
+<span id="fpsDisp">--</span><script>if(/[?&]debug\b/.test(location.search))document.body.classList.add("dbg");</script>
 <div class="tb">
 <button id="btnPanel" title="패널">☰</button>
 <button id="btnRoof" title="지붕 표시 ON/OFF" style="background:rgba(255,180,80,.25);border-color:#ffaa55">🏚지붕</button>
