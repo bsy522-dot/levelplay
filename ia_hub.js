@@ -645,6 +645,11 @@
   function renderSubjectList() {
     var host = document.getElementById('subjHome'); if (!host) return;
     var x = u(), lbs = (x.stats && x.stats.lessonsBySubject) || {};
+    /* ★2026-11-28 점검: 교육과정(curriculum_master.json)이 오기 전에 세면 수학 74개 → 잠시 뒤 137개처럼
+       같은 화면에서 숫자가 바뀌어 보였다(폰에서 특히). 받기 전에는 숫자 대신 '…'을 보이고 받으면 다시 그린다.
+       못 받으면(오프라인 등) _lpCMFailed 로 그때까지의 숫자를 그대로 보인다. */
+    var cmReady = !!window._lpCM || !!window._lpCMFailed;
+    if (!cmReady) { try { ensureCM(); } catch (e) {} }
     var h = '<div class="sec">' + svg('i-grid') + ' 과목 고르기</div>'
           + '<div style="font-size:11px;color:var(--t3);margin:-4px 0 8px">영상·만화·레슨·게임·퀴즈가 과목 안에 함께 있어요</div>'
           + '<div class="g2" id="lpSubjGrid">';
@@ -655,9 +660,9 @@
       h += '<div class="subjc" style="--sc:' + s.ac + '" onclick="lpOpenSubject(\'' + s.k + '\')" role="button" tabindex="0">'
         + '<div class="si">' + svg(s.sym) + '</div>'
         + '<div class="sn">' + esc(s.nm) + '</div>'
-        + '<div class="sd">영상 ' + (c.video) + ' · 게임 ' + (c.game + c.sim) + ' · 읽을거리 ' + (c.lesson + c.comic + c.story) + '</div>'
-        + '<div class="sp"><div class="sp-f" style="width:' + pct + '%"></div></div>'
-        + '<div class="spx">전체 <b>' + tot + '</b>개 · 퀴즈 ' + c.quiz + '</div>'
+        + '<div class="sd">' + (cmReady ? ('영상 ' + (c.video) + ' · 게임 ' + (c.game + c.sim) + ' · 읽을거리 ' + (c.lesson + c.comic + c.story)) : '불러오는 중…') + '</div>'
+        + '<div class="sp"><div class="sp-f" style="width:' + (cmReady ? pct : 0) + '%"></div></div>'
+        + '<div class="spx">전체 <b>' + (cmReady ? tot : '…') + '</b>개 · 퀴즈 ' + (cmReady ? c.quiz : '…') + '</div>'
         + '</div>';
     });
     h += '</div>'
@@ -1721,11 +1726,15 @@
     try { if (typeof loadCurriculumMaster === 'function') p = loadCurriculumMaster(); } catch (e) {}
     if (!p) { try { p = fetch('data/curriculum_master.json').then(function (r) { return r.json(); }); } catch (e) { return; } }
     p.then(function (cm) {
-      if (!cm) return;
+      if (!cm) { window._lpCMFailed = true; try { if (!curHub) renderSubjectList(); } catch (e) {} return; }
       window._lpCM = cm; IDX = null;
       if (curHub) renderHub(curHub); else renderSubjectList();
       if (document.getElementById('p6') && document.getElementById('p6').classList.contains('on')) renderMap();
-    }).catch(function () {});
+    }).catch(function () {
+      /* 교육과정을 못 받으면 '…'에 멈추지 않게 지금까지 센 숫자로 다시 그린다 */
+      window._lpCMFailed = true;
+      try { if (!curHub) renderSubjectList(); } catch (e) {}
+    });
   }
 
   window.lpOnGo = function (i) {
