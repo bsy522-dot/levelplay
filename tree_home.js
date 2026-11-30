@@ -67,6 +67,12 @@
 
   /* ---- 나이에 맞는가: 옛 학습·퀴즈 화면과 같은 규칙 ---- */
   function tierNow() { try { return typeof lpTier === 'function' ? lpTier() : 'elementary'; } catch (e) { return 'elementary'; } }
+  /* 홈 카드 숫자의 기준(2026-11-30 점검): 홈은 지금 나이에 맞는 것만 세므로 과목 탭 전체 수와 다르다 → 기준을 적는다 */
+  function tierBasis() {
+    try { var m = window.LP_TIER_META && window.LP_TIER_META[tierNow()]; if (m && m.nm) return m.nm; } catch (e) {}
+    try { if (typeof LP_TIER_META !== 'undefined' && LP_TIER_META[tierNow()]) return LP_TIER_META[tierNow()].nm; } catch (e) {}
+    return '초등';
+  }
   function fitsTier(it) {
     var t = tierNow();
     if (it.kind === 'quiz' && it.q) {   /* T-01: 유아 전용 문항·어려운 주제(lpTierQuizPool 과 같은 규칙, 한 문제씩) */
@@ -183,7 +189,7 @@
       h = '<div class="lt-grid lt-g0">' + data().map(function (s) {
         return '<button class="lt-tile lt-subj"' + tileStyle(s) + ' onclick="lpTree.open(\'' + s.k + '\')">' +
           '<span class="lt-deco">' + ico(s.sym) + '</span>' +
-          '<span class="lt-row"><span class="lt-chip">' + ico(s.sym) + '</span><span><span class="lt-nm">' + esc(s.nm) + '</span><span class="lt-n">' + s.total + '개</span></span></span>' +
+          '<span class="lt-row"><span class="lt-chip">' + ico(s.sym) + '</span><span><span class="lt-nm">' + esc(s.nm) + '</span><span class="lt-n">' + s.total + '개 · ' + tierBasis() + ' 기준</span></span></span>' +
           '<span class="lt-kinds">' + s.kinds.map(function (kd) { return '<span title="' + kd.nm + '">' + ico(kd.sym) + '</span>'; }).join('') + '</span></button>';
       }).join('') + '</div>';
     } else if (cur.lvl === 9) {
@@ -258,9 +264,32 @@
     var qs = shuffle(pool).slice(0, QN).map(function (it) { return it.q; }).filter(Boolean);
     var b = el('moB'); if (!b || !qs.length || typeof renderQuiz !== 'function') { try { toast('지금은 열 수 없어요'); } catch (e) {} return; }
     var title = s.nm + (ui < 0 ? ' 퀴즈' : ' · ' + kd.units[ui].nm);
-    b.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:8px">' + esc(title) + '</div><div id="lpTreeQz"></div>';
+    b.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:8px">' + esc(title) + '</div><div id="lpTreeQp" class="lt-qp" aria-live="polite"></div><div id="lpTreeQz"></div>';
     el('mo').classList.add('sh');
-    setTimeout(function () { var a = el('lpTreeQz'); if (a) renderQuiz(a, qs); }, 40);
+    setTimeout(function () { var a = el('lpTreeQz'); if (a) { renderQuiz(a, qs); watchQuiz(a, ui); } }, 40);
+  }
+  /* 진행(푼 문제 n/5)과 끝난 뒤 요약(5문제 중 N개 정답) — 기존 renderQuiz·chkA 는 그대로 두고 결과 표시만 위에 얹는다(2026-11-30 점검) */
+  var QOBS = null;
+  function watchQuiz(box, ui) {
+    if (QOBS) { try { QOBS.disconnect(); } catch (e) {} QOBS = null; }
+    var bar = el('lpTreeQp'); if (!bar) return;
+    function paint() {
+      var qz = box.querySelectorAll('.qz'), n = qz.length, done = 0, ok = 0;
+      for (var i = 0; i < n; i++) {
+        var a = qz[i].querySelector('.qz-a');
+        if (a && a.querySelector('.correct,.wrong')) { done++; if (!a.querySelector('.wrong')) ok++; }
+      }
+      if (!n) { bar.innerHTML = ''; return; }
+      if (done < n) { bar.className = 'lt-qp'; bar.innerHTML = '<span class="lt-qpn">' + done + ' / ' + n + ' 풀었어요</span><span class="lt-qpb"><i style="width:' + Math.round(done / n * 100) + '%"></i></span>'; return; }
+      var bad = n - ok;
+      bar.className = 'lt-qp lt-qpd';
+      bar.innerHTML = '<b>' + n + '문제 중 ' + ok + '개 정답' + (ok === n ? ' 🎉' : '') + '</b>' +
+        (bad ? '<span class="lt-qps">틀린 ' + bad + '문제는 오답노트에 담았어요</span>' : '<span class="lt-qps">모두 맞혔어요!</span>') +
+        '<button type="button" class="lt-qpr" onclick="lpTree.quiz(' + ui + ')">한 판 더</button>';
+    }
+    QOBS = new MutationObserver(paint);
+    QOBS.observe(box, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+    paint();
   }
 
   function push(o) { T.st.push(o); render(); var p0 = el('p0'); if (p0) p0.scrollTop = 0; }
@@ -375,7 +404,15 @@
     '.lt-empty .ico{width:40px;height:40px}',
     '.lt-me{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}',
     '.lt-meb{flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:15px;font-weight:700}',
-    '.lt-old{color:var(--t2);font-weight:600}'
+    '.lt-old{color:var(--t2);font-weight:600}',
+    '.lt-qp{position:sticky;top:-1px;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--c1);border:1px solid var(--c2);color:var(--tx);font-size:14px}',
+    '.lt-qpn{font-weight:700;white-space:nowrap}',
+    '.lt-qpb{flex:1;min-width:60px;height:8px;border-radius:99px;background:var(--c2);overflow:hidden}',
+    '.lt-qpb i{display:block;height:100%;background:var(--p);transition:width .25s}',
+    '.lt-qpd{background:color-mix(in srgb,var(--p) 12%,var(--c1))}',
+    '.lt-qpd b{font-size:16px;flex:1 1 100%}',
+    '.lt-qps{flex:1;color:var(--t2);font-size:13px}',
+    '.lt-qpr{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}'
   ].join('\n');
 
   function mount() {
@@ -388,6 +425,8 @@
     mountMe(); hookBack(); render();
     var prevOnGo = window.lpOnGo;   /* 홈으로 돌아올 때(나이를 바꾸고 온 경우 등) 다시 그린다 */
     window.lpOnGo = function (i) { if (typeof prevOnGo === 'function') { try { prevOnGo(i); } catch (e) {} } if (i === 0) render(); };
+    var prevAge = window.lpSetAgeTier;   /* 나이를 바꾸면 홈 카드 숫자도 바로 다시 그린다(홈이 아닌 화면에서 바꿔도) */
+    if (typeof prevAge === 'function') window.lpSetAgeTier = function () { var r = prevAge.apply(this, arguments); try { render(); } catch (e) {} return r; };
     try { fetch('data/comic_thumbs.json').then(function (r) { return r.json(); }).then(function (j) { TH = j || {}; render(); }).catch(function () {}); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

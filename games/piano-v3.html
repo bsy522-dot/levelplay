@@ -70,7 +70,17 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 #piano-wrap::-webkit-scrollbar { height:4px; }
 /* 건반 미니맵 스크롤 스트립 — 드래그/탭으로 좌우 이동 (상용 앱식) */
 /* 1023 P-03·P-12: [− % ＋] [미니맵 띠] [↻] 한 줄 */
-#kb-bar { display:flex; align-items:center; gap:6px; margin:4px 8px; flex-shrink:0; }
+#kb-bar { display:flex; align-items:center; gap:6px; margin:4px 8px; flex-shrink:0; flex-wrap:wrap; }
+/* 2026-11-30 점검: 옥타브 이동이 ⚙ 안 단축키 안내에만 있어 폰에서 못 찾았다 → 건반 아래 상시 ◀ 옥타브 ▶ (세로: 둘째 줄 / 폰 가로: 같은 줄) */
+#kb-oct{order:9;flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:10px;}
+#kb-oct button{width:64px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(13,17,23,.82);color:#e2e8f0;font-size:18px;font-weight:900;line-height:1;cursor:pointer;touch-action:manipulation;}
+#kb-oct button:active{background:var(--accent);}
+#kb-oct button:disabled{opacity:.35;cursor:default;}
+#kob-label{min-width:76px;text-align:center;color:#e2e8f0;font-size:13px;font-weight:800;}
+body.lscape #kb-oct{order:1;flex:0 0 auto;gap:6px;}
+body.lscape #kb-oct button{width:44px;height:32px;font-size:16px;}
+body.lscape #kb-strip{order:2;}
+body.lscape #kb-land-wrap{order:3;}
 #kb-strip { position:relative; flex:1; min-width:0; height:44px; background:#161b26; border:1px solid var(--border); border-radius:6px; overflow:hidden; touch-action:none; cursor:grab; }
 #kb-strip .tick { position:absolute; top:0; bottom:0; width:1px; background:rgba(255,255,255,.10); }
 #kb-strip .tick.c { background:rgba(255,255,255,.28); }
@@ -542,7 +552,7 @@ body.lscape #k7-keys { height:52vh; }
     <div class="set-row">이 기기에만 넣은 곡 <span class="set-val" id="fam-count">0곡</span></div>
     <div class="set-row fam-btns"><button class="btn btn-primary" id="solf-open" style="background:#be185d">✏️ 계이름으로 만들기</button><button class="btn btn-primary" id="fam-add">＋ 곡 파일 넣기</button><button class="btn btn-secondary" id="fam-clear" hidden>모두 빼기</button></div>
     <input type="file" id="fam-file" accept=".json,application/json,text/plain" hidden>
-    <div class="set-ver">판 0929</div>
+    <div class="set-ver" hidden style="display:none">판 0929</div>
   </div>
 
   <!-- Free Play -->
@@ -641,6 +651,11 @@ body.lscape #k7-keys { height:52vh; }
       <button id="kzb-out" aria-label="건반 작게">−</button>
       <span id="kzb-label">100%</span>
       <button id="kzb-in" aria-label="건반 크게">＋</button>
+    </div>
+    <div id="kb-oct" role="group" aria-label="옥타브 이동">
+      <button id="kob-l" type="button" aria-label="한 옥타브 낮게 (왼쪽으로)">◀</button>
+      <span id="kob-label" aria-live="polite">옥타브</span>
+      <button id="kob-r" type="button" aria-label="한 옥타브 높게 (오른쪽으로)">▶</button>
     </div>
     <div id="kb-strip"><div id="kb-strip-win"></div><div id="kb-strip-hint">◀ 좌우로 끌어 이동 ▶</div></div>
     <div id="kb-land-wrap">
@@ -1282,6 +1297,31 @@ function renderStrip() {
   wrap.addEventListener('scroll', renderStrip, {passive:true});
   window.addEventListener('resize', renderStrip);
 })();
+// ◀ 옥타브 ▶ : 흰건반 7개(=한 옥타브)만큼 건반을 옮긴다. 라벨은 화면 가운데 건반의 옥타브.
+(function(){
+  const wrap = document.getElementById('piano-wrap');
+  const bl = document.getElementById('kob-l'), br = document.getElementById('kob-r'), lab = document.getElementById('kob-label');
+  if (!wrap || !bl || !br) return;
+  const octW = () => { const w = wrap.querySelector('.key-white'); return w ? w.offsetWidth * 7 : 0; };
+  const upd = () => {
+    const cx = wrap.scrollLeft + wrap.clientWidth / 2;
+    const whites = wrap.querySelectorAll('.key-white');
+    let oct = null;
+    for (const el of whites) { if (el.offsetLeft + el.offsetWidth > cx) { oct = el.dataset.note ? el.dataset.note.slice(-1) : null; break; } }
+    if (lab) lab.textContent = oct === null ? '옥타브' : '옥타브 ' + oct;
+    const max = wrap.scrollWidth - wrap.clientWidth;
+    bl.disabled = wrap.scrollLeft <= 1;
+    br.disabled = wrap.scrollLeft >= max - 1;
+  };
+  const go = dir => { const w = octW(); if (!w) return; wrap.scrollBy({left: dir * w, behavior: 'smooth'}); };
+  bl.addEventListener('click', e => { e.stopPropagation(); go(-1); });
+  br.addEventListener('click', e => { e.stopPropagation(); go(1); });
+  let raf = 0;
+  wrap.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; upd(); }); }, {passive:true});
+  window.addEventListener('resize', upd);
+  window.__kbOctUpd = upd;
+  setTimeout(upd, 300);
+})();
 
 // ================ PIANO KEYBOARD ================
 let whiteKeyWidth = 20;
@@ -1361,6 +1401,8 @@ function buildPiano() {
     el.className = 'key-white';
     el.dataset.midi = k.midi;
     el.dataset.note = noteName(k);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', (useKoreanNames() ? KOREAN_NOTE_MAP[k.note] : k.note) + k.octave);
     el.style.width = whiteKeyWidth + 'px';
     el.style.height = whiteHeight + 'px';
     // 모든 흰건반에 옥타브 색상 라벨 칩 (상용 앱식 — 어느 건반인지 한눈에)
@@ -1384,6 +1426,8 @@ function buildPiano() {
     el.className = 'key-black';
     el.dataset.midi = k.midi;
     el.dataset.note = noteName(k);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', (useKoreanNames() ? KOREAN_NOTE_MAP[k.note] : k.note) + k.octave);   // 예: 도♯4 (검은 건반에 이름이 없던 것)
     el.style.width = blackWidth + 'px';
     el.style.height = blackHeight + 'px';
     el.style.left = (prevWhiteCount * whiteKeyWidth - blackWidth / 2) + 'px';
@@ -1402,6 +1446,7 @@ function buildPiano() {
 
   setupPianoTouch();
   if (typeof renderStrip === 'function') requestAnimationFrame(renderStrip);
+  requestAnimationFrame(() => { if (window.__kbOctUpd) window.__kbOctUpd(); });
   if (typeof placeFreeCue === 'function') requestAnimationFrame(placeFreeCue); // 1023 P-12: 새 건반에 도4 반짝임·'도'⬇ 위치
 }
 

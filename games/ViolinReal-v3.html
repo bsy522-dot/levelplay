@@ -2500,11 +2500,11 @@ function updTunUI(){
 }
 function tunerStart(){
   const md=navigator.mediaDevices;
-  if(!md||typeof md.getUserMedia!=='function'){tunerFail();return;}
-  TUN.want=true;setTunStat('마이크를 여는 중이에요…');updTunUI();
+  if(!md||typeof md.getUserMedia!=='function'){tunerFail({name:'NoApi'});return;}
+  TUN.want=true;setTunStat('마이크를 여는 중이에요…\n화면에 물어보면 \'허용\'을 눌러 주세요');updTunUI();
   let p;
   try{p=md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
-  catch(e){tunerFail();return;}
+  catch(e){tunerFail(e);return;}
   Promise.resolve(p).then(s=>{
     const c=AE.getCtx();
     if(!TUN.want||currentMode!=='tools'||!c){s.getTracks().forEach(t=>t.stop());return;} /* 그사이 닫힘 */
@@ -2512,11 +2512,20 @@ function tunerStart(){
     TUN.src.connect(TUN.an);TUN.buf=new Float32Array(TUN.an.fftSize);
     TUN.on=true;TUN.hist=[];TUN.lastHit=0;TUN.lastRun=0;
     setTunStat('바이올린 줄을 하나씩 켜 보세요');updTunUI();
-  }).catch(()=>{if(TUN.want)tunerFail();});
+  }).catch(e=>{if(TUN.want)tunerFail(e);});
 }
-function tunerFail(){
+function tunerFail(e){
   TUN.want=false;TUN.on=false;
-  setTunStat('마이크를 쓸 수 없어요.\n아래 기준음을 듣고 맞춰요.');updTunUI();
+  /* 2026-11-30 점검: 거부돼도 이유·방법이 없어 정확도가 '–'로만 남았다 → 이유별로 풀어서 안내 */
+  const nm=(e&&e.name)||'';let why;
+  if(nm==='NotAllowedError'||nm==='SecurityError'||nm==='PermissionDeniedError')
+    why='마이크가 막혀 있어요.\n주소창 왼쪽 자물쇠(또는 설정) → 마이크 → \'허용\'으로 바꾼 뒤\n다시 \'소리 듣기\'를 눌러 주세요.';
+  else if(nm==='NotFoundError'||nm==='DevicesNotFoundError'||nm==='OverconstrainedError')
+    why='마이크 장치를 찾지 못했어요.\n마이크가 연결돼 있는지 확인한 뒤 다시 눌러 주세요.';
+  else if(nm==='NotReadableError'||nm==='AbortError')
+    why='마이크를 다른 앱이 쓰고 있는 것 같아요.\n그 앱을 닫고 다시 눌러 주세요.';
+  else why='이 화면에서는 마이크를 쓸 수 없어요.\n주소가 https 인지 확인하거나 브라우저를 바꿔 보세요.';
+  setTunStat(why+'\n그동안은 아래 기준음을 듣고 맞춰요.');updTunUI();
 }
 function tunerStop(){
   TUN.want=false;TUN.on=false;
@@ -2601,7 +2610,7 @@ function showTools(){
     +'<div class="tNote">켜면 줄을 튕기는 소리가 나요</div></div>';
   h+='<div class="tBox" id="tTun"><h3>줄 맞추기</h3>'
     +'<div id="tuNote">–</div><div id="tuMeter"><div id="tuNeedle"></div></div><div id="tuWord"></div>'
-    +'<div class="tGo" id="tuGo" role="button">🎤 소리 듣기</div><div id="tuStat"></div>'
+    +'<div class="tGo" id="tuGo" role="button">🎤 소리 듣기</div><div class="tNote" id="tuHint">소리로 맞추려면 마이크 사용을 \'허용\'해 주세요. (소리는 이 기기 안에서만 쓰고 저장하지 않아요)</div><div id="tuStat"></div>'
     +'<div class="dLbl">기준음 (누르면 계속 울려요)</div><div class="dRow">'
     +SN.map((n,i)=>'<div class="dBtn" data-i="'+i+'" data-n="'+n+'" role="button">'+noteHTML(n)+'</div>').join('')+'</div></div>';
   h+='<div class="tBox" id="tFin"><h3>손가락 표</h3>'+fingerChartHTML()+'</div>';

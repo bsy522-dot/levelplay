@@ -134,6 +134,9 @@ html,body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-ser
 .touch-hint.hidden{display:none}
 /* 조작법 안내 오버레이 (첫 화면) */
 #lpHowto{position:fixed;inset:0;z-index:99990;background:rgba(10,10,30,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y}
+#lpHowto{cursor:pointer}
+#lpHowto>*{pointer-events:none}
+#lpHowto .hw-start{pointer-events:auto}
 #lpHowto .hw-emoji{font-size:60px;line-height:1.2}
 #lpHowto .hw-title{font-size:30px;font-weight:900;color:#FFD700;letter-spacing:2px;margin:10px 0 14px}
 #lpHowto .hw-goal{font-size:17px;line-height:1.6;color:#f0f0f0;margin-bottom:14px;font-weight:700;max-width:340px;word-break:keep-all}
@@ -172,6 +175,11 @@ html,body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-ser
 .train-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:50;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:3vw;pointer-events:none}
 @media(max-width:700px){.train-overlay{align-items:center;justify-content:flex-start;padding-left:0;padding-top:70px}}
 .train-overlay.hidden{display:none}
+.train-ctl{position:fixed;top:12px;right:12px;z-index:101;display:flex;gap:8px}
+.train-ctl.hidden{display:none}
+.train-ctl button{min-height:44px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.train-ctl button:hover{border-color:var(--accent)}
+.train-paused{font-size:16px;font-weight:800;color:var(--gold);margin:8px 0}
 .train-overlay *{pointer-events:auto}
 .train-hud{background:rgba(0,0,0,.6);border-radius:12px;padding:16px 24px;text-align:center;margin:8px;pointer-events:auto}
 .train-target{font-size:22px;font-weight:700;color:var(--accent);margin:8px 0}
@@ -186,7 +194,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-ser
 <div class="build-tag" id="buildTag" hidden>v5.6 · loading…</div>
 
 <!-- HOW-TO OVERLAY (게임 열면 가장 먼저 보이는 조작법 안내) -->
-<div id="lpHowto">
+<div id="lpHowto" onclick="this.style.display='none'">
   <div class="hw-emoji">&#x1F94A;</div>
   <div class="hw-title">복싱 트레이너</div>
   <div class="hw-goal">&#x1F3AF; 펀치와 방어로 상대를 쓰러뜨리고 챔피언 벨트를 차지하세요!</div>
@@ -321,6 +329,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-ser
 <div class="train-result hidden" id="trainResult"></div>
 <div class="train-overlay hidden" id="trainOverlay"></div>
 <button class="back-btn hidden" id="backBtn" onclick="goBack()">&#x2190; 뒤로</button>
+<div class="train-ctl hidden" id="trainCtl"><button type="button" tabindex="-1" id="tcPause" onclick="toggleTrainPause();this.blur()">&#x23F8; 일시정지</button><button type="button" tabindex="-1" onclick="restartTraining();this.blur()">&#x21BA; 다시</button></div>
 
 <!-- Mobile controls -->
 <div class="mobile-controls hidden" id="mobileControls">
@@ -1805,7 +1814,7 @@ function hideAll() {
   if (typeof heavybagProp !== 'undefined' && heavybagProp) heavybagProp.visible = false;
   if (typeof speedbagProp !== 'undefined' && speedbagProp) speedbagProp.visible = false;
   if (playerModel) { playerModel.group.rotation.z = 0; playerModel.group.position.y = 0; }
-  ['mainMenu', 'careerMenu', 'trainingMenu', 'recordsMenu', 'fightHud', 'controlsHint', 'touchHint', 'fightResult', 'levelUp', 'trainResult', 'restScreen', 'mobileControls', 'trainOverlay', 'comboCounter', 'aiCoachMenu', 'multiplayerMenu', 'missionsMenu', 'metronomeMenu', 'comboMenu'].forEach(id => {
+  ['mainMenu', 'careerMenu', 'trainingMenu', 'recordsMenu', 'fightHud', 'controlsHint', 'touchHint', 'fightResult', 'levelUp', 'trainResult', 'restScreen', 'mobileControls', 'trainOverlay', 'trainCtl', 'comboCounter', 'aiCoachMenu', 'multiplayerMenu', 'missionsMenu', 'metronomeMenu', 'comboMenu'].forEach(id => {
     const el = $(id);
     if (el) el.classList.add('hidden');
   });
@@ -3243,7 +3252,7 @@ function startTraining(type) {
   }
 
   currentTraining = {
-    type, active: true,
+    type, active: true, paused: false,
     timer: 30, score: 0, hits: 0, misses: 0, sets: 0,
     sbPhase: 0, sbTarget: 0, sbHit: false,
     hbCombo: [], hbTarget: [], hbIdx: 0,
@@ -3261,8 +3270,27 @@ function startTraining(type) {
     if (typeof speak === 'function') speak(_comboSel.name + ', 잘 보세요', { priority: 'high' });
   }
 
+  const _tc = $('trainCtl'); if (_tc) _tc.classList.remove('hidden');
+  const _tp = $('tcPause'); if (_tp) _tp.innerHTML = '&#x23F8; 일시정지';
   updateTrainOverlay();
 }
+
+// 일시정지/재개/다시 (2026-11-30 점검: 훈련 중 전화가 와도 멈출 방법이 없었다)
+function toggleTrainPause(force) {
+  const t = currentTraining;
+  if (!t || !t.active) return;
+  t.paused = (typeof force === 'boolean') ? force : !t.paused;
+  const b = $('tcPause'); if (b) b.innerHTML = t.paused ? '&#x25B6; 재개' : '&#x23F8; 일시정지';
+  updateTrainOverlay();
+}
+function restartTraining() {
+  const t = currentTraining;
+  if (!t || !t.active) return;
+  startTraining(t.type);   // 콤비네이션은 고른 콤보(_comboSel) 그대로
+}
+document.addEventListener('visibilitychange', () => {   // 탭을 떠나거나 전화가 오면 자동 일시정지
+  if (document.hidden && currentScreen === 'train' && currentTraining && currentTraining.active && !currentTraining.paused) toggleTrainPause(true);
+});
 
 function updateTrainOverlay() {
   const t = currentTraining;
@@ -3272,6 +3300,7 @@ function updateTrainOverlay() {
   let html = `<div class="train-hud">
     <div style="font-size:22px;font-weight:700;color:var(--accent)">${typeNames[t.type]}</div>
     <div style="font-size:16px;margin:4px 0">점수: <b style="color:var(--gold)">${t.score}</b></div>`;
+  if (t.paused) html += `<div class="train-paused">&#x23F8; 일시정지 중 — 오른쪽 위 &#x25B6; 재개를 눌러 주세요</div>`;
   if (t.type === 'combo') {
     html += `<div style="font-size:12px;color:var(--dim)">자유 연습 · 시간제한 없음</div>`;
   } else {
@@ -3323,7 +3352,7 @@ function updateTrainOverlay() {
 
 function updateTraining(dt) {
   const t = currentTraining;
-  if (!t || !t.active) return;
+  if (!t || !t.active || t.paused) return;
   if (t.type === 'combo' && t.demo) updateComboDemo(t, dt);
 
   if (t.type !== 'combo') { // 콤비네이션은 시간제한 없는 자유 연습
@@ -3351,7 +3380,7 @@ function updateTraining(dt) {
 
 function trainingInput(action) {
   const t = currentTraining;
-  if (!t || !t.active) return;
+  if (!t || !t.active || t.paused) return;
 
   // 이중입력 백업 가드: 같은 동작이 60ms 내 재입력되면 무시 (preventDefault가 본 수정, 이건 안전망)
   // 60ms 초과 금지 — '더블 잽(1-1)' 같은 인간 최속 연타(~150ms)를 잡아먹으면 안 됨
@@ -3427,6 +3456,7 @@ function trainingInput(action) {
 function endTraining() {
   const t = currentTraining;
   t.active = false;
+  const _tc = $('trainCtl'); if (_tc) _tc.classList.add('hidden');
 
   playerModel.group.rotation.z = 0; playerModel.group.position.y = 0; // 슬립/덕/점프 잔여 자세 복원
 
@@ -3518,7 +3548,7 @@ function handleInput(code, dir) {
 // Touch controls (for non-button areas)
 let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
 document.addEventListener('touchstart', e => {
-  if (e.target.closest('.overlay, .menu-btn, .confirm-btn, .alloc-btn, .back-btn, .opponent-card, .mobile-controls, .ctrl-btn, .train-overlay')) return;
+  if (e.target.closest('.overlay, .menu-btn, .confirm-btn, .alloc-btn, .back-btn, .opponent-card, .mobile-controls, .ctrl-btn, .train-overlay, .train-ctl')) return;
   touchStartX = e.touches[0].clientX;
   touchStartY = e.touches[0].clientY;
   touchStartTime = performance.now();
