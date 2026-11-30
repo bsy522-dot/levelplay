@@ -1434,6 +1434,24 @@ document.querySelector('[data-tool="select"]').classList.add('sel');
 showToast(item.name+' 배치 완료!');
 }
 
+// 동물 몸통(스프라이트 32x32 + 화면 44px 최소 터치 크기) 안을 누르면 그 동물을 고른다 — 예전엔 발밑 타일(32x16)만 반응
+function pickAnimalAt(sx,sy){
+  const [px,py]=screenToPreZoom(sx,sy);
+  const z=G.zoom||1;
+  const hw=Math.max(18,22/z),up=Math.max(20,24/z),dn=Math.max(16,22/z);
+  let best=null,bd=1e9;
+  for(const a of G.animals){
+    const cell=G.grid[a.gy]?.[a.gx];
+    if(!cell||cell.type!=='animal')continue;
+    const x=isoX(a.gx,a.gy),y=isoY(a.gx,a.gy);
+    const dx=px-x,dy=py-y;
+    if(Math.abs(dx)<=hw&&dy>=-up&&dy<=dn){
+      const d=dx*dx+(dy+2)*(dy+2);
+      if(d<bd){bd=d;best=a;}
+    }
+  }
+  return best;
+}
 function handleSelect(gx,gy){
 if(gx<0||gx>15||gy<0||gy>15)return;
 const cell=G.grid[gy]?.[gx];
@@ -1445,7 +1463,7 @@ AU.animalCry(cell.key);
 const anim=G.animals.find(a=>a.gx===gx&&a.gy===gy);
 const count=cell.productCount||0;
 let html=`<h2>${ad.icon} ${ad.name}</h2>`;
-const _npcLine=(window.NPC&&NPC.ready)?NPC.say(cell.key,{season:G.season}):null;
+const _npcLine=(window.NPC&&NPC.ready)?NPC.say(cell.key,{season:SEASON_KR[G.season],weather:['맑음','비','흐림','눈'][G.weather]}):null;
 if(_npcLine){html+=`<div class="fact-box" style="background:#fff8dc">💬 "${_npcLine}"</div>`;}
 html+=`<div class="fact-box">💡 ${ad.fact}</div>`;
 // 나이 / 노화 단계 / 은퇴 (lifespan)
@@ -1700,9 +1718,11 @@ MX.clearRect(0,0,mw,mh);
 G.miniTime-=1/60;
 if(G.miniTime<=0){G.closeMini();return}
 
-document.getElementById('mginfo').textContent=
+const _mgHow=G.miniType==='egg'?'떨어지는 달걀을 톡! 눌러서 잡아요':G.miniType==='milk'?'바깥 원이 작아졌을 때 초록 점을 톡!':'주황 점을 왼쪽부터 차례로 톡!';
+const _mgEl=document.getElementById('mginfo');
+_mgEl.textContent=
 (G.miniType==='egg'?'🥚 달걀 줍기':G.miniType==='milk'?'🥛 우유 짜기':'🐑 양털 깎기')+
-' | 점수: '+G.miniScore+' | 시간: '+Math.ceil(G.miniTime)+'초';
+' | 점수: '+G.miniScore+' | 시간: '+Math.ceil(G.miniTime)+'초 — '+_mgHow;
 
 if(G.miniType==='egg'){
 // Spawn eggs
@@ -1748,6 +1768,13 @@ MX.fillStyle=p.hit?'#4CAF50':'#FF9800';MX.fill();
 MX.font='12px sans-serif';MX.fillStyle='#333';MX.fillText('점을 순서대로 터치!',mw/2,mh-10);
 }
 
+if(G.miniTime>11.5){
+  MX.save();MX.fillStyle='rgba(0,0,0,.6)';
+  const bw=Math.min(mw-20,320),bx=(mw-bw)/2;
+  MX.fillRect(bx,mh/2-24,bw,48);
+  MX.fillStyle='#fff';MX.font='bold 16px sans-serif';MX.textAlign='center';MX.textBaseline='middle';
+  MX.fillText(_mgHow,mw/2,mh/2);MX.restore();
+}
 requestAnimationFrame(G.miniTick);
 };
 
@@ -1867,7 +1894,7 @@ if(Date.now()<_suppressClickUntil){G.dragStart=null;return}
 if(!G.isDrag&&G.dragStart){
 const[gx,gy]=screenToGrid(sx,sy);
 if(G.tool==='place'&&G.placing){placeItem(gx,gy)}
-else if(G.tool==='select'){handleSelect(gx,gy)}
+else if(G.tool==='select'){const _h=pickAnimalAt(sx,sy);if(_h)handleSelect(_h.gx,_h.gy);else handleSelect(gx,gy)}
 }
 G.dragStart=null;
 }
@@ -2237,7 +2264,7 @@ const MP={
     if(this.visiting){
       let html='<h2>🚪 친구 농장 방문 중</h2>';
       html+='<p style="font-size:13px;color:#555">친구 농장을 보고 있어요. 편집은 호스트만 가능해요.</p>';
-      html+='<button class="mp-btn gift" onclick="MP.sendGift(\'coin\')">💰 100코인 선물</button>';
+      html+='<button class="mp-btn gift" onclick="MP.sendGift(\'coin\')">💰 100원 선물</button>';
       html+='<button class="mp-btn gift" onclick="MP.sendGift(\'crops\')">🌾 작물 5개 선물</button>';
       html+='<input class="mp-input" id="mpMsgInput" placeholder="방명록 메시지 (1줄)" maxlength="40">';
       html+='<button class="mp-btn" onclick="MP.sendMsgFromInput()">✏️ 방명록 남기기</button>';
@@ -2323,7 +2350,7 @@ const MP={
       if(msg.type==='request_farm'){
         try{c.send({type:'farm_snapshot',data:this.serializeFarm()})}catch(e){}
       }else if(msg.type==='gift'){
-        if(msg.gift==='coin'){G.money+=100;showToast('🎁 친구가 100코인을 선물했어요!');}
+        if(msg.gift==='coin'){G.money+=100;showToast('🎁 친구가 100원을 선물했어요!');}
         else if(msg.gift==='crops'){G.money+=150;showToast('🎁 친구가 작물 5개를 선물했어요! (+150원)');}
         try{c.send({type:'gift_ack'})}catch(e){}
         AU.coin();
@@ -2344,10 +2371,10 @@ const MP={
   sendGift(kind){
     if(!this.visiting||!this.conn){showToast('연결되어 있지 않아요');return}
     if(kind==='coin'){
-      if(!this.hostBackup||this.hostBackup.money<100){showToast('내 코인이 100원 미만이에요');return}
+      if(!this.hostBackup||this.hostBackup.money<100){showToast('내 돈이 100원 미만이에요');return}
       this.hostBackup.money-=100;
       try{this.conn.send({type:'gift',gift:'coin'})}catch(e){}
-      showToast('💰 100코인 선물 완료');
+      showToast('💰 100원 선물 완료');
     }else if(kind==='crops'){
       try{this.conn.send({type:'gift',gift:'crops'})}catch(e){}
       showToast('🌾 작물 5개 선물 완료');
@@ -2443,7 +2470,7 @@ const TUT={
   step:0,
   active:false,
   steps:[
-    {title:'환영합니다! 🌱',body:'안녕하세요! 농장 경영을 시작해볼까요?\n\n💰 1000골드로 시작합니다!\n드래그=이동, 휠/핀치=줌, 더블클릭=원복',target:null,pos:'center'},
+    {title:'환영합니다! 🌱',body:'안녕하세요! 농장 경영을 시작해볼까요?\n\n💰 1,000원으로 시작합니다!\n드래그=이동, 휠/핀치=줌, 더블클릭=원복',target:null,pos:'center'},
     {title:'🐄 동물 키우기',body:'아래 "🐄동물" 버튼을 눌러 동물을 사세요.\n튜토리얼을 위해 닭 한 마리를 무료로 드릴게요!',target:'[data-tool="animal"]',pos:'bottom',action:'gift_chicken'},
     {title:'🌱 작물 심기',body:'"🌱작물"로 씨앗을 심어보세요.\n튜토리얼 선물: 감자 1개를 무료로 심어드릴게요!',target:'[data-tool="crop"]',pos:'bottom',action:'gift_potato'},
     {title:'🏪 시장에서 판매',body:'동물이 만든 생산물(달걀·우유)과 다 자란 작물을 클릭해서 판매하세요. "🏪시장" 버튼은 시세를 보여줘요.',target:'[data-tool="market"]',pos:'bottom'},
@@ -2559,7 +2586,7 @@ function _splashProgress(p){
 function showWelcome(){
   let html='<h2 style="text-align:center">🌱 환영합니다!</h2>';
   html+='<div class="fact-box" style="text-align:center;font-size:14px;line-height:1.7">';
-  html+='🎁 시작 자금 <b style="color:#d4760a;font-size:18px">1,000골드</b><br>';
+  html+='🎁 시작 자금 <b style="color:#d4760a;font-size:18px">1,000원</b><br>';
   html+='🐔 시작 동물: 닭 1마리 + 헛간 1동<br>';
   html+='💡 동물·작물·건물을 사서 농장을 키워보세요!';
   html+='</div>';

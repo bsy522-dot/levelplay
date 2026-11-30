@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1a1a2e">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-serif;overflow:hidden;height:100vh;user-select:none;touch-action:none}
+body{--btm:70px;background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-serif;overflow:hidden;height:100vh;user-select:none;touch-action:none}
 
 #topBar{position:fixed;top:0;left:0;right:0;height:44px;background:linear-gradient(135deg,#1a1040,#251555);border-bottom:2px solid #5a3a9a;display:flex;align-items:center;padding:0 10px;gap:8px;z-index:100}
 #topBar h1{font-size:15px;font-weight:700;color:#d0b0ff;flex-shrink:0}
@@ -26,9 +26,27 @@ body{background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-ser
   #topBar .tb{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:3px}
   #topBar .tb::-webkit-scrollbar{display:none}
   #topBar .tb button{padding:0 6px;min-width:34px;font-size:13px}
-  #topBar #btnRoof{font-size:0;padding:0 7px}
-  #topBar #btnRoof::before{content:"🏚";font-size:13px}
+  #topBar #btnRoof .lb{display:none}
+  /* 터치 목표 최소 44px · 글자 세로 쪼개짐 방지 (2026-11-30 점검) */
+  #topBar .tb button{min-width:44px;min-height:44px;white-space:nowrap;word-break:keep-all;flex-shrink:0}
+  body{--btm:128px}
+  body.trad-on{--btm:70px}
+  #actRow{flex-wrap:wrap;gap:4px;align-content:flex-start}
+  #actRow .sp{display:none}
+  #statusTxt{order:-1;flex:0 0 100%;height:18px;line-height:18px;font-size:12px;color:#bbb}
+  #actRow button{flex:1 1 calc(20% - 4px);min-width:44px;min-height:44px;padding:0 4px;font-size:12px;white-space:nowrap;word-break:keep-all}
 }
+#btnRoof .lb{margin-left:1px}
+#galleryBox button,.gal-item{min-height:44px;min-width:44px}
+.gal-item .gn,.gal-item .gd{display:block;word-break:keep-all}
+.gal-item .gd{color:#888;font-size:10px;margin-top:2px}
+#hbToast{position:fixed;left:50%;bottom:calc(var(--btm) + 12px);transform:translateX(-50%);z-index:150;display:none;align-items:center;gap:10px;max-width:92%;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(30,20,60,.97);border:1px solid #a070ff;color:#fff;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#hbToast button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid #ffd700;background:rgba(255,215,0,.18);color:#ffe9a0;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;word-break:keep-all}
+#hbRestore{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:250;display:none;width:92%;max-width:380px;padding:14px;border-radius:16px;background:rgba(26,16,56,.98);border:2px solid #a070ff;color:#fff;font-size:14px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#hbRestore b{color:#ffd700}
+#hbRestore .rb{display:flex;gap:8px;margin-top:10px}
+#hbRestore button{flex:1;min-height:44px;border-radius:10px;border:1px solid #a070ff;background:rgba(140,80,255,.3);color:#fff;font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
+#hbRestore button.pri{background:linear-gradient(160deg,#ffe06a,#ffd700);color:#3a2a00;border:none}
 .tb button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#d0b0ff;padding:4px 10px;border-radius:10px;font-size:11px;cursor:pointer}
 .tb button:hover,.tb button.act{background:rgba(140,80,255,.3)}
 #budgetDisp{font-size:12px;color:#ffd700;font-weight:700;flex-shrink:0}
@@ -36,9 +54,9 @@ body{background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-ser
 #weatherIcon,#timeIcon{font-size:16px;cursor:pointer;flex-shrink:0}
 #fpsDisp{font-size:10px;color:#5a8;flex-shrink:0;display:none} body.dbg #fpsDisp{display:inline}
 
-#cvs3d{position:fixed;top:44px;left:0;bottom:70px;right:0;display:block;outline:none}
+#cvs3d{position:fixed;top:44px;left:0;bottom:var(--btm);right:0;display:block;outline:none}
 
-#panel{position:fixed;top:44px;right:0;width:260px;bottom:70px;background:rgba(10,8,24,.97);border-left:2px solid #4a2a7a;z-index:90;display:flex;flex-direction:column;overflow:hidden;transition:transform .3s}
+#panel{position:fixed;top:44px;right:0;width:260px;bottom:var(--btm);background:rgba(10,8,24,.97);border-left:2px solid #4a2a7a;z-index:90;display:flex;flex-direction:column;overflow:hidden;transition:transform .3s}
 #panel.hide{transform:translateX(100%)}
 #panelToggle{display:none;position:fixed;top:50px;right:6px;z-index:95;width:36px;height:36px;background:rgba(140,80,255,.3);border:1px solid #a070ff;border-radius:8px;color:#d0b0ff;font-size:18px;cursor:pointer;text-align:center;line-height:36px}
 .ptabs{display:flex;border-bottom:1px solid #4a2a7a}
@@ -60,7 +78,7 @@ body{background:#0a0a14;color:#eee;font-family:-apple-system,'Segoe UI',sans-ser
 .mat-btn{padding:3px 8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;font-size:10px;cursor:pointer;color:#ccc}
 .mat-btn.sel{background:#a070ff;color:#fff}
 
-#btmBar{position:fixed;bottom:0;left:0;right:0;height:70px;background:rgba(10,8,24,.96);border-top:2px solid #4a2a7a;z-index:90;padding:4px}
+#btmBar{position:fixed;bottom:0;left:0;right:0;height:var(--btm);background:rgba(10,8,24,.96);border-top:2px solid #4a2a7a;z-index:90;padding:4px}
 #modeBtns{display:flex;gap:3px;margin-bottom:3px;overflow-x:auto;scrollbar-width:none}
 #modeBtns::-webkit-scrollbar{display:none}
 .mode-btn{flex-shrink:0;padding:3px 10px;background:rgba(255,255,255,.06);border:none;border-radius:8px;font-size:10px;color:#aaa;cursor:pointer}
@@ -127,7 +145,7 @@ body.trad-on #gameHud{visibility:hidden}
 <span id="fpsDisp">--</span><script>if(/[?&]debug\b/.test(location.search))document.body.classList.add("dbg");</script>
 <div class="tb">
 <button id="btnPanel" title="패널">☰</button>
-<button id="btnRoof" title="지붕 표시 ON/OFF" style="background:rgba(255,180,80,.25);border-color:#ffaa55">🏚지붕</button>
+<button id="btnRoof" title="지붕 표시 ON/OFF" aria-label="지붕 표시 켜기·끄기" style="background:rgba(255,180,80,.25);border-color:#ffaa55"><span class="ic" aria-hidden="true">🏚</span><span class="lb">지붕</span></button>
 <button id="btnWalk" title="1인칭 둘러보기">👤</button>
 <button id="btnShot" title="스크린샷">📷</button>
 <button id="btnTut" title="도움말">❓</button>
@@ -169,6 +187,8 @@ body.trad-on #gameHud{visibility:hidden}
 </div>
 
 <div id="tutModal"><div id="tutBox"></div></div>
+<div id="hbToast" role="status"><span id="hbToastMsg"></span><button id="hbToastBtn" type="button"></button></div>
+<div id="hbRestore" role="dialog" aria-label="이어서 하기"></div>
 <div id="galleryModal"><div id="galleryBox"></div></div>
 
 <script type="importmap">
@@ -999,10 +1019,16 @@ setupInput(renderer,camera,scene,controls,{
     const gx=Math.round(point.x),gz=Math.round(point.z);
     // 방 이동 모드
     if(moveMode&&selRoom){
+      const nx=gx-Math.floor(selRoom.w/2),nz=gz-Math.floor(selRoom.h/2);
+      if(nx===selRoom.x&&nz===selRoom.z){status('지금 그 자리예요. 다른 빈 자리를 탭하세요');return;}
+      for(const r of rooms[currentFloor]){
+        if(r===selRoom)continue;
+        if(nx<r.x+r.w&&nx+selRoom.w>r.x&&nz<r.z+r.h&&nz+selRoom.h>r.z){status('🚫 다른 방과 겹쳐요! 다른 빈 자리를 탭하세요');return;}
+      }
       saveUndo();
-      // 방 위치 변경 (좌측상단 좌표)
-      selRoom.x=gx-Math.floor(selRoom.w/2);
-      selRoom.z=gz-Math.floor(selRoom.h/2);
+      // 방 위치 변경 (좌측상단 좌표) — 가구는 방 기준 상대좌표(rx,rz)라 방과 함께 움직인다
+      selRoom.x=nx;
+      selRoom.z=nz;
       // 메시 재빌드
       removeMesh('room_'+selRoom.id);
       for(const fu of (selRoom.furniture||[]))removeMesh('furn_'+fu.id);
@@ -1010,7 +1036,9 @@ setupInput(renderer,camera,scene,controls,{
       for(const fu of (selRoom.furniture||[]))addFurnMesh(fu,selRoom);
       moveMode=false;
       document.getElementById('aMove').classList.remove('act');
-      status('✓ 방 이동 완료');
+      updateSelHighlight();updatePanel();setTimeout(updateSelHighlight,450);
+      status('✓ 방 이동 완료 (가구 '+(selRoom.furniture||[]).length+'개 함께)');
+      hbToast('✓ 방을 옮겼어요','↩ 되돌리기',()=>document.getElementById('aUndo').click(),7000);
       return;
     }
     if(curTab==='rooms'){
@@ -1023,6 +1051,7 @@ setupInput(renderer,camera,scene,controls,{
     if(walkMode||tradMode)return;
     const k=obj.userData.kind;
     const id=obj.userData.refId;
+    cancelMove(true);
     if(k==='room'){
       for(let f=-1;f<=4;f++){
         const r=rooms[f].find(rr=>rr.id===id);
@@ -1042,7 +1071,12 @@ setupInput(renderer,camera,scene,controls,{
 // ============================================================
 // ACTIONS (v3 로직 + 3D 메시 동기화)
 // ============================================================
-function saveUndo(){undoStack.push(JSON.stringify({rooms,exteriors,budget}));if(undoStack.length>30)undoStack.shift();}
+let hbToastTimer=0;
+function hbToastHide(){clearTimeout(hbToastTimer);const t=document.getElementById('hbToast');if(t)t.style.display='none';}
+function hbToast(msg,label,fn,ms){const t=document.getElementById('hbToast');document.getElementById('hbToastMsg').textContent=msg;const b=document.getElementById('hbToastBtn');
+  if(label){b.style.display='';b.textContent=label;b.onclick=()=>{hbToastHide();fn&&fn();};}else b.style.display='none';
+  t.style.display='flex';clearTimeout(hbToastTimer);hbToastTimer=setTimeout(hbToastHide,ms||6000);}
+function saveUndo(){hbToastHide();undoStack.push(JSON.stringify({rooms,exteriors,budget}));if(undoStack.length>30)undoStack.shift();}
 
 function placeRoom(x,z){
   const rt=ROOMS.find(r=>r.id===selRoomType);if(!rt)return;
@@ -1134,11 +1168,12 @@ document.getElementById('aUndo').onclick=()=>{
   const d=JSON.parse(undoStack.pop());rooms=d.rooms;exteriors=d.exteriors;budget=d.budget;
   selRoom=null;selFurn=null;updBudget();updatePanel();rebuildAll();refreshGameState(false);
 };
+function cancelMove(silent){if(!moveMode)return;moveMode=false;document.getElementById('aMove').classList.remove('act');if(!silent)status('이동 취소');}
 document.getElementById('aMove').onclick=()=>{
   if(!selRoom){status('⚠ 먼저 이동할 방을 클릭하세요');return;}
   moveMode=!moveMode;
   document.getElementById('aMove').classList.toggle('act',moveMode);
-  status(moveMode?'✋ 이동: 빈 공간을 클릭하세요':'이동 취소');
+  status(moveMode?'✋ 이동: 옮길 빈 자리를 탭하세요 (옮긴 뒤 되돌리기 가능)':'이동 취소');
 };
 document.getElementById('aDel').onclick=deleteSelected;
 document.getElementById('aRot').onclick=rotateSelected;
@@ -1155,7 +1190,7 @@ function updFloor(){
 function changeFloor(d){
   const nf=currentFloor+d;
   if(nf<-1||nf>4)return;
-  currentFloor=nf;selRoom=null;selFurn=null;
+  currentFloor=nf;selRoom=null;selFurn=null;cancelMove(true);
   updFloor();updateSelHighlight();
 }
 function updBudget(){document.getElementById('budgetDisp').textContent='💰 '+budget.toLocaleString();}
@@ -1205,7 +1240,7 @@ document.getElementById('btnRoof').onclick=()=>{
   roofOn=!roofOn;
   const b=document.getElementById('btnRoof');
   b.classList.toggle('act',roofOn);
-  b.textContent=roofOn?'🏠지붕ON':'🏚지붕OFF';
+  b.querySelector('.ic').textContent=roofOn?'🏠':'🏚';b.querySelector('.lb').textContent=roofOn?'지붕ON':'지붕OFF';b.setAttribute('aria-label',roofOn?'지붕 끄기 (지금 켜짐)':'지붕 켜기 (지금 꺼짐)');
   b.style.background=roofOn?'rgba(140,80,255,.4)':'rgba(255,180,80,.25)';
   status(roofOn?'🏠 지붕 ON - 외관 완성된 모습':'🏚 지붕 OFF - 인테리어 보임');
   rebuildAll();
@@ -1362,7 +1397,7 @@ document.getElementById('aGal').onclick=()=>{
   saves.forEach((s,i)=>{
     const totalRooms=Object.values(s.data.rooms||{}).flat().length;
     const tag=s._legacy?' <span style="color:#fa0">[v3]</span>':'';
-    h+=`<div class="gal-item" onclick="loadDesign(${i})"><span class="gn">${escapeHtml(s.name)}</span>${tag}<br><span style="color:#888;font-size:10px">${new Date(s.date).toLocaleDateString()} | 방 ${totalRooms}개</span></div>`;
+    h+=`<div class="gal-item" onclick="loadDesign(${i})"><span class="gn">${escapeHtml(s.name)}${tag}</span><span class="gd">${new Date(s.date).toLocaleDateString()} · 방 ${totalRooms}개</span></div>`;
   });
   h+=`<br><button onclick="document.getElementById('galleryModal').style.display='none'">닫기</button>`;
   if(saves4.length)h+=` <button onclick="clearGallery()" style="color:#f44">v4 전체삭제</button>`;
@@ -1381,20 +1416,54 @@ function normalizeRooms(r){
   }
   return out;
 }
+function hbHasContent(){return Object.values(rooms).some(a=>a&&a.length)||exteriors.length>0;}
+function hbConfirmReplace(what){return !hbHasContent()||confirm('지금 만들던 집이 '+what+'(으)로 바뀌어요.\n계속할까요?\n(바꾼 뒤에도 ↩취소로 되돌릴 수 있어요)');}
 window.loadDesign=(i)=>{
   const saves=window.__gal_saves||[];
   if(!saves[i])return;
-  const d=saves[i].data;
+  if(!hbConfirmReplace('저장된 집'))return;
+  saveUndo();
+  applyDesign(saves[i].data);
+  document.getElementById('galleryModal').style.display='none';
+  status('📂 불러오기 완료! (↩취소로 되돌릴 수 있어요)');
+};
+function applyDesign(d){
   rooms=normalizeRooms(d.rooms);
   exteriors=Array.isArray(d.exteriors)?d.exteriors:[];
   budget=typeof d.budget==='number'?d.budget:500000;
   nextId=d.nextId||1;
   selRoom=null;selFurn=null;currentFloor=1;updFloor();updBudget();updatePanel();
-  document.getElementById('galleryModal').style.display='none';
-  rebuildAll();
+  rebuildAll();applyRoofMode();
   completedMissions.clear();refreshGameState(true);
-  status('📂 불러오기 완료!');
-};
+}
+
+// ===== 자동 임시저장 + 새로고침 뒤 이어서 하기 (2026-11-30 점검) =====
+const HB_AUTOSAVE_KEY='hb_v4_autosave';
+let hbAutoLast='',hbAutoHold=false;
+function hbAutoSaveNow(){
+  if(hbAutoHold)return;
+  try{
+    if(!hbHasContent()){if(hbAutoLast!==''){localStorage.removeItem(HB_AUTOSAVE_KEY);hbAutoLast='';}return;}
+    const data={rooms,exteriors,budget,nextId};const js=JSON.stringify(data);
+    if(js===hbAutoLast)return;
+    localStorage.setItem(HB_AUTOSAVE_KEY,JSON.stringify({date:new Date().toISOString(),data}));hbAutoLast=js;
+  }catch(e){}
+}
+setInterval(hbAutoSaveNow,4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hbAutoSaveNow();});
+window.addEventListener('pagehide',hbAutoSaveNow);
+function hbOfferRestore(){
+  let a=null;try{a=JSON.parse(localStorage.getItem(HB_AUTOSAVE_KEY)||'null');}catch(e){}
+  if(!a||!a.data)return;
+  const n=Object.values(a.data.rooms||{}).flat().length;const ex=(a.data.exteriors||[]).length;
+  if(!n&&!ex)return;
+  hbAutoHold=true;
+  const box=document.getElementById('hbRestore');
+  box.innerHTML='<div>🏠 지난번에 만들던 집이 있어요<br><b>방 '+n+'개</b> · '+escapeHtml(new Date(a.date).toLocaleString())+'</div><div class="rb"><button class="pri" id="hbRsYes">이어서 하기</button><button id="hbRsNo">새로 시작</button></div>';
+  box.style.display='block';
+  document.getElementById('hbRsYes').onclick=()=>{applyDesign(a.data);hbAutoHold=false;hbAutoLast='';box.style.display='none';status('🏠 지난번 집을 불러왔어요');};
+  document.getElementById('hbRsNo').onclick=()=>{try{localStorage.removeItem(HB_AUTOSAVE_KEY);}catch(e){}hbAutoHold=false;hbAutoLast='';box.style.display='none';};
+}
 window.clearGallery=()=>{if(confirm('v4 전체 삭제?')){localStorage.removeItem('hb_v4_saves');document.getElementById('aGal').click();}};
 document.getElementById('galleryModal').onclick=e=>{if(e.target.id==='galleryModal')e.target.style.display='none';};
 
@@ -1407,7 +1476,7 @@ document.getElementById('tutModal').onclick=e=>{if(e.target.id==='tutModal')e.ta
 // ============================================================
 // INTERACTIVE TUTORIAL (유치원 눈높이 스포트라이트 가이드)
 // ============================================================
-let tutActive=false,tutStep=0;
+let tutActive=false,tutStep=0,tutPraise=false,tutLastRect=null,tutRaf=0;
 const TUT_COPY={
   welcome:{mascot:'🐤',big:'🐤 안녕! 같이 집 지어요',small:'꼬마 건축가가 도와줄게! 따라 해봐요 😊',praise:''},
   openMenu:{mascot:'👉',big:'☰ 요술 가방을 열어요',small:'위에 있는 줄 세 개(☰)를 콕 눌러요',praise:'짠! 도구가 와르르 나왔어요 ✨'},
@@ -1457,20 +1526,32 @@ function ensureTutDom(){
 @media(max-width:360px){#tutCard{width:92%;padding:20px 16px 18px;border-radius:24px}#tutBig{font-size:20px}#tutMascot{font-size:52px;margin-top:-46px}#tutNext{font-size:18px;padding:15px 20px}}
 @media(prefers-reduced-motion:reduce){#tutRing,#tutHand,#tutMascot,#tutCard{animation:none}#tutDimTop,#tutDimBottom,#tutDimLeft,#tutDimRight,#tutRing{transition:none}}`;
   document.head.appendChild(st);
-  ['tutDimTop','tutDimBottom','tutDimLeft','tutDimRight','tutRing','tutHand'].forEach(id=>{const d=document.createElement('div');d.id=id;d.style.display='none';document.body.appendChild(d);});
+  ['tutDimTop','tutDimBottom','tutDimLeft','tutDimRight','tutRing','tutHand'].forEach(id=>{const d=document.createElement('div');d.id=id;d.style.display='none';if(id.indexOf('tutDim')===0)d.addEventListener('click',tutDimForward);document.body.appendChild(d);});
   const card=document.createElement('div');card.id='tutCard';card.style.display='none';
   card.innerHTML='<div id="tutMascot"></div><div id="tutBig"></div><div id="tutSmall"></div><div id="tutProgress"></div><button id="tutNext">시작! 👆</button><div id="tutSkip">건너뛰기</div>';
   document.body.appendChild(card);
   document.getElementById('tutSkip').onclick=skipTutorial;
   document.getElementById('tutNext').onclick=()=>tutAdvance('next');
 }
-function startTutorial(){ensureTutDom();tutActive=true;tutStep=0;window.addEventListener('resize',tutReposition);showTutStep(0);}
+function startTutorial(){ensureTutDom();tutActive=true;tutStep=0;tutPraise=false;window.addEventListener('resize',tutReposition);showTutStep(0);tutTrackStart();}
 function hideTutDom(){['tutDimTop','tutDimBottom','tutDimLeft','tutDimRight','tutRing','tutHand','tutCard'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});}
-function skipTutorial(){tutActive=false;window.removeEventListener('resize',tutReposition);hideTutDom();localStorage.setItem('hb_v4_tutDone','1');status('튜토리얼 종료 — ❓로 다시 볼 수 있어요');}
-function finishTutorial(){tutActive=false;window.removeEventListener('resize',tutReposition);hideTutDom();fireConfetti();status('🎉 멋진 건축가가 됐어요! 이제 마음껏 지어봐요');localStorage.setItem('hb_v4_tutDone','1');}
+function skipTutorial(){tutActive=false;cancelAnimationFrame(tutRaf);window.removeEventListener('resize',tutReposition);hideTutDom();localStorage.setItem('hb_v4_tutDone','1');status('튜토리얼 종료 — ❓로 다시 볼 수 있어요');}
+function finishTutorial(){tutActive=false;cancelAnimationFrame(tutRaf);window.removeEventListener('resize',tutReposition);hideTutDom();fireConfetti();status('🎉 멋진 건축가가 됐어요! 이제 마음껏 지어봐요');localStorage.setItem('hb_v4_tutDone','1');}
+
+// 대상 위치를 매 프레임 따라간다 — 패널 슬라이드·느린 기기에서 구멍이 어긋나 클릭을 가로채던 문제(2026-11-30) 대응
+function tutCurTarget(){const step=TUT_STEPS[tutStep];if(!step||!step.target||step.id==='finish')return null;try{return step.target()||null;}catch(e){return null;}}
+function tutRectOf(t){return t?((t instanceof Element)?t.getBoundingClientRect():t):null;}
+function tutTrackStart(){cancelAnimationFrame(tutRaf);const loop=()=>{if(!tutActive)return;
+  if(!tutPraise){const t=tutCurTarget();const r=tutRectOf(t);
+    if(r&&(!(t instanceof Element)||tutVisible(t))){const k=[r.left,r.top,r.width,r.height].map(v=>Math.round(v*2)/2).join(',');
+      if(k!==tutLastRect){tutLastRect=k;positionTutSpotlight(r);const c=document.getElementById('tutCard');if(c&&c.style.display!=='none'){if(r.top>innerHeight*0.5){c.style.top='9%';c.style.bottom='auto';}else{c.style.top='auto';c.style.bottom='12%';}}}}}
+  tutRaf=requestAnimationFrame(loop);};tutRaf=requestAnimationFrame(loop);}
+// 어두운 막을 눌렀을 때 그 자리가 대상 버튼 안이면 대상을 대신 눌러 준다
+function tutDimForward(e){if(!tutActive||tutPraise)return;const t=tutCurTarget();if(!(t instanceof Element))return;const r=t.getBoundingClientRect();const p=8;
+  if(e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p){e.preventDefault();e.stopPropagation();t.click();}}
 
 function showTutStep(i){
-  const step=TUT_STEPS[i];if(!step)return;tutStep=i;
+  const step=TUT_STEPS[i];if(!step)return;tutStep=i;tutPraise=false;tutLastRect=null;
   if(step.id==='finish'){finishTutorial();return;}
   if(step.pre)step.pre();
   setTimeout(()=>{
@@ -1516,6 +1597,7 @@ function tutAdvance(trigger){
   if(!tutActive)return;
   const step=TUT_STEPS[tutStep];if(!step||step.trigger!==trigger)return;
   const c=TUT_COPY[step.id]||{};
+  if(c.praise)tutPraise=true;
   if(c.praise){document.getElementById('tutBig').textContent=c.praise;document.getElementById('tutSmall').textContent='';document.getElementById('tutMascot').textContent='🎉';document.getElementById('tutHand').style.display='none';document.getElementById('tutRing').style.display='none';}
   const nxt=tutStep+1;
   setTimeout(()=>{if(!tutActive)return;if(nxt>=TUT_STEPS.length)finishTutorial();else showTutStep(nxt);},c.praise?950:200);
@@ -1698,6 +1780,8 @@ window.__selectFurn=(id)=>{
   }
   return false;
 };
+window.__meshPos=(key)=>{const m=meshMap.get(key);return m?[+m.position.x.toFixed(2),+m.position.y.toFixed(2),+m.position.z.toFixed(2)]:null;};
+window.__getRooms=()=>JSON.parse(JSON.stringify(rooms));
 window.__getState=()=>({roofOn,timeOfDay,weather,currentFloor,selRoomId:selRoom?.id,selFurnId:selFurn?.id,roomCount:Object.values(rooms).flat().length});
 
 // ============================================================
@@ -2133,6 +2217,7 @@ const _params=new URLSearchParams(location.search);
 if(_params.get('demo')==='1'||_params.get('house')==='sample'){
   setTimeout(()=>buildSampleHouse(),200);
 }else{
+  setTimeout(hbOfferRestore,500);
   status('🏠 v4 진짜 3D - 빈 공간을 클릭하여 방을 배치하세요');
   // 첫 방문 시 인터랙티브 튜토리얼 자동 시작
   if(localStorage.getItem('hb_v4_tutDone')!=='1')setTimeout(()=>startTutorial(),700);
@@ -2142,7 +2227,7 @@ if(_params.get('demo')==='1'||_params.get('house')==='sample'){
 {
   const sampleBtn=document.createElement('button');
   sampleBtn.textContent='🏡샘플';sampleBtn.title='샘플 하우스 자동 배치';
-  sampleBtn.onclick=()=>buildSampleHouse();
+  sampleBtn.onclick=()=>{if(!hbConfirmReplace('샘플 하우스'))return;saveUndo();buildSampleHouse();};
   document.querySelector('#topBar .tb').insertBefore(sampleBtn,document.getElementById('btnTut'));
 }
 

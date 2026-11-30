@@ -6,6 +6,7 @@
 <title>심시티 v3 - 도시 건설</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
+:root{--top:48px;--bot:74px}
 body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;font-family:-apple-system,'Segoe UI',sans-serif;overflow:hidden;height:100vh;user-select:none;touch-action:none}
 
 #topBar{position:fixed;top:0;left:0;right:0;height:48px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,251,255,.95));border-bottom:2px solid #c8dceb;display:flex;align-items:center;padding:0 6px;gap:4px;z-index:30;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;box-shadow:0 2px 8px rgba(100,150,200,.15)}
@@ -19,7 +20,7 @@ body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;fo
 .st .r.n{color:#e74c3c}
 .st .l{font-size:9px;color:#7a8a9a}
 
-#gameCanvas{position:fixed;top:48px;left:0;right:0;bottom:74px;display:block;background:linear-gradient(180deg,#d6efff 0%,#f0f9ff 50%,#ffffff 100%)}
+#gameCanvas{position:fixed;top:var(--top);left:0;right:0;bottom:var(--bot);display:block;background:linear-gradient(180deg,#d6efff 0%,#f0f9ff 50%,#ffffff 100%)}
 
 #toolbar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(255,255,255,.98),rgba(248,251,255,.95));border-top:2px solid #c8dceb;z-index:30;padding:4px 4px 2px;box-shadow:0 -2px 8px rgba(100,150,200,.15)}
 #cats{display:flex;gap:2px;margin-bottom:3px;overflow-x:auto;scrollbar-width:none}
@@ -38,13 +39,13 @@ body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;fo
 #btmRow .sp{flex:1}
 #desc{color:#7a8a9a;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
-#popup{position:fixed;top:56px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:40;display:none;text-align:center;color:#fff;animation:sd .3s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#popup{position:fixed;top:calc(var(--top) + 8px);left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:40;display:none;text-align:center;color:#fff;animation:sd .3s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 #popup.bad{background:rgba(231,76,60,.95)}
 #popup.good{background:rgba(46,204,113,.95)}
 #popup.warn{background:rgba(255,152,0,.95)}
 @keyframes sd{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
-#statsPanel{position:fixed;top:48px;right:0;width:280px;bottom:74px;background:rgba(255,255,255,.98);border-left:2px solid #c8dceb;z-index:25;display:none;flex-direction:column;padding:10px;overflow-y:auto;font-size:12px;box-shadow:-2px 0 8px rgba(100,150,200,.15)}
+#statsPanel{position:fixed;top:var(--top);right:0;width:min(280px,100vw);bottom:var(--bot);background:rgba(255,255,255,.98);border-left:2px solid #c8dceb;z-index:25;display:none;flex-direction:column;padding:10px;overflow-y:auto;font-size:12px;box-shadow:-2px 0 8px rgba(100,150,200,.15)}
 #statsPanel h3{color:#1976d2;font-size:14px;margin-bottom:6px}
 .sr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #e8eef4}
 .sr .lb{color:#7a8a9a}
@@ -67,12 +68,12 @@ body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;fo
 #saveBox button:hover{background:#bbdefb}
 
 /* === MISSIONS BANNER === */
-#MIS_banner{position:fixed;top:48px;left:0;right:0;min-height:22px;background:linear-gradient(180deg,rgba(255,248,225,.97),rgba(255,243,205,.95));border-bottom:1px solid #ffe082;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 10px;z-index:28;font-size:11px;font-weight:700;color:#8d6e00;box-shadow:0 1px 4px rgba(180,150,80,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#MIS_banner{position:fixed;top:var(--top);left:0;right:0;min-height:22px;background:linear-gradient(180deg,rgba(255,248,225,.97),rgba(255,243,205,.95));border-bottom:1px solid #ffe082;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 10px;z-index:28;font-size:11px;font-weight:700;color:#8d6e00;box-shadow:0 1px 4px rgba(180,150,80,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #MIS_banner.done{background:linear-gradient(180deg,rgba(200,245,210,.97),rgba(180,240,195,.95));border-bottom-color:#66bb6a;color:#1b7a3e}
 #MIS_banner .MIS_rw{font-size:10px;font-weight:700;color:#e67e22;flex-shrink:0}
 
 /* === R3: 건물 정보 팝오버 === */
-#INFO_card{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(300px,90vw);background:#fff;border:2px solid #c8dceb;border-radius:14px;padding:12px 14px;z-index:45;box-shadow:0 8px 28px rgba(40,80,140,.22);animation:sd .25s}
+#INFO_card{position:fixed;left:50%;bottom:calc(var(--bot) + 10px);transform:translateX(-50%);width:min(300px,90vw);background:#fff;border:2px solid #c8dceb;border-radius:14px;padding:12px 14px;z-index:45;box-shadow:0 8px 28px rgba(40,80,140,.22);animation:sd .25s}
 .INFO_hd{display:flex;align-items:center;gap:8px;font-size:15px;color:#1976d2;margin-bottom:4px}
 .INFO_desc{font-size:11px;color:#5a7a9a;margin-bottom:6px;line-height:1.4}
 .INFO_warn{font-size:11px;font-weight:700;color:#c0392b;background:#ffe9e6;border-radius:6px;padding:3px 7px;margin-bottom:6px}
@@ -93,6 +94,28 @@ body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;fo
 .TUT_box li b{color:#e67e22}
 .TUT_box button{width:100%;background:linear-gradient(180deg,#42a5f5,#1976d2);border:none;color:#fff;padding:12px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(25,118,210,.35)}
 .TUT_box button:active{transform:translateY(1px)}
+/* 인구 성장 안내 · 통계 닫기 (2026-11-30 점검) */
+#GROW_hint{position:fixed;left:8px;right:8px;bottom:calc(var(--bot) + 8px);margin:0 auto;max-width:520px;z-index:28;display:none;pointer-events:none;background:rgba(255,243,205,.97);border:1px solid #ffb74d;color:#6d4c00;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.45;text-align:center;word-break:keep-all;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#statsPanel h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#statsClose{flex-shrink:0;min-width:44px;min-height:44px;border:1px solid #c8dceb;background:#f5fafd;border-radius:10px;font-size:16px;color:#5a7a9a;cursor:pointer}
+@media(max-width:720px){
+  /* 모바일: 위 표시줄 글자 키우고 두 줄로, 버튼은 최소 44px (데스크톱은 그대로) */
+  #topBar{height:auto;min-height:48px;flex-wrap:wrap;row-gap:0;column-gap:10px;padding:4px 8px;overflow:visible;align-content:center}
+  #cityName{font-size:14px;padding:6px 0}
+  .st{font-size:14px;gap:3px;min-height:26px}
+  .st .i{font-size:15px}
+  .st .l{font-size:12px}
+  .st .r{font-size:13px}
+  #MIS_banner{font-size:13px}
+  .cat-btn{min-height:44px;padding:0 14px;font-size:13px;white-space:nowrap;word-break:keep-all}
+  .t-btn{min-height:64px;min-width:64px;padding:6px 8px;font-size:12px;word-break:keep-all;white-space:nowrap}
+  .t-btn .cs{font-size:11px}
+  #btmRow{flex-wrap:wrap;gap:4px;padding:2px 2px}
+  #btmRow button{min-height:44px;min-width:44px;padding:0 7px;font-size:13px;white-space:nowrap;word-break:keep-all}
+  #btmRow .sp{display:none}
+  #desc{order:-1;flex:0 0 100%;font-size:12px;line-height:16px;white-space:normal;max-height:34px}
+  #GROW_hint{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -109,6 +132,7 @@ body{background:linear-gradient(180deg,#cfeaf7 0%,#fafdff 100%);color:#2c3e50;fo
 <div id="MIS_banner">🎯 목표 로딩중...</div>
 <canvas id="gameCanvas"></canvas>
 <div id="popup"></div>
+<div id="GROW_hint" role="status"></div>
 
 <div id="statsPanel"></div>
 
@@ -156,7 +180,7 @@ stadium:{n:'스타디움',ic:'🏟️',c:'#ffec99',cat:'특수',cost:12000,d:'�
 // Infrastructure
 road:{n:'도로',ic:'🛣️',c:'#bdc3c7',cat:'인프라',cost:50,d:'도로. 건물 연결',hap:0},
 bridge:{n:'다리',ic:'🌉',c:'#cdd5db',cat:'인프라',cost:300,d:'다리. 수상 연결',hap:1},
-power:{n:'발전소',ic:'⚡',c:'#fff3a3',cat:'인프라',cost:5000,d:'전력 공급. 전력+50',pow:50,exp:40,hap:-3},
+power:{n:'발전소',ic:'⚡',c:'#fff3a3',cat:'인프라',cost:5000,d:'전력 공급. 전력+50',pow:50,exp:40,hap:-1},
 water:{n:'급수탑',ic:'💧',c:'#74c0fc',cat:'인프라',cost:3000,d:'물 공급. 수도+30',wat:30,exp:30}
 };
 const CATS=['주거','상업','산업','특수','인프라'];
@@ -180,8 +204,8 @@ let grid=[];
 for(let y=0;y<GH;y++){grid[y]=[];for(let x=0;x<GW;x++)grid[y][x]={t:'empty',dmg:0};}
 
 let money=50000,pop=0,hap=50,saf=50,day=1;
-let totalPow=0,totalWat=0,usedPow=0,usedWat=0;
-let selTile='house',selCat='주거',bulldoze=false;
+let totalPow=0,totalWat=0,usedPow=0,usedWat=0,GROW_msg='';
+let selTile='house',selCat='주거',bulldoze=false; // selTile='' 이면 도구 해제 상태
 let camX=0,camY=0,zoom=1;
 let dragging=false,dsx=0,dsy=0,csx=0,csy=0;
 let speed=1,simTimer=null;
@@ -218,8 +242,23 @@ loadAssets();
 // === CANVAS ===
 const cvs=document.getElementById('gameCanvas');
 const ctx=cvs.getContext('2d');
-function resize(){cvs.width=window.innerWidth;cvs.height=window.innerHeight-48-74;if(day<=1){camX=cvs.width/2;camY=60;}}
+function LAYOUT_px(n,d){const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));return isNaN(v)?d:v;}
+function resize(){cvs.width=window.innerWidth;cvs.height=Math.max(100,window.innerHeight-LAYOUT_px('--top',48)-LAYOUT_px('--bot',74));if(day<=1){camX=cvs.width/2;camY=60;}}
 resize();window.addEventListener('resize',resize);
+// 모바일(≤720px): 위 표시줄·아래 도구줄 높이가 줄바꿈으로 달라지므로 실제 높이를 읽어 캔버스 영역에 반영 (데스크톱은 기본값 48/74 그대로)
+(function(){
+  const mq=window.matchMedia('(max-width:720px)');
+  const top=document.getElementById('topBar'),bar=document.getElementById('toolbar');
+  function sync(){
+    const r=document.documentElement.style;
+    if(mq.matches&&top&&bar){r.setProperty('--top',top.offsetHeight+'px');r.setProperty('--bot',bar.offsetHeight+'px');}
+    else{r.removeProperty('--top');r.removeProperty('--bot');}
+    resize();
+  }
+  if(window.ResizeObserver&&top&&bar){const ro=new ResizeObserver(sync);ro.observe(top);ro.observe(bar);}
+  (mq.addEventListener?mq.addEventListener('change',sync):mq.addListener(sync));
+  window.addEventListener('load',sync);
+})();
 
 // === DRAW ===
 function hexToRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
@@ -398,6 +437,7 @@ function place(g){
     return;
   }
   if(grid[g.y][g.x].t!=='empty'){INFO_show(g.x,g.y);return;}
+  if(!selTile||!B[selTile]||selTile==='empty'){window.playSfx&&window.playSfx('error');popup('🔨 아래에서 지을 건물을 먼저 골라요',false);return;}
   const b=B[selTile];
   if(money<b.cost){window.playSfx('error');popup('💰 자금 부족!',false);return;}
   money-=b.cost;
@@ -443,8 +483,9 @@ function simulate(){
   // Season multiplier
   const sMult=SEASON_MULT[season];
   // R4: 도시 행정비용 — 인구가 커질수록 운영비 증가 (무한 흑자 억제, 후반 긴장감)
-  const adminCost=Math.round(pop*0.6+bcount*8);
-  const netInc=Math.round(inc*sMult*(1+pop/1000))-exp-adminCost-Math.round(loans*loanRate);
+  const E=ECON_net(inc,exp,bcount);
+  const adminCost=E.admin;
+  const netInc=E.net;
   money+=netInc;
 
   // R4: 재정 위기 — 자금 고갈 시 긴장감 (적자 + 잔고 부족 → 인구 이탈 + 경고)
@@ -458,7 +499,7 @@ function simulate(){
 
   // Happiness
   hap=Math.max(0,Math.min(100,50+tHap-infraPenalty));
-  if(pop>0&&jobs<pop*0.3)hap=Math.max(0,hap-10); // unemployment penalty
+  if(pop>=10&&jobs<pop*0.3)hap=Math.max(0,hap-5); // unemployment penalty (2026-11-30 -10→-5, 인구 10명 미만은 면제: 첫 주택 직후 성장이 멈추던 문제 완화)
 
   // Safety
   saf=Math.max(0,Math.min(100,50+tSaf));
@@ -472,6 +513,17 @@ function simulate(){
     pop=Math.max(0,pop-Math.floor((30-hap)/4));
   }
 
+  // 인구가 왜 안 느는지 화면에 안내 (성장 조건: 행복 51 이상)
+  {
+    const why=[];
+    if(tPop>0&&hap<=50){
+      if(uPow>tPow)why.push('⚡ 전력이 모자라요 (발전소)');
+      if(uWat>tWat)why.push('💧 물이 모자라요 (급수탑)');
+      if(pop>=10&&jobs<pop*0.3)why.push('💼 일자리가 모자라요 (상점·공장·사무실)');
+      why.push('😊 행복 '+hap+' — 51 이상이면 인구가 늘어요 (공원·학교·병원으로 올려요)');
+    }else if(tPop>0&&pop>=maxPop){why.push('🏠 집이 꽉 찼어요 — 주택을 더 지으면 인구가 늘어요');}
+    GROW_msg=why.join(' · ');
+  }
   // Loan auto-deduction already in netInc
 
   // Random events (every ~15 days)
@@ -547,6 +599,25 @@ function disaster(type,stations){
   popup(`${msgs[type]} ${count}개 피해${extra}${cost}`,false);
 }
 
+// === ECON: 수입·지출 계산식 (simulate · HUD · 통계 패널이 공유) ===
+function ECON_net(inc,exp,bc){
+  const admin=Math.round(pop*0.6+bc*8);
+  const gross=Math.round(inc*SEASON_MULT[season]*(1+pop/1000));
+  const interest=Math.round(loans*loanRate);
+  return{gross,exp,admin,interest,net:gross-exp-admin-interest};
+}
+function ECON_calc(){
+  let inc=0,exp=0,bc=0;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const c=grid[y][x];if(c.t==='empty')continue;
+    const b=B[c.t];bc++;
+    if(c.dmg>0)continue; // 피해 입은 건물은 생산 없음 (simulate와 동일)
+    if(b.inc)inc+=Math.round(b.inc*ADJ_commBonus(x,y,b)*ADJ_factor(x,y,b));
+    if(b.exp)exp+=b.exp;
+  }
+  return ECON_net(inc,exp,bc);
+}
+
 // === UI ===
 function updUI(){
   document.getElementById('sPop').textContent=pop.toLocaleString();
@@ -556,11 +627,10 @@ function updUI(){
   document.getElementById('sWat').textContent=`${usedWat}/${totalWat}`;
   document.getElementById('sDay').textContent=day;
   document.getElementById('sSea').textContent=SEASONS[season];
-  // Net income (행정비용 포함 - simulate와 일치)
-  let inc=0,exp=0,bc=0;
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const t=grid[y][x].t;if(t==='empty')continue;const b=B[t];if(b.inc)inc+=b.inc;if(b.exp)exp+=b.exp;bc++;}
-  const admin=Math.round(pop*0.6+bc*8);
-  const net=Math.round(inc*SEASON_MULT[season]*(1+pop/1000))-exp-admin-Math.round(loans*loanRate);
+  // Net income — simulate()·통계 패널과 같은 계산식(ECON_calc/ECON_net) 공유
+  const net=ECON_calc().net;
+  const gh=document.getElementById('GROW_hint');if(gh){gh.textContent=GROW_msg;gh.style.display=GROW_msg?'block':'none';}
+  const sh=document.getElementById('sHap');if(sh)sh.parentNode.title='행복도 — 51 이상이면 인구가 늘어요';
   const ne=document.getElementById('sNet');ne.textContent=net>=0?`+${net}`:`${net}`;ne.className='r '+(net>=0?'p':'n');
 }
 
@@ -576,7 +646,7 @@ function buildCats(){
   const c=document.getElementById('cats');c.innerHTML='';
   CATS.forEach(cat=>{
     const b=document.createElement('button');b.className='cat-btn'+(cat===selCat?' sel':'');b.textContent=cat;
-    b.onclick=()=>{selCat=cat;bulldoze=false;document.getElementById('bBull').classList.remove('act');buildCats();buildTiles();};
+    b.onclick=()=>{selCat=cat;selTile='';bulldoze=false;document.getElementById('bBull').classList.remove('act');document.getElementById('desc').textContent='건물을 선택하세요';buildCats();buildTiles();};
     c.appendChild(b);
   });
 }
@@ -607,6 +677,8 @@ document.getElementById('bSpeed').onclick=()=>{spIdx=(spIdx+1)%4;speed=SPEEDS[sp
 function startSim(){clearInterval(simTimer);if(speed>0)simTimer=setInterval(simulate,2000/speed);}
 
 // === STATS PANEL ===
+function closeStats(){document.getElementById('statsPanel').style.display='none';}
+window.closeStats=closeStats;
 document.getElementById('bStat').onclick=()=>{
   const p=document.getElementById('statsPanel');
   if(p.style.display==='flex'){p.style.display='none';return;}
@@ -616,9 +688,10 @@ function renderStats(){
   const p=document.getElementById('statsPanel');
   let counts={};let inc=0,exp=0,jobs=0;
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const t=grid[y][x].t;counts[t]=(counts[t]||0)+1;const b=B[t];if(b.inc)inc+=b.inc;if(b.exp)exp+=b.exp;if(b.job)jobs+=b.job;}
-  const netI=Math.round(inc*SEASON_MULT[season]*(1+pop/1000))-exp;
+  const EC=ECON_calc();
 
-  let h=`<h3>📊 도시 통계</h3>`;
+  let h=`<h3><span>📊 도시 통계</span><button id="statsClose" aria-label="통계 닫기" onclick="closeStats()">✕</button></h3>`;
+  if(GROW_msg)h+=`<div class="INFO_warn" style="margin:4px 0 6px">👥 ${GROW_msg}</div>`;
   // R2: 현재 목표 진행
   if(typeof MIS_LIST!=='undefined'){
     h+=`<div class="sec">🎯 목표</div>`;
@@ -630,10 +703,11 @@ function renderStats(){
     }
   }
   h+=`<div class="sec">경제</div>`;
-  h+=`<div class="sr"><span class="lb">총 수입</span><span class="vl">+${Math.round(inc*SEASON_MULT[season]*(1+pop/1000))}</span></div>`;
-  h+=`<div class="sr"><span class="lb">총 지출</span><span class="vl">-${exp}</span></div>`;
-  h+=`<div class="sr"><span class="lb">대출 이자</span><span class="vl">-${Math.round(loans*loanRate)}</span></div>`;
-  h+=`<div class="sr"><span class="lb">순수익</span><span class="vl" style="color:${netI>=0?'#4caf50':'#f44336'}">${netI>=0?'+':''}${netI}</span></div>`;
+  h+=`<div class="sr"><span class="lb">총 수입</span><span class="vl">+${EC.gross}</span></div>`;
+  h+=`<div class="sr"><span class="lb">총 지출</span><span class="vl">-${EC.exp}</span></div>`;
+  h+=`<div class="sr"><span class="lb">행정비용</span><span class="vl">-${EC.admin}</span></div>`;
+  h+=`<div class="sr"><span class="lb">대출 이자</span><span class="vl">-${EC.interest}</span></div>`;
+  h+=`<div class="sr"><span class="lb">순수익 (하루)</span><span class="vl" style="color:${EC.net>=0?'#4caf50':'#f44336'}">${EC.net>=0?'+':''}${EC.net}</span></div>`;
   h+=`<div class="sr"><span class="lb">대출 잔액</span><span class="vl">${loans.toLocaleString()}</span></div>`;
   h+=`<div style="margin:6px 0"><button onclick="takeLoan()" style="background:rgba(255,152,0,.2);border:1px solid #f90;color:#fa0;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer">💳 대출 10,000 (이자 5%)</button> <button onclick="repayLoan()" style="background:rgba(76,175,80,.2);border:1px solid #4caf50;color:#4caf50;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer">💳 상환 10,000</button></div>`;
 
@@ -728,7 +802,7 @@ window.doLoad=(slot)=>{
   try{
     const data=JSON.parse(localStorage.getItem(slot==='auto'?SAV_KEY:'simcity_v3_slot'+slot));
     if(!data){popup('저장 데이터 없음',false);return;}
-    grid=data.grid;money=data.money;pop=data.pop;hap=data.hap;saf=data.saf;day=data.day;season=data.season||0;loans=data.loans||0;
+    GROW_msg='';grid=data.grid;money=data.money;pop=data.pop;hap=data.hap;saf=data.saf;day=data.day;season=data.season||0;loans=data.loans||0;
     achievements=new Set(data.achievements||[]);popHistory=data.popHistory||[];incHistory=data.incHistory||[];
     MIS_idx=data.MIS_idx||0;MIS_won=!!data.MIS_won;MIS_render(); // missions: restore objective progress
     if(data.cityName)document.getElementById('cityName').textContent=data.cityName;
@@ -745,6 +819,7 @@ document.getElementById('cityName').onclick=()=>{const n=prompt('도시 이름:'
 
 // === KEYBOARD ===
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const sp=document.getElementById('statsPanel');if(sp&&sp.style.display==='flex'){closeStats();return;}}
   if(e.key==='b'||e.key==='B')document.getElementById('bBull').click();
   if(e.key==='s'&&e.ctrlKey){e.preventDefault();document.getElementById('bSave').click();}
 });
@@ -798,7 +873,7 @@ function buildDemoCity(){
   grid[10][21]={t:'water',dmg:0};
 
   // 초기 상태 부여
-  money=80000;pop=350;hap=72;saf=68;day=15;
+  money=80000;pop=350;hap=72;saf=68;day=15;GROW_msg='';
   document.getElementById('cityName').textContent='샘플 도시';
   // 카메라를 도시 중심 (15,15)에 강제 센터링 + 화면 크기별 줌 자동 조정
   zoom=cvs.width<600?0.95:1.4;
