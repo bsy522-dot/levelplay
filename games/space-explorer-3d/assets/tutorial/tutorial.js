@@ -110,7 +110,7 @@
     var coach = el('div', 'tut-coach');
     coach.innerHTML =
       '<div class="tut-step-label">STEP 2 / 5</div>' +
-      '<div class="tut-msg">💎 화면 중앙에 보이는 <strong>행성을 클릭(또는 터치)</strong>하세요</div>' +
+      '<div class="tut-msg">🪐 반짝이는 <strong>행성이나 ☀️ 태양을 클릭(또는 터치)</strong>하세요</div>' +
       '<div class="tut-mini-actions">' +
         '<button class="tut-skip-link" data-tut-act="skip">건너뛰기</button>' +
       '</div>';
@@ -186,7 +186,23 @@
     coach.addEventListener('click', function (ev) {
       if (ev.target && ev.target.getAttribute('data-tut-act') === 'skip') endTutorial(true);
     });
+    // 말풍선이 안내 대상(⬅ ➡ 💎 버튼 줄 #nav-btns)을 덮지 않도록 버튼 줄 바로 위로 올린다
+    positionCoachAboveNav();
+    state.spotTimer = setInterval(positionCoachAboveNav, 250);
+    window.addEventListener('resize', positionCoachAboveNav);
     // 진행은 폴링이 G.samples 증가 감지
+  }
+
+  function positionCoachAboveNav() {
+    var c = state.coachEl;
+    if (!c) return;
+    var nav = document.getElementById('nav-btns');
+    var r = nav ? nav.getBoundingClientRect() : null;
+    if (r && r.height > 0 && r.width > 0) {
+      c.style.bottom = Math.max(12, Math.round(window.innerHeight - r.top + 12)) + 'px';
+    } else {
+      c.style.bottom = '';
+    }
   }
 
   function renderStep4_Quiz() {

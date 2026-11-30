@@ -357,7 +357,7 @@ export function showUnitPanel(unit, opts = {}) {
   pEl.style.borderColor = portrait.color;
 
   _root.querySelector('#v8-up-name').textContent = unit.name || unit.id || '—';
-  _root.querySelector('#v8-up-lv').textContent = `Lv.${unit.level || 1} · ${unit.class || ''}`;
+  _root.querySelector('#v8-up-lv').textContent = `Lv.${unit.level || 1} · ${(unit.class && unit.class !== unit.name) ? unit.class : (unit.title || unit.class || '')}`;
 
   const hp = unit.hp ?? 0, hpMax = unit.hpMax ?? unit.maxHp ?? 1;
   const mp = unit.mp ?? 0, mpMax = unit.mpMax ?? unit.maxMp ?? 1;
@@ -390,6 +390,9 @@ export function showUnitPanel(unit, opts = {}) {
     const active = actions.includes(act);
     btn.disabled = !active || off.includes(act) || (unit.acted === true);
     btn.style.display = active ? '' : 'none';
+    // 비활성 사유를 툴팁으로 (예: '사거리 안에 대상이 없습니다')
+    const why = off.reasons && off.reasons[act];
+    if (btn.disabled && why) btn.title = why; else btn.removeAttribute('title');
   });
   requestAnimationFrame(_syncPanelHeight);
 }

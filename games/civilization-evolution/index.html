@@ -29,7 +29,9 @@ body{background:#1a1a2e;color:#e0e0e0;font-family:'Malgun Gothic','맑은 고딕
 #craft-panel h2{color:#ffd700;text-align:center;margin-bottom:10px}
 .craft-recipe{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer;transition:.2s}
 .craft-recipe:hover{background:rgba(255,215,0,.1);border-color:#ffd700}
-.craft-recipe.disabled{opacity:.4;cursor:not-allowed}
+.craft-recipe.disabled{cursor:not-allowed}
+.craft-recipe.disabled>:not(.craft-flow),.build-item.disabled>:not(.ing-line){opacity:.45}
+.ing-miss{color:#ff5252!important;font-weight:700;text-shadow:0 0 6px rgba(255,82,82,.35)}
 .craft-flow{text-align:center;font-size:13px;margin:4px 0;color:#aaa}
 .craft-flow .arrow{color:#ffd700;margin:0 4px}
 .craft-result{text-align:center;font-size:20px}
@@ -46,7 +48,7 @@ body{background:#1a1a2e;color:#e0e0e0;font-family:'Malgun Gothic','맑은 고딕
 #build-panel h2{color:#8bc34a;text-align:center;margin-bottom:10px}
 .build-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer;transition:.2s}
 .build-item:hover{background:rgba(139,195,74,.1);border-color:#8bc34a}
-.build-item.disabled{opacity:.4;cursor:not-allowed}
+.build-item.disabled{cursor:not-allowed}
 #recipe-book{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:440px;max-width:92vw;max-height:80vh;background:rgba(20,15,10,.95);border:2px solid #a1887f;border-radius:12px;padding:16px;display:none;z-index:100;overflow-y:auto}
 #recipe-book h2{color:#a1887f;text-align:center;margin-bottom:10px}
 #save-panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:360px;max-width:90vw;background:rgba(20,20,40,.95);border:2px solid #ab47bc;border-radius:12px;padding:16px;display:none;z-index:100}
@@ -64,6 +66,7 @@ body{background:#1a1a2e;color:#e0e0e0;font-family:'Malgun Gothic','맑은 고딕
 #menu-screen .subtitle{font-size:14px;color:#aaa;margin-bottom:32px}
 #menu-screen button{width:200px;padding:12px;margin:6px;background:rgba(255,215,0,.15);border:2px solid #ffd700;color:#ffd700;border-radius:8px;font-size:16px;cursor:pointer;font-family:inherit;transition:.2s}
 #menu-screen button:hover{background:rgba(255,215,0,.3)}
+#menu-screen button:disabled{opacity:.4;cursor:not-allowed;background:rgba(255,215,0,.05)}
 @keyframes eraZoomIn{0%{transform:scale(0.5);opacity:0;filter:blur(20px)}50%{filter:blur(0)}100%{transform:scale(1);opacity:1}}
 @keyframes eraGlow{0%,100%{text-shadow:0 0 20px #ffd700,0 0 40px #ffd700}50%{text-shadow:0 0 40px #fff,0 0 80px #ffd700}}
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
@@ -139,7 +142,7 @@ body{background:#1a1a2e;color:#e0e0e0;font-family:'Malgun Gothic','맑은 고딕
 <h1>문명진화</h1>
 <div class="subtitle">원소재에서 완제품까지 - 인류 문명의 여정</div>
 <button onclick="startNewGame()">새 게임</button>
-<button onclick="showLoadMenu()">불러오기</button>
+<button id="menu-load" onclick="showLoadMenu()">불러오기</button>
 </div>
 <canvas id="gameCanvas"></canvas>
 <div id="day-night"></div>
@@ -671,7 +674,8 @@ function initJoystick(){
 }
 
 let dpadHeld=null;
-function dpadDown(dir){dpadHeld=dir;}
+let dpadTap=null; // 탭 1회 = 한 걸음(한 칸=TILE px). 누르고 있으면 계속 이동.
+function dpadDown(dir){dpadHeld=dir;dpadTap={dir:dir,left:TILE};}
 function dpadUp(){dpadHeld=null;}
 
 function togglePadMode(){
@@ -726,8 +730,6 @@ showToast('석기시대에 오신 것을 환영합니다! 자원을 모아 도�
 setTimeout(()=>startAmbient(G.era),300);
 // 온보딩 튜토리얼 시작
 startTutorial();
-// AI 가용성 1회 체크
-checkAIAvailable();
 gameLoop();
 }
 
@@ -893,11 +895,16 @@ if(joyState.active&&(Math.abs(joyState.dx)>0.15||Math.abs(joyState.dy)>0.15)){
   G.targetX=null;G.walking=true;G.walkFrame++;
   G._lastDx=joyState.dx;G._lastDy=joyState.dy;
 }
-// D-pad 입력
-if(dpadHeld==='up'){G.py-=spd;G.targetX=null;G.walking=true;G.walkFrame++;G._lastDy=-1;}
-if(dpadHeld==='down'){G.py+=spd;G.targetX=null;G.walking=true;G.walkFrame++;G._lastDy=1;}
-if(dpadHeld==='left'){G.px-=spd;G.targetX=null;G.walking=true;G.walkFrame++;G._lastDx=-1;}
-if(dpadHeld==='right'){G.px+=spd;G.targetX=null;G.walking=true;G.walkFrame++;G._lastDx=1;}
+// D-pad 입력 (탭 1회=한 칸, 누르고 있으면 연속)
+if(dpadHeld||dpadTap){
+  const dd=dpadHeld||dpadTap.dir;
+  if(dd==='up'){G.py-=spd;G._lastDy=-1;}
+  if(dd==='down'){G.py+=spd;G._lastDy=1;}
+  if(dd==='left'){G.px-=spd;G._lastDx=-1;}
+  if(dd==='right'){G.px+=spd;G._lastDx=1;}
+  G.targetX=null;G.walking=true;G.walkFrame++;
+  if(dpadTap){dpadTap.left-=spd;if(dpadTap.left<=0)dpadTap=null;}
+}
 // 키보드 (PC)
 if(keys['ArrowUp']||keys['w']){G.py-=spd;G.targetX=null;G.walking=true;G.walkFrame++;}
 if(keys['ArrowDown']||keys['s']){G.py+=spd;G.targetX=null;G.walking=true;G.walkFrame++;}
@@ -909,7 +916,7 @@ if(G.targetX!==null&&G.targetY!==null){
   const d=Math.sqrt(dx*dx+dy*dy);
   if(d>3){G.px+=dx/d*spd;G.py+=dy/d*spd;G.walking=true;G.walkFrame++;}
   else{G.targetX=null;G.targetY=null;G.walking=false;}
-}else if(!keys['ArrowUp']&&!keys['w']&&!keys['ArrowDown']&&!keys['s']&&
+}else if(!dpadHeld&&!dpadTap&&!keys['ArrowUp']&&!keys['w']&&!keys['ArrowDown']&&!keys['s']&&
          !keys['ArrowLeft']&&!keys['a']&&!keys['ArrowRight']&&!keys['d']){
   G.walking=false;
 }
@@ -1484,7 +1491,7 @@ function skipTutorial(){
 function gatherNearest(){
 // 늑대가 근처에 있으면 먼저 공격
 if(attackThreats())return;
-let closest=null,minD=50,blocked=null;
+let closest=null,minD=80,blocked=null; // 80 = 자원 이름이 화면에 보이는 범위(drawResourceNode)와 동일
 G.worldResources.forEach(r=>{
 const dx=G.px-r.x,dy=G.py-r.y;
 const d=Math.sqrt(dx*dx+dy*dy);
@@ -1665,8 +1672,8 @@ const canCraft=hasItems(r.ingredients);
 const ingStr=Object.entries(r.ingredients).map(([k,v])=>{
 const def=RESOURCES[k]||ITEMS[k]||{icon:'?',name:k};
 const have=G.inv[k]||0;
-const color=have>=v?'#4caf50':'#f44336';
-return `<span style="color:${color}">${def.icon}${def.name}×${v}(${have})</span>`;
+const miss=have<v;
+return `<span class="${miss?'ing-miss':''}" style="color:#4caf50">${def.icon}${def.name}×${v}(${have})${miss?' 부족':''}</span>`;
 }).join(' + ');
 html+=`<div class="craft-recipe ${canCraft?'':'disabled'}" onclick="${canCraft?`craftItem(${idx})`:''}">
 <div style="font-size:11px;color:#999">${r.process}</div>
@@ -1728,13 +1735,13 @@ const canBuild=hasItems(costItems);
 const costStr=Object.entries(b.cost).map(([k,v])=>{
 const def=RESOURCES[k]||ITEMS[k]||{icon:'?',name:k};
 const have=G.inv[k]||0;
-const color=have>=v?'#4caf50':'#f44336';
-return `<span style="color:${color}">${def.icon}${v}(${have})</span>`;
+const miss=have<v;
+return `<span class="${miss?'ing-miss':''}" style="color:#4caf50">${def.icon}${v}(${have})${miss?' 부족':''}</span>`;
 }).join(' ');
 html+=`<div class="build-item ${canBuild?'':'disabled'}" onclick="${canBuild?`buildItem('${b.id}')`:''}">
 <div style="font-size:20px">${b.icon} ${b.name}</div>
 <div style="font-size:11px;color:#aaa;margin:4px 0">${b.desc}</div>
-<div style="font-size:12px">필요: ${costStr}</div>
+<div class="ing-line" style="font-size:12px">필요: ${costStr}</div>
 ${b.pop>0?`<div style="font-size:11px;color:#4caf50">인구 +${b.pop}</div>`:''}
 ${canBuild?`<button class="craft-btn" style="background:#8bc34a">건설</button>`:'<div style="text-align:center;font-size:11px;color:#f44336">재료 부족</div>'}
 </div>`;
@@ -1865,6 +1872,12 @@ if(!wasStarted)gameLoop();
 }catch(e){showToast('저장 데이터가 손상되었습니다.');}
 }
 
+function refreshMenuLoad(){
+  const b=document.getElementById('menu-load');if(!b)return;
+  let has=false;
+  try{for(let i=0;i<3;i++){if(localStorage.getItem('civevo_save_'+i)){has=true;break;}}}catch(e){}
+  b.disabled=!has;b.title=has?'':'저장된 게임이 없어요';
+}
 function showLoadMenu(){
 document.getElementById('menu-screen').style.display='none';
 gameStarted=false;
@@ -1874,7 +1887,7 @@ const panel=document.getElementById('save-panel');
 panel.querySelector('.panel-close').onclick=()=>{
 panel.style.display='none';
 panelOpen=null;
-if(!gameStarted)document.getElementById('menu-screen').style.display='flex';
+if(!gameStarted){refreshMenuLoad();document.getElementById('menu-screen').style.display='flex';}
 };
 }
 
@@ -2092,8 +2105,23 @@ function toggleAudio(){
 // ========== OLLAMA AI NARRATOR (동적 이벤트) ==========
 const OLLAMA_URL='http://127.0.0.1:11434';
 const OLLAMA_MODEL='gemma4:e4b-it-q4_K_M';
-let aiEnabled=localStorage.getItem('civevo_ai_enabled')!=='0'; // default on
+// 공개 웹페이지는 방문자 PC의 127.0.0.1 로 요청을 보내지 않는다 — 내 컴퓨터(localhost)에서 열었을 때만 로컬 AI(Ollama)를 찾는다.
+const AI_LOCAL_HOST=['localhost','127.0.0.1','[::1]','::1'].indexOf(location.hostname)!==-1;
+let aiAvailable=false; // 연결이 확인되기 전까지 꺼짐(거짓 ON 방지)
+let aiEnabled=false;   // 기본 OFF — 연결이 확인되고 사용자가 켠 적이 있을 때만 ON
 let aiFailed=false;
+const AI_UNAVAILABLE_MSG='이 기기에 로컬 AI가 없어 꺼져 있어요';
+function refreshAIBtn(){
+  const btn=document.getElementById('ai-toggle');
+  if(!btn)return;
+  if(!aiAvailable){
+    btn.textContent='🚫';btn.title=AI_UNAVAILABLE_MSG;btn.style.opacity='.45';btn.style.cursor='not-allowed';
+    btn.setAttribute('aria-disabled','true');btn.setAttribute('aria-label','AI 내레이터 — '+AI_UNAVAILABLE_MSG);
+  }else{
+    btn.textContent=aiEnabled?'🤖':'🚫';btn.title='AI 내레이터 '+(aiEnabled?'ON':'OFF');btn.style.opacity='';btn.style.cursor='pointer';
+    btn.setAttribute('aria-disabled','false');btn.setAttribute('aria-label','AI 내레이터 '+(aiEnabled?'ON':'OFF'));
+  }
+}
 
 async function aiGenerate(prompt,maxTokens){
   if(!aiEnabled||aiFailed)return null;
@@ -2167,34 +2195,39 @@ function showAINarration(text){
 }
 
 function toggleAI(){
+  if(!aiAvailable){showToast(AI_UNAVAILABLE_MSG);return;} // 연결 안 되면 켜지지 않는다
   aiEnabled=!aiEnabled;
   localStorage.setItem('civevo_ai_enabled',aiEnabled?'1':'0');
-  const btn=document.getElementById('ai-toggle');
-  if(btn){btn.textContent=aiEnabled?'🤖':'🚫';btn.title='AI 내레이터 '+(aiEnabled?'ON':'OFF');}
+  refreshAIBtn();
   showToast('AI 내레이터 '+(aiEnabled?'ON':'OFF'));
   if(aiEnabled)aiFailed=false;
 }
 
 // AI 가용성 체크 (게임 시작 후 1회)
 async function checkAIAvailable(){
+  aiAvailable=false;aiEnabled=false;refreshAIBtn();
+  if(!AI_LOCAL_HOST){console.info('공개 배포: 로컬 AI 내레이터는 쓰지 않습니다');return false;}
   try{
     const r=await fetch(OLLAMA_URL+'/api/tags',{signal:AbortSignal.timeout(2000)});
     const j=await r.json();
     if(j.models&&j.models.length>0){
       console.log('✅ Ollama 연결됨, 모델:',j.models.map(m=>m.name).join(', '));
+      aiAvailable=true;
+      aiEnabled=localStorage.getItem('civevo_ai_enabled')==='1';
+      refreshAIBtn();
       return true;
     }
   }catch(e){
     console.warn('Ollama 미연결, AI 내레이터 비활성화');
-    aiEnabled=false;
-    const btn=document.getElementById('ai-toggle');
-    if(btn){btn.textContent='⚠';btn.title='Ollama 서버 미연결';}
-    return false;
   }
+  refreshAIBtn();
+  return false;
 }
 
 // ========== START ==========
 init();
+refreshMenuLoad();
+checkAIAvailable(); // 첫 화면부터 AI 버튼 상태를 사실대로(공개 배포=꺼짐, localhost+Ollama=사용 가능)
 // QA용 자동시작: URL에 #auto 붙이면 메뉴 스킵
 if(location.hash==='#auto'){
   setTimeout(()=>{try{startNewGame();}catch(e){console.warn(e);}},300);

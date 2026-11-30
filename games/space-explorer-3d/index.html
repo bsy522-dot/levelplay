@@ -50,7 +50,7 @@ canvas{display:block}
 .close-btn{position:absolute;top:10px;right:14px;background:none;border:none;color:#f66;font-size:22px;cursor:pointer}
 #toast{position:absolute;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,80,0,0.85);color:#0f0;padding:10px 20px;border-radius:8px;font-size:14px;display:none;z-index:99;border:1px solid #0a0}
 #title-overlay{position:absolute;top:38px;left:50%;transform:translateX(-50%);text-align:center;color:#ffd700;font-weight:bold;font-size:18px;text-shadow:0 0 8px #000;pointer-events:none}
-#title-overlay .sub{color:#6688aa;font-size:12px;font-weight:normal;margin-top:4px}
+#title-overlay .sub{color:#b8d0f0;font-size:12px;font-weight:normal;margin-top:4px;display:inline-block;padding:2px 10px;border-radius:10px;background:rgba(5,10,30,0.55)}
 /* ============= VFX: Panel transitions (fade + scale) ============= */
 #planet-info,#quiz-panel,#builder,#album,#upgrade-panel{opacity:0;transition:opacity 0.3s ease-out,transform 0.3s ease-out}
 #planet-info{transform:translateY(20px) scale(0.92);transform-origin:center bottom}
@@ -131,7 +131,7 @@ canvas{display:block}
  <button class="btn" onclick="G.showUpgrades()">⬆ 강화</button>
 </div>
 <button id="menu-more" class="btn" type="button" aria-label="메뉴 더보기(로켓·앨범·강화)" aria-expanded="false" aria-controls="menu-bar">⋯</button>
-<div id="title-overlay">우주 탐험가 🚀<div class="sub">행성을 클릭하여 탐험하세요</div></div>
+<div id="title-overlay">우주 탐험가 🚀<div class="sub" id="title-hint">행성을 클릭하여 탐험하세요</div></div>
 <div id="nav-btns"></div>
 <div id="planet-info" class="panel"></div>
 <div id="quiz-panel" class="panel"></div>
@@ -302,7 +302,13 @@ let G={
   this.toastTimer=setTimeout(()=>t.style.display='none',2500);
  },
  _lastSamples:0,_lastBadges:0,
+ updateHint(){
+  const h=document.getElementById('title-hint');if(!h)return;
+  h.textContent=this.state==='explore'?'⬅ ➡ 로 걷고 💎 채집·❓ 퀴즈에 도전하세요'
+   :this.state==='travel'?'🚀 행성으로 이동 중이에요…':'행성을 클릭하여 탐험하세요';
+ },
  updateHUD(){
+  this.updateHint();
   $('hud-loc').textContent=this.currentPlanet?this.currentPlanet.name:'태양계';
   const fb=$('fuel-bar');
   fb.style.width=(this.fuel/this.maxFuel*100)+'%';
@@ -1048,6 +1054,7 @@ function getPlanetWorldPos(p, out){
 
 function startTravel(planet, cb){
   G.state = 'travel';
+  if(G.updateHint) G.updateHint();
   cameraState.travelStartPos.copy(camera.position);
   cameraState.travelStartTarget.copy(_currentLookAt);
   const planetPos = getPlanetWorldPos(planet, _tmpPos);
@@ -1170,22 +1177,39 @@ function updateWorld(dt){
 const raycaster = new THREE.Raycaster();
 const mouseNDC = new THREE.Vector2();
 
-function onPointerDown(e){
-  ensureAudio();
-  if(G.state !== 'map') return;
+// 화면 속 크기가 작은 행성도 누를 수 있게: 레이캐스트가 빗나가면 화면 좌표 기준으로 가장 가까운 행성을 고른다(반경 26px = 지름 52px 상당)
+const _pickV = new THREE.Vector3();
+const PICK_MIN_PX = 26;
+function pickPlanetAt(cx, cy){
   const rect = renderer.domElement.getBoundingClientRect();
-  const cx = (e.clientX !== undefined) ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
-  const cy = (e.clientY !== undefined) ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
   mouseNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
   mouseNDC.y = -((cy - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(mouseNDC, camera);
   const hits = raycaster.intersectObjects(pickableMeshes, false);
-  if(hits.length > 0){
-    const p = hits[0].object.userData.planetData;
-    if(p){
-      sfx('ui_click');
-      showPlanetInfo(p);
-    }
+  if(hits.length > 0 && hits[0].object.userData.planetData) return hits[0].object.userData.planetData;
+  let best = null, bestD = PICK_MIN_PX;
+  for(const m of pickableMeshes){
+    const pd = m.userData.planetData; if(!pd) continue;
+    m.getWorldPosition(_pickV);
+    _pickV.project(camera);
+    if(_pickV.z > 1 || _pickV.z < -1) continue;
+    const sx = rect.left + (_pickV.x * 0.5 + 0.5) * rect.width;
+    const sy = rect.top + (-_pickV.y * 0.5 + 0.5) * rect.height;
+    const d = Math.hypot(sx - cx, sy - cy);
+    if(d < bestD){ bestD = d; best = pd; }
+  }
+  return best;
+}
+
+function onPointerDown(e){
+  ensureAudio();
+  if(G.state !== 'map') return;
+  const cx = (e.clientX !== undefined) ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+  const cy = (e.clientY !== undefined) ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+  const p = pickPlanetAt(cx, cy);
+  if(p){
+    sfx('ui_click');
+    showPlanetInfo(p);
   }
 }
 canvas.addEventListener('pointerdown', onPointerDown);
@@ -1195,12 +1219,8 @@ let hoverPlanetId = null;
 function onPointerMove(e){
   if(IS_MOBILE) return;
   if(G.state !== 'map') return;
-  const rect = renderer.domElement.getBoundingClientRect();
-  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(mouseNDC, camera);
-  const hits = raycaster.intersectObjects(pickableMeshes, false);
-  const newId = (hits.length > 0 && hits[0].object.userData.planetData) ? hits[0].object.userData.planetData.id : null;
+  const hp = pickPlanetAt(e.clientX, e.clientY);
+  const newId = hp ? hp.id : null;
   if(newId !== hoverPlanetId){
     // 기존 호버 해제 (emissive 0으로 복원)
     if(hoverPlanetId){
@@ -1394,8 +1414,10 @@ window.answerQuiz=function(idx){
   G.samples += 2;
   G.updateHUD();
   sfx('quiz_correct');
+  G.toast('⭕ 정답! 💎+2');
  } else {
   sfx('quiz_wrong');
+  G.toast('❌ 아쉬워요! 정답은 초록색이에요');
  }
  setTimeout(()=>{
   qs.qIdx++;
