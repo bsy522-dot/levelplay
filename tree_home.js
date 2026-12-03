@@ -112,6 +112,9 @@
     var SB = {}; S.forEach(function (s) { SB[s.k] = s; });
     return order.filter(function (k) { return SB[k] && by[k]; }).map(function (k) {
       var s = SB[k], a = by[k], total = 0;
+      /* 2026-12-03: '전체'는 과목 화면(ia_hub 과목 허브)과 같은 값 — 색인의 과목 버킷 그대로.
+         홈은 나이에 맞는 것만 세므로 두 수를 같이 적어야 88 vs 158 이 모순으로 보이지 않는다. */
+      var raw = (X.by && X.by[k]) ? X.by[k].length : 0;
       var kinds = KINDS.filter(function (kd) { return a[kd.k]; }).map(function (kd) {
         var src = a[kd.k];
         var units = src.uo.map(function (u) { return { nm: u, items: src.units[u] }; });
@@ -119,9 +122,22 @@
         total += src.n;
         return { k: kd.k, nm: kd.nm, sym: kd.sym, n: src.n, units: units };
       });
-      return { k: k, nm: s.nm, ac: s.ac, sym: s.sym, total: total, kinds: kinds };
+      return { k: k, nm: s.nm, ac: s.ac, sym: s.sym, total: total, raw: raw > total ? raw : total, kinds: kinds };
     });
   }
+  /* 과목 허브(ia_hub)가 같은 기준의 나이 개수를 쓸 수 있게 내보낸다 — 홈 카드와 같은 규칙 */
+  window.lpTreeTierCount = function (k) {
+    var X = window.lpIndex ? window.lpIndex() : null;
+    if (!X || !X.by || !X.by[k]) return null;
+    var fits = (typeof window.lpTierFits === 'function') ? window.lpTierFits : null, n = 0;
+    X.by[k].forEach(function (it) {
+      if (it.tile || !KB[it.kind]) return;
+      if (!fitsTier(it)) return;
+      if (fits && it.kind !== 'quiz') { try { if (!fits(String(it.t || ''), String(it.d || ''))) return; } catch (e) {} }
+      n++;
+    });
+    return { n: n, tier: tierBasis(), raw: X.by[k].length };
+  };
   var DATA = [], DATA_STAMP = '', REF = {};   /* REF[i] = 그릴 때의 {kind,t} — 누를 때 같은 항목인지 확인 */
   function data() {
     var X = window.lpIndex ? window.lpIndex() : null, st = X ? String(X.items.length) + '|' + tierNow() : '';
@@ -189,9 +205,11 @@
       h = '<div class="lt-grid lt-g0">' + data().map(function (s) {
         return '<button class="lt-tile lt-subj"' + tileStyle(s) + ' onclick="lpTree.open(\'' + s.k + '\')">' +
           '<span class="lt-deco">' + ico(s.sym) + '</span>' +
-          '<span class="lt-row"><span class="lt-chip">' + ico(s.sym) + '</span><span><span class="lt-nm">' + esc(s.nm) + '</span><span class="lt-n">' + s.total + '개 · ' + tierBasis() + ' 기준</span></span></span>' +
+          '<span class="lt-row"><span class="lt-chip">' + ico(s.sym) + '</span><span><span class="lt-nm">' + esc(s.nm) + '</span><span class="lt-n">' + tierBasis() + ' ' + s.total + '개' + (s.raw > s.total ? ' · 전체 ' + s.raw + '개' : '') + '</span></span></span>' +
           '<span class="lt-kinds">' + s.kinds.map(function (kd) { return '<span title="' + kd.nm + '">' + ico(kd.sym) + '</span>'; }).join('') + '</span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>'
+        /* 2026-12-03: 세 화면(홈 카드 / 과목 허브 / 학습 탭)의 숫자가 왜 다른지 한 줄로 밝힌다 */
+        + '<div class="lt-note">숫자는 지금 나이(' + tierBasis() + ')에 맞는 것만 세요. ‘전체’는 나이와 상관없는 전체 개수예요.</div>';
     } else if (cur.lvl === 9) {
       h = findHtml();
     } else {
@@ -401,6 +419,7 @@
     '.lt-dot{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--c) 13%,var(--c1));color:var(--cc);display:grid;place-items:center;flex:none}',
     '.lt-dot .ico{width:16px;height:16px}',
     '.lt-empty{display:grid;place-items:center;min-height:160px;color:var(--t2);font-size:16px}',
+    '.lt-note{font-size:12px;line-height:1.5;color:var(--t2);padding:2px 2px 0}',
     '.lt-empty .ico{width:40px;height:40px}',
     '.lt-me{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}',
     '.lt-meb{flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:15px;font-weight:700}',

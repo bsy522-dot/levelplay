@@ -2396,7 +2396,8 @@ function renderSubjects(){
     return '<div class="subjc" style="--sc:'+col+'" onclick="openSubjectNew(\''+s.id+'\')">'
       +'<div class="si">'+ico(s.nm,s.id,s.ic)+'</div>'
       +'<div class="sn">'+s.nm+'</div>'
-      +'<div class="sd">'+units+'단원 · '+total+'레슨</div>'
+      /* 2026-12-03: 같은 과목 수가 화면마다 달라 보이던 것 — 이 화면의 수는 '레슨'이고 지금 나이 기준임을 밝힌다 */
+      +'<div class="sd">'+units+'단원 · '+total+'레슨'+(_tc?(' · '+lpTierMeta().nm+' 기준'):'')+'</div>'
       +'<div class="sp"><div class="sp-f" style="width:'+pct+'%"></div></div>'
       +'<div class="spx">'+foot+'</div>'
       +'</div>';
@@ -3013,7 +3014,7 @@ function renderAllCategoryContent(){
     var foot=done>0?('<b>'+done+'</b>/'+total+' · '+pct+'%'):('레슨 '+total+'개 · 시작하기');
     return '<div class="subjc" style="--sc:'+col+'" onclick="go(1);setTimeout(function(){openSubjectNew(\''+s.id+'\')},50)">'
       +'<div class="si">'+ico(s.nm,s.id,s.ic)+'</div><div class="sn">'+s.nm+'</div>'
-      +'<div class="sd">'+units+'단원 · '+total+'레슨</div>'
+      +'<div class="sd">'+units+'단원 · '+total+'레슨'+(_tc?(' · '+lpTierMeta().nm+' 기준'):'')+'</div>'
       +'<div class="sp"><div class="sp-f" style="width:'+pct+'%"></div></div>'
       +'<div class="spx">'+foot+'</div></div>';
   }).join('');}
@@ -4977,6 +4978,7 @@ function lpHandleBack(){
 <script src="v12_patch.js" defer></script>
 <script src="v13_patch.js" defer></script>
 <script src="v14_patch.js" defer></script>
+<script src="v15_patch.js" defer></script><!-- v15: 퀴즈 한 문제씩·진행률·결과 요약(2026-12-03) -->
 <script src="nav_unify.js" defer></script>
 <script src="home_tidy.js" defer></script>
 <script src="ia_hub.js" defer></script>

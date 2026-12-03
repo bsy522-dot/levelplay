@@ -651,7 +651,7 @@
     var cmReady = !!window._lpCM || !!window._lpCMFailed;
     if (!cmReady) { try { ensureCM(); } catch (e) {} }
     var h = '<div class="sec">' + svg('i-grid') + ' 과목 고르기</div>'
-          + '<div style="font-size:11px;color:var(--t3);margin:-4px 0 8px">영상·만화·레슨·게임·퀴즈가 과목 안에 함께 있어요</div>'
+          + '<div style="font-size:11px;color:var(--t3);margin:-4px 0 8px">영상·만화·레슨·게임·퀴즈가 과목 안에 함께 있어요<br>‘전체’는 나이와 상관없는 전체 개수, 앞의 수는 지금 나이에 맞는 개수예요</div>'
           + '<div class="g2" id="lpSubjGrid">';
     SUBJ.forEach(function (s) {
       var c = counts(s.k), tot = c.video + c.comic + c.story + c.lesson + c.game + c.quiz + c.sim;
@@ -662,7 +662,11 @@
         + '<div class="sn">' + esc(s.nm) + '</div>'
         + '<div class="sd">' + (cmReady ? ('영상 ' + (c.video) + ' · 게임 ' + (c.game + c.sim) + ' · 읽을거리 ' + (c.lesson + c.comic + c.story)) : '불러오는 중…') + '</div>'
         + '<div class="sp"><div class="sp-f" style="width:' + (cmReady ? pct : 0) + '%"></div></div>'
-        + '<div class="spx">전체 <b>' + (cmReady ? tot : '…') + '</b>개 · 퀴즈 ' + (cmReady ? c.quiz : '…') + '</div>'
+        /* 2026-12-03: 홈 카드(나이 기준)와 숫자가 달라 보이던 것 — 같은 화면에 두 기준을 같이 적는다 */
+        + '<div class="spx">' + (function () {
+            var tc = null; try { tc = window.lpTreeTierCount ? window.lpTreeTierCount(s.k) : null; } catch (e) {}
+            return (cmReady && tc) ? (tc.tier + ' <b>' + tc.n + '</b>개 · ') : '';
+          })() + '전체 <b>' + (cmReady ? tot : '…') + '</b>개 · 퀴즈 ' + (cmReady ? c.quiz : '…') + '</div>'
         + '</div>';
     });
     h += '</div>'
