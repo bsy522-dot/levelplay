@@ -1300,8 +1300,9 @@ const GMS=[
 {nm:'복싱 트레이너',em:'🥊',u:'games/boxing-trainer-v5.html',th:'boxing-trainer-v5',si:'i-dumbbell',pc:'#15803D',d:'3D 복싱+커리어+10대전'},
 {nm:'골프 트래커',em:'⛳',u:'games/golf-tracker-v3.html',th:'golf-tracker-v3',si:'i-target',pc:'#166534',d:'공추적+스윙+라운드+통계'},
 {nm:'한국사 영웅전 v8',em:'⚔️',u:'games/korean-rpg-v8b/index.html',th:'korean-rpg-v8b',si:'i-sword',pc:'#C2410C',d:'영걸전식 전략 RPG — EP.1 환웅의 시험 · EP.2 단군의 건국'},
-{nm:'심시티 빌더',em:'🏙️',u:'games/simcity-v3.html',th:'simcity-v3',si:'i-tower',pc:'#1D4ED8',d:'도시건설+경제+재난+옛날 이야기'},
+{nm:'도시 만들기',em:'🏙️',u:'games/simcity-v3.html',th:'simcity-v3',si:'i-tower',pc:'#1D4ED8',d:'도시건설+경제+재난+옛날 이야기'},
 {nm:'집짓기',em:'🏠',u:'games/house-builder-v4.html',th:'house-builder-v4',si:'i-home',pc:'#B45309',d:'내 집 꾸미기 + 한옥·초가집 짓기'},
+{nm:'동물 공부 모험',em:'🌿',u:'games/animal-adventure/index.html',th:'animal-adventure',si:'i-leaf',pc:'#2F6B3A',d:'풀숲에 숨은 우리나라 보호 동물 8마리 찾기 + 한 문제 퀴즈 · 도감'},
 {nm:'문명 진화 ✨',em:'🏛️',u:'games/civilization-evolution/index.html',th:'civilization-evolution',si:'i-society',pc:'#A16207',d:'AI 픽셀아트 24장+동적BGM+AI내레이터 · 석기→현대 7시대'},
 {nm:'우주 탐험 3D ✨',em:'🌌',u:'games/space-explorer-3d/index.html',th:'space-explorer-3d',si:'i-orbit',pc:'#3730A3',d:'Three.js 3D · 행성 8개+태양·달 10곳 자전공전 · 셰이더+파티클 · BGM/SFX'},
 {nm:'우주 탐험',em:'🚀',u:'games/space-explorer.html',th:'space-explorer',si:'i-telescope',pc:'#4338CA',d:'태양계 8행성 과학탐사'},
@@ -2840,7 +2841,7 @@ GAME_CATS['과학 실험실']='science';GAME_CATS['주기율표']='science';GAME
 GAME_CATS['시간여행']='history';GAME_CATS['한국사 영웅전']='history';GAME_CATS['문명 진화']='history';
 GAME_CATS['피아노 마스터']='music';GAME_CATS['바이올린 리듬']='music';GAME_CATS['노래방']='music';GAME_CATS['리듬 게임']='music';GAME_CATS['색소폰 마스터']='music';
 GAME_CATS['복싱 트레이너']='sports';GAME_CATS['골프 트래커']='sports';
-GAME_CATS['심시티 빌더']='creative';GAME_CATS['집짓기']='creative';GAME_CATS['요리왕']='creative';GAME_CATS['동물농장']='creative';
+GAME_CATS['도시 만들기']='creative';GAME_CATS['집짓기']='creative';GAME_CATS['동물 공부 모험']='kids';GAME_CATS['요리왕']='creative';GAME_CATS['동물농장']='creative';
 GAME_CATS['별빛 대모험']='kids';GAME_CATS['별빛 RPG']='kids';GAME_CATS['색깔 맞히기']='kids';GAME_CATS['기억력 카드']='kids';
 GAME_CATS['별빛 대모험 v2']='kids';GAME_CATS['별빛 RPG v2']='kids';
 // 버전/이모지 표기로 매핑 누락됐던 게임 보강
@@ -3153,8 +3154,8 @@ const GAME_META={
 '피아노 마스터':{d:2,xp:20,min:8,hook:'오늘 몇 곡 완주할까?'},'바이올린 리듬':{d:2,xp:20,min:7,hook:'끝 단계까지 갈 수 있어?'},
 '노래방 v4 ✨':{d:2,xp:20,min:5,hook:'내 음정 몇 점짜리일까?'},'복싱 트레이너':{d:2,xp:20,min:6,hook:'챔피언벨트 딸 수 있어?'},
 '골프 트래커':{d:3,xp:22,min:0,hook:'내 스윙 몇 타짜리일까?'},'한국사 영웅전 v8':{d:3,xp:25,min:0,hook:'천하를 제패할 영웅은?'},
-'심시티 빌더':{d:2,xp:20,min:0,hook:'내 도시, 재난 버텨낼까?'},
-'집짓기':{d:2,xp:20,min:0,hook:'내 집 설계, 몇 층까지?'},'별빛 대모험 v2':{d:1,xp:12,min:0,hook:'보스 이길 수 있어?'},
+'도시 만들기':{d:2,xp:20,min:0,hook:'내 도시, 재난 버텨낼까?'},
+'집짓기':{d:2,xp:20,min:0,hook:'내 집 설계, 몇 층까지?'},'동물 공부 모험':{d:1,xp:12,min:0,hook:'숨은 친구 8마리 다 찾을 수 있어?'},'별빛 대모험 v2':{d:1,xp:12,min:0,hook:'보스 이길 수 있어?'},
 '별빛 RPG v2':{d:2,xp:20,min:0,hook:'엔딩까지 갈 수 있어?'},'별빛 RPG v3 ✨':{d:2,xp:20,min:0,hook:'숨겨진 엔딩 찾을 수 있어?'},
 '하츄핑 UNIFIED v4 🌸':{d:1,xp:15,min:0,hook:'엔딩까지 갈 수 있어?'},'문명 진화 ✨':{d:2,xp:20,min:0,hook:'인류 끝까지 이끌 수 있어?'},
 '우주 탐험 3D ✨':{d:2,xp:20,min:0,hook:'행성을 다 찾을 수 있어?'},'우주 탐험':{d:2,xp:20,min:5,hook:'우주 끝까지 날아갈 수 있어?'},

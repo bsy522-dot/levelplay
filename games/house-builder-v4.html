@@ -1481,7 +1481,7 @@ const TUT_COPY={
   welcome:{mascot:'🐤',big:'🐤 안녕! 같이 집 지어요',small:'꼬마 건축가가 도와줄게! 따라 해봐요 😊',praise:''},
   openMenu:{mascot:'👉',big:'☰ 요술 가방을 열어요',small:'위에 있는 줄 세 개(☰)를 콕 눌러요',praise:'짠! 도구가 와르르 나왔어요 ✨'},
   pickRoom:{mascot:'🛋️',big:'🛋️ 거실을 골라봐요',small:"방 목록에서 '거실'을 톡 눌러요",praise:'좋아요! 첫 번째 방이에요 💛🎉'},
-  placeRoom:{mascot:'👇',big:'🌱 잔디밭에 콕! 놓아요',small:'가운데 빈 잔디밭을 손가락으로 콕!',praise:'우와, 우리 집이 뿅! 생겼어요 🏡✨'},
+  placeRoom:{mascot:'👇',big:'🌱 잔디밭에 콕! 거실을 놓아요',small:'가운데 빈 잔디밭을 손가락으로 콕!',praise:'우와, 우리 집이 뿅! 생겼어요 🏡✨'},
   furnTab:{mascot:'🪑',big:'🪑 가구 서랍을 열어요',small:"패널 위쪽 '가구' 글자를 톡 눌러요",praise:'예쁜 가구가 가득가득! 😍'},
   addFurn:{mascot:'🛏️',big:'💕 마음에 쏙 든 가구 놓기',small:'좋아하는 가구 하나를 톡 눌러요',praise:'방이 포근포근해졌어요! 🥰'},
   roof:{mascot:'🏠',big:'🏠 지붕을 살짝 덮어요',small:"위 오른쪽 주황색 '🏚지붕'을 톡 눌러요",praise:'짜잔! 진짜 집이 됐어요 🏡🎊'},
@@ -1489,9 +1489,9 @@ const TUT_COPY={
 };
 const TUT_STEPS=[
   {id:'welcome',target:null,trigger:'next'},
+  /* 2026-12-04 상업판: 첫 손길에 바로 집이 생기게 — '방 놓기'를 맨 앞으로(거실이 기본 선택). 가방 열기는 그다음. */
+  {id:'placeRoom',target:tutCanvasRect,trigger:'roomPlaced',pre:()=>{tutClosePanel();if(!selRoomType)selRoomType='living';tutFrameGround();}},
   {id:'openMenu',target:()=>{const pt=document.getElementById('panelToggle');return tutVisible(pt)?pt:document.getElementById('btnPanel');},trigger:'panelOpen',pre:tutClosePanel},
-  {id:'pickRoom',target:()=>document.querySelector('#pcontent .item-btn'),trigger:'roomPicked',pre:()=>{tutOpenPanel();tutSwitchTab('rooms');}},
-  {id:'placeRoom',target:tutCanvasRect,trigger:'roomPlaced',pre:()=>{tutClosePanel();tutFrameGround();}},
   {id:'furnTab',target:()=>document.querySelector('.ptab[data-t="furn"]'),trigger:'tab:furn',pre:tutOpenPanel},
   {id:'addFurn',target:tutFirstFurnBtn,trigger:'furnAdded',pre:()=>{tutOpenPanel();tutSwitchTab('furn');}},
   {id:'roof',target:()=>document.getElementById('btnRoof'),trigger:'roofToggled',pre:tutClosePanel},
@@ -1585,7 +1585,7 @@ function renderTutCardRaw(c,rect,showNext){
   document.getElementById('tutMascot').textContent=c.mascot||'🏠';
   document.getElementById('tutBig').textContent=c.big||'';
   document.getElementById('tutSmall').textContent=c.small||'';
-  document.getElementById('tutProgress').textContent=(TUT_STEPS[tutStep]&&TUT_STEPS[tutStep].id==='finish')?'':((tutStep+1)+' / 8');
+  document.getElementById('tutProgress').textContent=(TUT_STEPS[tutStep]&&TUT_STEPS[tutStep].id==='finish')?'':((tutStep+1)+' / '+TUT_STEPS.filter(s=>s.id!=='finish').length);
   const next=document.getElementById('tutNext');
   next.style.display=showNext?'inline-block':'none';
   next.textContent=(TUT_STEPS[tutStep]&&TUT_STEPS[tutStep].id==='welcome')?'시작! 👆':'다음';

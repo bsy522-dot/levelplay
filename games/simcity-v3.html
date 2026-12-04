@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>심시티 v3 - 도시 건설</title>
+<title>도시 만들기 - 도시 건설</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--top:48px;--bot:74px}
@@ -1404,7 +1404,7 @@ function TUT_maybe(){
   let seen=false;try{seen=localStorage.getItem('simcity_v3_tut')==='1';}catch(e){}
   if(seen)return;
   const ov=document.createElement('div');ov.id='TUT_ov';
-  ov.innerHTML='<div class="TUT_box"><h2>🏙️ 심시티에 오신 걸 환영합니다!</h2><ul>'
+  ov.innerHTML='<div class="TUT_box"><h2>🏙️ 도시 만들기에 오신 걸 환영합니다!</h2><ul>'
     +'<li>👆 <b>탭</b>으로 건물 짓기 · 지어진 건물 <b>탭</b>하면 정보와 <b>옛날 이야기</b></li>'
     +'<li>🛣️ 건물은 <b>도로에 붙여야</b> 100% 작동 (⚠ = 미연결)</li>'
     +'<li>🌳 주거지 옆 <b>공원</b>은 행복↑ · <b>공장</b>은 행복↓</li>'

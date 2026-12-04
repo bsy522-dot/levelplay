@@ -1,5 +1,5 @@
 // LevelPlay Service Worker - 오프라인 캐시 지원
-const CACHE_NAME = 'levelplay-v99-audit-20261130';
+const CACHE_NAME = 'levelplay-v100-commercial-20261204';
 
 // 즉시 새 SW로 전환 메시지
 self.addEventListener('message', e => {
@@ -175,6 +175,7 @@ const STATIC_ASSETS = [
   './games/space-explorer-3d/assets/textures/saturn_ring_normal.jpg',
   './games/simcity-v3.html',
   './games/house-builder-v4.html',
+  './games/animal-adventure/index.html',
   // 문명진화 v3.0 (e52576d1) — 폴더 진입 + 93개 자산
   './games/civilization-evolution/index.html',
   './games/civilization-evolution/assets/videos/era_0_stoneAge.mp4',

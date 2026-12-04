@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F6B3A">
+<title>동물 공부 모험 — 우리나라 보호 동물 찾기</title>
+<style>
+:root{--ink:#17301C;--mute:#3E5A44;--leaf:#2F6B3A;--sun:#FFD95A;--card:#FFFDF6;--ok:#1E7A3A;--bad:#A3201B}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);background:#BFE3F5;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid #E07A00;outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--leaf);color:#fff}
+header h1{margin:0;font-size:20px;flex:1}
+header a{color:#fff;font-weight:800;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 6px}
+.hbtn{min-height:44px;min-width:44px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;padding:0 12px;cursor:pointer}
+#bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;background:#E9F6EC;font-weight:800;font-size:15px}
+#hint{color:var(--mute)}
+#scene{position:relative;height:min(68vh,620px);min-height:380px;overflow:hidden;
+  background:linear-gradient(#BFE3F5 0 26%,#9BD3A2 26% 52%,#6FB878 52% 74%,#7FB7D8 74% 84%,#C9B48A 84%)}
+#sun{position:absolute;right:6%;top:5%;width:64px;height:64px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px #FFE88A}
+.hill{position:absolute;border-radius:50%;background:#7CC487}
+.zone{position:absolute;left:8px;font-size:13px;font-weight:800;color:#17301C;background:rgba(255,253,246,.85);border-radius:999px;padding:2px 10px}
+.bush{position:absolute;width:76px;height:64px;border:none;background:none;padding:0;cursor:pointer;font-size:54px;line-height:64px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.bush .b{display:inline-block}
+.bush.wig .b{animation:wig 1.2s ease-in-out infinite}
+.bush.done{opacity:.95}
+.bush.done .b{filter:saturate(.6)}
+.bush .star{position:absolute;right:2px;top:-4px;font-size:22px;line-height:1}
+@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.bush.wig .b{animation:none}}
+#dlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,30,15,.55);z-index:20;padding:12px}
+#dlg.on{display:flex}
+.card{background:var(--card);border-radius:24px;max-width:440px;width:100%;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.face{font-size:84px;line-height:1;height:96px;display:flex;align-items:center;justify-content:center}
+.face svg{width:96px;height:96px}
+.card h2{margin:4px 0 2px;font-size:24px}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:#E3F1E6;color:#1B4424;margin:2px}
+.fact{font-size:17px;line-height:1.55;margin:10px 0 12px}
+.q{font-weight:800;font-size:17px;margin:6px 0}
+.choices{display:grid;gap:8px}
+.choice{min-height:52px;border-radius:14px;border:2px solid #9DBFA4;background:#fff;font:inherit;font-size:17px;font-weight:800;color:var(--ink);cursor:pointer}
+.choice.right{background:#DDF3E2;border-color:var(--ok)}
+.choice.wrong{background:#FCE8E6;border-color:var(--bad)}
+.say{min-height:26px;font-weight:800;margin:10px 0 4px}
+.say.ok{color:var(--ok)}.say.no{color:var(--bad)}
+.go{min-height:52px;width:100%;border:none;border-radius:16px;background:var(--leaf);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;margin-top:8px}
+#book{display:none;padding:12px}
+#book.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px;margin:0 auto}
+.slot{background:var(--card);border-radius:16px;padding:10px;text-align:center;border:2px solid #CFE6D3}
+.slot .face{height:70px;font-size:58px}.slot .face svg{width:70px;height:70px}
+.slot.lock .face{filter:brightness(0) opacity(.35)}
+.slot b{display:block;margin-top:4px}
+.slot small{color:var(--mute)}
+#win{display:none;text-align:center;padding:10px 12px 0;font-weight:800;font-size:18px;color:var(--ok)}
+#win.on{display:block}
+footer{padding:10px 12px 18px;color:var(--mute);font-size:13px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html" aria-label="배움퀘스트 홈으로">←</a>
+  <h1>🌿 동물 공부 모험</h1>
+  <button class="hbtn" id="btnBook" aria-pressed="false">📖 도감</button>
+</header>
+<div id="bar"><span id="hint">흔들리는 풀숲을 콕 눌러 봐요!</span><span id="count" aria-live="polite">친구 0 / 8</span></div>
+<main>
+  <div id="scene" role="group" aria-label="숲과 강과 갯벌 — 풀숲 8곳에 동물이 숨어 있어요">
+    <div id="sun"></div>
+    <div class="hill" style="left:-10%;top:20%;width:60%;height:30%"></div>
+    <div class="hill" style="left:45%;top:18%;width:70%;height:34%;background:#86CB90"></div>
+    <span class="zone" style="top:28%">⛰ 산</span>
+    <span class="zone" style="top:54%">🌾 논·연못</span>
+    <span class="zone" style="top:76%">🌊 강</span>
+    <span class="zone" style="top:86%">🦶 갯벌</span>
+  </div>
+  <p id="win" role="status"></p>
+  <section id="book" aria-labelledby="bookh"><h2 id="bookh" class="vh">동물 도감</h2><div class="grid" id="grid"></div></section>
+</main>
+<footer>우리나라에서 보호하는 동물들이에요. 실제로 만나면 멀리서 조용히 지켜봐 주세요.</footer>
+
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dname">
+  <div class="card">
+    <div class="face" id="dface" aria-hidden="true"></div>
+    <h2 id="dname"></h2>
+    <div id="dtags"></div>
+    <p class="fact" id="dfact"></p>
+    <p class="q" id="dq"></p>
+    <div class="choices" id="dch"></div>
+    <p class="say" id="dsay" aria-live="assertive"></p>
+    <button class="go" id="dgo">계속 탐험하기</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// 그림이 맞는 이모지가 없는 새는 직접 그린 단순한 그림(저작권 걱정 없음)
+const SVG = {
+  crane: '<svg viewBox="0 0 96 96" role="img" aria-label="두루미 그림"><ellipse cx="44" cy="58" rx="24" ry="14" fill="#fff" stroke="#333" stroke-width="2"/><path d="M28 60 Q18 66 22 74" stroke="#222" stroke-width="6" fill="none"/><path d="M62 54 Q70 40 66 22" stroke="#222" stroke-width="5" fill="none"/><circle cx="66" cy="20" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="66" cy="14" r="4" fill="#D7262E"/><path d="M72 21 L88 24 L72 24Z" fill="#7A6A3A"/><circle cx="68" cy="19" r="1.4"/><path d="M40 72 L38 92 M50 72 L52 92" stroke="#333" stroke-width="2.5"/></svg>',
+  spoon: '<svg viewBox="0 0 96 96" role="img" aria-label="저어새 그림"><ellipse cx="42" cy="58" rx="22" ry="14" fill="#fff" stroke="#333" stroke-width="2"/><path d="M58 52 Q64 40 60 30" stroke="#fff" stroke-width="9" fill="none"/><path d="M58 52 Q64 40 60 30" stroke="#333" stroke-width="1.5" fill="none"/><circle cx="60" cy="27" r="8" fill="#fff" stroke="#333" stroke-width="2"/><path d="M58 24 Q60 28 64 26" stroke="#111" stroke-width="5" fill="none"/><path d="M66 27 L84 33" stroke="#111" stroke-width="4"/><ellipse cx="86" cy="35" rx="6" ry="4.5" fill="#111"/><path d="M38 72 L36 92 M48 72 L50 92" stroke="#111" stroke-width="2.5"/></svg>',
+};
+const ANIMALS = [
+  { id:'otter', name:'수달', face:'🦦', zone:'강', x:30, y:80,
+    fact:'물갈퀴가 달린 발로 헤엄을 아주 잘 쳐요. 물속에서 물고기를 잡아먹어요.',
+    q:'수달은 어디에 살까요?', a:['강과 냇가','사막','높은 나무 꼭대기'] },
+  { id:'bear', name:'반달가슴곰', face:'🐻', zone:'산', x:24, y:36,
+    fact:'가슴에 하얀 반달 모양 무늬가 있어요. 지리산에서 다시 살 수 있도록 사람들이 돌보고 있어요.',
+    q:'반달가슴곰 가슴에 있는 무늬는 무슨 모양일까요?', a:['반달','별','네모'] },
+  { id:'flying', name:'하늘다람쥐', face:'🐿️', zone:'산', x:72, y:30,
+    fact:'앞다리와 뒷다리 사이의 얇은 막을 쫙 펴고 나무 사이를 미끄러지듯 날아요. 주로 밤에 움직여요.',
+    q:'하늘다람쥐는 어떻게 나무 사이를 건너갈까요?', a:['막을 펴고 미끄러져요','날개를 퍼덕여요','헤엄쳐 가요'] },
+  { id:'goral', name:'산양', face:'🐐', zone:'산', x:52, y:24,
+    fact:'가파른 바위 절벽을 오르내리며 살아요. 발굽이 바위에 잘 붙어요.',
+    q:'산양이 가장 잘하는 것은 무엇일까요?', a:['바위 절벽 오르기','물속 잠수','땅굴 파기'] },
+  { id:'turtle', name:'남생이', face:'🐢', zone:'강', x:72, y:79,
+    fact:'우리나라 냇가와 연못에 옛날부터 살아온 토종 거북이에요.',
+    q:'남생이는 어떤 동물일까요?', a:['거북','물고기','새'] },
+  { id:'frog', name:'금개구리', face:'🐸', zone:'논·연못', x:44, y:60,
+    fact:'등에 금빛 줄이 두 줄 나 있어요. 논과 연못가에서 살아요.',
+    q:'금개구리 등에 있는 줄은 무슨 색일까요?', a:['금빛','파란색','빨간색'] },
+  { id:'crane', name:'두루미', svg:'crane', zone:'논·연못', x:80, y:58,
+    fact:'머리 꼭대기가 빨개요. 추운 겨울이면 강원도 철원 같은 곳으로 찾아와요.',
+    q:'두루미 머리 꼭대기는 무슨 색일까요?', a:['빨강','파랑','초록'] },
+  { id:'spoonbill', name:'저어새', svg:'spoon', zone:'갯벌', x:54, y:91,
+    fact:'주걱처럼 넓적한 부리를 물속에서 좌우로 휘휘 저어 먹이를 찾아요.',
+    q:'저어새 부리는 어떤 모양일까요?', a:['주걱','갈고리','바늘'] },
+];
+const KEY = 'animal_adventure_v1';
+let save = {};
+try { save = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { save = {} }
+const found = () => ANIMALS.filter(a => save[a.id]).length;
+const wa = s => { const c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '과' : '와' };
+const faceHtml = a =>a.svg ? SVG[a.svg] : a.face;
+
+// 정답 위치를 섞되 '같은 동물이면 같은 순서' — 다시 열어도 헷갈리지 않게
+function order(a){ let h = 0; for (const c of a.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const o=[0,1,2]; for(let i=2;i>0;i--){ h=(h*1103515245+12345)>>>0; const j=h%(i+1); [o[i],o[j]]=[o[j],o[i]] } return o }
+
+let ac = null;
+function beep(ok){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime;
+  (ok ? [523,659,784] : [330,262]).forEach((f,i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'triangle';
+    g.gain.setValueAtTime(0.0001, t + i*0.09); g.gain.exponentialRampToValueAtTime(0.18, t + i*0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.09 + 0.22);
+    o.connect(g).connect(ac.destination); o.start(t + i*0.09); o.stop(t + i*0.09 + 0.25) }) } catch (e) {} }
+
+const scene = document.getElementById('scene');
+function drawBushes(){
+  scene.querySelectorAll('.bush').forEach(b => b.remove());
+  ANIMALS.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.className = 'bush' + (save[a.id] ? ' done' : ' wig');
+    b.style.left = a.x + '%'; b.style.top = a.y + '%';
+    b.style.animationDelay = (i * 0.15) + 's';
+    b.dataset.id = a.id;
+    b.setAttribute('aria-label', save[a.id] ? `${a.name} — 친구가 됐어요(다시 보기)` : `풀숲 ${i + 1} — 누가 숨어 있을까요?`);
+    b.innerHTML = `<span class="b" style="animation-delay:${i*0.15}s">${save[a.id] ? (a.svg ? '🌿' : a.face) : '🌿'}</span>` + (save[a.id] ? '<span class="star" aria-hidden="true">⭐</span>' : '');
+    b.onclick = () => openAnimal(a, b);
+    scene.appendChild(b);
+  });
+  const n = found();
+  document.getElementById('count').textContent = `친구 ${n} / ${ANIMALS.length}`;
+  document.getElementById('hint').textContent = n === 0 ? '흔들리는 풀숲을 콕 눌러 봐요!' : n < ANIMALS.length ? `${ANIMALS.length - n}마리가 더 숨어 있어요` : '모두 찾았어요!';
+  const win = document.getElementById('win');
+  win.classList.toggle('on', n === ANIMALS.length);
+  win.innerHTML = n === ANIMALS.length ? `🏅 탐험 완료! 보호 동물 ${n}마리와 친구가 됐어요. <button class="hbtn" style="color:var(--ok);border-color:var(--ok)" id="again">다시 숨기</button>` : '';
+  const again = document.getElementById('again');
+  if (again) again.onclick = () => { save = {}; try { localStorage.setItem(KEY, '{}') } catch (e) {} drawBushes(); drawBook(); };
+}
+
+const dlg = document.getElementById('dlg');
+let lastBush = null;
+function openAnimal(a, btn){
+  lastBush = btn;
+  document.getElementById('dface').innerHTML = faceHtml(a);
+  document.getElementById('dname').textContent = a.name;
+  document.getElementById('dtags').innerHTML = `<span class="tag">${a.zone}</span><span class="tag">보호 동물</span>`;
+  document.getElementById('dfact').textContent = a.fact;
+  const known = !!save[a.id];
+  document.getElementById('dq').textContent = known ? '' : '🤔 ' + a.q;
+  const ch = document.getElementById('dch'); ch.innerHTML = '';
+  const say = document.getElementById('dsay'); say.textContent = ''; say.className = 'say';
+  const go = document.getElementById('dgo');
+  go.style.display = known ? 'block' : 'none';
+  if (!known) order(a).forEach(k => {
+    const c = document.createElement('button'); c.className = 'choice'; c.textContent = a.a[k];
+    c.onclick = () => {
+      if (k === 0) {
+        c.classList.add('right'); ch.querySelectorAll('button').forEach(x => x.disabled = true);
+        say.textContent = `딩동댕! ${a.name}${wa(a.name)} 친구가 됐어요 ⭐`; say.className = 'say ok'; beep(true);
+        save[a.id] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)) } catch (e) {}
+        go.style.display = 'block'; go.focus();
+      } else {
+        c.classList.add('wrong'); c.disabled = true; beep(false);
+        say.textContent = '아깝다! 위의 설명을 한 번 더 읽어 볼까요?'; say.className = 'say no';
+      }
+    };
+    ch.appendChild(c);
+  });
+  dlg.classList.add('on');
+  (known ? go : ch.querySelector('button')).focus();
+}
+function closeDlg(){ dlg.classList.remove('on'); drawBushes(); drawBook(); const b = lastBush && scene.querySelector(`[data-id="${lastBush.dataset.id}"]`); if (b) b.focus(); }
+document.getElementById('dgo').onclick = closeDlg;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlg.classList.contains('on')) closeDlg(); });
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+
+function drawBook(){
+  document.getElementById('grid').innerHTML = ANIMALS.map(a => save[a.id]
+    ? `<div class="slot"><div class="face" aria-hidden="true">${faceHtml(a)}</div><b>${a.name}</b><small>${a.zone}</small></div>`
+    : `<div class="slot lock"><div class="face" aria-hidden="true">${faceHtml(a)}</div><b>???</b><small>${a.zone}에 숨어 있어요</small></div>`).join('');
+}
+document.getElementById('btnBook').onclick = e => {
+  const on = !document.getElementById('book').classList.contains('on');
+  document.getElementById('book').classList.toggle('on', on);
+  e.currentTarget.setAttribute('aria-pressed', on);
+  if (on) document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+};
+drawBushes(); drawBook();
+window.__aa = { ANIMALS, save: () => save };
+</script>
+</body>
+</html>
