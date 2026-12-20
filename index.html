@@ -1286,6 +1286,7 @@ const GMS=[
 {nm:'세계지도 퀴즈',em:'🌍',u:'games/world-map-quiz.html',th:'world-map-quiz',si:'i-globe',pc:'#0F766E',d:'30개국 위치·수도 맞히기'},
 {nm:'시간여행',em:'⏳',u:'games/timeline-game.html',th:'timeline-game',si:'i-timer',pc:'#A16207',d:'역사 사건 시간순 배치'},
 {nm:'수학 퍼즐',em:'🧩',u:'games/math-puzzle.html',th:'math-puzzle',si:'i-puzzle',pc:'#1D4ED8',d:'빈칸 수식 완성하기'},
+{nm:'별볼이 모험 수학 워크북',em:'⭐',u:'games/math-workbook-week1.html',th:'math-workbook-week1',si:'i-math',pc:'#D97706',d:'예비 초1 · 1주차 — 수 세기·수 비교·가르기·10 짝꿍·덧셈뺄셈 (Day 1~5)'},
 {nm:'과학 실험실',em:'🔬',u:'games/science-lab.html',th:'science-lab',si:'i-science',pc:'#0E7490',d:'물리 시뮬레이션 실험'},
 {nm:'리듬 게임',em:'🎵',u:'games/rhythm-game.html',th:'rhythm-game',si:'i-bolt',pc:'#7C3AED',d:'노래에 맞춰 톡톡'},
 {nm:'단어 연결',em:'🔗',u:'games/word-connect.html',th:'word-connect',si:'i-speak',pc:'#B91C1C',d:'자모 조합 단어 만들기'},
@@ -2836,7 +2837,7 @@ var CATEGORIES=[
 var GAME_CATS={};
 GAME_CATS['한글 배우기']='korean';GAME_CATS['타이핑 게임']='korean';GAME_CATS['단어 연결']='korean';
 GAME_CATS['문장 만들기']='english';GAME_CATS['영어 단어 Lv.1~10']='english';GAME_CATS['세계지도 퀴즈']='history';
-GAME_CATS['수학 퍼즐']='math';GAME_CATS['스도쿠']='math';
+GAME_CATS['수학 퍼즐']='math';GAME_CATS['스도쿠']='math';GAME_CATS['별볼이 모험 수학 워크북']='math';
 GAME_CATS['과학 실험실']='science';GAME_CATS['주기율표']='science';GAME_CATS['우주 탐험']='science';
 GAME_CATS['시간여행']='history';GAME_CATS['한국사 영웅전']='history';GAME_CATS['문명 진화']='history';
 GAME_CATS['피아노 마스터']='music';GAME_CATS['바이올린 리듬']='music';GAME_CATS['노래방']='music';GAME_CATS['리듬 게임']='music';GAME_CATS['색소폰 마스터']='music';
@@ -3159,7 +3160,8 @@ const GAME_META={
 '별빛 RPG v2':{d:2,xp:20,min:0,hook:'엔딩까지 갈 수 있어?'},'별빛 RPG v3 ✨':{d:2,xp:20,min:0,hook:'숨겨진 엔딩 찾을 수 있어?'},
 '하츄핑 UNIFIED v4 🌸':{d:1,xp:15,min:0,hook:'엔딩까지 갈 수 있어?'},'문명 진화 ✨':{d:2,xp:20,min:0,hook:'인류 끝까지 이끌 수 있어?'},
 '우주 탐험 3D ✨':{d:2,xp:20,min:0,hook:'행성을 다 찾을 수 있어?'},'우주 탐험':{d:2,xp:20,min:5,hook:'우주 끝까지 날아갈 수 있어?'},
-'요리왕':{d:2,xp:20,min:7,hook:'내 요리 몇 점 나올까?'},'동물농장 타이쿤':{d:2,xp:20,min:0,hook:'내 농장, 얼마나 커질까?'}
+'요리왕':{d:2,xp:20,min:7,hook:'내 요리 몇 점 나올까?'},'동물농장 타이쿤':{d:2,xp:20,min:0,hook:'내 농장, 얼마나 커질까?'},
+'별볼이 모험 수학 워크북':{d:1,xp:25,min:15,hook:'별볼이와 5일 모험을 완주해 볼까?'}
 };
 function _gmDots(n){var s='';for(var i=0;i<3;i++)s+=(i<n?'<b>●</b>':'○');return s;}
 function _gmStars(n){var s='';for(var i=0;i<3;i++)s+=(i<n?'★':'☆');return s;}

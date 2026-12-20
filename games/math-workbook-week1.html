@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFF9E7">
+<title>별볼이 모험 수학 워크북 (예비 초1 · 1주차)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#2B3A55; --coral:#FF8787; --yellow:#FFD43B; --sky:#5BC0EB; --mint:#4FD1B5;
+  --purple:#B197FC; --orange:#FFA94D; --pink:#FF9EB5; --cream:#FFFDF6; --paper:#FFF9E7; --line:#DCD3BB;
+  --jua:'Jua','Nanum Gothic','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --gothic:'Nanum Gothic','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--gothic);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit}
+h1,h2,h3,.jua{font-family:var(--jua);font-weight:400}
+.wrap{max-width:1000px;margin:0 auto;padding:0 12px 96px}
+
+/* ---------- sticky top ---------- */
+.sticky-top{position:sticky;top:0;z-index:30;background:rgba(255,249,231,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:2px solid #EADFC4}
+.topbar{display:flex;align-items:center;gap:8px;max-width:1000px;margin:0 auto;padding:8px 12px}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;text-decoration:none;font-size:14px;white-space:nowrap;box-shadow:2px 2px 0 rgba(43,58,85,.18);cursor:pointer}
+.top-title{flex:1;min-width:0;font-family:var(--jua);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:6px}
+.btn{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--navy);background:var(--yellow);font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:2px 2px 0 rgba(43,58,85,.2)}
+.btn.sky{background:#D0EEFB}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(43,58,85,.2)}
+.progress-row{display:flex;align-items:center;gap:10px;max-width:1000px;margin:0 auto;padding:0 12px 8px;font-size:13px;font-weight:800;color:#5B6781}
+.pbar{flex:1;height:12px;border-radius:99px;border:2px solid var(--navy);background:#fff;overflow:hidden}
+.pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#FFD43B,#FF8787);transition:width .35s}
+.week-done{display:none;font-family:var(--jua);font-size:14px;color:#5F3DC4;background:#EDE7FF;border:2px solid var(--navy);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.week-done.on{display:inline-block;animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}
+@media(max-width:600px){.top-title{display:none}.topbar{gap:6px}.btn{padding:0 9px;font-size:12px}.home-btn{padding:0 9px;font-size:13px}}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--navy);background:#fff;font-family:var(--jua);font-size:15px;cursor:pointer;box-shadow:2px 2px 0 rgba(43,58,85,.15);color:var(--navy)}
+.tab.on{background:var(--tc,#2B3A55);transform:translateY(1px);box-shadow:none}
+.tab.tab-ans{--tc:#2B3A55;margin-left:auto;background:#F1F0FF}
+.tab.tab-ans.on{color:#fff}
+
+/* ---------- hero ---------- */
+.hero{background:var(--cream);border:2px solid var(--navy);border-radius:22px;box-shadow:3px 3px 0 rgba(43,58,85,.16);margin-top:12px;padding:16px 16px 18px;text-align:center}
+.hero-top{display:flex;justify-content:space-between;gap:8px}
+.pill{font-family:var(--jua);font-size:13px;background:#fff;border:2px solid var(--navy);border-radius:99px;padding:3px 12px;box-shadow:2px 2px 0 var(--navy);white-space:nowrap}
+.pill.sky{background:#E4F5FD}
+.hero-title{font-size:clamp(26px,5vw,38px);margin:14px 0 6px;line-height:1.15;letter-spacing:-.5px}
+.hero-title .coral{color:#F05252}
+.hero-title .hl{background:linear-gradient(transparent 55%,#FFE066 55%,#FFE066 92%,transparent 92%);padding:0 4px}
+.hero-sub .sub-pill{display:inline-block;font-family:var(--jua);font-size:16px;background:var(--sky);color:#fff;border:2px solid var(--navy);border-radius:99px;padding:3px 16px}
+.hero-tag{font-weight:800;margin:8px 0 2px;font-size:15px}
+.hero-scene{margin:4px auto 0;max-width:640px}
+.hero-scene svg{width:100%;height:auto;display:block}
+.name-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.name-card{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:5px 10px;box-shadow:2px 2px 0 rgba(43,58,85,.15)}
+.name-label{font-family:var(--jua);font-size:14px;background:var(--yellow);border-radius:8px;padding:2px 10px;border:1.5px solid var(--navy)}
+.name-label.sky{background:#D0EEFB}
+.name-in{width:110px;border:0;border-bottom:2px dashed var(--navy);background:transparent;font:inherit;font-size:15px;color:var(--navy);text-align:center;padding:2px 4px;outline-offset:2px}
+.toc{display:flex;flex-direction:column;gap:6px;text-align:left;max-width:760px;margin:0 auto}
+.toc-item{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:5px 10px 5px 6px;min-height:44px;box-shadow:2px 2px 0 rgba(43,58,85,.12);cursor:pointer;width:100%;text-align:left;font:inherit}
+.toc-day{font-family:var(--jua);font-size:13px;min-width:64px;text-align:center;border-radius:9px;border:1.5px solid var(--navy);padding:2px 8px;flex:none}
+.toc-t{font-family:var(--jua);font-size:15px;flex:1;min-width:0}
+.toc-d{font-size:13px;color:#5B6781;font-weight:700;display:none}
+@media(min-width:720px){.toc-d{display:block}}
+.stamp-board{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:8px 8px 10px;margin-top:12px;box-shadow:2px 2px 0 rgba(43,58,85,.14)}
+.stamp-title{font-family:var(--jua);font-size:16px}
+.stamp-row{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:8px;flex-wrap:nowrap}
+.stamp{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+.stamp-circle{position:relative;width:clamp(48px,11vw,64px);height:clamp(48px,11vw,64px);border-radius:50%;border:2.5px dashed var(--coral);background:#FFF5F5;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F05252;font-family:var(--jua);font-size:11px;line-height:1.05}
+.stamp-circle b{font-size:clamp(16px,3.6vw,22px);font-weight:400}
+.stamp-name{font-size:12px;font-weight:700;color:#5B6781}
+.stamp-arrow{font-family:var(--jua);color:#C9BE9F;font-size:16px;flex:none}
+.stamp.on .stamp-circle{background:#FFE8E5;border-style:solid;border-color:#F05252;transform:rotate(-6deg)}
+.stamp.on .stamp-circle::after{content:'완주!';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%) rotate(-6deg);background:#F05252;color:#fff;font-size:10px;border-radius:99px;padding:0 6px;white-space:nowrap}
+
+/* ---------- panels ---------- */
+.panel{display:none}
+.panel.on{display:block}
+.day-panel,.ans-panel{background:var(--cream);border:2px solid var(--navy);border-radius:22px;box-shadow:3px 3px 0 rgba(43,58,85,.15);padding:14px 14px 16px;margin-top:14px}
+.day-head{display:flex;align-items:center;gap:12px;border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:12px}
+.day-badge{width:62px;height:62px;border-radius:50%;border:2px solid var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:none;box-shadow:2px 2px 0 rgba(43,58,85,.2);font-family:var(--jua)}
+.day-badge span{font-size:11px;letter-spacing:.5px}
+.day-badge b{font-size:26px;font-weight:400;margin-top:2px}
+.day-titles{flex:1;min-width:0}
+.day-kicker{display:inline-block;font-size:12.5px;font-weight:800;border:1.5px solid var(--navy);border-radius:99px;padding:1px 10px;margin-bottom:4px}
+.day-h2{font-size:clamp(19px,4vw,24px);margin:0;line-height:1.15}
+.day-mascot{flex:none;line-height:0}
+.sec{margin-bottom:14px}
+.sec-title{display:flex;align-items:center;gap:8px;font-family:var(--jua);font-size:clamp(16px,3.2vw,19px);margin:0 0 8px;line-height:1.25}
+.sec-num{width:30px;height:30px;border-radius:50%;border:2px solid var(--navy);display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none;box-shadow:2px 2px 0 rgba(43,58,85,.15);font-family:var(--jua)}
+.card{background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:2px 2px 0 rgba(43,58,85,.13)}
+
+/* ---------- inputs ---------- */
+.numin{width:46px;height:46px;border:2.5px solid var(--navy);border-radius:10px;background:#fff;text-align:center;font-family:var(--jua);font-size:20px;color:var(--navy);padding:0;outline:none;transition:border-color .15s,background .15s,transform .15s;-webkit-appearance:none;appearance:none}
+.numin:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(91,192,235,.35)}
+.numin.ok{border-color:#2F9E44;background:#E7F8EF;color:#1B6B31}
+.numin.bad{border-color:#E03131;background:#FFF0F0;color:#C92A2A}
+.numin.bad.shake{animation:shake .35s}
+.numin.sz-lg{width:58px;height:58px;font-size:24px;border-radius:12px}
+.numin.circle-in{border-radius:50%;width:48px;height:48px}
+.numin.seqb{width:44px;height:44px;font-size:21px;border-radius:9px}
+.numin.inline{width:54px;height:44px;font-size:20px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ---------- shapes ---------- */
+.ic-group{display:inline-grid;justify-items:center;align-items:center;vertical-align:middle;line-height:0}
+.ic-cell{display:flex;align-items:center;justify-content:center;line-height:0}
+.ic-shape{display:block}
+
+/* ---------- day 1 ---------- */
+.count-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.count-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 6px 10px}
+.count-card .pic{min-height:66px;display:flex;align-items:center;justify-content:center}
+.seq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+@media(max-width:640px){.seq-grid{grid-template-columns:1fr}}
+.seq-row{display:flex;align-items:center;gap:6px;font-family:var(--jua);font-size:23px;min-height:50px;flex-wrap:nowrap}
+.seq-row .comma{color:#8B8570;margin:0 1px}
+.trace-label{display:flex;align-items:center;gap:6px;font-family:var(--jua);font-size:14px;margin:4px 0}
+.pill-badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 10px;border-radius:99px;border:1.5px solid var(--navy);font-family:var(--jua);font-size:12px;white-space:nowrap}
+.trace-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+@media(max-width:720px){.trace-grid{grid-template-columns:repeat(5,1fr)}}
+.trace-card{position:relative;height:70px;border-radius:10px;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trace-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Gaegu','Nanum Gothic',sans-serif;font-weight:700;font-size:42px;color:#B5B0A0;line-height:1;padding-bottom:8px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.trace-cv{position:relative;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:2}
+.trace-btns{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:3}
+.mini-btn{width:24px;height:24px;min-height:24px;padding:0;border:1.5px solid var(--navy);border-radius:50%;background:var(--yellow);font-size:13px;font-weight:800;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.mini-btn.tr-clr{background:#fff}
+.trace-card.done{border-color:#2F9E44;background:#E7F8EF}
+.trace-card.done::after{content:'★';position:absolute;top:1px;right:4px;color:#F59F00;font-size:16px;z-index:4}
+.print-write{display:none}
+.match{background:#fff;border:2px solid var(--navy);border-radius:14px;padding:12px 10px;box-shadow:2px 2px 0 rgba(43,58,85,.13)}
+.match-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.match-row.c5{grid-template-columns:repeat(5,1fr)}
+.match-row + .match-row{margin-top:14px}
+.mitem{position:relative;min-height:64px;border:2px dashed #D8D0BA;border-radius:12px;background:#FBF9F0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px;font:inherit;transition:transform .12s,border-color .12s,background .12s}
+.mitem.pic-item{min-height:70px}
+.mitem:hover{border-color:#7FB9DA}
+.mitem.sel{border-color:var(--sky);border-style:solid;background:#E4F5FD;transform:scale(1.05)}
+.mitem.matched{border-color:#2F9E44;border-style:solid;background:#E7F8EF;cursor:default}
+.mitem.matched::after{content:'✓';position:absolute;top:2px;right:5px;color:#2F9E44;font-weight:900;font-size:14px}
+.mitem.shake{animation:shake .35s}
+.match-num{width:56px;height:56px;border-radius:50%;background:#FFE066;border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:24px;box-shadow:2px 2px 0 rgba(43,58,85,.15)}
+.match-bub{width:54px;height:54px;border-radius:50%;border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:23px;box-shadow:2px 2px 0 rgba(43,58,85,.15)}
+.match-hint{text-align:center;font-size:12.5px;font-weight:700;color:#6B7690;margin-top:8px}
+.bonus-box{background:#FFF4CC;border:2px solid var(--navy);border-radius:14px;padding:10px 12px;box-shadow:2px 2px 0 rgba(43,58,85,.14);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bonus-tag{font-family:var(--jua);font-size:13px;background:var(--coral);color:#fff;border:1.5px solid var(--navy);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.bonus-txt{font-size:14px;font-weight:800;line-height:1.4;flex:1 1 130px;min-width:0}
+.hidden-scene{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:6px;flex:1 1 240px;min-width:0}
+.hidden-svg{width:100%;height:auto;display:block}
+.hid-item{cursor:pointer;outline:none}
+.hid-item:focus-visible .shape-main{filter:drop-shadow(0 0 5px #5BC0EB)}
+.hid-item.found .shape-main{filter:drop-shadow(0 0 5px #FFB700)}
+.hid-item.found .found-ring{stroke:#F59F00;stroke-width:7}
+.hid-item.nope .shape-main{animation:nope .45s}
+@keyframes nope{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- day 2 ---------- */
+.cmp-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:760px){.cmp-row{grid-template-columns:repeat(2,1fr)}}
+.cmp-card{display:flex;flex-direction:column;gap:6px;padding:6px}
+.cmp-side{position:relative;display:flex;align-items:center;justify-content:center;min-height:68px;border:2px dashed #D8D0BA;border-radius:10px;background:#FBF9F0;cursor:pointer;padding:14px 4px 4px;font:inherit}
+.cmp-side.correct{border-color:#2F9E44;border-style:solid;background:#E7F8EF}
+.cmp-side.wrong{border-color:#E03131;background:#FFF0F0}
+.cmp-card.locked .cmp-side:not(.correct){opacity:.55;cursor:default}
+.cmp-lbl{position:absolute;top:3px;left:6px;font-size:10.5px;font-weight:800;color:#7A8499}
+.cmp-grp{display:flex;align-items:center;justify-content:center;line-height:0;min-height:46px}
+.croc-explain{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:700px){.croc-explain{grid-template-columns:1fr}}
+.croc-lead{background:#E7F8EF;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.croc-lead .lt{font-family:var(--jua);font-size:16px;line-height:1.3}
+.croc-lead .ls{font-size:12.5px;font-weight:800;line-height:1.45}
+.croc-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+.croc-eq{display:flex;align-items:center;gap:6px;font-family:var(--jua);font-size:26px;line-height:1}
+.croc-eq svg{width:100px;height:auto;max-width:100%}
+.croc-cap{font-size:12px;font-weight:800;color:#4A5873;text-align:center}
+.croc-probs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media(max-width:700px){.croc-probs{grid-template-columns:repeat(2,1fr)}}
+.croc-prob{display:flex;align-items:center;justify-content:center;gap:6px;min-height:74px;font-family:var(--jua);font-size:26px;padding:6px 4px}
+.choices{display:flex;gap:4px}
+.choice{min-width:40px;height:40px;border-radius:10px;border:2px solid var(--navy);background:#fff;font-family:var(--jua);font-size:22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:2px 2px 0 rgba(43,58,85,.14)}
+.choice.correct{background:#E7F8EF;border-color:#2F9E44;color:#1B6B31}
+.choice.wrong{background:#FFF0F0;border-color:#E03131;color:#C92A2A}
+[data-choice].locked .choice:not(.correct){opacity:.45;cursor:default}
+.pblank{display:none}
+.dot-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.dot-svg{width:100%;max-width:470px;height:auto;display:block;touch-action:manipulation}
+.dot{cursor:pointer;outline:none}
+.dot:focus-visible .dot-dot{stroke:#5BC0EB;stroke-width:2}
+.dot .dot-dot{transition:fill .2s}
+.dot.on .dot-dot{fill:var(--sky)}
+.dot.on text{fill:#E8590C}
+.dot-status{font-weight:800;color:#5B6781;font-size:13.5px;text-align:center}
+
+/* ---------- day 3 ---------- */
+.explain-band{display:flex;align-items:center;gap:12px;background:#E4F5FD;border:2px solid var(--navy);border-radius:16px;padding:10px 12px;box-shadow:2px 2px 0 rgba(43,58,85,.13);flex-wrap:wrap;margin-bottom:12px}
+.explain-svg{flex:none;line-height:0;transform:scale(1.08);transform-origin:center;margin:2px 4px}
+.explain-txt{flex:1;min-width:160px}
+.explain-txt .et{font-family:var(--jua);font-size:17px}
+.explain-txt .es{font-size:13.5px;font-weight:800;margin-top:4px;line-height:1.45}
+.tree-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.tree-grid{grid-template-columns:repeat(2,1fr)}}
+.tree-card{position:relative;padding:10px 4px 8px;display:flex;justify-content:center}
+.qnum{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:#FFF3BF;border:1.5px solid var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:12px}
+.tree{display:flex;flex-direction:column;align-items:center;width:100%;max-width:150px}
+.t-top{width:46px;height:46px;border-radius:50%;border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:21px;flex:none}
+.t-branch{width:100%;max-width:120px;height:24px;display:block;margin-top:-2px}
+.t-leaves{display:flex;justify-content:center;gap:22px;margin-top:-4px}
+.t-leaf{width:46px;height:46px;border-radius:50%;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:20px}
+.t-leaf.blank{border:0;background:transparent;padding:0}
+.t-leaf .numin{width:46px;height:46px;border-radius:50%}
+.split-extra{background:#EAF6FD;border:2px solid var(--navy);border-radius:14px;padding:10px 12px;box-shadow:2px 2px 0 rgba(43,58,85,.13);margin-top:12px}
+.se-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;flex-wrap:wrap}
+.se-rows{display:flex;justify-content:center;gap:22px;margin-top:8px;flex-wrap:wrap}
+.se-row{display:flex;align-items:center;gap:6px;font-family:var(--jua);font-size:21px}
+.se-row .wa{font-family:var(--gothic);font-size:13px;font-weight:800}
+.split-puzzle{display:flex;align-items:center;gap:10px;background:#FFF4CC;border:2px solid var(--navy);border-radius:14px;padding:10px 12px;box-shadow:2px 2px 0 rgba(43,58,85,.14);margin-top:12px;flex-wrap:wrap}
+.split-puzzle .pt{flex:1 1 180px;min-width:0;font-size:13.5px;font-weight:800;line-height:1.4}
+.split-puzzle .pic{line-height:0;flex:none}
+.split-puzzle .pans{display:flex;align-items:center;gap:5px;font-family:var(--jua);font-size:20px;flex:none}
+
+/* ---------- day 4 ---------- */
+.pair-wrap{padding:12px 8px}
+.make-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}
+@media(max-width:560px){.make-row{grid-template-columns:repeat(2,1fr)}}
+.make-eq{display:flex;align-items:center;justify-content:center;gap:5px;min-height:62px;font-family:var(--jua);font-size:23px;padding:4px}
+.pic-sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){.pic-sum-row{grid-template-columns:1fr}}
+.pic-sum{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px}
+.ps-groups{display:flex;align-items:center;gap:5px;min-height:54px}
+.ps-plus{font-family:var(--jua);font-size:20px}
+.ps-eq{display:flex;align-items:center;gap:5px;font-family:var(--jua);font-size:22px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip-choice{font-family:var(--jua);font-size:17px;padding:6px 14px;border-radius:12px;border:2px solid var(--navy);background:#fff;cursor:pointer;box-shadow:2px 2px 0 rgba(43,58,85,.14)}
+.chip-choice.correct{background:#E7F8EF;border-color:#2F9E44;color:#1B6B31}
+.chip-choice.wrong{background:#FFF0F0;border-color:#E03131;color:#C92A2A}
+[data-choice].locked .chip-choice:not(.correct){opacity:.45;cursor:default}
+.chant{display:flex;align-items:center;justify-content:center;gap:8px;background:#FFE8E5;border:2px solid var(--navy);border-radius:14px;padding:8px 10px;font-family:var(--jua);font-size:14px;flex-wrap:wrap;margin-top:12px}
+.chant .chips{gap:5px}
+.chant .chip{background:#fff;border:1.5px solid var(--navy);border-radius:9px;padding:2px 9px}
+
+/* ---------- day 5 ---------- */
+.ops-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:760px){.ops-row{grid-template-columns:repeat(2,1fr)}}
+.op-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px}
+.op-pic{display:flex;align-items:center;justify-content:center;gap:4px;min-height:54px}
+.op-plus{font-family:var(--jua);font-size:19px}
+.op-eq{display:flex;align-items:center;gap:5px;font-family:var(--jua);font-size:23px}
+.word-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.word-row{grid-template-columns:1fr}}
+.word-card{display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.word-q{display:flex;gap:6px;align-items:flex-start;font-size:14px;font-weight:800;line-height:1.45}
+.word-num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--navy);display:inline-flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:12px;flex:none}
+.word-pic{display:flex;align-items:center;gap:4px;min-height:44px;padding-left:8px;flex-wrap:wrap}
+.word-eq{display:flex;align-items:center;gap:6px;font-family:var(--jua);font-size:23px;padding-left:8px;flex-wrap:wrap}
+.word-eq .unit{font-family:var(--gothic);font-size:14px;font-weight:800}
+.medal-box{display:flex;align-items:center;gap:12px;background:#EDE7FF;border:2px solid var(--navy);border-radius:16px;padding:10px 12px;box-shadow:2px 2px 0 rgba(43,58,85,.15);flex-wrap:wrap;margin-top:10px}
+.medal-svg{flex:none;line-height:0}
+.medal-txt{flex:1;min-width:170px}
+.medal-txt .mt{font-family:var(--jua);font-size:21px;color:#5F3DC4;line-height:1.15}
+.medal-txt .ms{font-size:13.5px;font-weight:800;line-height:1.45;margin:4px 0 8px}
+.medal-fields{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;flex-wrap:wrap}
+.medal-fields .line{flex:1;min-width:70px;border-bottom:2px dashed var(--navy);height:24px}
+.medal-stamp{width:56px;height:56px;border-radius:50%;border:2px dashed #7C5CE0;display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:11px;color:#7C5CE0;text-align:center;line-height:1.15;flex:none}
+.medal-box.won{background:#FFF3BF;border-color:#F59F00;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.medal-box.won .medal-svg{animation:medalSpin .8s ease}
+@keyframes medalSpin{0%{transform:scale(.4) rotate(-25deg)}70%{transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.medal-btn{display:block;width:100%;min-height:50px;margin-top:10px;border-radius:14px;border:2px solid var(--navy);background:#EDE7FF;font-family:var(--jua);font-size:17px;cursor:pointer;box-shadow:2px 2px 0 rgba(43,58,85,.18)}
+.medal-btn.ready{background:var(--yellow)}
+
+/* ---------- answer panel ---------- */
+.ans-head{display:flex;align-items:center;gap:10px;border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:10px}
+.ans-badge{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--jua);font-size:22px;flex:none}
+.ans-head h2{font-size:21px;margin:0}
+.asub{font-size:12.5px;font-weight:800;color:#5B6781;margin-top:2px}
+.ans-table-wrap{overflow-x:auto}
+table.ans{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid var(--navy);border-radius:12px;overflow:hidden;font-size:13px;box-shadow:2px 2px 0 rgba(43,58,85,.13)}
+table.ans th{background:var(--navy);color:#fff;font-family:var(--jua);font-weight:400;font-size:13px;padding:6px 8px;text-align:left}
+table.ans td{padding:5px 8px;line-height:1.4;border-top:1px solid #E3DCC8;vertical-align:middle}
+table.ans td.dayc{white-space:nowrap;width:68px}
+.daychip{display:inline-block;border:1px solid var(--navy);border-radius:8px;padding:1px 8px;font-family:var(--jua);font-size:12px}
+table.ans td.qc{font-weight:800;color:#4A5873;white-space:nowrap}
+table.ans td.ac{font-weight:800}
+table.ans tr.sep td{border-top:2px solid #C9BE9F}
+.ans-note{margin-top:8px;font-size:12px;color:#6B7690;font-weight:800}
+.guide-title{font-family:var(--jua);font-size:17px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.guide-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:700px){.guide-row{grid-template-columns:1fr}}
+.guide-card{border:2px solid var(--navy);border-radius:14px;padding:8px 10px;box-shadow:2px 2px 0 rgba(43,58,85,.13)}
+.guide-card .gt{font-family:var(--jua);font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.guide-card .gb{font-size:12.5px;font-weight:800;line-height:1.5}
+.guide-card .ga{margin-top:4px;font-size:11.5px;color:#4A5873;font-weight:800}
+.tip-box{margin-top:10px;background:#FFF4CC;border:2px solid var(--navy);border-radius:14px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.tip-box .tt{font-family:var(--jua);font-size:14px;white-space:nowrap}
+.tip-box .tb{font-size:12.5px;font-weight:800;line-height:1.5}
+
+/* ---------- coach & burst ---------- */
+.coach{position:fixed;left:50%;bottom:16px;transform:translate(-50%,150%);z-index:80;display:flex;align-items:center;gap:8px;max-width:min(92vw,470px);background:#fff;border:2px solid var(--navy);border-radius:99px;padding:6px 16px 6px 8px;box-shadow:3px 3px 0 rgba(43,58,85,.22);font-weight:800;font-size:14px;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),background .2s;pointer-events:none}
+.coach.show{transform:translate(-50%,0)}
+.coach.ok{background:#E7F8EF;border-color:#2F9E44}
+.coach.bad{background:#FFF4CC;border-color:#F59F00}
+.coach-face{flex:none;line-height:0;width:32px;height:32px;display:flex}
+.burst-host{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:90}
+.burst-star{position:absolute;left:0;top:0;color:#F59F00;font-size:20px;line-height:1;animation:fly .75s ease-out forwards}
+@keyframes fly{0%{transform:rotate(var(--a)) translate(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translate(var(--d)) scale(.25);opacity:0}}
+.foot{margin-top:16px;text-align:center;font-size:12px;color:#8B8570;font-weight:700}
+.link-btn{background:none;border:0;text-decoration:underline;color:#8B8570;font:inherit;cursor:pointer;padding:6px}
+.print-only{display:none !important}
+.pw-inline{display:inline-block;width:40px;border-bottom:1.5px solid var(--navy)}
+
+@media(max-width:480px){
+  .croc-probs{grid-template-columns:1fr}
+  .croc-prob{min-height:64px}
+  .match-row.c5{gap:4px}
+  .match-row.c5 .mitem{padding:2px;min-height:52px}
+  .match-row.c5 .match-bub{width:42px;height:42px;font-size:19px}
+  .op-card{--ics:15px}
+  .op-card .op-pic svg{width:15px !important;height:15px !important}
+}
+
+@media print{
+  @page{size:A4 portrait;margin:8mm 10mm}
+  html,body{background:#fff !important}
+  body{font-size:10pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,.sticky-top,.tabs,.coach,.burst-host,.foot{display:none !important}
+  .wrap{max-width:none;margin:0;padding:0}
+  .panel{display:block !important}
+  .print-only{display:block !important}
+  .hero{break-after:page;page-break-after:always;border:0;box-shadow:none;background:#FFF9E7;min-height:275mm;margin:0;border-radius:0;padding:12mm 10mm 8mm;display:flex;flex-direction:column;justify-content:center}
+  .hero-top .pill{font-size:11pt;box-shadow:none;border-width:1.3px;padding:2px 10px}
+  .hero-title{font-size:30pt;margin:8mm 0 2mm}
+  .hero-sub .sub-pill{font-size:14pt;border-width:1.3px}
+  .hero-tag{font-size:12.5pt}
+  .hero-scene{max-width:150mm}
+  .name-in{width:44mm}
+  .toc{gap:1.5mm;max-width:none;margin-top:4mm}
+  .toc-item{box-shadow:none;min-height:0;padding:2.5mm 3mm 2.5mm 2mm;border-width:1.3px;border-radius:3mm}
+  .toc-day{font-size:10pt;min-width:19mm;border-width:1px}
+  .toc-t{font-size:12.5pt}
+  .toc-d{display:block;font-size:10pt}
+  .stamp-board{box-shadow:none;border-width:1.3px;padding:4mm;margin-top:5mm;border-radius:4mm}
+  .stamp-title{font-size:13pt}
+  .stamp-circle{width:17mm;height:17mm;font-size:8.5pt;border-width:2px}
+  .stamp-circle b{font-size:15pt}
+  .stamp-name{font-size:9pt}
+  .stamp.on .stamp-circle::after{font-size:7pt;bottom:-3mm}
+  .day-panel,.ans-panel{display:block !important;border:0;box-shadow:none;border-radius:0;background:#fff;margin:0;padding:0;break-after:page;page-break-after:always}
+  .ans-panel{break-after:auto;page-break-after:auto}
+  .day-head{border-bottom:1.5px dashed var(--line);padding-bottom:2mm;margin-bottom:3mm;gap:4mm}
+  .day-badge{width:17mm;height:17mm;box-shadow:none;border-width:1.5px}
+  .day-badge span{font-size:7.5pt}
+  .day-badge b{font-size:19pt}
+  .day-kicker{font-size:9pt;border-width:1px;padding:0 7px;margin-bottom:1mm}
+  .day-h2{font-size:17pt}
+  .day-mascot svg{width:13mm !important;height:13mm !important}
+  .sec{margin-bottom:3mm}
+  .sec-title{font-size:12.5pt;margin-bottom:1.5mm;gap:2mm}
+  .sec-num{width:6.5mm;height:6.5mm;font-size:10.5pt;border-width:1.2px;box-shadow:none}
+  .card{box-shadow:none;border-width:1.3px;border-radius:9px}
+  .numin{width:9mm;height:9mm;font-size:13pt;border-width:1.3px;border-radius:6px}
+  .numin.ok,.numin.bad{background:#fff !important;border-color:var(--navy) !important;color:var(--navy) !important}
+  .numin.sz-lg{width:11mm;height:11mm;font-size:14pt}
+  .numin.seqb{width:8.5mm;height:8.5mm;font-size:12pt}
+  .numin.circle-in{width:8.5mm;height:8.5mm;font-size:12pt;border-radius:50%}
+  .numin.inline{width:9mm;height:8mm;font-size:12pt}
+  .count-grid{grid-template-columns:repeat(5,1fr) !important;gap:2mm}
+  .count-card{padding:1.5mm 1mm;gap:1.5mm}
+  .count-card .pic{min-height:12mm}
+  .seq-grid{grid-template-columns:1fr 1fr !important;gap:1.5mm 6mm}
+  .seq-row{font-size:16pt;min-height:11mm;gap:1mm}
+  .trace-grid{grid-template-columns:repeat(10,1fr) !important;gap:1.2mm}
+  .trace-card{height:12mm;border-width:1.2px}
+  .trace-ghost{font-size:20pt;padding-bottom:0}
+  .trace-cv,.trace-btns{display:none !important}
+  .trace-card.done{border-color:var(--navy);background:#fff}
+  .trace-card.done::after{display:none}
+  .print-write{display:grid !important;grid-template-columns:repeat(10,1fr);gap:1.2mm;margin-top:1.2mm}
+  .pw-box{height:12mm;border:1.3px solid var(--navy);border-radius:2mm;background:#fff}
+  .trace-label{font-size:10pt;margin:1mm 0}
+  .pill-badge{font-size:9pt;border-width:1px;padding:0 6px}
+  .match{padding:2.5mm 2mm;box-shadow:none;border-width:1.3px}
+  .match-row{gap:2mm}
+  .match-row + .match-row{margin-top:3mm}
+  .mitem{min-height:12mm;border-width:1.2px;border-radius:3mm}
+  .mitem.matched{border-color:#D8D0BA !important;background:#FBF9F0 !important}
+  .mitem.matched::after,.match-hint{display:none !important}
+  .mitem.sel{border-color:#D8D0BA;background:#FBF9F0;transform:none}
+  .match-num{width:10mm;height:10mm;font-size:14pt;border-width:1.2px;box-shadow:none}
+  .match-bub{width:10mm;height:10mm;font-size:13pt;border-width:1.2px;box-shadow:none}
+  .bonus-box{padding:2mm 3mm;gap:2mm;border-width:1.3px;box-shadow:none;border-radius:9px}
+  .bonus-tag{font-size:9.5pt;padding:0 7px;border-width:1px}
+  .bonus-txt{font-size:10.5pt}
+  .pw-inline{width:16mm}
+  .hidden-scene{padding:1mm;border-width:1.3px;flex:1 1 90mm}
+  .cmp-row{grid-template-columns:repeat(4,1fr) !important;gap:2mm}
+  .cmp-card{padding:1mm;gap:1mm}
+  .cmp-side{min-height:14mm;padding:3.5mm 1mm 1mm;border-width:1.2px}
+  .cmp-card.locked .cmp-side:not(.correct){opacity:1}
+  .cmp-side.correct{border-color:#D8D0BA;background:#FBF9F0}
+  .cmp-lbl{font-size:7.5pt}
+  .croc-explain{grid-template-columns:1.2fr 1fr 1fr !important;gap:2mm;margin-bottom:2mm}
+  .croc-lead{padding:2mm 2.5mm}
+  .croc-lead .lt{font-size:11.5pt}.croc-lead .ls{font-size:9.5pt}
+  .croc-card{padding:1mm}
+  .croc-eq{font-size:18pt}.croc-eq svg{width:16mm}
+  .croc-cap{font-size:9pt}
+  .croc-probs{grid-template-columns:repeat(4,1fr) !important;gap:2mm;margin-top:2mm}
+  .croc-prob{min-height:14mm;font-size:18pt;gap:2mm;padding:1mm}
+  .croc-prob .choices{display:none !important}
+  .croc-prob .pblank{display:inline-block;width:9mm;height:9mm;border:1.3px solid var(--navy);border-radius:2mm;background:#fff}
+  .dot-svg{max-width:95mm}
+  .dot-status{display:none !important}
+  .explain-band{padding:3mm 4mm;gap:4mm;box-shadow:none;border-width:1.3px;margin-bottom:3mm}
+  .explain-svg{transform:none}
+  .explain-svg .tree{max-width:34mm}
+  .explain-txt .et{font-size:13pt}.explain-txt .es{font-size:11pt}
+  .tree-grid{grid-template-columns:repeat(3,1fr) !important;gap:4mm 4mm}
+  .tree-card{padding:2.5mm 0 1.5mm}
+  .tree{max-width:38mm}
+  .t-top{width:11mm;height:11mm;font-size:15pt;border-width:1.2px}
+  .t-branch{height:7mm}
+  .t-leaves{gap:6mm;margin-top:-0.8mm}
+  .t-leaf{width:11mm;height:11mm;font-size:14pt;border-width:1.2px}
+  .t-leaf .numin{width:11mm;height:11mm;font-size:14pt}
+  .qnum{width:5.5mm;height:5.5mm;font-size:9pt;border-width:1px;top:1.2mm;left:1.2mm}
+  .split-extra{padding:3mm 4mm;margin-top:3mm;box-shadow:none;border-width:1.3px}
+  .se-head{font-size:11pt}
+  .se-rows{gap:12mm;margin-top:2.5mm}
+  .se-row{font-size:18pt;gap:2mm}
+  .se-row .wa{font-size:11pt}
+  .se-row .numin{width:10mm;height:10mm;font-size:14pt}
+  .split-puzzle{padding:3mm 4mm;margin-top:3mm;box-shadow:none;border-width:1.3px;--ics:7mm}
+  .split-puzzle .pic svg{width:7mm !important;height:7mm !important}
+  .split-puzzle .pt{font-size:11pt}
+  .split-puzzle .pans{font-size:18pt}
+  .split-puzzle .pans .numin{width:10mm;height:10mm;font-size:14pt}
+  .pair-wrap{padding:4mm 3mm}
+  .pair-wrap .match-row{gap:2.5mm}
+  .pair-wrap .match-row + .match-row{margin-top:6mm}
+  .pair-wrap .mitem{min-height:16mm}
+  .pair-wrap .match-bub{width:15mm;height:15mm;font-size:19pt}
+  .make-row{grid-template-columns:repeat(3,1fr) !important;gap:3mm}
+  .make-eq{min-height:17mm;font-size:21pt;gap:2mm}
+  .make-eq .numin{width:11mm;height:10mm;font-size:14pt}
+  .pic-sum-row{grid-template-columns:repeat(3,1fr) !important;gap:3mm}
+  .pic-sum{padding:3mm 2mm;gap:2.5mm;--ics:6mm}
+  .pic-sum .ps-groups svg{width:6mm !important;height:6mm !important}
+  .ps-groups{min-height:20mm}
+  .ps-plus{font-size:15pt}
+  .ps-eq{font-size:19pt}
+  .ps-eq .numin{width:11mm;height:10mm;font-size:14pt}
+  .chips{gap:2.5mm}
+  .chip-choice{font-size:14pt;padding:1.5mm 4mm;border-width:1.2px;box-shadow:none}
+  [data-choice] .chip-choice:not(.correct){opacity:1}
+  .chip-choice.correct{background:#fff;border-color:var(--navy);color:var(--navy)}
+  .chant{padding:2.5mm 3mm;font-size:11.5pt;margin-top:3mm;border-width:1.3px}
+  .chant .chip{padding:0.5mm 2.5mm;font-size:11.5pt;border-width:1px}
+  .ops-row{grid-template-columns:repeat(4,1fr) !important;gap:3mm}
+  .op-card{padding:3.5mm 1.5mm;gap:2.5mm;--ics:5mm}
+  .op-card .op-pic svg{width:5mm !important;height:5mm !important}
+  .op-pic{min-height:20mm}
+  .op-plus{font-size:14pt}
+  .op-eq{font-size:20pt}
+  .op-eq .numin{width:11mm;height:10mm;font-size:14pt}
+  .word-row{grid-template-columns:1fr 1fr !important;gap:3mm}
+  .word-card{padding:3mm 3.5mm;gap:2.5mm}
+  .word-q{font-size:11pt}
+  .word-num{width:5.5mm;height:5.5mm;font-size:9pt}
+  .word-pic{min-height:14mm;padding-left:2mm;--ics:5mm}
+  .word-pic svg{width:5mm !important;height:5mm !important}
+  .word-eq{font-size:19pt;padding-left:2mm}
+  .word-eq .numin{width:11mm;height:10mm;font-size:14pt}
+  .word-eq .unit{font-size:11pt}
+  .medal-box{padding:4mm 4mm;gap:4mm;box-shadow:none;border-width:1.3px;margin-top:4mm}
+  .medal-svg svg{width:30mm !important;height:30mm !important}
+  .medal-txt .mt{font-size:18pt}.medal-txt .ms{font-size:11.5pt;margin:1.5mm 0 3mm}
+  .medal-fields{font-size:11pt}
+  .medal-fields .line{height:8mm}
+  .medal-stamp{width:18mm;height:18mm;font-size:8.5pt;border-width:1.5px}
+  .medal-btn{display:none !important}
+  .ans-table-wrap{overflow:visible}
+  table.ans{font-size:9.4pt;border-width:1.3px;box-shadow:none}
+  table.ans th{font-size:10pt;padding:1.3mm 1.8mm}
+  table.ans td{padding:0.95mm 1.8mm}
+  .ans-badge{width:12mm;height:12mm;font-size:14pt}
+  .ans-head h2{font-size:16pt}.asub{font-size:9.5pt}
+  .guide-title{font-size:12pt;margin:3mm 0 1.5mm}
+  .guide-row{grid-template-columns:repeat(3,1fr) !important;gap:2mm}
+  .guide-card{padding:1.5mm 2mm;box-shadow:none;border-width:1.3px}
+  .guide-card .gt{font-size:10.5pt}.guide-card .gb{font-size:9pt}.guide-card .ga{font-size:8.5pt}
+  .ans-note{font-size:8.5pt;margin-top:1.5mm}
+  .tip-box{padding:1.5mm 2mm;margin-top:2mm;border-width:1.3px}
+  .tip-box .tt{font-size:10pt}.tip-box .tb{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<div class="sticky-top no-print">
+  <header class="topbar">
+    <a class="home-btn" href="../index.html" onclick="return goHome(event)" aria-label="레벨플레이 홈으로">← 레벨플레이 홈</a>
+    <div class="top-title">별볼이 모험 수학 워크북</div>
+    <div class="top-actions">
+      <button type="button" class="btn" onclick="window.print()">인쇄 · PDF</button>
+      <button type="button" class="btn sky" onclick="showPanel('ans')">정답지</button>
+    </div>
+  </header>
+  <div class="progress-row">
+    <div class="pbar" aria-hidden="true"><i id="progFill"></i></div>
+    <span id="progText" aria-live="polite">모은 별 0 / 0</span>
+    <span class="week-done" id="weekDone">1주차 완주!</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero" id="hero">
+    <div class="hero-top">
+      <span class="pill">예비 초1 맞춤 워크북</span>
+      <span class="pill sky">매일 1장 · 10~15분</span>
+    </div>
+    <h1 class="hero-title"><span class="coral">별볼이의</span> <span class="hl">모험 수학</span> 워크북</h1>
+    <div class="hero-sub"><span class="sub-pill">예비 초1 · 1주차</span></div>
+    <p class="hero-tag">별볼이와 함께 수의 세계로 출발해요!</p>
+    <div class="hero-scene" id="heroScene"></div>
+    <div class="name-row">
+      <label class="name-card"><span class="name-label">이름</span><input class="name-in" type="text" autocomplete="off" aria-label="이름"></label>
+      <label class="name-card"><span class="name-label sky">날짜</span><input class="name-in" type="text" autocomplete="off" aria-label="날짜"></label>
+    </div>
+    <div class="toc" aria-label="이번 주 목차">
+      <button type="button" class="toc-item" data-panel="1"><span class="toc-day" style="background:#FFD43B">DAY 1</span><span class="toc-t">1~10 수 세기와 숫자 쓰기</span><span class="toc-d">세어 보고 · 쓰고 · 잇기</span></button>
+      <button type="button" class="toc-item" data-panel="2"><span class="toc-day" style="background:#5BC0EB">DAY 2</span><span class="toc-t">수 비교 (크다 · 작다 · 같다)</span><span class="toc-d">누가 더 많을까? &gt; &lt; =</span></button>
+      <button type="button" class="toc-item" data-panel="3"><span class="toc-day" style="background:#4FD1B5">DAY 3</span><span class="toc-t">가르기와 모으기 ① 가르기</span><span class="toc-d">하나를 두 묶음으로</span></button>
+      <button type="button" class="toc-item" data-panel="4"><span class="toc-day" style="background:#FF8787">DAY 4</span><span class="toc-t">가르기와 모으기 ② 10 만들기 짝꿍</span><span class="toc-d">10이 되는 친구 찾기</span></button>
+      <button type="button" class="toc-item" data-panel="5"><span class="toc-day" style="background:#B197FC">DAY 5</span><span class="toc-t">기초 덧셈 · 뺄셈 &amp; 주간 미션</span><span class="toc-d">더하고 빼고, 완주 메달!</span></button>
+    </div>
+    <div class="stamp-board">
+      <div class="stamp-title">매일 완주 스티커 · 도장 판</div>
+      <div class="stamp-row">
+        <div class="stamp" data-day="1"><div class="stamp-circle"><span>DAY</span><b>1</b></div><span class="stamp-name">1일차</span></div>
+        <span class="stamp-arrow">▶</span>
+        <div class="stamp" data-day="2"><div class="stamp-circle"><span>DAY</span><b>2</b></div><span class="stamp-name">2일차</span></div>
+        <span class="stamp-arrow">▶</span>
+        <div class="stamp" data-day="3"><div class="stamp-circle"><span>DAY</span><b>3</b></div><span class="stamp-name">3일차</span></div>
+        <span class="stamp-arrow">▶</span>
+        <div class="stamp" data-day="4"><div class="stamp-circle"><span>DAY</span><b>4</b></div><span class="stamp-name">4일차</span></div>
+        <span class="stamp-arrow">▶</span>
+        <div class="stamp" data-day="5"><div class="stamp-circle"><span>DAY</span><b>5</b></div><span class="stamp-name">5일차</span></div>
+      </div>
+      <div style="text-align:center;font-size:12.5px;font-weight:800;color:#5B6781;margin-top:10px">한 장을 다 풀면 도장이 쾅! 5개를 채우면 완주 메달!</div>
+    </div>
+  </section>
+
+  <nav class="tabs no-print" id="tabs" role="tablist" aria-label="워크북 날짜 선택">
+    <button type="button" class="tab on" data-panel="1" role="tab" aria-selected="true" style="--tc:#FFE066">DAY 1</button>
+    <button type="button" class="tab" data-panel="2" role="tab" aria-selected="false" style="--tc:#BDE8FA">DAY 2</button>
+    <button type="button" class="tab" data-panel="3" role="tab" aria-selected="false" style="--tc:#B9F3E4">DAY 3</button>
+    <button type="button" class="tab" data-panel="4" role="tab" aria-selected="false" style="--tc:#FFD3CF">DAY 4</button>
+    <button type="button" class="tab" data-panel="5" role="tab" aria-selected="false" style="--tc:#DED3FF">DAY 5</button>
+    <button type="button" class="tab tab-ans" data-panel="ans" role="tab" aria-selected="false">정답지</button>
+  </nav>
+
+  <main>
+    <!-- ================= DAY 1 ================= -->
+    <section class="panel day-panel on" id="panel-1" data-day="1" aria-label="Day 1">
+      <div class="day-head">
+        <div class="day-badge" style="background:#FFD43B"><span>DAY</span><b>1</b></div>
+        <div class="day-titles">
+          <div class="day-kicker" style="background:#FFF3BF">월요일 · 오늘의 모험은 1부터 10까지!</div>
+          <h2 class="day-h2">1~10 수 세기와 숫자 쓰기</h2>
+        </div>
+        <div class="day-mascot" data-mascot="44"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#FFD43B">1</span>그림을 세어 보고, 숫자를 써 보세요.</h3>
+        <div class="count-grid" id="d1-counts"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#5BC0EB">2</span>빈칸에 알맞은 수를 써 보세요.</h3>
+        <div class="seq-grid" id="d1-seq"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#4FD1B5">3</span>1부터 10까지 따라 쓰고, 내가 써 보세요.</h3>
+        <div class="trace-label"><span class="pill-badge" style="background:#D0EEFB">따라</span>연한 숫자 위를 손가락으로 쓱쓱 따라 써 보세요.</div>
+        <div class="trace-grid" id="d1-trace"></div>
+        <div class="trace-label print-only" style="margin-top:4px"><span class="pill-badge" style="background:#FFF3BF">내가</span>이제는 혼자서 바르게 써 보세요.</div>
+        <div class="print-write" id="d1-trace-blank"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#B197FC">4</span>숫자와 그림을 짝지어 보세요.</h3>
+        <div class="match" id="d1-match" data-prefix="d1m" data-rule="eq" data-hint="숫자와 그림의 개수가 같은 것끼리 짝이에요. 그림을 다시 세어 볼까요?"></div>
+      </div>
+      <div class="bonus-box">
+        <span class="bonus-tag">보너스 미션</span>
+        <div class="bonus-txt"><span class="no-print">그림 속에 숨은 <b style="color:#E03131">별</b>을 모두 눌러 찾아보세요! <span class="no-print" id="d1-hidden-count" style="color:#E8590C">찾은 별 0 / 8</span></span>
+          <div class="print-only" style="margin-top:1mm;white-space:nowrap">숨은 별은 모두 ( <span class="pw-inline"></span> )개</div>
+        </div>
+        <div class="hidden-scene" id="d1-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ================= DAY 2 ================= -->
+    <section class="panel day-panel" id="panel-2" data-day="2" aria-label="Day 2">
+      <div class="day-head">
+        <div class="day-badge" style="background:#5BC0EB"><span>DAY</span><b>2</b></div>
+        <div class="day-titles">
+          <div class="day-kicker" style="background:#D0EEFB">화요일 · 어느 쪽이 더 많을까?</div>
+          <h2 class="day-h2">수 비교 (크다 · 작다 · 같다)</h2>
+        </div>
+        <div class="day-mascot" data-mascot="44"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#5BC0EB">1</span>어느 쪽이 더 많을까요? 더 많은 쪽을 찾아보세요.</h3>
+        <div class="cmp-row" id="d2-cmp"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#4FD1B5">2</span>&gt;, &lt;, = 맛보기 — 악어 입은 큰 수 쪽으로 활짝!</h3>
+        <div class="croc-explain">
+          <div class="card croc-lead">
+            <div class="lt">악어 입은 <span style="color:#E03131">큰 수</span> 쪽으로 입을 활짝 벌려요!</div>
+            <div class="ls">뾰족한 쪽은 작은 수를 콕 찌르고, <span style="color:#E03131">=</span> 는 두 수가 똑같을 때 써요.</div>
+          </div>
+          <div class="card croc-card">
+            <div class="croc-eq"><span>5</span><span id="d2-croc-gt"></span><span>3</span></div>
+            <div class="croc-cap">5는 3보다 커요 (5 &gt; 3)</div>
+          </div>
+          <div class="card croc-card">
+            <div class="croc-eq"><span>2</span><span id="d2-croc-lt"></span><span>8</span></div>
+            <div class="croc-cap">2는 8보다 작아요 (2 &lt; 8)</div>
+          </div>
+        </div>
+        <div class="croc-probs" id="d2-croc-probs"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;font-weight:800;color:#4A5873">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#FF8787;border:1.5px solid var(--navy);font-family:var(--jua);font-size:20px">=</span>
+          <span>두 수가 같을 때는 <b>=</b> 를 써요. 예) 4 = 4</span>
+        </div>
+      </div>
+      <div class="sec" style="margin-bottom:0">
+        <h3 class="sec-title"><span class="sec-num" style="background:#FF8787">3</span>1부터 20까지 순서대로 점을 눌러 이어 보세요. 무엇이 나올까요?</h3>
+        <div class="dot-wrap">
+          <svg class="dot-svg" id="d2-dot" viewBox="0 0 120 96" role="group" aria-label="1부터 20까지 점 잇기"></svg>
+          <div class="dot-status no-print" id="d2-dot-status">다음은 1번 점이에요!</div>
+          <div class="print-only" style="text-align:center;font-weight:800;color:#5B6781;font-size:10pt">점을 다 이으면 무엇이 나올까요? 색칠도 해 보세요!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DAY 3 ================= -->
+    <section class="panel day-panel" id="panel-3" data-day="3" aria-label="Day 3">
+      <div class="day-head">
+        <div class="day-badge" style="background:#4FD1B5"><span>DAY</span><b>3</b></div>
+        <div class="day-titles">
+          <div class="day-kicker" style="background:#D3F9EE">수요일 · 하나를 두 묶음으로 나누어 볼까요?</div>
+          <h2 class="day-h2">가르기와 모으기 ① 가르기</h2>
+        </div>
+        <div class="day-mascot" data-mascot="44"></div>
+      </div>
+      <div class="explain-band">
+        <div class="explain-svg" id="d3-explain"></div>
+        <div class="explain-txt">
+          <div class="et">5는 2와 3으로 가를 수 있어요!</div>
+          <div class="es">전체는 그대로, 둘로 나눠요!<br>예) 2 + 3 = 5 와 같아요.</div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#4FD1B5">1</span>빈 동그라미 안에 알맞은 수를 써서 가르기 나무를 완성해 보세요.</h3>
+        <div class="tree-grid" id="d3-trees"></div>
+      </div>
+      <div class="split-extra">
+        <div class="se-head"><span class="bonus-tag" style="background:#5BC0EB">한 번 더!</span>
+          <span>10을 두 묶음으로 가르는 방법을 두 가지 더 찾아 써 보세요. (보기에서 7과 3은 이미 찾았어요!)</span></div>
+        <div class="se-rows">
+          <div class="se-row"><span>10</span><span>→</span><input class="numin circle-in" type="text" inputmode="numeric" maxlength="1" autocomplete="off" data-split="1" data-role="a" aria-label="10을 가르는 첫 번째 수"><span class="wa">와</span><input class="numin circle-in" type="text" inputmode="numeric" maxlength="1" autocomplete="off" data-split="1" data-role="b" aria-label="10을 가르는 두 번째 수"></div>
+          <div class="se-row"><span>10</span><span>→</span><input class="numin circle-in" type="text" inputmode="numeric" maxlength="1" autocomplete="off" data-split="2" data-role="a" aria-label="10을 가르는 첫 번째 수"><span class="wa">와</span><input class="numin circle-in" type="text" inputmode="numeric" maxlength="1" autocomplete="off" data-split="2" data-role="b" aria-label="10을 가르는 두 번째 수"></div>
+        </div>
+      </div>
+      <div class="split-puzzle">
+        <span class="bonus-tag">보너스 미션</span>
+        <div class="pt">별 사탕 8개를 두 봉지에 나눴어요. 한 봉지에 3개면, 다른 봉지에는 몇 개일까요?</div>
+        <div class="pic" id="d3-candy"></div>
+        <div class="pans"><span id="d3-b1-box"></span><span>개</span></div>
+      </div>
+    </section>
+
+    <!-- ================= DAY 4 ================= -->
+    <section class="panel day-panel" id="panel-4" data-day="4" aria-label="Day 4">
+      <div class="day-head">
+        <div class="day-badge" style="background:#FF8787"><span>DAY</span><b>4</b></div>
+        <div class="day-titles">
+          <div class="day-kicker" style="background:#FFE3E0">목요일 · 10이 되는 짝꿍을 찾아라!</div>
+          <h2 class="day-h2">가르기와 모으기 ② 10 만들기 짝꿍</h2>
+        </div>
+        <div class="day-mascot" data-mascot="44"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#FF8787">1</span>10이 되는 짝꿍을 하나씩 눌러 이어 보세요.</h3>
+        <div class="match pair-wrap" id="d4-match" data-prefix="d4m" data-rule="sum10" data-hint="두 수를 더해서 10이 되는 짝을 찾아요! 예) 1 + 9 = 10"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#5BC0EB">2</span>빈칸에 알맞은 수를 써 넣어 10을 만들어 보세요.</h3>
+        <div class="make-row" id="d4-make"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#4FD1B5">3</span>그림을 보고, 두 수를 모아서 10을 만들어 보세요.</h3>
+        <div class="pic-sum-row" id="d4-picsum"></div>
+      </div>
+      <div class="bonus-box" style="background:#FFE8E5;margin-bottom:10px">
+        <span class="bonus-tag" style="background:#5BC0EB">보너스 미션</span>
+        <div class="bonus-txt">10이 되지 <b>않는</b> 짝꿍을 찾아보세요.</div>
+        <div class="chips" data-choice="d4-b1" data-ans="4와 5" data-hint="4 + 5 = 9예요. 10이 되는지 하나씩 더해 보세요!">
+          <button type="button" class="chip-choice" data-val="2와 8">2와 8</button>
+          <button type="button" class="chip-choice" data-val="4와 5">4와 5</button>
+          <button type="button" class="chip-choice" data-val="6과 4">6과 4</button>
+          <button type="button" class="chip-choice" data-val="1과 9">1과 9</button>
+        </div>
+      </div>
+      <div class="chant">
+        <span>10 짝꿍 노래</span>
+        <span class="chips">
+          <span class="chip">1 · 9</span><span class="chip">2 · 8</span><span class="chip">3 · 7</span><span class="chip">4 · 6</span><span class="chip">5 · 5</span>
+        </span>
+        <span style="font-size:13px">다 함께 읽어 보아요!</span>
+      </div>
+    </section>
+
+    <!-- ================= DAY 5 ================= -->
+    <section class="panel day-panel" id="panel-5" data-day="5" aria-label="Day 5">
+      <div class="day-head">
+        <div class="day-badge" style="background:#B197FC"><span>DAY</span><b>5</b></div>
+        <div class="day-titles">
+          <div class="day-kicker" style="background:#EAE2FF">금요일 · 마지막 모험, 완주 메달을 받아요!</div>
+          <h2 class="day-h2">기초 덧셈 · 뺄셈 &amp; 주간 미션</h2>
+        </div>
+        <div class="day-mascot" data-mascot="44"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#FFD43B">1</span>그림을 보고 더해 보세요.</h3>
+        <div class="ops-row" id="d5-add"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#5BC0EB">2</span>그림을 보고 빼 보세요. (X 표 한 것은 빼요!)</h3>
+        <div class="ops-row" id="d5-sub"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-title"><span class="sec-num" style="background:#4FD1B5">3</span>문장을 읽고, 식을 만들고 답을 구해 보세요.</h3>
+        <div class="word-row" id="d5-word"></div>
+      </div>
+      <div class="medal-box" id="d5-medal">
+        <div class="medal-svg" id="d5-medal-svg"></div>
+        <div class="medal-txt">
+          <div class="mt">1주차 완주 메달!</div>
+          <div class="ms">별볼이와 5일 동안 모든 모험을 해냈어요. 정말 멋져요!</div>
+          <div class="medal-fields">
+            <span>이름</span><span class="line"></span>
+            <span>완주한 날</span><span class="line"></span>
+          </div>
+        </div>
+        <div class="medal-stamp">부모님<br>칭찬 도장</div>
+      </div>
+      <button type="button" class="medal-btn no-print" id="medalBtn">Day 5를 다 풀면 메달을 받을 수 있어요</button>
+    </section>
+
+    <!-- ================= ANSWER ================= -->
+    <section class="panel ans-panel" id="panel-ans" aria-label="부모님용 정답지">
+      <div class="ans-head">
+        <div class="ans-badge">답</div>
+        <div>
+          <h2>부모님용 정답지 &amp; 난이도 체크</h2>
+          <div class="asub">아이와 함께 채점할 때 참고해 주세요. (1주차 · Day 1~5)</div>
+        </div>
+        <div style="margin-left:auto;line-height:0" data-mascot="46"></div>
+      </div>
+      <div class="ans-table-wrap">
+        <table class="ans">
+          <thead><tr><th>구분</th><th>문제</th><th>정답</th></tr></thead>
+          <tbody>
+            <tr><td class="dayc"><span class="daychip" style="background:#FFD43B">DAY 1</span></td><td class="qc">1번 · 그림 세기</td><td class="ac">3, 5, 7, 9, 10</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FFD43B">DAY 1</span></td><td class="qc">2번 · 순서 빈칸</td><td class="ac">3과 6 / 5와 7 / 6과 9 / 8과 6</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FFD43B">DAY 1</span></td><td class="qc">3번 · 따라 쓰기</td><td class="ac">1~10을 바르게 쓰면 정답 (칭찬 스티커!)</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FFD43B">DAY 1</span></td><td class="qc">4번 · 짝짓기</td><td class="ac">2—동그라미 2개, 5—세모 5개, 7—별 7개, 9—하트 9개</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FFD43B">DAY 1</span></td><td class="qc">보너스 미션</td><td class="ac">별은 모두 8개</td></tr>
+            <tr class="sep"><td class="dayc"><span class="daychip" style="background:#5BC0EB">DAY 2</span></td><td class="qc">1번 · 더 많은 쪽</td><td class="ac">(1) 아래 (2) 위 (3) 아래 (4) 위</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#5BC0EB">DAY 2</span></td><td class="qc">2번 · &gt;, &lt;, =</td><td class="ac">9 &gt; 6 / 3 &lt; 5 / 6 = 6 / 4 &lt; 9</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#5BC0EB">DAY 2</span></td><td class="qc">3번 · 점 잇기</td><td class="ac">1→20을 순서대로 이으면 별 모양이 완성돼요</td></tr>
+            <tr class="sep"><td class="dayc"><span class="daychip" style="background:#4FD1B5">DAY 3</span></td><td class="qc">1번 · 가르기 나무</td><td class="ac">5→2와 3 / 6→1과 5 / 7→3과 4 / 8→4와 4 / 9→2와 7 / 10→7과 3</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#4FD1B5">DAY 3</span></td><td class="qc">한 번 더 · 10 가르기</td><td class="ac">1과 9, 2와 8, 3과 7, 4와 6, 5와 5 중 두 가지 (7과 3 제외)</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#4FD1B5">DAY 3</span></td><td class="qc">보너스 미션</td><td class="ac">8 = 3 + 5 이므로 다른 봉지에는 5개</td></tr>
+            <tr class="sep"><td class="dayc"><span class="daychip" style="background:#FF8787">DAY 4</span></td><td class="qc">1번 · 짝꿍 잇기</td><td class="ac">1–9, 2–8, 3–7, 4–6, 5–5</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FF8787">DAY 4</span></td><td class="qc">2번 · 10 만들기</td><td class="ac">6, 3, 8, 5, 2, 9</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FF8787">DAY 4</span></td><td class="qc">3번 · 그림 모으기</td><td class="ac">10, 10, 10 (6+4, 3+7, 5+5)</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#FF8787">DAY 4</span></td><td class="qc">보너스 미션</td><td class="ac">4와 5 (4 + 5 = 9이므로 10이 되지 않아요)</td></tr>
+            <tr class="sep"><td class="dayc"><span class="daychip" style="background:#B197FC">DAY 5</span></td><td class="qc">1번 · 덧셈</td><td class="ac">3, 5, 7, 9</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#B197FC">DAY 5</span></td><td class="qc">2번 · 뺄셈</td><td class="ac">3, 4, 5, 2</td></tr>
+            <tr><td class="dayc"><span class="daychip" style="background:#B197FC">DAY 5</span></td><td class="qc">3번 · 문장제</td><td class="ac">4 + 3 = 7 (개) / 8 − 2 = 6 (개)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ans-note">※ 따라 쓰기·점 잇기처럼 정답이 하나가 아닌 활동은 과정을 칭찬해 주세요. 틀린 문제는 별표(★)하고 내일 다시 풀어 보게 해 주세요.</div>
+      <h3 class="guide-title"><span class="sec-num" style="background:#FFD43B">?</span>다음 주는 어떻게 할까요?</h3>
+      <div class="guide-row">
+        <div class="guide-card" style="background:#FFF3BF">
+          <div class="gt"><span class="pill-badge" style="background:#FFD43B">쉬움</span>너무 쉬웠다면</div>
+          <div class="gb">→ 다음 주에는 <b>20까지의 수</b>와 <b>받아올림 맛보기</b>(예: 8 + 5)로 넓혀 주세요.</div>
+          <div class="ga">추천: 20까지 세기 · 수판 놀이</div>
+        </div>
+        <div class="guide-card" style="background:#D3F9EE">
+          <div class="gt"><span class="pill-badge" style="background:#4FD1B5">적정</span>딱 좋았다면</div>
+          <div class="gb">→ 같은 난이도로 <b>문장제를 조금 더</b> 늘려 보세요. 그림 없이 식으로 생각하는 연습을 해요.</div>
+          <div class="ga">추천: 하루 2~3문제씩 짧게</div>
+        </div>
+        <div class="guide-card" style="background:#FFE3E0">
+          <div class="gt"><span class="pill-badge" style="background:#FF8787">도움</span>어려웠다면</div>
+          <div class="gb">→ <b>5 이하의 수 가르기</b>를 손가락·블록·바둑돌로 매일 한 번씩 반복해 주세요.</div>
+          <div class="ga">추천: 5 가르기 → 6·7 순서로</div>
+        </div>
+      </div>
+      <div class="tip-box">
+        <span class="tt">칭찬 한마디</span>
+        <div class="tb">“틀려도 괜찮아, 어디서 멈췄는지 같이 보자!” — 한 장을 다 풀었을 때는 결과보다 <b>자리에 앉아 끝까지 해낸 것</b>을 칭찬해 주세요.</div>
+        <div style="line-height:0;flex:none" data-mascot="38"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot no-print">
+    별볼이 모험 수학 워크북 · 예비 초1 1주차 · 답과 도장은 이 기기에 자동 저장돼요.
+    <button type="button" class="link-btn" id="resetBtn">기록 지우기</button>
+  </div>
+</div>
+
+<div class="coach no-print" id="coach" aria-live="polite"><span class="coach-face" id="coachFace"></span><span id="coachMsg">안녕! 나는 별볼이야. 천천히 해도 괜찮아!</span></div>
+
+<script>
+(function(){
+'use strict';
+
+var NAVY='#2B3A55', CORAL='#FF8787', YELLOW='#FFD43B', SKY='#5BC0EB', MINT='#4FD1B5', PURPLE='#B197FC', ORANGE='#FFA94D', PINK='#FF9EB5';
+var KEY='lp_math_workbook_wk1_v1';
+
+/* ================= state ================= */
+var ST={ans:{},trace:{},found:[],match:{},dotN:0,medal:false};
+try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){ var o=JSON.parse(raw); if(o&&typeof o==='object') ST=Object.assign(ST,o); }
+}catch(e){}
+if(!ST.ans||typeof ST.ans!=='object') ST.ans={};
+if(!ST.trace||typeof ST.trace!=='object') ST.trace={};
+if(!ST.match||typeof ST.match!=='object') ST.match={};
+if(!Array.isArray(ST.found)) ST.found=[];
+ST.dotN=Math.max(0,Math.min(20,Number(ST.dotN)||0));
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} }
+
+var Q={};
+function regQ(id,day){ if(!Q[id]) Q[id]={day:day,ok:false}; return Q[id]; }
+var warming=false;
+function afterChange(){ updateProgress(false); save(); }
+
+/* ================= coach & burst ================= */
+var PRAISE=['정답이에요! 별을 하나 모았어요!','와, 정확해요! 별볼이가 신났어요!','멋져요! 또 맞혔어요!','완벽해요! 별볼이랑 하이파이브!','최고예요! 생각하는 힘이 자라요!'];
+function praise(){ return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+var coachT=null;
+function coach(msg,kind){
+  var c=document.getElementById('coach'); if(!c) return;
+  c.classList.remove('ok','bad'); if(kind) c.classList.add(kind);
+  document.getElementById('coachMsg').textContent=msg;
+  c.classList.add('show');
+  clearTimeout(coachT); coachT=setTimeout(function(){ c.classList.remove('show'); }, kind==='bad'?3800:2300);
+}
+function burst(el){
+  try{
+    if(!el) return;
+    var r=el.getBoundingClientRect(); if(!r.width&&!r.height) return;
+    var host=document.createElement('div'); host.className='burst-host';
+    host.style.left=(r.left+r.width/2)+'px'; host.style.top=(r.top+r.height/2)+'px';
+    for(var i=0;i<6;i++){
+      var s=document.createElement('span'); s.className='burst-star'; s.textContent='★';
+      s.style.setProperty('--a',(i*60+Math.random()*25)+'deg');
+      s.style.setProperty('--d',(26+Math.random()*22)+'px');
+      host.appendChild(s);
+    }
+    document.body.appendChild(host);
+    setTimeout(function(){ try{host.remove();}catch(e){} },820);
+  }catch(e){}
+}
+
+/* ================= shapes ================= */
+function starPts(cx,cy,R,r,rot,n){
+  cx=cx||50; cy=cy||53; R=R||43; r=r||18; rot=rot==null?-90:rot; n=n||5;
+  var out=[];
+  for(var i=0;i<2*n;i++){
+    var rad=(i%2===0)?R:r;
+    var a=(rot+i*180/n)*Math.PI/180;
+    out.push((cx+rad*Math.cos(a)).toFixed(1)+','+(cy+rad*Math.sin(a)).toFixed(1));
+  }
+  return out.join(' ');
+}
+var STAR_PTS=starPts(50,53,43,18,-90,5);
+var HEX_PTS='50,8 86,29 86,71 50,92 14,71 14,29';
+function eyes(ex,ey,r){
+  r=r||5.2;
+  return '<circle cx="'+ex[0]+'" cy="'+ey+'" r="'+r+'" fill="'+NAVY+'"/><circle cx="'+ex[1]+'" cy="'+ey+'" r="'+r+'" fill="'+NAVY+'"/>'+
+    '<circle cx="'+(ex[0]+1.7)+'" cy="'+(ey-1.7)+'" r="1.8" fill="#fff"/><circle cx="'+(ex[1]+1.7)+'" cy="'+(ey-1.7)+'" r="1.8" fill="#fff"/>';
+}
+function smile(x1,y1,x2,y2,w){
+  w=w||4.5;
+  return '<path d="M'+x1+' '+y1+' Q50 '+y2+' '+x2+' '+y1+'" fill="none" stroke="'+NAVY+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+}
+function cheeks(c1,c2,cy){
+  return '<ellipse cx="'+c1+'" cy="'+cy+'" rx="6" ry="4" fill="#FF8FA8" opacity=".75"/><ellipse cx="'+c2+'" cy="'+cy+'" rx="6" ry="4" fill="#FF8FA8" opacity=".75"/>';
+}
+var FACES={
+  star:function(){ return eyes([36,64],45)+smile(41,58,59,68)+cheeks(24,76,58); },
+  heart:function(){ return eyes([35,65],47)+smile(40,61,60,71)+cheeks(22,78,60); },
+  circle:function(){ return eyes([36,64],43)+smile(39,58,61,70)+cheeks(23,77,57); },
+  triangle:function(){ return eyes([37,63],60)+smile(42,70,58,78)+cheeks(26,74,69); },
+  square:function(){ return eyes([36,64],45)+smile(40,60,60,71)+cheeks(25,75,59); },
+  hex:function(){ return eyes([36,64],45)+smile(40,60,60,71)+cheeks(24,76,59); }
+};
+function shapeBody(kind,color,face,stroke){
+  stroke=stroke||7;
+  var st='stroke="'+NAVY+'" stroke-width="'+stroke+'" stroke-linejoin="round" stroke-linecap="round"';
+  var el='';
+  if(kind==='star') el='<polygon points="'+STAR_PTS+'" fill="'+color+'" '+st+'/>';
+  else if(kind==='heart') el='<path d="M50 89 C 12 63, 5 36, 24 21 C 37 11, 48 21, 50 31 C 52 21, 63 11, 76 21 C 95 36, 88 63, 50 89 Z" fill="'+color+'" '+st+'/>';
+  else if(kind==='circle') el='<circle cx="50" cy="50" r="38" fill="'+color+'" '+st+'/>';
+  else if(kind==='triangle') el='<path d="M50 14 L89 82 Q90 86 85 86 L15 86 Q10 86 11 82 Z" fill="'+color+'" '+st+'/>';
+  else if(kind==='square') el='<rect x="14" y="14" width="72" height="72" rx="12" fill="'+color+'" '+st+'/>';
+  else if(kind==='hex') el='<polygon points="'+HEX_PTS+'" fill="'+color+'" '+st+'/>';
+  if(face&&FACES[kind]) el+=FACES[kind]();
+  return el;
+}
+function shapeSvg(kind,color,face,size,stroke){
+  size=size||24;
+  return '<svg class="ic-shape" viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true">'+shapeBody(kind,color,face,stroke)+'</svg>';
+}
+function iconGroupHtml(kind,color,count,size,cols,gap,crossedFrom){
+  size=size||22; cols=cols||5; gap=gap==null?3:gap;
+  var cells='';
+  for(var i=0;i<count;i++){
+    var inner;
+    if(crossedFrom!=null&&i>=crossedFrom){
+      inner='<svg class="ic-shape" viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true">'+shapeBody(kind,'#DDE2E8',false,6)+
+        '<line x1="14" y1="14" x2="86" y2="86" stroke="#FF5C5C" stroke-width="11" stroke-linecap="round"/>'+
+        '<line x1="86" y1="14" x2="14" y2="86" stroke="#FF5C5C" stroke-width="11" stroke-linecap="round"/></svg>';
+    } else {
+      inner=shapeSvg(kind,color,false,size,6);
+    }
+    cells+='<span class="ic-cell">'+inner+'</span>';
+  }
+  return '<span class="ic-group" style="grid-template-columns:repeat('+cols+',var(--ics,'+size+'px));gap:'+gap+'px">'+cells+'</span>';
+}
+function starballInner(){
+  var tiny=starPts(50,53,43,18,-90,5);
+  return '<ellipse cx="100" cy="188" rx="58" ry="6.5" fill="#EFE6CF"/>'+
+    '<ellipse cx="72" cy="174" rx="17" ry="10" fill="'+YELLOW+'" stroke="'+NAVY+'" stroke-width="6"/>'+
+    '<ellipse cx="128" cy="174" rx="17" ry="10" fill="'+YELLOW+'" stroke="'+NAVY+'" stroke-width="6"/>'+
+    '<path d="M40 118 Q 12 108 10 82" fill="none" stroke="'+NAVY+'" stroke-width="7" stroke-linecap="round"/>'+
+    '<circle cx="10" cy="75" r="9.5" fill="#FFF9E6" stroke="'+NAVY+'" stroke-width="6"/>'+
+    '<path d="M160 118 Q 188 108 190 82" fill="none" stroke="'+NAVY+'" stroke-width="7" stroke-linecap="round"/>'+
+    '<circle cx="190" cy="75" r="9.5" fill="#FFF9E6" stroke="'+NAVY+'" stroke-width="6"/>'+
+    '<circle cx="100" cy="100" r="80" fill="#FFF9E6" stroke="'+NAVY+'" stroke-width="7"/>'+
+    '<path d="M20 100 A80 80 0 0 1 180 100 Z" fill="'+YELLOW+'" stroke="'+NAVY+'" stroke-width="7" stroke-linejoin="round"/>'+
+    '<g transform="translate(42,34) scale(0.25)"><polygon points="'+tiny+'" fill="#FF8787" stroke="'+NAVY+'" stroke-width="6" stroke-linejoin="round"/></g>'+
+    '<g transform="translate(140,36) scale(0.21)"><polygon points="'+tiny+'" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="6" stroke-linejoin="round"/></g>'+
+    '<g transform="translate(88,22) scale(0.14)"><polygon points="'+tiny+'" fill="#FF8787" stroke="'+NAVY+'" stroke-width="6" stroke-linejoin="round"/></g>'+
+    '<g transform="translate(128,20) scale(0.12)"><polygon points="'+tiny+'" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="6" stroke-linejoin="round"/></g>'+
+    '<ellipse cx="64" cy="58" rx="8" ry="10.5" fill="'+NAVY+'"/>'+
+    '<ellipse cx="136" cy="58" rx="8" ry="10.5" fill="'+NAVY+'"/>'+
+    '<circle cx="66.8" cy="54" r="3" fill="#fff"/><circle cx="138.8" cy="54" r="3" fill="#fff"/>'+
+    '<ellipse cx="44" cy="70" rx="9" ry="5.5" fill="#FF8FA8" opacity=".8"/>'+
+    '<ellipse cx="156" cy="70" rx="9" ry="5.5" fill="#FF8FA8" opacity=".8"/>'+
+    '<path d="M84 66 Q100 84 116 66" fill="none" stroke="'+NAVY+'" stroke-width="6" stroke-linecap="round"/>'+
+    '<line x1="20" y1="100" x2="180" y2="100" stroke="'+NAVY+'" stroke-width="8"/>'+
+    '<circle cx="100" cy="104" r="23" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="7"/>'+
+    '<circle cx="100" cy="104" r="13" fill="'+CORAL+'" stroke="'+NAVY+'" stroke-width="5"/>'+
+    '<g transform="translate(100,105) scale(0.20)"><polygon points="'+tiny+'" fill="'+YELLOW+'" stroke="'+NAVY+'" stroke-width="5" stroke-linejoin="round"/></g>';
+}
+function starballSvg(px){
+  px=px||44;
+  return '<svg viewBox="0 0 200 200" width="'+px+'" height="'+px+'" aria-hidden="true">'+starballInner()+'</svg>';
+}
+function coverSceneSvg(){
+  var tiny=starPts(50,53,43,18,-90,5);
+  var s='<ellipse cx="44" cy="49" rx="30" ry="4.5" fill="#EADFC4"/>'+
+    '<path d="M8 46 C 26 16, 70 18, 96 30" fill="none" stroke="#C9BE9F" stroke-width="0.7" stroke-dasharray="1.6 2.2" stroke-linecap="round"/>'+
+    '<path d="M112 40 C 136 30, 158 30, 180 40" fill="none" stroke="#C9BE9F" stroke-width="0.7" stroke-dasharray="1.6 2.2" stroke-linecap="round"/>';
+  var deco=[[14,6,0.13,YELLOW],[92,4,0.10,CORAL],[184,6,0.11,YELLOW],[2,34,0.10,SKY],[100,46,0.08,CORAL],[18,22,0.07,'#FFFFFF']];
+  for(var i=0;i<deco.length;i++){ var d=deco[i]; s+='<g transform="translate('+d[0]+','+d[1]+') scale('+d[2]+')"><polygon points="'+tiny+'" fill="'+d[3]+'" stroke="'+NAVY+'" stroke-width="7" stroke-linejoin="round"/></g>'; }
+  s+='<g transform="translate(34,1) scale(0.245)">'+starballInner()+'</g>';
+  var chars=[['circle',SKY,104,14,0.20],['triangle',MINT,139,10,0.19],['hex',ORANGE,168,22,0.155],['square',CORAL,122,35,0.155],['heart',PINK,152,34,0.15]];
+  for(var j=0;j<chars.length;j++){ var c=chars[j]; s+='<g transform="translate('+c[2]+','+c[3]+') scale('+c[4]+')">'+shapeBody(c[0],c[1],true,7)+'</g>'; }
+  return '<svg viewBox="0 0 190 52" aria-hidden="true">'+s+'</svg>';
+}
+function crocSvg(dir,px){
+  px=px||60;
+  function pt(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+  var upA=[10,17], upB=[100,50], loA=[10,83], loB=[100,50], hw=7.5, teeth='';
+  [0.20,0.44,0.68].forEach(function(t){
+    var p=pt(upA,upB,t), d=[upB[0]-upA[0],upB[1]-upA[1]], L=Math.hypot(d[0],d[1]);
+    var n=[-d[1]/L,d[0]/L]; if(n[1]<0) n=[-n[0],-n[1]];
+    teeth+='<polygon points="'+(p[0]-d[0]/L*hw).toFixed(1)+','+(p[1]-d[1]/L*hw).toFixed(1)+' '+(p[0]+d[0]/L*hw).toFixed(1)+','+(p[1]+d[1]/L*hw).toFixed(1)+' '+(p[0]+n[0]*11).toFixed(1)+','+(p[1]+n[1]*11).toFixed(1)+'" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="3" stroke-linejoin="round"/>';
+    var q=pt(loA,loB,t), d2=[loB[0]-loA[0],loB[1]-loA[1]], L2=Math.hypot(d2[0],d2[1]);
+    var n2=[-d2[1]/L2,d2[0]/L2]; if(n2[1]>0) n2=[-n2[0],-n2[1]];
+    teeth+='<polygon points="'+(q[0]-d2[0]/L2*hw).toFixed(1)+','+(q[1]-d2[1]/L2*hw).toFixed(1)+' '+(q[0]+d2[0]/L2*hw).toFixed(1)+','+(q[1]+d2[1]/L2*hw).toFixed(1)+' '+(q[0]+n2[0]*11).toFixed(1)+','+(q[1]+n2[1]*11).toFixed(1)+'" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="3" stroke-linejoin="round"/>';
+  });
+  var g='<polygon points="118,26 10,4 10,17 100,50" fill="#69DB7C" stroke="'+NAVY+'" stroke-width="4.5" stroke-linejoin="round"/>'+
+    '<polygon points="118,74 10,96 10,83 100,50" fill="#51CF66" stroke="'+NAVY+'" stroke-width="4.5" stroke-linejoin="round"/>'+
+    '<polygon points="100,50 10,17 10,83" fill="#FFC9C9"/>'+teeth+
+    '<circle cx="100" cy="31" r="9.5" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="4"/>'+
+    '<circle cx="96" cy="31" r="4.2" fill="'+NAVY+'"/><circle cx="94.6" cy="29.6" r="1.4" fill="#fff"/>';
+  var inner=dir==='gt'?g:'<g transform="translate(128,0) scale(-1,1)">'+g+'</g>';
+  return '<svg viewBox="0 0 128 100" width="'+px+'" height="'+(px*100/128).toFixed(1)+'" aria-hidden="true" style="width:'+px+'px;height:auto;max-width:100%">'+inner+'</svg>';
+}
+function medalSvg(px){
+  px=px||90;
+  var tiny=starPts(50,53,43,18,-90,5);
+  var inner='<polygon points="62,6 92,6 118,66 88,66" fill="#FF8787" stroke="'+NAVY+'" stroke-width="5" stroke-linejoin="round"/>'+
+    '<polygon points="138,6 108,6 82,66 112,66" fill="#5BC0EB" stroke="'+NAVY+'" stroke-width="5" stroke-linejoin="round"/>'+
+    '<circle cx="100" cy="128" r="60" fill="'+YELLOW+'" stroke="'+NAVY+'" stroke-width="6"/>'+
+    '<circle cx="100" cy="128" r="45" fill="#FFE169" stroke="'+NAVY+'" stroke-width="4"/>'+
+    '<g transform="translate(100,129) scale(0.62)"><polygon points="'+STAR_PTS+'" fill="#FFFFFF" stroke="'+NAVY+'" stroke-width="7" stroke-linejoin="round"/></g>';
+  [[122,62,0.2,'#FFD43B'],[80,92,0.14,'#FFD43B'],[160,100,0.16,'#FF8787']].forEach(function(a){
+    inner+='<g transform="translate('+a[0]+','+a[1]+') scale('+a[2]+')"><polygon points="'+tiny+'" fill="'+a[3]+'" stroke="'+NAVY+'" stroke-width="6" stroke-linejoin="round"/></g>';
+  });
+  return '<svg viewBox="0 0 200 200" width="'+px+'" height="'+px+'" aria-hidden="true">'+inner+'</svg>';
+}
+
+/* ================= numeric inputs ================= */
+function numInput(qid,ans,opts){
+  opts=opts||{};
+  var hint=opts.hint||'조금 더 생각해 볼까요? 하나씩 다시 세어 보세요!';
+  return '<input class="numin '+(opts.cls||'')+'" type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-qid="'+qid+'" data-ans="'+ans+'" data-hint="'+hint.replace(/"/g,'&quot;')+'" aria-label="'+(opts.label||'답 입력')+'">';
+}
+function gradeNum(inp,silent){
+  var id=inp.dataset.qid; if(!id) return;
+  var ans=Number(inp.dataset.ans);
+  var raw=(inp.value||'').replace(/[^0-9]/g,'');
+  if(raw!==inp.value) inp.value=raw;
+  inp.classList.remove('ok','bad');
+  if(raw===''){ if(Q[id]&&Q[id].ok){ Q[id].ok=false; if(!silent) afterChange(); } return; }
+  var val=Number(raw);
+  if(val===ans){
+    inp.classList.add('ok'); inp.readOnly=true; ST.ans[id]=raw;
+    if(Q[id]) Q[id].ok=true;
+    if(!silent){ afterChange(); burst(inp); coach(praise(),'ok'); }
+  } else {
+    inp.classList.add('bad');
+    if(Q[id]) Q[id].ok=false;
+    if(!silent&&!warming){
+      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+      afterChange(); coach(inp.dataset.hint||'조금 더 생각해 볼까요? 다시 세어 보세요!','bad');
+    }
+  }
+}
+function restoreNums(){
+  var list=document.querySelectorAll('input.numin[data-qid]');
+  for(var i=0;i<list.length;i++){
+    var inp=list[i]; var id=inp.dataset.qid;
+    if(ST.ans[id]!=null&&ST.ans[id]!==''){ inp.value=ST.ans[id]; gradeNum(inp,true); }
+  }
+}
+
+/* ================= Day 1 ================= */
+var HIDDEN=[
+  ['star',YELLOW,20,18,0.16],['circle',SKY,58,30,0.14],['star',YELLOW,96,14,0.13],
+  ['square',PURPLE,128,26,0.14],['star',YELLOW,152,20,0.11],['triangle',MINT,36,46,0.13],
+  ['star',YELLOW,70,48,0.12],['heart',CORAL,108,46,0.13],['star',YELLOW,142,44,0.14],
+  ['star',YELLOW,172,44,0.10],['hex',ORANGE,88,30,0.11],['star',YELLOW,120,8,0.09],
+  ['star',YELLOW,44,14,0.11]
+];
+function renderDay1(){
+  /* counts */
+  var counts=[['star',YELLOW,3],['heart',CORAL,5],['circle',SKY,7],['triangle',MINT,9],['square',PURPLE,10]];
+  document.getElementById('d1-counts').innerHTML=counts.map(function(c,i){
+    var qid='d1-c'+(i+1); regQ(qid,1);
+    return '<div class="card count-card"><div class="pic">'+iconGroupHtml(c[0],c[1],c[2],22,5,3)+'</div>'+
+      numInput(qid,c[2],{cls:'sz-lg',hint:'하나, 둘, 셋… 천천히 짚어 세어 보세요!',label:'그림의 개수'})+'</div>';
+  }).join('');
+  /* sequences */
+  var seqs=[[1,2,null,4,5,null],[3,4,null,6,null,8],[5,null,7,8,null,10],[10,9,null,7,null,5]];
+  var seqAns=[[3,6,'1, 2 다음에 오는 수는 3이에요. 하나씩 세어 보세요!'],[5,7,'4 다음은 5, 6 다음은 7이에요!'],[6,9,'5 다음은 6, 8 다음은 9예요!'],[8,6,'거꾸로 세어요! 9 다음은 8, 7 다음은 6이에요!']];
+  var sq=0, seqHtml='';
+  seqs.forEach(function(row,ri){
+    seqHtml+='<div class="seq-row">';
+    var bi=0;
+    row.forEach(function(v,j){
+      if(v===null){
+        var ans=seqAns[ri][bi];
+        var qid='d1-s'+(sq+1); regQ(qid,1);
+        seqHtml+=numInput(qid,ans,{cls:'seqb',hint:seqAns[ri][2],label:'빈칸에 들어갈 수'});
+        sq++; bi++;
+      } else {
+        seqHtml+='<span>'+v+'</span>';
+      }
+      if(j<row.length-1) seqHtml+='<span class="comma">,</span>';
+    });
+    seqHtml+='</div>';
+  });
+  document.getElementById('d1-seq').innerHTML=seqHtml;
+  /* trace */
+  renderTrace();
+  /* match */
+  renderD1Match();
+  /* hidden stars */
+  renderHidden();
+}
+function renderD1Match(){
+  var box=document.getElementById('d1-match');
+  var nums=[2,5,7,9];
+  var pics=[['circle',SKY,2],['star',YELLOW,7],['heart',CORAL,9],['triangle',MINT,5]];
+  var a='', b='';
+  nums.forEach(function(v){
+    var qid='d1m-a-'+v; regQ(qid,1);
+    a+='<button type="button" class="mitem" data-side="a" data-v="'+v+'" data-q="'+qid+'" aria-label="숫자 '+v+'"><span class="match-num">'+v+'</span></button>';
+  });
+  pics.forEach(function(p){
+    var qid='d1m-b-'+p[2];
+    b+='<button type="button" class="mitem pic-item" data-side="b" data-v="'+p[2]+'" data-q="'+qid+'" aria-label="그림 '+p[2]+'개">'+iconGroupHtml(p[0],p[1],p[2],18,3,3)+'</button>';
+  });
+  box.innerHTML='<div class="match-row">'+a+'</div><div class="match-hint">숫자를 누르고, 같은 개수의 그림을 눌러 짝을 지어요.</div><div class="match-row">'+b+'</div>';
+  restoreMatch(box);
+}
+function setupCanvas(cv){
+  var ctx=cv.getContext('2d');
+  ctx.lineWidth=15; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=NAVY;
+  cv._drawn=false;
+  var drawing=false;
+  function pos(ev){ var r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height}; }
+  cv.addEventListener('pointerdown',function(ev){
+    var card=cv.closest('.trace-card'); if(!card) return;
+    var n=Number(card.dataset.n);
+    if(ST.trace[n]) return;
+    ev.preventDefault();
+    try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+    drawing=true; cv._drawn=true;
+    var p=pos(ev); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+0.1,p.y+0.1); ctx.stroke();
+  });
+  cv.addEventListener('pointermove',function(ev){
+    if(!drawing) return; ev.preventDefault();
+    var p=pos(ev); ctx.lineTo(p.x,p.y); ctx.stroke();
+  });
+  function stop(){ drawing=false; }
+  cv.addEventListener('pointerup',stop);
+  cv.addEventListener('pointercancel',stop);
+}
+function renderTrace(){
+  var host=document.getElementById('d1-trace'); var h='';
+  for(var n=1;n<=10;n++){
+    var qid='d1-tr-'+n; regQ(qid,1);
+    h+='<div class="trace-card" data-n="'+n+'"><span class="trace-ghost">'+n+'</span>'+
+      '<canvas class="trace-cv" width="220" height="220" aria-label="'+n+' 따라 쓰기"></canvas>'+
+      '<div class="trace-btns no-print"><button type="button" class="mini-btn tr-ok" aria-label="'+n+' 따라 쓰기 확인" title="확인">✓</button><button type="button" class="mini-btn tr-clr" aria-label="'+n+' 지우기" title="지우기">↺</button></div></div>';
+  }
+  host.innerHTML=h;
+  var cvs=host.querySelectorAll('.trace-cv');
+  for(var i=0;i<cvs.length;i++) setupCanvas(cvs[i]);
+  var pb=document.getElementById('d1-trace-blank'); var ph='';
+  for(var k=0;k<10;k++) ph+='<span class="pw-box"></span>';
+  pb.innerHTML=ph;
+  for(var m=1;m<=10;m++){
+    if(ST.trace[m]){
+      var card=host.querySelector('.trace-card[data-n="'+m+'"]');
+      if(card) card.classList.add('done');
+      Q['d1-tr-'+m].ok=true;
+    }
+  }
+}
+function renderHidden(){
+  var g='';
+  HIDDEN.forEach(function(it,i){
+    var isStar=it[0]==='star';
+    var qid=isStar?('d1-hs-'+i):null;
+    if(isStar) regQ(qid,1);
+    g+='<g class="hid-item" data-star="'+(isStar?1:0)+'" data-i="'+i+'" '+(qid?'data-q="'+qid+'"':'')+' transform="translate('+it[2]+','+it[3]+') scale('+it[4]+')" role="button" tabindex="0" aria-label="'+(isStar?'별 찾기':'모양 '+it[0])+'">'+
+      '<circle cx="50" cy="50" r="44" fill="transparent"/>'+
+      '<g class="shape-main">'+shapeBody(it[0],it[1],false,8)+'</g>'+
+      (isStar?'<circle class="found-ring" cx="50" cy="50" r="46" fill="none" stroke="none"/>':'')+
+      '</g>';
+  });
+  document.getElementById('d1-hidden').innerHTML='<svg class="hidden-svg" viewBox="0 0 190 62" aria-label="별이 숨은 그림">'+g+'</svg>';
+  (ST.found||[]).forEach(function(i){
+    var el=document.querySelector('.hid-item[data-i="'+i+'"]');
+    if(el&&el.dataset.star==='1'){ el.classList.add('found'); var q=el.dataset.q; if(q&&Q[q]) Q[q].ok=true; }
+  });
+  updateHiddenCount();
+}
+function updateHiddenCount(){
+  var stars=document.querySelectorAll('.hid-item[data-star="1"]').length;
+  var f=document.querySelectorAll('.hid-item.found').length;
+  var c=document.getElementById('d1-hidden-count'); if(c) c.textContent='찾은 별 '+f+' / '+stars;
+}
+function handleHidden(el){
+  var i=Number(el.dataset.i);
+  if(el.dataset.star==='1'){
+    if(el.classList.contains('found')) return;
+    el.classList.add('found');
+    if(ST.found.indexOf(i)<0) ST.found.push(i);
+    var qid=el.dataset.q; if(qid&&Q[qid]) Q[qid].ok=true;
+    updateHiddenCount(); afterChange(); burst(el);
+    var total=document.querySelectorAll('.hid-item[data-star="1"]').length;
+    var f=document.querySelectorAll('.hid-item.found').length;
+    if(f>=total) coach('숨은 별 8개를 모두 찾았어요! 관찰력 최고!','ok');
+    else coach('반짝! 별을 찾았어요! ('+f+'/'+total+')','ok');
+  } else {
+    el.classList.remove('nope'); void el.getBoundingClientRect(); el.classList.add('nope');
+    setTimeout(function(){ el.classList.remove('nope'); },460);
+    coach('앵? 그건 별이 아니에요. 반짝이는 별 모양을 찾아보세요!','bad');
+  }
+}
+function traceConfirm(card){
+  if(!card) return;
+  var n=Number(card.dataset.n); var cv=card.querySelector('.trace-cv'); var qid='d1-tr-'+n;
+  if(ST.trace[n]){ coach(n+'은 이미 확인했어요! 잘 썼어요!','ok'); return; }
+  if(!cv||!cv._drawn){ coach('손가락으로 연한 숫자 위를 먼저 쓱쓱 따라 써 보세요!','bad'); return; }
+  card.classList.add('done'); ST.trace[n]=1; if(Q[qid]) Q[qid].ok=true;
+  afterChange(); burst(card);
+  var doneCnt=0; Object.keys(ST.trace).forEach(function(k){ if(ST.trace[k]) doneCnt++; });
+  if(doneCnt>=10) coach('1부터 10까지 모두 따라 썼어요! 글씨왕!','ok');
+  else coach(n+'을 잘 썼어요! 다음 숫자도 써 볼까요?','ok');
+}
+function traceClear(card){
+  if(!card) return;
+  var n=Number(card.dataset.n); var cv=card.querySelector('.trace-cv'); var qid='d1-tr-'+n;
+  if(cv){ var ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); cv._drawn=false; }
+  card.classList.remove('done'); ST.trace[n]=0; if(Q[qid]) Q[qid].ok=false;
+  afterChange();
+}
+
+/* ================= Day 2 ================= */
+function renderDay2(){
+  /* compare which side has more */
+  var cmps=[['star',YELLOW,4,6,'bottom'],['heart',CORAL,8,5,'top'],['circle',SKY,6,9,'bottom'],['square',PURPLE,7,4,'top']];
+  document.getElementById('d2-cmp').innerHTML=cmps.map(function(c,i){
+    var qid='d2-cmp'+(i+1); regQ(qid,2);
+    function side(val,label,count){
+      return '<button type="button" class="cmp-side" data-val="'+val+'" aria-label="'+label+' '+count+'개"><span class="cmp-lbl">'+label+'</span><span class="cmp-grp">'+iconGroupHtml(c[0],c[1],count,18,5,3)+'</span></button>';
+    }
+    return '<div class="cmp-card card" data-choice="'+qid+'" data-ans="'+c[4]+'" data-hint="위와 아래를 하나씩 짝지어 세어 보고, 더 많은 쪽을 눌러 보세요!">'+side('top','위',c[2])+side('bottom','아래',c[3])+'</div>';
+  }).join('');
+  /* crocodile */
+  document.getElementById('d2-croc-gt').innerHTML=crocSvg('gt',58);
+  document.getElementById('d2-croc-lt').innerHTML=crocSvg('lt',58);
+  var crocs=[['9','6','>','9는 6보다 커요. 악어 입은 큰 수 쪽으로 활짝!'],['3','5','<','3은 5보다 작아요. 뾰족한 쪽이 작은 수를 콕!'],['6','6','=','두 수가 똑같아요! 같을 때는 = 를 써요.'],['4','9','<','4는 9보다 작아요. 작은 수 쪽에 뾰족한 쪽을!']];
+  document.getElementById('d2-croc-probs').innerHTML=crocs.map(function(c,i){
+    var qid='d2-cr'+(i+1); regQ(qid,2);
+    function esc(v){ return v==='>'?'&gt;':(v==='<'?'&lt;':'='); }
+    var opts='<button type="button" class="choice" data-val="'+esc('>')+'">'+esc('>')+'</button>'+
+      '<button type="button" class="choice" data-val="'+esc('<')+'">'+esc('<')+'</button>'+
+      '<button type="button" class="choice" data-val="=">=</button>';
+    return '<div class="card croc-prob"><span>'+c[0]+'</span><span class="pblank"></span>'+
+      '<div class="choices choice-sym" data-choice="'+qid+'" data-ans="'+esc(c[2])+'" data-hint="'+c[3]+'">'+opts+'</div>'+
+      '<span>'+c[1]+'</span></div>';
+  }).join('');
+  renderDot();
+}
+var DOTPTS=(function(){
+  var verts=[];
+  for(var i=0;i<10;i++){
+    var rad=(i%2===0)?36.5:16.3; var a=(-90+i*36)*Math.PI/180;
+    verts.push([60+rad*Math.cos(a),48+rad*Math.sin(a)]);
+  }
+  var pts=[];
+  for(var j=0;j<10;j++){
+    var a2=verts[j], b2=verts[(j+1)%10];
+    pts.push([a2[0],a2[1]]);
+    pts.push([(a2[0]+b2[0])/2,(a2[1]+b2[1])/2]);
+  }
+  return {verts:verts,pts:pts};
+})();
+function renderDot(){
+  regQ('d2-dot',2);
+  var verts=DOTPTS.verts, pts=DOTPTS.pts;
+  var h='<polygon id="dotFill" points="'+verts.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2);}).join(' ')+'" fill="#FFE066" stroke="'+NAVY+'" stroke-width="1.4" opacity="0"/>';
+  h+='<polyline id="dotLine" fill="none" stroke="'+SKY+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""/>';
+  pts.forEach(function(p,idx){
+    var n=idx+1;
+    var dx=p[0]-60, dy=p[1]-48, L=Math.hypot(dx,dy)||1;
+    var lx=p[0]+dx/L*6.8, ly=p[1]+dy/L*6.8;
+    var fx=p[0].toFixed(2), fy=p[1].toFixed(2);
+    h+='<g class="dot" data-n="'+n+'" role="button" tabindex="0" aria-label="'+n+'번 점">'+
+      '<circle cx="'+fx+'" cy="'+fy+'" r="4.4" fill="transparent"/>'+
+      '<circle class="dot-dot" cx="'+fx+'" cy="'+fy+'" r="1.8" fill="'+NAVY+'"/>'+
+      '<circle cx="'+fx+'" cy="'+fy+'" r="0.6" fill="#fff"/>'+
+      '<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-family="Jua, sans-serif" font-size="4" fill="'+NAVY+'" text-anchor="middle" dominant-baseline="central">'+n+'</text></g>';
+  });
+  var svg=document.getElementById('d2-dot'); svg.innerHTML=h;
+  dotPaint();
+}
+function dotPaint(){
+  var pts=DOTPTS.pts; var n=Math.max(0,Math.min(20,ST.dotN||0));
+  var line=document.getElementById('dotLine'); if(!line) return;
+  line.setAttribute('points', pts.slice(0,n).map(function(p){ return p[0].toFixed(2)+','+p[1].toFixed(2); }).join(' '));
+  var dots=document.querySelectorAll('#d2-dot .dot');
+  for(var i=0;i<dots.length;i++) dots[i].classList.toggle('on', Number(dots[i].dataset.n)<=n);
+  var fill=document.getElementById('dotFill'); if(fill) fill.setAttribute('opacity', n>=20?'1':'0');
+  var st=document.getElementById('d2-dot-status');
+  if(st) st.textContent=(n>=20)?'별을 완성했어요! 색칠도 해 보세요.':'다음은 '+(n+1)+'번 점이에요!';
+  if(n>=20&&Q['d2-dot']) Q['d2-dot'].ok=true;
+}
+function handleDot(el){
+  var n=Number(el.dataset.n); var cur=ST.dotN||0;
+  if(cur>=20){ coach('이미 별을 완성했어요! 정말 멋져요!','ok'); return; }
+  if(n===cur+1){
+    ST.dotN=n; dotPaint();
+    if(n===20){
+      if(Q['d2-dot']) Q['d2-dot'].ok=true;
+      afterChange(); burst(el); coach('와! 1부터 20까지 순서대로 이어서 별을 완성했어요!','ok');
+    } else {
+      save(); coach('좋아요! '+n+'번 점을 이었어요. 다음은 '+(n+1)+'번!','ok');
+    }
+  } else {
+    coach('다음은 '+(cur+1)+'번 점이에요! 숫자를 잘 보고 순서대로 이어 보세요.','bad');
+  }
+}
+
+/* ================= Day 3 ================= */
+function treeHtml(total,left,right,color,qid,ans,hint){
+  function leaf(v){
+    if(v===null) return '<span class="t-leaf blank">'+numInput(qid,ans,{cls:'circle-in',hint:hint,label:'가르기 빈칸'})+'</span>';
+    return '<span class="t-leaf">'+v+'</span>';
+  }
+  return '<div class="tree"><div class="t-top" style="background:'+color+'">'+total+'</div>'+
+    '<svg class="t-branch" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="M50 0 C 44 12, 34 18, 22 25" fill="none" stroke="'+NAVY+'" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M50 0 C 56 12, 66 18, 78 25" fill="none" stroke="'+NAVY+'" stroke-width="2.6" stroke-linecap="round"/></svg>'+
+    '<div class="t-leaves">'+leaf(left)+leaf(right)+'</div></div>';
+}
+function renderDay3(){
+  document.getElementById('d3-explain').innerHTML=treeHtml(5,2,3,YELLOW,null,null,null);
+  var trees=[[5,2,null,YELLOW,3],[6,null,5,SKY,1],[7,3,null,MINT,4],[8,null,4,CORAL,4],[9,2,null,PURPLE,7],[10,7,null,ORANGE,3]];
+  document.getElementById('d3-trees').innerHTML=trees.map(function(t,i){
+    var qid='d3-t'+(i+1); regQ(qid,3);
+    var hint=(t[1]!==null)?(t[0]+'은 '+t[1]+'과 몇을 모으면 될까요? '+t[1]+' + '+t[4]+' = '+t[0]+'!'):(t[0]+'은 몇과 '+t[2]+'을 모으면 될까요? '+t[4]+' + '+t[2]+' = '+t[0]+'!');
+    return '<div class="tree-card card"><span class="qnum">'+(i+1)+'</span>'+treeHtml(t[0],t[1],t[2],t[3],qid,t[4],hint)+'</div>';
+  }).join('');
+  document.getElementById('d3-candy').innerHTML=iconGroupHtml('star',CORAL,3,20,3,3);
+  regQ('d3-b1',3);
+  document.getElementById('d3-b1-box').innerHTML=numInput('d3-b1',5,{cls:'circle-in',hint:'8개를 3개와 몇 개로 가를 수 있을까요? 3 + 5 = 8!',label:'다른 봉지의 사탕 수'});
+  regQ('d3-s1',3); regQ('d3-s2',3);
+}
+function evalSplits(silent,changedRow){
+  var rows=[1,2].map(function(r){
+    return {r:r, a:document.querySelector('input[data-split="'+r+'"][data-role="a"]'), b:document.querySelector('input[data-split="'+r+'"][data-role="b"]')};
+  });
+  var pairs=rows.map(function(o){
+    o.a.value=o.a.value.replace(/[^0-9]/g,''); o.b.value=o.b.value.replace(/[^0-9]/g,'');
+    o.a.classList.remove('ok','bad'); o.b.classList.remove('ok','bad');
+    return (o.a.value!==''&&o.b.value!=='')?[Number(o.a.value),Number(o.b.value)]:null;
+  });
+  var result=[false,false], msg='', bad=false;
+  function isEx(p){ return p[0]===7&&p[1]===3; }
+  for(var i=0;i<2;i++){
+    var p=pairs[i], o=rows[i];
+    if(!p) continue;
+    var ok=(p[0]>=1&&p[0]<=9&&p[1]>=1&&p[1]<=9&&p[0]+p[1]===10&&!isEx(p));
+    if(p[0]+p[1]!==10){
+      o.a.classList.add('bad'); o.b.classList.add('bad');
+      if(!silent&&changedRow===i+1){ msg='두 수를 더하면 10이 되어야 해요!'; bad=true; }
+      ok=false;
+    } else if(isEx(p)){
+      o.a.classList.add('bad'); o.b.classList.add('bad');
+      if(!silent&&changedRow===i+1){ msg='7과 3은 보기에서 이미 찾았어요. 다른 짝을 찾아보세요!'; bad=true; }
+      ok=false;
+    }
+    if(ok){
+      var other=pairs[1-i];
+      if(other&&other[0]+other[1]===10&&!isEx(other)&&((other[0]===p[0]&&other[1]===p[1])||(other[0]===p[1]&&other[1]===p[0]))){
+        ok=false; o.a.classList.add('bad'); o.b.classList.add('bad');
+        if(!silent&&changedRow===i+1){ msg='첫 번째와 똑같은 짝이에요. 다른 짝을 찾아보세요!'; bad=true; }
+      }
+    }
+    result[i]=ok;
+    if(ok){ o.a.classList.add('ok'); o.b.classList.add('ok'); }
+  }
+  for(var j=0;j<2;j++){
+    var qid='d3-s'+(j+1);
+    if(Q[qid]&&Q[qid].ok!==result[j]){
+      Q[qid].ok=result[j];
+      if(result[j]&&!silent){ burst(rows[j].a); coach('10을 가르는 새로운 짝을 찾았어요! 멋져요!','ok'); }
+    }
+  }
+  if(result[0]){ ST.ans['d3-s1a']=rows[0].a.value; ST.ans['d3-s1b']=rows[0].b.value; }
+  if(result[1]){ ST.ans['d3-s2a']=rows[1].a.value; ST.ans['d3-s2b']=rows[1].b.value; }
+  if(bad&&!silent) coach(msg,'bad');
+  if(!silent) afterChange();
+}
+
+/* ================= Day 4 ================= */
+function matchRowHtml(items,cls){
+  return '<div class="match-row '+(cls||'')+'">'+items.join('')+'</div>';
+}
+function restoreMatch(box){
+  var list=box.querySelectorAll('.mitem');
+  for(var i=0;i<list.length;i++){
+    var el=list[i];
+    if(ST.match[el.dataset.q]){
+      el.classList.add('matched');
+      if(Q[el.dataset.q]) Q[el.dataset.q].ok=true;
+    }
+  }
+}
+function renderDay4(){
+  /* match pairs to 10 */
+  var box=document.getElementById('d4-match');
+  var top=[1,2,3,4,5], bot=[7,9,5,8,6];
+  var a='', b='';
+  top.forEach(function(v){
+    var qid='d4m-a-'+v; regQ(qid,4);
+    a+='<button type="button" class="mitem" data-side="a" data-v="'+v+'" data-q="'+qid+'" aria-label="숫자 '+v+'"><span class="match-bub" style="background:#FFF3BF">'+v+'</span></button>';
+  });
+  bot.forEach(function(v){
+    var qid='d4m-b-'+v;
+    b+='<button type="button" class="mitem" data-side="b" data-v="'+v+'" data-q="'+qid+'" aria-label="숫자 '+v+'"><span class="match-bub" style="background:#D3F9EE">'+v+'</span></button>';
+  });
+  box.innerHTML=matchRowHtml([a],'c5')+'<div class="match-hint">위의 수를 누르고, 아래에서 더해서 10이 되는 수를 눌러요. 예) 1 + 9 = 10</div>'+matchRowHtml([b],'c5');
+  restoreMatch(box);
+  /* make 10 */
+  var makes=[['4',null,6],[null,'7',3],['2',null,8],[null,'5',5],['8',null,2],[null,'1',9]];
+  document.getElementById('d4-make').innerHTML=makes.map(function(m,i){
+    var qid='d4-k'+(i+1); regQ(qid,4);
+    var av=m[0]||m[2], bv=m[1]||m[2];
+    var hint=av+'의 10 짝꿍을 찾아보세요. '+av+' + '+bv+' = 10!';
+    var left=m[0]?'<span>'+m[0]+'</span>':numInput(qid,m[2],{cls:'inline',hint:hint,label:'10 만들기 빈칸'});
+    var right=m[1]?'<span>'+m[1]+'</span>':numInput(qid,m[2],{cls:'inline',hint:hint,label:'10 만들기 빈칸'});
+    return '<div class="card make-eq">'+left+'<span>+</span>'+right+'<span>=</span><span>10</span></div>';
+  }).join('');
+  /* picture sums */
+  var sums=[['star',YELLOW,6,CORAL,4],['heart',CORAL,3,ORANGE,7],['circle',SKY,5,PURPLE,5]];
+  function cols(n){ return n<=3?n:(n===4?4:3); }
+  document.getElementById('d4-picsum').innerHTML=sums.map(function(s,i){
+    var qid='d4-p'+(i+1); regQ(qid,4);
+    var hint='그림을 세어 '+s[2]+' + '+s[4]+'가 10이 되는지 확인해 보세요!';
+    return '<div class="card pic-sum"><div class="ps-groups">'+iconGroupHtml(s[0],s[1],s[2],18,cols(s[2]),3)+'<span class="ps-plus">+</span>'+iconGroupHtml(s[0],s[3],s[4],18,cols(s[4]),3)+'</div>'+
+      '<div class="ps-eq"><span>'+s[2]+'</span><span>+</span><span>'+s[4]+'</span><span>=</span>'+numInput(qid,10,{cls:'inline',hint:hint,label:'10 만들기 답'})+'</div></div>';
+  }).join('');
+  regQ('d4-b1',4);
+}
+
+/* ================= Day 5 ================= */
+function renderDay5(){
+  var adds=[['star',YELLOW,CORAL,2,1],['heart',PINK,CORAL,3,2],['circle',SKY,ORANGE,4,3],['triangle',MINT,PURPLE,6,3]];
+  document.getElementById('d5-add').innerHTML=adds.map(function(a,i){
+    var qid='d5-a'+(i+1); regQ(qid,5); var ans=a[3]+a[4];
+    var hint=a[3]+'개에 '+a[4]+'개를 더하면 모두 몇 개일까요? 그림을 하나씩 세어 보세요!';
+    return '<div class="card op-card"><div class="op-pic">'+iconGroupHtml(a[0],a[1],a[3],20,(a[3]<=4?a[3]:4),3)+'<span class="op-plus">+</span>'+iconGroupHtml(a[0],a[2],a[4],20,(a[4]<=3?a[4]:3),3)+'</div>'+
+      '<div class="op-eq"><span>'+a[3]+'</span><span>+</span><span>'+a[4]+'</span><span>=</span>'+numInput(qid,ans,{cls:'inline',hint:hint,label:'덧셈 답'})+'</div></div>';
+  }).join('');
+  var subs=[['heart',CORAL,5,2],['star',YELLOW,7,3],['circle',SKY,9,4],['triangle',MINT,8,6]];
+  document.getElementById('d5-sub').innerHTML=subs.map(function(s,i){
+    var qid='d5-s'+(i+1); regQ(qid,5); var ans=s[2]-s[3];
+    var hint=s[2]+'개 중에서 X표 한 '+s[3]+'개를 빼요. X표가 아닌 것을 세어 보세요!';
+    return '<div class="card op-card"><div class="op-pic">'+iconGroupHtml(s[0],s[1],s[2],20,Math.min(s[2],5),3,s[2]-s[3])+'</div>'+
+      '<div class="op-eq"><span>'+s[2]+'</span><span>−</span><span>'+s[3]+'</span><span>=</span>'+numInput(qid,ans,{cls:'inline',hint:hint,label:'뺄셈 답'})+'</div></div>';
+  }).join('');
+  var words=[
+    {q:'별볼이가 스티커 4개를 모았는데 3개를 더 받았어요. 모두 몇 개일까요?',
+     pic:iconGroupHtml('star',YELLOW,4,18,4,3)+'<span class="op-plus">+</span>'+iconGroupHtml('star',CORAL,3,18,3,3),
+     a:4,op:'+',b:3,ans:7,hint:'4개에 3개를 더했어요. 그림을 하나씩 세어 보세요!'},
+    {q:'나무에 별 사탕이 8개 있었는데 별볼이가 2개를 먹었어요. 남은 사탕은 몇 개일까요?',
+     pic:iconGroupHtml('star',CORAL,8,18,5,3,6),
+     a:8,op:'−',b:2,ans:6,hint:'8개 중에서 2개를 먹었어요. 남은 것은 X표가 아닌 사탕이에요!'}
+  ];
+  document.getElementById('d5-word').innerHTML=words.map(function(w,i){
+    var qid='d5-w'+(i+1); regQ(qid,5);
+    return '<div class="card word-card"><div class="word-q"><span class="word-num">'+(i+1)+'</span><span>'+w.q+'</span></div>'+
+      '<div class="word-pic">'+w.pic+'</div>'+
+      '<div class="word-eq"><span>'+w.a+'</span><span>'+w.op+'</span><span>'+w.b+'</span><span>=</span>'+numInput(qid,w.ans,{cls:'inline',hint:w.hint,label:'문장제 답'})+'<span class="unit">개</span></div></div>';
+  }).join('');
+  document.getElementById('d5-medal-svg').innerHTML=medalSvg(92);
+  if(ST.medal){ var mb=document.getElementById('d5-medal'); if(mb) mb.classList.add('won'); }
+}
+
+/* ================= progress ================= */
+function updateProgress(silent){
+  var ids=Object.keys(Q); var ok=0;
+  ids.forEach(function(id){ if(Q[id].ok) ok++; });
+  var pct=ids.length?Math.round(ok/ids.length*100):0;
+  var fill=document.getElementById('progFill'); if(fill) fill.style.width=pct+'%';
+  var pt=document.getElementById('progText'); if(pt) pt.textContent='모은 별 '+ok+' / '+ids.length;
+  var allDays=true;
+  for(var d=1;d<=5;d++){
+    var list=ids.filter(function(id){ return Q[id].day===d; });
+    var done=list.length>0&&list.every(function(id){ return Q[id].ok; });
+    var stEl=document.querySelector('.stamp[data-day="'+d+'"]');
+    if(stEl){
+      var had=stEl.classList.contains('on');
+      if(done&&!had){
+        stEl.classList.add('on');
+        if(!silent&&!warming){
+          (function(el,day){ setTimeout(function(){ burst(el.querySelector('.stamp-circle')); },60); coach('Day '+day+' 완주! 도장을 쾅 찍었어요!','ok'); })(stEl,d);
+        }
+      } else if(!done&&had){ stEl.classList.remove('on'); }
+    }
+    if(!done) allDays=false;
+  }
+  var wd=document.getElementById('weekDone'); if(wd) wd.classList.toggle('on',allDays);
+  var mb=document.getElementById('medalBtn');
+  if(mb){
+    var d5=ids.filter(function(id){ return Q[id].day===5; });
+    var d5done=d5.length>0&&d5.every(function(id){ return Q[id].ok; });
+    mb.classList.toggle('ready',d5done&&!ST.medal);
+    mb.textContent=ST.medal?'메달을 받았어요! ★':(d5done?'메달 받기! ★':'Day 5를 다 풀면 메달을 받을 수 있어요');
+  }
+}
+
+/* ================= choices & matching ================= */
+function handleChoice(btn){
+  var grp=btn.closest('[data-choice]'); if(!grp||grp.classList.contains('locked')) return;
+  var id=grp.dataset.choice; var ans=grp.dataset.ans; var val=btn.dataset.val;
+  if(val===ans){
+    grp.classList.add('locked'); btn.classList.add('correct'); ST.ans[id]=val;
+    if(Q[id]) Q[id].ok=true;
+    afterChange(); burst(btn); coach(praise(),'ok');
+  } else {
+    btn.classList.add('wrong'); setTimeout(function(){ btn.classList.remove('wrong'); },650);
+    coach(grp.dataset.hint||'조금 더 생각해 볼까요?','bad');
+  }
+}
+function restoreChoices(){
+  var groups=document.querySelectorAll('[data-choice]');
+  for(var i=0;i<groups.length;i++){
+    var grp=groups[i]; var id=grp.dataset.choice; var val=ST.ans[id];
+    if(val!=null&&val===grp.dataset.ans){
+      grp.classList.add('locked');
+      var btns=grp.querySelectorAll('[data-val]');
+      for(var j=0;j<btns.length;j++){ if(btns[j].dataset.val===val) btns[j].classList.add('correct'); }
+      if(Q[id]) Q[id].ok=true;
+    }
+  }
+}
+var matchSel={};
+function handleMatch(btn){
+  var box=btn.closest('.match'); if(!box||btn.classList.contains('matched')) return;
+  var prefix=box.dataset.prefix; var cur=matchSel[prefix];
+  if(cur===btn){ btn.classList.remove('sel'); matchSel[prefix]=null; return; }
+  if(!cur){ btn.classList.add('sel'); matchSel[prefix]=btn; return; }
+  if(cur.dataset.side===btn.dataset.side){ cur.classList.remove('sel'); btn.classList.add('sel'); matchSel[prefix]=btn; return; }
+  var rule=box.dataset.rule; var a=Number(cur.dataset.v), b=Number(btn.dataset.v);
+  var ok=(rule==='sum10')?(a+b===10):(a===b);
+  cur.classList.remove('sel');
+  if(ok){
+    matchSel[prefix]=null;
+    [cur,btn].forEach(function(el){
+      el.classList.add('matched'); ST.match[el.dataset.q]=1; if(Q[el.dataset.q]) Q[el.dataset.q].ok=true;
+    });
+    afterChange(); burst(btn); coach(praise(),'ok');
+  } else {
+    matchSel[prefix]=null;
+    [cur,btn].forEach(function(el){ el.classList.add('shake'); setTimeout(function(){ el.classList.remove('shake'); },420); });
+    coach(box.dataset.hint||'짝이 아니에요! 다시 생각해 볼까요?','bad');
+  }
+}
+function handleMedal(){
+  var d5=Object.keys(Q).filter(function(id){ return Q[id].day===5; });
+  var left=d5.filter(function(id){ return !Q[id].ok; }).length;
+  if(ST.medal){ coach('메달은 이미 받았어요! 1주차 완주를 축하해요!','ok'); return; }
+  if(left>0){ coach('아직 남은 문제가 '+left+'개 있어요. Day 5를 다 풀면 메달을 받을 수 있어요!','bad'); return; }
+  ST.medal=true; save();
+  var box=document.getElementById('d5-medal'); if(box) box.classList.add('won');
+  burst(box?box.querySelector('.medal-svg')||box:null);
+  coach('축하해요! 1주차 완주 메달을 받았어요!','ok');
+  updateProgress(false);
+}
+
+/* ================= tabs & navigation ================= */
+function showPanel(key){
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    var on=tabs[i].dataset.panel===key;
+    tabs[i].classList.toggle('on',on); tabs[i].setAttribute('aria-selected',on?'true':'false');
+  }
+  var panels=document.querySelectorAll('.panel');
+  for(var j=0;j<panels.length;j++) panels[j].classList.toggle('on',panels[j].id==='panel-'+key);
+  try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+}
+window.showPanel=showPanel;
+function goHome(ev){
+  try{
+    if(window.parent&&window.parent!==window){
+      if(typeof window.parent.cG==='function'){ window.parent.cG(); return false; }
+      window.parent.location.href='../index.html'; return false;
+    }
+  }catch(err){}
+  return true;
+}
+window.goHome=goHome;
+function resetAll(){
+  if(!confirm('지금까지 푼 답과 도장을 모두 지우고 처음부터 다시 할까요?')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  location.reload();
+}
+
+/* ================= events ================= */
+document.addEventListener('click',function(e){
+  var tab=e.target.closest('.tab'); if(tab&&tab.dataset.panel){ showPanel(tab.dataset.panel); return; }
+  var toc=e.target.closest('.toc-item'); if(toc&&toc.dataset.panel){ showPanel(toc.dataset.panel); return; }
+  var trOk=e.target.closest('.tr-ok'); if(trOk){ traceConfirm(trOk.closest('.trace-card')); return; }
+  var trClr=e.target.closest('.tr-clr'); if(trClr){ traceClear(trClr.closest('.trace-card')); return; }
+  var mitem=e.target.closest('.mitem'); if(mitem){ handleMatch(mitem); return; }
+  var choiceBtn=e.target.closest('.choice, .cmp-side, .chip-choice'); if(choiceBtn){ handleChoice(choiceBtn); return; }
+  var hid=e.target.closest('.hid-item'); if(hid){ handleHidden(hid); return; }
+  var dot=e.target.closest('.dot'); if(dot){ handleDot(dot); return; }
+  var medal=e.target.closest('#medalBtn'); if(medal){ handleMedal(); return; }
+  var reset=e.target.closest('#resetBtn'); if(reset){ resetAll(); return; }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  var dot=e.target.closest&&e.target.closest('.dot'); if(dot){ e.preventDefault(); handleDot(dot); return; }
+  var hid=e.target.closest&&e.target.closest('.hid-item'); if(hid){ e.preventDefault(); handleHidden(hid); return; }
+});
+var numTimers=new Map();
+document.addEventListener('input',function(e){
+  var inp=e.target.closest&&e.target.closest('input.numin[data-qid]');
+  if(inp){ if(inp.readOnly) return; inp.classList.remove('ok','bad'); clearTimeout(numTimers.get(inp)); numTimers.set(inp,setTimeout(function(){ gradeNum(inp); },480)); return; }
+  var sp=e.target.closest&&e.target.closest('input[data-split]');
+  if(sp){ clearTimeout(numTimers.get(sp)); numTimers.set(sp,setTimeout(function(){ evalSplits(false,Number(sp.dataset.split)); },520)); }
+});
+document.addEventListener('change',function(e){
+  var inp=e.target.closest&&e.target.closest('input.numin[data-qid]');
+  if(inp&&!inp.readOnly){ clearTimeout(numTimers.get(inp)); gradeNum(inp); return; }
+  var sp=e.target.closest&&e.target.closest('input[data-split]');
+  if(sp){ clearTimeout(numTimers.get(sp)); evalSplits(false,Number(sp.dataset.split)); }
+});
+
+/* ================= init ================= */
+function init(){
+  warming=true;
+  var mascots=document.querySelectorAll('[data-mascot]');
+  for(var i=0;i<mascots.length;i++) mascots[i].innerHTML=starballSvg(Number(mascots[i].dataset.mascot)||44);
+  document.getElementById('heroScene').innerHTML=coverSceneSvg();
+  document.getElementById('coachFace').innerHTML=starballSvg(30);
+  renderDay1();
+  renderDay2();
+  renderDay3();
+  renderDay4();
+  renderDay5();
+  restoreNums();
+  var sps=document.querySelectorAll('input[data-split]');
+  for(var s=0;s<sps.length;s++){
+    var sp=sps[s]; var k='d3-s'+sp.dataset.split+sp.dataset.role;
+    if(ST.ans[k]!=null) sp.value=ST.ans[k];
+  }
+  evalSplits(true,0);
+  restoreChoices();
+  updateProgress(true);
+  warming=false;
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+</body>
+</html>

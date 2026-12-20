@@ -1,5 +1,5 @@
 // LevelPlay Service Worker - 오프라인 캐시 지원
-const CACHE_NAME = 'levelplay-v100-commercial-20261204';
+const CACHE_NAME = 'levelplay-v101-commercial-20261220';
 
 // 즉시 새 SW로 전환 메시지
 self.addEventListener('message', e => {
@@ -32,6 +32,7 @@ const STATIC_ASSETS = [
   './games/world-map-quiz.html',
   './games/timeline-game.html',
   './games/math-puzzle.html',
+  './games/math-workbook-week1.html',
   './games/science-lab.html',
   './games/sudoku.html',
   './games/sentence-builder.html',
