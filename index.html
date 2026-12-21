@@ -4565,17 +4565,42 @@ function updateFontSizeButtons(){
 
 // ===== 전역 키보드 단축키 =====
 // ===== 데이터 내보내기/가져오기 =====
+/* 백업에 담는 게임 기록 이름표. 같은 주소(github.io)를 다른 앱도 쓰므로 여기 맞는 것만 담고, 되살릴 때도 이것만 쓴다.
+   새 게임이 새 이름으로 저장하면 tests/test_backup.py 가 빠졌다고 알려 준다.
+   일부러 뺀 것: 농장 대화(animalFarmChat)·신고한 글(animalFarmReports)·복싱 판 번호(boxingV5_seen_build) */
+const LP_SAVE_RE=new RegExp('^(?:'+[
+  'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
+  'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
+  'simcity_v3_\\w+','hb_v[34]_\\w+','civevo_\\w+','cookingMaster',
+  'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
+  'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
+  'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
+  '(?:color|eng|hangul|math|memory|periodic|rhythm|sentbuild|sudoku|timeline|typing|worldmap)_best_.+',
+  'rhythm_(?:play|scroll)','wordcon_\\w+','science_challenge_.+'
+].join('|')+')$');
+/* 새 꼬마 화면의 보호자 번호는 백업 파일에 남기지 않는다. 되살릴 때는 이 기기에 정해 둔 번호를 그대로 둔다. */
+function lpKidPin(raw,pin){try{const o=JSON.parse(raw);if(o&&o.parent){o.parent.pin=pin;return JSON.stringify(o);}}catch(e){}return raw;}
+function lpCollectGames(){
+  const g={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LP_SAVE_RE.test(k))g[k]=localStorage.getItem(k);}
+  if(g.bq_kid_v1)g.bq_kid_v1=lpKidPin(g.bq_kid_v1,'');
+  return g;
+}
+/* 본체 기록 U + 모든 게임 기록을 파일 하나로. 담은 게임 기록 수를 돌려준다. */
+function lpSaveBackupFile(name){
+  const games=lpCollectGames();
+  const blob=new Blob([JSON.stringify({app:'baeumquest',v:2,date:lpDay(),u:U,games:games})],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=name+'_'+lpDay()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  return Object.keys(games).length;
+}
 function exportData(){
   try{
-    const data=JSON.stringify(U,null,2);
-    const blob=new Blob([data],{type:'application/json'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;
-    a.download='levelplay_backup_'+lpDay()+'.json';
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast('백업 파일 다운로드 완료!');
+    const n=lpSaveBackupFile('levelplay_backup');
+    toast('백업 파일에 공부 기록과 게임 기록 '+n+'개를 담았어요');
   }catch(e){toast('백업 실패: '+e.message);}
 }
 function importData(event){
@@ -4586,11 +4611,38 @@ function importData(event){
   reader.onload=function(e){
     try{
       const data=JSON.parse(e.target.result);
-      if(!data||typeof data!=='object'||!data.nk&&!data.lv){
+      /* v2 = {app,v,u,games}. 예전 백업은 본체 기록만 든 파일이다. */
+      const v2=!!data&&data.app==='baeumquest';
+      const u=v2?data.u:data;
+      if(!u||typeof u!=='object'||!u.nk&&!u.lv){
         toast('올바른 배움퀘스트 백업 파일이 아닙니다');return;
       }
-      if(!confirm('현재 데이터를 덮어쓰시겠습니까? 이 작업은 되돌릴 수 없습니다.'))return;
-      delete data.notifications;Object.assign(U,data);sv();
+      delete u.notifications;
+      const games={};
+      if(v2&&data.games&&typeof data.games==='object')Object.keys(data.games).forEach(k=>{if(LP_SAVE_RE.test(k)&&typeof data.games[k]==='string')games[k]=data.games[k];});
+      /* 지금 레벨·경험치가 파일보다 앞서 있으면(옛 백업) 지금 기록은 하나도 덮지 않고, 지금 없는 게임 기록만 채운다. */
+      const ahead=U.lv>(u.lv||1)||(U.lv===(u.lv||1)&&U.xp>(u.xp||0));
+      const put={};
+      Object.keys(games).forEach(k=>{if(!ahead||localStorage.getItem(k)===null)put[k]=games[k];});
+      const n=Object.keys(put).length;
+      if(ahead&&!n){toast('지금 기록(레벨 '+U.lv+')이 파일(레벨 '+(u.lv||1)+')보다 앞서 있어 그대로 두었어요');return;}
+      if(!ahead)put.lp6=JSON.stringify(Object.assign({},U,u));
+      if(put.bq_kid_v1){let pin='';try{pin=JSON.parse(localStorage.getItem('bq_kid_v1')).parent.pin||'';}catch(e2){}put.bq_kid_v1=lpKidPin(put.bq_kid_v1,pin);}
+      lpSaveBackupFile('levelplay_before_restore');
+      if(!confirm((ahead
+        ?'지금 레벨 '+U.lv+'이 파일의 레벨 '+(u.lv||1)+'보다 높아요.\n지금 기록은 그대로 두고, 지금 없는 게임 기록 '+n+'개만 채울까요?'
+        :'지금 레벨 '+U.lv+' → 파일의 레벨 '+(u.lv||1)+', 게임 기록 '+n+'개.\n지금 기록을 파일에 든 것으로 바꿀까요?')
+        +'\n\n지금 기록은 방금 파일(levelplay_before_restore)로 저장해 두었어요.'))return;
+      const before={};
+      try{
+        for(const k in put){before[k]=localStorage.getItem(k);localStorage.setItem(k,put[k]);}
+      }catch(err){
+        /* 자리가 모자라면 하나도 바꾸지 않은 것으로 되돌린다 */
+        for(const k in before)localStorage.removeItem(k);
+        for(const k in before)if(before[k]!==null)localStorage.setItem(k,before[k]);
+        toast('저장할 자리가 모자라 되살리지 못했어요. 지금 기록은 그대로예요');return;
+      }
+      if(!ahead)Object.assign(U,u);
       toast('데이터 복원 완료! 새로고침합니다...');
       setTimeout(()=>location.reload(),1200);
     }catch(err){toast('파일 읽기 실패: '+err.message);}
