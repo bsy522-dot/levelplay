@@ -3,11 +3,13 @@
 // + Share Card Canvas + Study Planner + Achievement Milestone + 50 Quizzes + 12 Badges + SFX 12 + KB 8
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 function _el(id){return document.getElementById(id);}
 function U(){try{return JSON.parse(localStorage.getItem('lp_user'))||{};}catch(e){return {};}}
 function S(u){localStorage.setItem('lp_user',JSON.stringify(u));}
-function _today(){return new Date().toISOString().slice(0,10);}
+function _today(){return _lpDay();}
 
 // ===== Audio Engine =====
 const v9Ctx=(function(){try{return new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}})();
@@ -116,7 +118,7 @@ function updateStreak(){
   const s=u.v9streak||(u.v9streak={current:0,best:0,lastDate:null,freezes:2,history:[]});
   const today=_today();
   if(s.lastDate===today)return s;
-  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  const yesterday=_lpDay(new Date(Date.now()-86400000));
   if(s.lastDate===yesterday){
     s.current++;
     s.lastDate=today;
@@ -204,7 +206,7 @@ function reviewSR(idx,quality){
     card.ef=Math.max(1.3,card.ef+0.1-(.08+(5-quality)*.02)*(5-quality));
   }else{card.reps=0;card.interval=1;}
   const d=new Date();d.setDate(d.getDate()+card.interval);
-  card.due=d.toISOString().slice(0,10);
+  card.due=_lpDay(d);
   S(u);
   v9Sfx(quality>=3?'spaced_ok':'spaced_hard');
 }
@@ -265,7 +267,7 @@ function drawProgressCanvas(){
   const days=streak.history||[];
   const last30=[];
   for(let i=29;i>=0;i--){
-    const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);
+    const d=_lpDay(new Date(Date.now()-i*86400000));
     last30.push({date:d,active:days.includes(d)});
   }
   ctx.fillStyle='#94a3b8';ctx.font='bold 11px sans-serif';

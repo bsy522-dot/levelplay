@@ -3,6 +3,8 @@
 // + Adaptive SM-2 Re-queue + Community League + 50 Quizzes + 12 Badges + SFX 10 + KB 8
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 // ===== Helpers =====
 function _el(id){return document.getElementById(id);}
@@ -214,8 +216,8 @@ function renderStreakRepair(){
   const streak=u.streak||0;
   const gems=u.v6gems||u.gems||0;
   const lastStudy=u.lastStudyDate||'';
-  const today=new Date().toISOString().slice(0,10);
-  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  const today=_lpDay();
+  const yesterday=_lpDay(new Date(Date.now()-86400000));
   if(lastStudy===today||lastStudy===yesterday||streak<3)return '';
   if(lastStudy&&streak>=3){
     return '<div class="v7-repair"><div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--rd)">🔥 스트릭이 끊겼어요!</div><div style="font-size:10px;color:var(--t3);margin-top:2px">'+streak+'일 연속 기록을 복구하세요 (50💎)</div></div>'+(gems>=50?'<button class="v7-repair-btn" onclick="v7RepairStreak()">💎50 복구</button>':'<div style="font-size:9px;color:var(--t3)">보석 부족</div>')+'</div>';
@@ -228,7 +230,7 @@ window.v7RepairStreak=function(){
   const gems=u.v6gems||u.gems||0;
   if(gems<50)return;
   if(u.v6gems!==undefined)u.v6gems-=50;else u.gems=(u.gems||0)-50;
-  u.lastStudyDate=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  u.lastStudyDate=_lpDay(new Date(Date.now()-86400000));
   S(u);
   v7sfx('repair');
   const t=_el('tst');
@@ -374,7 +376,7 @@ const origCloseVideo=window.cV;
 if(typeof origCloseVideo==='function'){
   window.cV=function(){
     const u=U();
-    const todayKey='v7vq-'+new Date().toISOString().slice(0,10);
+    const todayKey='v7vq-'+_lpDay();
     if(!u[todayKey]){
       u[todayKey]=true;S(u);
       setTimeout(()=>triggerPostVideoQuiz(u._lastLessonId||'default'),500);
@@ -532,7 +534,7 @@ function generateParentCard(){
 window.v7DownloadCard=function(){
   if(!window._v7ShareCanvas)return;
   const a=document.createElement('a');
-  a.download='LevelPlay_Report_'+new Date().toISOString().slice(0,10)+'.png';
+  a.download='LevelPlay_Report_'+_lpDay()+'.png';
   a.href=window._v7ShareCanvas.toDataURL('image/png');
   a.click();
 };

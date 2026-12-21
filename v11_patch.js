@@ -5,11 +5,13 @@
 // + 15 Quizzes + 12 Achievements + SFX 12 + KB 8
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 function _el(id){return document.getElementById(id);}
 function U(){try{return JSON.parse(localStorage.getItem('lp_user'))||{};}catch(e){return {};}}
 function S(u){localStorage.setItem('lp_user',JSON.stringify(u));}
-function _today(){return new Date().toISOString().slice(0,10);}
+function _today(){return _lpDay();}
 
 // ===== Audio Engine =====
 const v11Ctx=(function(){try{return new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}})();
@@ -107,7 +109,7 @@ function sm2(card,quality){
   }
   ef=Math.max(1.3,ef+(0.1-(5-quality)*(0.08+(5-quality)*0.02)));
   const due=new Date();due.setDate(due.getDate()+interval);
-  return{...card,ef:Math.round(ef*100)/100,interval,reps,due:due.toISOString().slice(0,10),lastReview:_today()};
+  return{...card,ef:Math.round(ef*100)/100,interval,reps,due:_lpDay(due),lastReview:_today()};
 }
 function getSRDeck(){const u=U();return u.v11srDeck||[];}
 function saveSRDeck(deck){const u=U();u.v11srDeck=deck;S(u);}
@@ -250,7 +252,7 @@ window.v11UseFreeze=function(){
   if(!u.v11freezeUsed)u.v11freezeUsed=[];
   u.v11freezeUsed.push(_today());
   const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
-  u.lastActive=yesterday.toISOString().slice(0,10);
+  u.lastActive=_lpDay(yesterday);
   S(u);v11Sfx('streak_freeze');checkV11Milestones();v11RefreshPanel();
 };
 
@@ -679,7 +681,7 @@ function drawTimerAnalytics(){
   const days=[];
   for(let i=6;i>=0;i--){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=_lpDay(d);
     const dayLabel=['일','월','화','수','목','금','토'][d.getDay()];
     const mins=sessions.filter(s=>s.date===ds).reduce((sum,s)=>sum+s.minutes,0);
     days.push({date:ds,label:dayLabel,mins});

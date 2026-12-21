@@ -2,6 +2,8 @@
 // + Combo System + Study Timer + Flashcard Mode + Sound Effects + New Content
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 const css=document.createElement('style');
 css.textContent=`
@@ -124,7 +126,7 @@ function playSound(type){
 }
 
 // ===== Daily XP Goal System =====
-function getTodayStr(){return new Date().toISOString().slice(0,10);}
+function getTodayStr(){return _lpDay();}
 /* ★2026-08-31 재감사 R-2·R-3: XP 저장소가 둘로 갈라져 있었다.
    레슨 완료는 lp6.dailyXP 로, 퀴즈는 lp_v3_data.earned 로 들어갔고
    홈 게이지는 뒤엣것만 읽어서, 레슨 3개로 60XP 를 벌어도 계속 0/50 이었다.

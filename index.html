@@ -1055,7 +1055,11 @@ function lpThumbFail(img){
 }
 window.lpThumbFail=lpThumbFail;
 
-const U=(function(){try{const raw=localStorage.getItem('lp6');if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')return parsed;}}catch(e){console.warn('localStorage 데이터 복원 실패:',e);}return{nk:'',lv:1,xp:0,xm:500,st:{knowledge:10,stamina:8,creativity:12,communication:7,leadership:5,tech:15},ac:[],mp:[],seen:{},bookmarks:[],kidMode:true};})();if(!U.bookmarks)U.bookmarks=[];if(U.kidMode===undefined)U.kidMode=true;if(!U.wrongNotes)U.wrongNotes=[];if(!U.streak)U.streak=0;if(!U.lastVisit)U.lastVisit='';if(!U.dailyXP)U.dailyXP={};if(!U.dailyMission)U.dailyMission={date:'',tasks:[]};
+/* 오늘 날짜(YYYY-MM-DD)는 이 기기 시각으로 센다. toISOString 은 영국 시각이라 아침 9시 전 공부가 어제로 적혔다(2026-12-21).
+   이미 적힌 날짜는 고치지 않는다. */
+function lpDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function lpYesterday(){const d=new Date();d.setDate(d.getDate()-1);return lpDay(d);}
+const U=(function(){try{const raw=localStorage.getItem('lp6');if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')return parsed;}}catch(e){console.warn('localStorage 데이터 복원 실패:',e);}return{nk:'',lv:1,xp:0,xm:500,st:{knowledge:10,stamina:8,creativity:12,communication:7,leadership:5,tech:15},ac:[],mp:[],seen:{},bookmarks:[],kidMode:true};})();if(!U.bookmarks)U.bookmarks=[];if(U.kidMode===undefined)U.kidMode=true;if(!U.wrongNotes)U.wrongNotes=[];if(!U.streak)U.streak=0;if(!U.lastVisit)U.lastVisit='';if(U.lastVisit!==lpDay()&&U.lastVisit!==lpYesterday())U.streak=0;/* 하루 넘게 쉬었으면 연속 0일 */if(!U.dailyXP)U.dailyXP={};if(!U.dailyMission)U.dailyMission={date:'',tasks:[]};
 if(!U.reviewQueue)U.reviewQueue=[];if(!U.stats)U.stats={quizByCategory:{},videosByCategory:{},lessonsBySubject:{}};if(!U.badges)U.badges=[];if(!U.weeklyGoal)U.weeklyGoal={week:'',xp:200,quizzes:30,videos:10};if(!U.quizTotal)U.quizTotal=0;if(!U.quizCorrect)U.quizCorrect=0;if(!U.gameCount)U.gameCount=0;if(!U.lessonCount)U.lessonCount=0;if(!U.consecutiveCorrect)U.consecutiveCorrect=0;if(!U.maxConsecutiveCorrect)U.maxConsecutiveCorrect=0;if(!U.perfectQuizzes)U.perfectQuizzes=0;if(!U.pomoSessions)U.pomoSessions=0;if(!U.pomoDailySessions)U.pomoDailySessions={};if(!U.summativeResults)U.summativeResults=[];if(!U.notifications)U.notifications=[];if(!U._lastNotifDate)U._lastNotifDate='';
 if(!U.theme)U.theme='light';if(!U.themeV15){U.themeV15=1;U.theme='light';}/* v15 라이트 전환: 기존 저장분 1회만 라이트로 이관, 이후 토글 존중 */
 /* ===== 연령 프로필 (DESIGN_SPEC §5) =====
@@ -1725,7 +1729,7 @@ function finishSummative(el){
   if(area){
     area.innerHTML='<div class="summative-score"><div class="score-num">'+score+'점</div><div class="score-label">'+correct+'/'+total+' 정답 '+(passed?'- 통과!':'- 미통과 (70점 이상 필요)')+'</div>'+(passed?'<div style="margin-top:8px;font-size:11px;color:var(--gn)">축하합니다! 단원 평가 통과!</div>':'<div style="margin-top:8px;font-size:11px;color:var(--rd)">다시 도전해보세요!</div>')+'</div>';
   }
-  U.summativeResults.push({date:new Date().toISOString().slice(0,10),score,passed,total,correct});
+  U.summativeResults.push({date:lpDay(),score,passed,total,correct});
   if(passed){xp(25,'단원평가 통과');checkBadges();}
   sv();
 }
@@ -1810,7 +1814,7 @@ function chkA(b,ok){
     const fb=getEducationalFeedback(false,cat,qIdx,correctAns,b.textContent);
     const fbDiv=document.createElement('div');fbDiv.className='quiz-feedback '+fb.cls;fbDiv.innerHTML=fb.html;qEl.appendChild(fbDiv);
     toast('오답!');
-    U.wrongNotes.push({q:qText.includes('|')?qText.split('|').slice(1).join('|').trim():qText,userAnswer:b.textContent,correctAnswer:correctAns,cat:cat,quizIdx:qIdx,date:new Date().toISOString().slice(0,10)});
+    U.wrongNotes.push({q:qText.includes('|')?qText.split('|').slice(1).join('|').trim():qText,userAnswer:b.textContent,correctAnswer:correctAns,cat:cat,quizIdx:qIdx,date:lpDay()});
     if(U.wrongNotes.length>100)U.wrongNotes=U.wrongNotes.slice(-100);
     addReview(qIdx,false);
   }
@@ -1832,7 +1836,7 @@ if(id==='calc')h='<b>🧮 계산기</b><input class="fi" id="cV" placeholder="�
 else if(id==='unit')h='<b>📏 단위변환</b><select class="fi" id="uT" style="margin:4px 0"><option value="l">길이</option><option value="w">무게</option><option value="t">온도</option></select><input class="fi" type="number" id="uV" placeholder="값" oninput="uCv()"><div style="margin-top:6px;padding:8px;background:var(--bg);border-radius:6px;color:var(--cy)" id="uR"></div>';
 else if(id==='timer')h='<b>⏱️ 스톱워치</b><div id="tmD" style="font-size:32px;font-weight:900;text-align:center;background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:12px 0">00:00.0</div><div style="display:flex;gap:6px;justify-content:center"><button class="bt bp" onclick="tTg()">시작/중지</button><button class="bt bs" onclick="tRs()">리셋</button></div>';
 else if(id==='pomo'){
-  const todayKey=new Date().toISOString().slice(0,10);
+  const todayKey=lpDay();
   const todaySess=U.pomoDailySessions[todayKey]||0;
   const circ=2*Math.PI*72;
   h='<b>🍅 포모도로 타이머</b><div class="pomo-wrap"><div class="pomo-svg"><svg width="180" height="180" viewBox="0 0 180 180"><circle class="pomo-track" cx="90" cy="90" r="72"/><circle class="pomo-progress" id="pomoCircle" cx="90" cy="90" r="72" stroke-dasharray="'+circ.toFixed(2)+'" stroke-dashoffset="0"/></svg><div class="pomo-text"><div class="pomo-time" id="pomoDisplay">25:00</div><div class="pomo-phase" id="pomoPhase">집중 시간</div></div></div><div class="pomo-controls"><button class="bt bp" id="pomoBtnToggle" onclick="pomoToggle()">시작</button><button class="bt bs" onclick="pomoReset()">초기화</button></div><div style="display:flex;gap:8px;justify-content:center;margin:8px 0"><label style="font-size:10px">집중 <input type="number" id="pomoFocusMin" value="25" min="1" max="90" style="width:40px;padding:2px;background:var(--bg);border:1px solid rgba(139,92,246,.2);border-radius:4px;color:var(--tx);text-align:center;font-size:10px" onchange="pomoApplySettings()">분</label><label style="font-size:10px">휴식 <input type="number" id="pomoBreakMin" value="5" min="1" max="30" style="width:40px;padding:2px;background:var(--bg);border:1px solid rgba(139,92,246,.2);border-radius:4px;color:var(--tx);text-align:center;font-size:10px" onchange="pomoApplySettings()">분</label></div><div class="pomo-stats-row"><div>오늘: <span id="pomoTodaySess">'+todaySess+'</span>회</div><div>총: <span id="pomoTotalSess">'+U.pomoSessions+'</span>회</div></div></div>';
@@ -1859,7 +1863,7 @@ function pomoToggle(){
         clearInterval(_pomoInterval);_pomoRunning=false;
         if(_pomoFocus){
           // 집중 세션 완료
-          const todayKey=new Date().toISOString().slice(0,10);
+          const todayKey=lpDay();
           U.pomoSessions++;
           if(!U.pomoDailySessions[todayKey])U.pomoDailySessions[todayKey]=0;
           U.pomoDailySessions[todayKey]++;
@@ -1924,7 +1928,9 @@ function addCmt(id){const tx=document.getElementById('cmtIn').value.trim();if(!t
 function shW(){document.getElementById('moB').innerHTML='<div style="font-size:14px;font-weight:700;margin-bottom:8px">✏️ 글쓰기</div><select class="fi" id="wCat" style="margin-bottom:6px">'+COMM_CATS.filter(c=>c!=='전체').map(c=>'<option value="'+c+'">'+c+'</option>').join('')+'</select><input class="fi" id="wT" placeholder="제목" style="margin-bottom:6px"><textarea class="fi" id="wB" rows="4" placeholder="내용"></textarea><div style="display:flex;gap:4px;justify-content:flex-end;margin-top:6px"><button class="bt bs" onclick="cMo()">취소</button><button class="bt bp" onclick="sbP()">등록</button></div>';document.getElementById('mo').classList.add('sh');}
 function sbP(){const t=document.getElementById('wT').value.trim(),b=document.getElementById('wB').value.trim(),cat=document.getElementById('wCat')?document.getElementById('wCat').value:'자유';if(!t)return;U.mp.unshift({id:Date.now(),g:cat,t:sanIn(t),b:sanIn(b),a:U.nk||'익명',l:0,c:[],m:0});xp(15,'글작성');cMo();rAll();toast('+15XP');}
 function cMo(){document.getElementById('mo').classList.remove('sh');document.getElementById('moB').innerHTML='';}
-function xp(a,t){U.xp+=a;U.ac.push({t,xp:a,m:0,ts:Date.now()});const today=new Date().toISOString().slice(0,10);if(!U.dailyXP)U.dailyXP={};U.dailyXP[today]=(U.dailyXP[today]||0)+a;showXPFloat(a);let didLevelUp=false;while(U.xp>=U.xm){U.xp-=U.xm;U.lv++;U.xm=Math.floor(U.xm*1.1);const r=lpStatForSubject(_lpLastSubject);if(r)U.st[r]=Math.min(100,(U.st[r]||0)+1);didLevelUp=true;}if(didLevelUp){showLevelUpCelebration();toast('Lv.'+U.lv+'!');}if(typeof trackStudyTime==='function')trackStudyTime();sv();rProf();uN();try{if(typeof window.updateXPDisplay==='function')window.updateXPDisplay();}catch(e){}}
+/* 연속 며칠: 그날 처음 경험치를 얻을 때 한 번 센다(열어 보기만 한 날은 안 센다). U.lastVisit = 마지막으로 공부한 날 */
+function lpStreakToday(){const t=lpDay();if(U.lastVisit===t)return;U.streak=U.lastVisit===lpYesterday()?(U.streak||0)+1:1;U.lastVisit=t;}
+function xp(a,t){U.xp+=a;U.ac.push({t,xp:a,m:0,ts:Date.now()});lpStreakToday();const today=lpDay();if(!U.dailyXP)U.dailyXP={};U.dailyXP[today]=(U.dailyXP[today]||0)+a;showXPFloat(a);let didLevelUp=false;while(U.xp>=U.xm){U.xp-=U.xm;U.lv++;U.xm=Math.floor(U.xm*1.1);const r=lpStatForSubject(_lpLastSubject);if(r)U.st[r]=Math.min(100,(U.st[r]||0)+1);didLevelUp=true;}if(didLevelUp){showLevelUpCelebration();toast('Lv.'+U.lv+'!');}if(typeof trackStudyTime==='function')trackStudyTime();sv();rProf();uN();try{if(typeof window.updateXPDisplay==='function')window.updateXPDisplay();}catch(e){}}
 function showXPFloat(amount){const el=document.createElement('div');el.className='xp-float';el.textContent='+'+amount+' XP';el.style.left=(window.innerWidth/2-30)+'px';el.style.top=(window.innerHeight/2)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1300);}
 function showLevelUpCelebration(){const wrap=document.createElement('div');wrap.className='levelup-celebrate';const txt=document.createElement('div');txt.className='lup-text';txt.textContent='LEVEL UP! Lv.'+U.lv;wrap.appendChild(txt);const colors=['#8b5cf6','#06d6a0','#fbbf24','#ef4444','#3b82f6','#f97316','#ec4899','#14b8a6'];const cx=window.innerWidth/2,cy=window.innerHeight/2;for(let i=0;i<24;i++){const p=document.createElement('div');p.className='lup-particle';const angle=Math.random()*Math.PI*2;const dist=80+Math.random()*120;p.style.left=cx+'px';p.style.top=cy+'px';p.style.background=colors[i%colors.length];p.style.setProperty('--px',(Math.cos(angle)*dist)+'px');p.style.setProperty('--py',(Math.sin(angle)*dist)+'px');p.style.animationDelay=(Math.random()*0.2)+'s';wrap.appendChild(p);}for(let i=0;i<16;i++){const c=document.createElement('div');c.className='lup-confetti';const angle=Math.random()*Math.PI*2;const dist=60+Math.random()*150;c.style.left=cx+'px';c.style.top=cy+'px';c.style.background=colors[i%colors.length];c.style.setProperty('--px',(Math.cos(angle)*dist)+'px');c.style.setProperty('--py',(Math.sin(angle)*dist-40)+'px');c.style.animationDelay=(Math.random()*0.3)+'s';wrap.appendChild(c);}document.body.appendChild(wrap);setTimeout(()=>wrap.remove(),2000);}
 function dH(){const c=document.getElementById('sC');if(!c)return;const x=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,r=w*.35,st=U.st,k=Object.keys(st),n=k.length,lb=['지식','체력','창의력','소통','리더십','기술'];x.clearRect(0,0,w,h);for(let g=5;g>=1;g--){x.beginPath();for(let i=0;i<n;i++){const a=Math.PI*2/n*i-Math.PI/2;i?x.lineTo(cx+Math.cos(a)*r*(g/5),cy+Math.sin(a)*r*(g/5)):x.moveTo(cx+Math.cos(a)*r*(g/5),cy+Math.sin(a)*r*(g/5));}x.closePath();x.strokeStyle='rgba(139,92,246,'+(0.04+g*.03)+')';x.stroke();}x.beginPath();const v=Object.values(st);for(let i=0;i<n;i++){const a=Math.PI*2/n*i-Math.PI/2;i?x.lineTo(cx+Math.cos(a)*r*(v[i]/100),cy+Math.sin(a)*r*(v[i]/100)):x.moveTo(cx+Math.cos(a)*r*(v[i]/100),cy+Math.sin(a)*r*(v[i]/100));}x.closePath();const gd=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);gd.addColorStop(0,'rgba(139,92,246,.2)');gd.addColorStop(1,'rgba(6,214,160,.2)');x.fillStyle=gd;x.fill();x.strokeStyle='rgba(139,92,246,.5)';x.lineWidth=1.5;x.stroke();x.fillStyle='#94a3b8';x.font='9px Noto Sans KR';x.textAlign='center';for(let i=0;i<n;i++){const a=Math.PI*2/n*i-Math.PI/2;x.fillText(lb[i]+' '+v[i],cx+Math.cos(a)*(r+14),cy+Math.sin(a)*(r+14)+3);}}
@@ -3115,7 +3121,7 @@ function completeAILesson(id,title){
   lpNoteSubject('AI학습');   /* 4차 */
   var map=lpCompletedMap(),key=lpLessonKey('AI학습',title);
   if(map[key]){toast('이미 끝낸 레슨이에요');cMo();return;}
-  map[key]=new Date().toISOString().slice(0,10);
+  map[key]=lpDay();
   if(!U.stats.lessonsBySubject['AI학습'])U.stats.lessonsBySubject['AI학습']=0;
   U.stats.lessonsBySubject['AI학습']++;U.lessonCount=(U.lessonCount||0)+1;
   xp(20,'AI레슨: '+title);toast('+20XP AI 레슨 완료!');sv();checkBadges();
@@ -3222,7 +3228,7 @@ function rAll(){
 
 // ===== 일일 과제 시스템 =====
 function initDailyMission(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=lpDay();
   if(!U.dailyMission||U.dailyMission.date!==today){
     U.dailyMission={date:today,tasks:[
       {type:'video',label:'영상 1개 보기',icon:'📺',done:false},
@@ -3238,7 +3244,7 @@ function initDailyMission(){
 }
 function trackMission(type){
   if(!U.dailyMission||!U.dailyMission.tasks)return;
-  const today=new Date().toISOString().slice(0,10);
+  const today=lpDay();
   if(U.dailyMission.date!==today)return;
   const task=U.dailyMission.tasks.find(t=>t.type===type&&!t.done);
   if(!task)return;
@@ -3266,7 +3272,7 @@ function renderHeatmap(){
   let cells=[];
   for(let i=days-1;i>=0;i--){
     const d=new Date(today);d.setDate(d.getDate()-i);
-    const key=d.toISOString().slice(0,10);
+    const key=lpDay(d);
     const val=U.dailyXP[key]||0;
     let lvl='';
     if(val>0&&val<30)lvl='h1';else if(val>=30&&val<80)lvl='h2';else if(val>=80&&val<150)lvl='h3';else if(val>=150)lvl='h4';
@@ -3316,7 +3322,7 @@ function retryWrongNotes(){
 function completeLesson(subjNm,lessonT){
   var map=lpCompletedMap(),key=lpLessonKey(subjNm,lessonT);
   if(map[key]){toast('이미 끝낸 레슨이에요');backToUnits();return;}   /* 같은 레슨 두 번 세지 않는다 */
-  map[key]=new Date().toISOString().slice(0,10);
+  map[key]=lpDay();
   if(!U.stats.lessonsBySubject[subjNm])U.stats.lessonsBySubject[subjNm]=0;
   U.stats.lessonsBySubject[subjNm]++;U.lessonCount=(U.lessonCount||0)+1;
   lpNoteSubject(subjNm);   /* 레벨업 시 어느 능력치가 오를지 정한다 (4차) */
@@ -3358,9 +3364,9 @@ function addReview(qIdx,correct){
   if(U.reviewQueue.length>200)U.reviewQueue=U.reviewQueue.slice(-200);
   sv();
 }
-function getNextReviewDate(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
+function getNextReviewDate(days){const d=new Date();d.setDate(d.getDate()+days);return lpDay(d);}
 function getTodayReviews(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=lpDay();
   return U.reviewQueue.filter(r=>r.nextReview<=today&&r.qIdx>=0&&r.qIdx<QUIZ.length);
 }
 function renderReviewArea(){
@@ -3448,14 +3454,14 @@ function openWeakQuiz(cat){
 }
 
 // ===== 3. 학습 통계 대시보드 =====
-function getWeekKey(){const d=new Date();const day=d.getDay();const diff=d.getDate()-day+(day===0?-6:1);const mon=new Date(d.setDate(diff));return mon.toISOString().slice(0,10);}
+function getWeekKey(){const d=new Date();const day=d.getDay();const diff=d.getDate()-day+(day===0?-6:1);const mon=new Date(d.setDate(diff));return lpDay(mon);}
 function getWeekStats(){
   const now=new Date();const day=now.getDay();const diff=now.getDate()-day+(day===0?-6:1);
   const monDate=new Date(now.getFullYear(),now.getMonth(),diff);
   let weekXP=0,weekVideos=0,weekQuizzes=0;
   for(let i=0;i<7;i++){
     const d=new Date(monDate);d.setDate(d.getDate()+i);
-    const key=d.toISOString().slice(0,10);
+    const key=lpDay(d);
     weekXP+=(U.dailyXP[key]||0);
   }
   // Count weekly activities from ac
@@ -3609,10 +3615,13 @@ function renderBadgeArea(){
 // ===== 5. 학습 목표 설정 =====
 function getWeekKeyForGoal(){
   const d=new Date();const day=d.getDay();const diff=d.getDate()-day+(day===0?-6:1);
-  const mon=new Date(d.getFullYear(),d.getMonth(),diff);return mon.toISOString().slice(0,10);
+  const mon=new Date(d.getFullYear(),d.getMonth(),diff);return lpDay(mon);
 }
 function initWeeklyGoal(){
   const wk=getWeekKeyForGoal();
+  /* 예전에는 월요일이 하루 앞(일요일) 날짜로 적혔다. 같은 주이므로 이름만 맞춰, 이번 주 목표와 받은 보너스가 유지되게 한다. */
+  const [wy,wm,wd]=wk.split('-');
+  if(U.weeklyGoal&&U.weeklyGoal.week===lpDay(new Date(wy,wm-1,wd-1)))U.weeklyGoal.week=wk;
   if(!U.weeklyGoal||U.weeklyGoal.week!==wk){
     const prevGoal=U.weeklyGoal||{};
     U.weeklyGoal={week:wk,xpTarget:prevGoal.xpTarget||200,quizTarget:prevGoal.quizTarget||30,videoTarget:prevGoal.videoTarget||10,bonusClaimed:false};
@@ -3624,7 +3633,7 @@ function getGoalProgress(){
   const now=new Date();const day=now.getDay();const diff=now.getDate()-day+(day===0?-6:1);
   const monDate=new Date(now.getFullYear(),now.getMonth(),diff);
   let weekXP=0;
-  for(let i=0;i<7;i++){const d=new Date(monDate);d.setDate(d.getDate()+i);const key=d.toISOString().slice(0,10);weekXP+=(U.dailyXP[key]||0);}
+  for(let i=0;i<7;i++){const d=new Date(monDate);d.setDate(d.getDate()+i);const key=lpDay(d);weekXP+=(U.dailyXP[key]||0);}
   // For quiz and video, we track cumulative. Use weekly approximation from dailyXP activity days
   return{xp:weekXP,quizzes:U.quizTotal,videos:Object.keys(U.seen).length};
 }
@@ -3686,12 +3695,12 @@ function initLeaderboard(){
   if(lb&&Array.isArray(lb.users)&&lb.users.some(lpIsBot)){
     /* 이미 설치된 기기에 남아 있는 봇을 걷어낸다(마이그레이션) */
     lb.users=lb.users.filter(function(u){return !lpIsBot(u);});
-    U.leaderboard={generated:true,users:lb.users,lastRefresh:new Date().toISOString().slice(0,10)};
+    U.leaderboard={generated:true,users:lb.users,lastRefresh:lpDay()};
     sv();
     return;
   }
   if(lb&&lb.generated)return;
-  U.leaderboard={generated:true,users:[],lastRefresh:new Date().toISOString().slice(0,10)};
+  U.leaderboard={generated:true,users:[],lastRefresh:lpDay()};
   sv();
 }
 function getLeaderboardData(type){
@@ -3781,7 +3790,7 @@ if(!U.tabsVisited)U.tabsVisited=[];
 if(!U.morningStudy)U.morningStudy=0;
 if(!U.nightStudy)U.nightStudy=0;
 // 시간대별 학습 트래킹
-function trackStudyTime(){const h=new Date().getHours();if(h>=6&&h<9&&!U._morningTrackedToday){U.morningStudy=(U.morningStudy||0)+1;U._morningTrackedToday=new Date().toISOString().slice(0,10);sv();checkBadges();}if((h>=22||h<2)&&!U._nightTrackedToday){U.nightStudy=(U.nightStudy||0)+1;U._nightTrackedToday=new Date().toISOString().slice(0,10);sv();checkBadges();}}
+function trackStudyTime(){const h=new Date().getHours();if(h>=6&&h<9&&U._morningTrackedToday!==lpDay()){U.morningStudy=(U.morningStudy||0)+1;U._morningTrackedToday=lpDay();sv();checkBadges();}if((h>=22||h<2)&&U._nightTrackedToday!==lpDay()){U.nightStudy=(U.nightStudy||0)+1;U._nightTrackedToday=lpDay();sv();checkBadges();}}
 
 // ===== 퀴즈 대결 시스템 =====
 let _battle=null,_battleTimer=null;
@@ -4488,7 +4497,7 @@ function closeNotifPanel(){
 }
 function generateAutoNotifications(){
   // 오늘 이미 생성했으면 스킵
-  const today=new Date().toISOString().slice(0,10);
+  const today=lpDay();
   if(U._lastNotifDate===today)return;
   U._lastNotifDate=today;
   // 복습 필요 알림
@@ -4563,7 +4572,7 @@ function exportData(){
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
-    a.download='levelplay_backup_'+new Date().toISOString().slice(0,10)+'.json';
+    a.download='levelplay_backup_'+lpDay()+'.json';
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     URL.revokeObjectURL(url);
     toast('백업 파일 다운로드 완료!');
@@ -4751,7 +4760,7 @@ const TUTOR_QA=[
 {k:['뱃지','배지','업적'],r:function(){return '뱃지는 특별한 성취를 달성하면 획득할 수 있어요!\n\n프로필 탭의 뱃지 진열장에서 확인할 수 있어요.\n현재 '+U.badges.length+'개 획득!\n\n팁: 퀴즈, 게임, 영상을 골고루 하면 더 많은 뱃지를 얻을 수 있어요!';}},
 {k:['오답노트','오답','틀린 문제'],r:function(){return '오답노트는 프로필 탭에서 확인할 수 있어요!\n\n틀린 문제를 복습하면 실력이 빠르게 늘어요.\n현재 오답: '+U.wrongNotes.length+'개';}},
 {k:['포모도로','타이머','집중 타이머'],r:'포모도로 타이머는 도구 탭에 있어요!\n\n25분 집중 → 5분 휴식을 반복하는 학습법이에요.\n도구(🛠️) > 포모도로(🍅)에서 시작하세요!'},
-{k:['스트릭','연속 학습','출석'],r:function(){return '스트릭은 매일 접속하면 이어져요!\n\n현재: '+U.streak+'일 연속!\n스트릭이 길수록 보너스 XP가 늘어나요 (최대 +50XP)!';}},
+{k:['스트릭','연속 학습','출석'],r:function(){return '스트릭은 매일 하나라도 공부하면 이어져요!\n\n현재: '+U.streak+'일 연속!';}},
 {k:['레벨','내 레벨','현재 레벨'],r:function(){return '현재 Lv.'+U.lv+'이에요!\nXP: '+U.xp+'/'+U.xm+'\n\n레벨이 올라가면 능력치도 함께 올라가요!';}},
 {k:['커뮤니티','글쓰기','게시판'],r:'커뮤니티는 하단 네비게이션의 💬 버튼을 눌러보세요!\n\n자유, 게임, 과학, 역사, 질문 등 다양한 카테고리가 있어요.\n글 작성: +15XP, 댓글: +5XP!'},
 {k:['대결','퀴즈 대결','AI 대결'],r:'AI 퀴즈 대결은 놀이 탭에서 할 수 있어요! ⚔️\n\n5문제, 15초 제한\n승리 시 +20XP!\n\nAI와 실력을 겨뤄보세요!'},
@@ -4897,7 +4906,7 @@ function getWeekXPData(offset){
   var dayNames=['월','화','수','목','금','토','일'];
   for(var i=0;i<7;i++){
     var d=new Date(range.start);d.setDate(d.getDate()+i);
-    var key=d.toISOString().slice(0,10);
+    var key=lpDay(d);
     var dayXP=U.dailyXP[key]||0;
     totalXP+=dayXP;
     days.push({day:dayNames[i],xp:dayXP,date:key,hasActivity:dayXP>0});

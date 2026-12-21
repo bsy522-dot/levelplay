@@ -13,11 +13,13 @@
 }catch(e){}})();
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 function _el(id){return document.getElementById(id);}
 function U(){try{return JSON.parse(localStorage.getItem('lp_user'))||{};}catch(e){return {};}}
 function S(u){localStorage.setItem('lp_user',JSON.stringify(u));}
-function _today(){return new Date().toISOString().slice(0,10);}
+function _today(){return _lpDay();}
 
 // ===== Audio Engine =====
 const v14Ctx=(function(){try{return new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}})();

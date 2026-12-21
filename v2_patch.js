@@ -3,6 +3,8 @@
 // study reminder, skip-to-content, print styles, prefers-color-scheme, footer
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 // ===== 1. Inject CSS =====
 const css=document.createElement('style');
@@ -155,7 +157,7 @@ function updateWeeklyProgress(){
     else if(t.key==='lessonCount'){t.progress=Math.min((U.lessonCount||0)-(snap.lessonCount||0),t.goal);}
     else if(t.key==='gameCount'){t.progress=Math.min((U.gameCount||0)-(snap.gameCount||0),t.goal);}
     else if(t.key==='battleCount'){t.progress=Math.min((U.battleLog?U.battleLog.length:0)-(snap.battleCount||0),t.goal);}
-    else if(t.key==='weekXP'){var total=0;var now=new Date();var day=now.getDay();var diff=now.getDate()-day+(day===0?-6:1);for(var i=0;i<7;i++){var d=new Date(now.getFullYear(),now.getMonth(),diff+i);var k=d.toISOString().slice(0,10);total+=(U.dailyXP&&U.dailyXP[k])||0;}t.progress=Math.min(total,t.goal);}
+    else if(t.key==='weekXP'){var total=0;var now=new Date();var day=now.getDay();var diff=now.getDate()-day+(day===0?-6:1);for(var i=0;i<7;i++){var d=new Date(now.getFullYear(),now.getMonth(),diff+i);var k=_lpDay(d);total+=(U.dailyXP&&U.dailyXP[k])||0;}t.progress=Math.min(total,t.goal);}
     t.done=t.progress>=t.goal;
   });
 }
@@ -205,7 +207,7 @@ function updateReminderBtn(){
 function checkStudyReminder(){
   if(typeof U==='undefined'||!U.studyReminder||!('Notification' in window)||Notification.permission!=='granted')return;
   var now=new Date();var h=now.getHours();
-  var today=now.toISOString().slice(0,10);
+  var today=_lpDay(now);
   if(h>=18&&h<=20&&(!U.lastReminderDate||U.lastReminderDate!==today)){
     var dayXP=(U.dailyXP&&U.dailyXP[today])||0;
     if(dayXP===0){

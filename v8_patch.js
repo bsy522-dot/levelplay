@@ -4,6 +4,8 @@
 // + Study Heatmap Canvas + 50 Quizzes + 12 Badges + SFX 10 + KB 8
 (function(){
 'use strict';
+/* 오늘 날짜는 본체와 같은 기기 시각(lpDay)으로. 본체가 옛 판이면 여기서 만든다. */
+const _lpDay=window.lpDay||function(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 function _el(id){return document.getElementById(id);}
 function U(){try{return JSON.parse(localStorage.getItem('lp_user'))||{};}catch(e){return {};}}
@@ -465,7 +467,7 @@ function v8RenderGallery(container){
 
 // ===== 6. Daily Mission Board =====
 function v8GetDailyMissions(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=_lpDay();
   const seed=today.split('-').reduce((a,b)=>a+parseInt(b),0);
   const allMissions=[
     {id:'quiz3',icon:'📝',name:'퀴즈 3문제 풀기',desc:'아무 과목 퀴즈 3문제',target:3,reward:10,check:function(u){return(u.v8dailyQuiz||0);}},
@@ -507,7 +509,7 @@ function v8RenderMissions(container){
   container.appendChild(wrap);
   if(completed>=missions.length){
     const u2=U();
-    const today=new Date().toISOString().slice(0,10);
+    const today=_lpDay();
     if(u2.v8missionAllClear!==today){
       u2.v8missionAllClear=today;
       u2.xp=(u2.xp||0)+30;
@@ -642,7 +644,7 @@ function v8RenderHeatmap(container){
       for(let d=0;d<7;d++){
         const daysAgo=(weeks-1-w)*7+(6-d);
         const date=new Date(today);date.setDate(date.getDate()-daysAgo);
-        const key=date.toISOString().slice(0,10);
+        const key=_lpDay(date);
         const xp=dailyXP[key]||0;
         const x=startX+w*(cellSize+gap);
         const y=startY+d*(cellSize+gap);
