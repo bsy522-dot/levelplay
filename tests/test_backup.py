@@ -107,39 +107,77 @@ def main():
             pg.wait_for_timeout(wait)
             return (pg.evaluate("()=>(document.getElementById('tst')||{}).textContent") or "")
 
+        def still(pg):
+            """새로고침을 막아, 되살리기가 쓴 그대로를 볼 수 있게 한다."""
+            pg.evaluate("()=>{window.lpReload=()=>{window._re=(window._re||0)+1}}")
+
+        def box(pg):
+            return pg.evaluate("()=>document.getElementById('mo').classList.contains('sh')?document.getElementById('moB').innerText:''") or ""
+
+        def press(pg, label, wait=700):
+            """창 안에서 글자가 딱 맞는 단추를 누른다. 없으면 False."""
+            r = pg.evaluate("t=>{const e=[...document.querySelectorAll('#moB button')].find(b=>b.textContent.trim()===t);if(!e)return false;e.click();return true}", label)
+            pg.wait_for_timeout(wait)
+            return r
+
+        def rows(pg):
+            """고르는 칸들: {이름: 처음 골라진 것}"""
+            return pg.evaluate("()=>Object.fromEntries([...document.querySelectorAll('#moB select')].map(e=>[e.getAttribute('aria-label'),e.selectedOptions[0].textContent]))")
+
+        def pick(pg, name):
+            pg.select_option(f'#moB select[aria-label="{name}"]', "file")
+
+        def V2(u, games, date="2026-12-01"):
+            return {"app": "baeumquest", "v": 2, "date": date, "u": u, "games": games}
+
         # ---- 1. 빼기 → 비우기 → 되살리기
         A = phone(dict(GAMES, **EXTRA, lp6=J(U)))
         A.evaluate("()=>{localStorage.setItem('bq_kid_v1',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bq_kid_v1')),{parent:{pin:'0000',name:'시험'}})))}")
         was = dump(A)
-        A.evaluate("()=>exportData()"); A.wait_for_timeout(600)
+        A.evaluate("()=>exportData()"); A.wait_for_timeout(900)
         ok("1. 백업 파일 하나가 내려받아짐", len(A.dl), 1)
+        t = box(A)
+        ok("1. 저장했다고 단정하지 않고, 파일이 보이는지 확인하라고 함", ["저장했" in t or "담았어요" in t, "보이면" in t, "levelplay_backup_" in t], [False, True, True])
+        text = A.evaluate("()=>{const e=document.getElementById('lpText');return e?e.value:''}")
+        ok("1. 파일이 안 될 때 쓸 글자도 같이 줌", bool(re.fullmatch(r"BQB1[rz]\.[0-9a-f]{8}\.[\w-]+\.", text)))
         f = os.path.join(tmp, "a.json"); A.dl[0].save_as(f)
         doc = json.load(open(f, encoding="utf-8"))
         g = doc.get("games", {})
         ok(f"1. 가짜 기록 {len(GAMES)}가지가 모두 담김", [k for k in GAMES if k not in g], [])
         ok("1. 목록에 없는 이름(남의 앱·농장 대화)은 안 담김", [k for k in EXTRA if k in g], [])
         ok("1. 보호자 번호는 파일에 없음", json.loads(g.get("bq_kid_v1", '{"parent":{"pin":"?"}}'))["parent"]["pin"], "")
-        A.evaluate("()=>localStorage.clear()")
-        A.reload(wait_until="load"); A.wait_for_timeout(1500)
-        ok("1. 비운 뒤에는 처음 상태", A.evaluate("()=>[U.lv,U.xp]"), [1, 0])
-        before = len(A.dl)
-        put_file(A, open(f, encoding="utf-8").read())
-        now = dump(A)   # 새로고침 되기 전(되살린 그대로)
-        same = lambda k: now.get(k) == (GAMES[k] if k == "bq_kid_v1" else was[k])
-        ok("1. 되살린 게임 기록이 글자 하나까지 같음", [k for k in GAMES if not same(k)], [])
-        lp, wl = json.loads(now["lp6"]), json.loads(was["lp6"])
-        ok("1. 되살린 본체 기록이 모두 같음", {k: lp.get(k) for k in wl if k != "notifications"}, {k: v for k, v in wl.items() if k != "notifications"})
-        ok("1. 덮기 전에 지금 기록을 먼저 파일로 저장", len(A.dl) - before, 1)
-        A.wait_for_timeout(3500)
-        ok("1. 새로고침 뒤에도 레벨·경험치·퀴즈 수 같음", A.evaluate("()=>[U.lv,U.xp,U.quizTotal]"), [9, 321, 77])
+        same = lambda now, k: now.get(k) == (GAMES[k] if k == "bq_kid_v1" else was[k])
+        for how in ("파일", "글자"):
+            A.evaluate("()=>localStorage.clear()")
+            A.reload(wait_until="load"); A.wait_for_timeout(1500)
+            ok(f"1. ({how}) 비운 뒤에는 처음 상태", A.evaluate("()=>[U.lv,U.xp]"), [1, 0])
+            still(A)
+            if how == "파일":
+                put_file(A, open(f, encoding="utf-8").read())
+            else:
+                A.evaluate("()=>document.getElementById('importBtn').click()")
+                A.wait_for_timeout(500)
+                A.evaluate("t=>{document.getElementById('lpPaste').value='메모 앞말 '+t.replace(/(.{70})/g,'$1\\n')+' 뒷말'}", text)
+                press(A, "붙여 넣은 글자로 되살리기")
+            ok(f"1. ({how}) 빈 폰은 고를 것 없이 채울 것만 보여 줌", [rows(A), "레벨 9" in box(A), "동물농장" in box(A)], [{}, True, True])
+            ok(f"1. ({how}) 누르기 전에는 아무것도 안 바뀜", "animalFarmSave" in dump(A), False)
+            press(A, "되살리기")
+            now = dump(A)
+            ok(f"1. ({how}) 되살린 게임 기록이 글자 하나까지 같음", [k for k in GAMES if not same(now, k)], [])
+            lp, wl = json.loads(now["lp6"]), json.loads(was["lp6"])
+            ok(f"1. ({how}) 되살린 본체 기록이 모두 같음", {k: lp.get(k) for k in wl if k != "notifications"}, {k: v for k, v in wl.items() if k != "notifications"})
+            A.reload(wait_until="load"); A.wait_for_timeout(1500)
+            ok(f"1. ({how}) 새로고침 뒤에도 레벨·경험치·퀴즈 수 같음", A.evaluate("()=>[U.lv,U.xp,U.quizTotal]"), [9, 321, 77])
         now = dump(A)
         ok("1. 새로고침 뒤에도 게임 기록 같음", [k for k in GAMES if k not in ("lp_user", "lp_v3_data", "bq_kid_v1") and now.get(k) != GAMES[k]], [])
+        ok("1. 기록이 같은 백업은 바꿀 것이 없다고 함", "없어요" in put_file(A, dict(doc, games={k: v for k, v in g.items() if k not in ("lp_user", "lp_v3_data")})) + box(A))
         ok("1. 오류 없음", A.errs, [])
+        ok("1. 게임 이름이 모두 정해져 있음", A.evaluate("ks=>ks.filter(k=>lpGameName(k)==='그 밖의 게임')", list(GAMES)), [])
         A.context.close()
 
         # ---- 2. 옛 형식(본체만)
         B = phone({})
-        put_file(B, U, wait=3500)
+        put_file(B, U); press(B, "되살리기", 3000)
         ok("2. 옛 백업(본체만)도 되살아남", B.evaluate("()=>[U.nk,U.lv,U.xp,U.quizTotal]"), ["시험이", 9, 321, 77])
         B.context.close()
 
@@ -147,39 +185,126 @@ def main():
         high = dict(U, lv=15, xp=50, quizTotal=300)
         cur = {"lp6": J(high), "animalFarmSave": J({"day": 90}), "lp_user": J({"v6gems": 999})}
         C = phone(cur); was = dump(C)
-        msg = put_file(C, dict(U, lv=5, xp=1))
+        msg = put_file(C, dict(U, lv=5, xp=1)) + box(C)
         ok("3. 옛 백업을 넣어도 기록 그대로", dump(C), was)
         ok("3. 왜 안 바꿨는지 알려 줌", "앞서" in msg)
-        put_file(C, {"app": "baeumquest", "v": 2, "date": "2026-12-01", "u": dict(U, lv=5, xp=1), "games": {"animalFarmSave": J({"day": 3}), "cookingMaster": J({"coins": 7})}}, wait=3500)
-        now = dump(C)
+        put_file(C, V2(dict(U, lv=5, xp=1), {"animalFarmSave": J({"day": 3}), "cookingMaster": J({"coins": 7}), "lp_user": J({"v6gems": 1})}))
+        ok("3. 공부 기록은 고르는 칸에 없고 농장만 있음", rows(C), {"동물농장": "지금 것 두기"})
+        ok("3. 창에 백업 날짜", "2026-12-01" in box(C))
+        press(C, "되살리기", 3000); now = dump(C)
         ok("3. 지금 있는 농장은 안 덮고, 없던 요리 기록만 채움", [now["animalFarmSave"], now.get("cookingMaster")], [J({"day": 90}), J({"coins": 7})])
-        ok("3. 레벨·경험치 그대로", C.evaluate("()=>[U.lv,U.xp,U.quizTotal]"), [15, 50, 300])
+        ok("3. 레벨·경험치·보석 그대로", C.evaluate("()=>[U.lv,U.xp,U.quizTotal,JSON.parse(localStorage.getItem('lp_user')).v6gems]"), [15, 50, 300, 999])
         C.context.close()
 
         # ---- 4. 이상한 파일 / 취소 / 자리 모자람
-        D = phone(dict(GAMES, lp6=J(dict(U, lv=2)))); was = dump(D)
-        new = {"app": "baeumquest", "v": 2, "date": "x", "u": U, "games": {"animalFarmSave": J({"day": 99}), "otherapp_token": "X", "piano-v3-progress": 5, "cookingMaster": J({"coins": 1})}}
-        for nm, body in (("깨진 파일", '{"app":"baeumquest","u":{"lv":3'), ("빈 파일", ""), ("목록 파일", "[]"), ("null", "null"), ("남의 파일", '{"hello":1}'), ("본체 없는 파일", '{"app":"baeumquest","v":2,"games":{"animalFarmSave":"x"}}')):
-            put_file(D, body, wait=300)
-            ok(f"4. {nm}: 기록 그대로", dump(D), was)
-        D.answer = False
-        put_file(D, new); ok("4. 확인에서 취소: 기록 그대로", dump(D), was)
-        ok("4. 확인 글에 레벨이 어떻게 바뀌는지", "레벨 2 → 파일의 레벨 9" in D.asked[-1])
-        D.answer = True
-        D.evaluate("()=>{const o=Storage.prototype.setItem;let n=0;Storage.prototype.setItem=function(k,v){if(k==='lp6'&&!window._q){window._q=1;throw new DOMException('full','QuotaExceededError');}return o.call(this,k,v);}}")
-        msg = put_file(D, new); ok("4. 쓰다가 자리가 모자라면 전부 원래대로", dump(D), was)
-        ok("4. 자리가 모자랐다고 알려 줌", "자리가 모자라" in msg)
-        put_file(D, new, wait=500); now = dump(D)
+        D = phone(dict(GAMES, lp6=J(dict(U, lv=2)))); was = dump(D); still(D)
+        new = V2(U, {"animalFarmSave": J({"day": 99}), "otherapp_token": "X", "piano-v3-progress": 5, "cookingMaster": J({"coins": 1}), "civevo_new": J({"era": 9})})
+        for nm, body in (("깨진 파일", '{"app":"baeumquest","u":{"lv":3'), ("빈 파일", ""), ("목록 파일", "[]"), ("null", "null"), ("남의 파일", '{"hello":1}'), ("본체 없는 파일", '{"app":"baeumquest","v":2,"games":{"animalFarmSave":"x"}}'),
+                         ("다른 게임 저장", '{"lv":2,"xp":0,"badges":"x","st":null,"seen":[]}'), ("이름만 있는 파일", '{"nk":"a","lv":"50"}'), ("레벨이 글자", J(V2(dict(U, lv="abc"), {}))), ("경험치가 빈 값", J(V2(dict(U, xp=None), {}))),
+                         ("레벨이 0", J(V2(dict(U, lv=0), {}))), ("배지가 목록이 아님", J(V2(dict(U, badges="x"), {}))), ("능력치가 숫자가 아님", J(V2(dict(U, st={"knowledge": "많음"}), {}))), ("본체가 목록", '{"app":"baeumquest","u":[1],"games":{}}')):
+            m = put_file(D, body, wait=300) + box(D)
+            ok(f"4. {nm}: 거절하고 기록 그대로", [dump(D) == was, "되살리기" in m and "채울" in m], [True, False])
+        put_file(D, new); press(D, "그만두기")
+        ok("4. 그만두면 기록 그대로", dump(D), was)
+        put_file(D, new)
+        ok("4. 처음에는 모두 '지금 것 두기'", set(rows(D).values()), {"지금 것 두기"})
+        ok("4. 창에 레벨이 어떻게 바뀌는지", ["지금 레벨 2" in box(D), "백업 레벨 9" in box(D)], [True, True])
+        D.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='civevo_new'&&!window._q){window._q=1;throw new DOMException('full','QuotaExceededError');}return o.call(this,k,v);}}")
+        pick(D, "동물농장"); pick(D, "공부 기록"); press(D, "되살리기")
+        ok("4. 쓰다가 자리가 모자라면 전부 원래대로", dump(D), was)
+        ok("4. 자리가 모자랐다고 알려 줌", "자리가 모자라" in box(D) + D.evaluate("()=>document.getElementById('tst').textContent"))
+        put_file(D, new); press(D, "되살리기"); now = dump(D)
         ok("4. 목록에 없는 이름·글자가 아닌 값은 안 써짐", [now.get("otherapp_token"), now["piano-v3-progress"]], [None, GAMES["piano-v3-progress"]])
-        ok("4. 파일에 없던 게임 기록은 남음", now["simcity_v3_auto"], GAMES["simcity_v3_auto"])
+        ok("4. 고르지 않으면 비어 있던 것만 채워짐", [k for k in set(now) | set(was) if now.get(k) != was.get(k)], ["civevo_new"])
+        ok("4. 오류 없음", D.errs, [])
         D.context.close()
 
         # ---- 5. 보호자 번호는 이 기기 것 유지
         kid = lambda pin, n: J({"v": 1, "stickers": [n], "parent": {"pin": pin, "name": "시험"}})
-        E = phone({"bq_kid_v1": kid("0000", 1)})
-        put_file(E, {"app": "baeumquest", "v": 2, "u": U, "games": {"bq_kid_v1": kid("", 2)}}, wait=500)
-        ok("5. 스티커는 되살리고 보호자 번호는 그대로", dump(E)["bq_kid_v1"], kid("0000", 2))
+        E = phone({"bq_kid_v1": kid("0000", 1)}); still(E)
+        put_file(E, V2(U, {"bq_kid_v1": kid("", 2)}))
+        pick(E, "꼬마 화면 스티커"); press(E, "되살리기")
+        ok("5. 고르면 스티커는 되살리고 보호자 번호는 그대로", dump(E)["bq_kid_v1"], kid("0000", 2))
         E.context.close()
+
+        # ---- 8. 막음 1: 레벨·경험치가 같아도 지금 농장(90일)이 백업(41일)으로 줄지 않는다
+        G = phone({"lp6": J(U), "animalFarmSave": J({"day": 90}), "simcity_v3_auto": J({"pop": 9})}); still(G)
+        put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1}), "cookingMaster": J({"coins": 7})}))
+        ok("8. 게임마다 따로 고르는 칸", rows(G), {"동물농장": "지금 것 두기", "도시 만들기": "지금 것 두기"})
+        press(G, "되살리기"); now = dump(G)
+        ok("8. 안 고르면 지금 농장·도시 그대로, 빈 것만 채움", [now["animalFarmSave"], now["simcity_v3_auto"], now.get("cookingMaster")], [J({"day": 90}), J({"pop": 9}), J({"coins": 7})])
+        put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1})})); pick(G, "도시 만들기"); press(G, "되살리기"); now = dump(G)
+        ok("8. 고른 도시만 바뀌고 농장은 그대로", [now["animalFarmSave"], now["simcity_v3_auto"]], [J({"day": 90}), J({"pop": 1})])
+        G.context.close()
+
+        # ---- 9. 막음 2: 잘못 되살린 뒤 되돌리기
+        low = {"lp6": J(dict(U, lv=3, xp=10, badges=["first_quiz", "a"])), "animalFarmSave": J({"day": 90}), "lp_user": J({"v6gems": 40})}
+        H = phone(low); was = dump(H); still(H)
+        opened = lambda pg: (pg.evaluate("()=>{go(4)}"), pg.wait_for_timeout(300), pg.click("#importBtn"), pg.wait_for_timeout(600))
+        opened(H); ok("9. 되살린 적이 없으면 되돌리기 단추가 없음", "되돌리기" in box(H), False); was = dump(H)
+        put_file(H, V2(dict(U, nk="형", lv=20, xp=0), {"animalFarmSave": J({"day": 5}), "cookingMaster": J({"coins": 7})}))
+        pick(H, "공부 기록"); pick(H, "동물농장"); press(H, "되살리기")
+        mid = dump(H)
+        ok("9. 고른 대로 레벨 20, 농장 5일이 됨", [json.loads(mid["lp6"])["lv"], mid["animalFarmSave"], mid.get("cookingMaster")], [20, J({"day": 5}), J({"coins": 7})])
+        ok("9. 파일은 더 내려받지 않음(기기 안에 사본)", len(H.dl), 0)
+        H.reload(wait_until="load"); H.wait_for_timeout(1500); still(H)
+        H.evaluate("()=>localStorage.setItem('wordcon_later','새로 한 것')")
+        opened(H)
+        ok("9. 되돌리기 단추가 생김", press(H, "방금 되살리기 전으로 되돌리기 (레벨 3)"))
+        ok("9. 바로 바꾸지 않고 먼저 물어봄", [json.loads(dump(H)["lp6"])["lv"], "레벨 20" in box(H), "레벨 3" in box(H)], [20, True, True])
+        if SHOTS:
+            H.screenshot(path=os.path.join(SHOTS, "undo_390.png"))
+        press(H, "되돌리기"); now = dump(H)
+        ok("9. 레벨이 낮아져도 거절 없이 처음 그대로 돌아옴", [{k: v for k, v in json.loads(now["lp6"]).items() if k != "notifications"} == {k: v for k, v in json.loads(was["lp6"]).items() if k != "notifications"}, now["animalFarmSave"]], [True, was["animalFarmSave"]])
+        ok("9. 되살리기가 새로 넣은 요리 기록은 빠지고, 그 뒤에 한 게임은 남음", [now.get("cookingMaster"), now.get("wordcon_later")], [None, "새로 한 것"])
+        H.reload(wait_until="load"); H.wait_for_timeout(1500); still(H)
+        ok("9. 새로고침 뒤에도 레벨 3", H.evaluate("()=>[U.lv,U.xp,U.badges.includes('a')]"), [3, 10, True])
+        opened(H); press(H, "방금 되돌리기 전으로 되돌리기 (레벨 20)"); press(H, "되돌리기"); now = dump(H)
+        ok("9. 되돌린 것도 다시 되돌릴 수 있음", [json.loads(now["lp6"])["lv"], now["animalFarmSave"], now.get("cookingMaster")], [20, J({"day": 5}), J({"coins": 7})])
+        for i in range(3):
+            put_file(H, V2(U, {f"civevo_x{i}": "1"})); press(H, "되살리기")
+        n = H.evaluate("()=>new Promise(r=>{const q=indexedDB.open('baeumquest_restore');q.onsuccess=()=>{const a=q.result.transaction('copies').objectStore('copies').count();a.onsuccess=()=>{q.result.close();r(a.result)}}})")
+        ok("9. 사본은 최근 3개까지만", n, 3)
+        ok("9. 오류 없음", H.errs, [])
+        H.context.close()
+
+        # ---- 10. 막음 1: 사본을 못 남기면 되살리기를 멈춤
+        for nm, js in (("저장소가 없음", "()=>{IDBFactory.prototype.open=function(){throw new Error('막힘')}}"),
+                       ("쓰기 실패", "()=>{IDBObjectStore.prototype.put=function(){throw new DOMException('full','QuotaExceededError')}}"),
+                       ("적힌 것이 다름", "()=>{const o=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(c){c=JSON.parse(JSON.stringify(c));delete c.raw.animalFarmSave;return o.call(this,c)}}"),
+                       ("답이 없음", "()=>{IDBFactory.prototype.open=function(){return {}}}")):
+            K = phone({"lp6": J(dict(U, lv=2)), "animalFarmSave": J({"day": 90})}); was = dump(K); still(K); K.evaluate(js)
+            put_file(K, V2(U, {"animalFarmSave": J({"day": 5}), "cookingMaster": "1"})); pick(K, "동물농장"); pick(K, "공부 기록"); press(K, "되살리기", 6500 if nm == "답이 없음" else 900)
+            ok(f"10. 사본 {nm}: 멈추고 기록 그대로, 그대로 말함", [dump(K) == was, "사본" in box(K), K.evaluate("()=>window._re||0")], [True, True, 0])
+            K.context.close()
+
+        # ---- 11. 막음 3: 내려받기가 막힌 화면(앱 안)
+        M = phone(dict(GAMES, lp6=J(U)))
+        M.evaluate("()=>{HTMLAnchorElement.prototype.click=function(){};Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window._cp=t}}})}")
+        M.evaluate("()=>exportData()"); M.wait_for_timeout(900)
+        ok("11. 파일이 안 생겨도 저장했다고 하지 않음", [len(M.dl), "저장했" in box(M) or "담았어요" in box(M)], [0, False])
+        press(M, "글자 복사")
+        ok("11. 글자는 복사됨", M.evaluate("()=>window._cp===document.getElementById('lpText').value&&window._cp.length>100"))
+        M.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw 1};document.execCommand=()=>false}"); press(M, "복사됨")
+        ok("11. 복사가 막히면 글자를 모두 골라 두고 길게 누르라고 함", M.evaluate("()=>{const t=document.getElementById('lpText');return [t.selectionStart,t.selectionEnd===t.value.length,/길게 눌러/.test(document.getElementById('moB').innerText)]}"), [0, True, True])
+        text = M.evaluate("()=>document.getElementById('lpText').value")
+        M.evaluate("()=>{go(4)}"); was = dump(M); M.evaluate("()=>cMo()"); M.click("#importBtn"); M.wait_for_timeout(500)
+        L = len(text); bad = 0
+        for i in range(8):
+            q = 20 + (L - 30) * i // 8
+            for t2 in (text[:q] + text[q + 1:], text[:q] + ("B" if text[q] == "A" else "A") + text[q + 1:]):
+                M.evaluate("t=>{document.getElementById('lpPaste').value=t}", t2); press(M, "붙여 넣은 글자로 되살리기", 150)
+                bad += not ("빠지" in box(M) or "아니" in box(M))
+        ok("11. 한 글자라도 빠지거나 바뀐 글자 16가지는 모두 거절", [bad, dump(M) == was], [0, True])
+        if SHOTS:
+            M.evaluate("()=>{exportData()}"); M.wait_for_timeout(900); M.screenshot(path=os.path.join(SHOTS, "backup_box_390.png"))
+            M.evaluate("()=>cMo()"); M.click("#importBtn"); M.wait_for_timeout(500); M.screenshot(path=os.path.join(SHOTS, "restore_box_390.png"))
+            put_file(M, V2(dict(U, lv=12), {"animalFarmSave": "1", "simcity_v3_auto": "2", "history-rpg-x": "3", "lp_user": "{}"})); M.screenshot(path=os.path.join(SHOTS, "restore_pick_390.png"))
+            M.set_viewport_size({"width": 1280, "height": 800}); M.wait_for_timeout(400); M.screenshot(path=os.path.join(SHOTS, "restore_pick_pc.png"))
+            M.set_viewport_size({"width": 390, "height": 844})
+        ok("11. 폭 390 에서 옆으로 안 넘침", M.evaluate("()=>[...document.querySelectorAll('#moB *:not(button span)')].every(e=>{const r=e.getBoundingClientRect();return r.right<=innerWidth+1&&r.left>=-1})"))
+        ok("11. 오류 없음", M.errs, [])
+        M.context.close()
 
         # ---- 6. 새 게임이 저장하는 이름이 빠지지 않았는지
         F = phone({})
@@ -192,9 +317,6 @@ def main():
         F.evaluate("()=>go(4)"); F.wait_for_timeout(800)
         r = F.evaluate("()=>['exportBtn','importBtn'].map(i=>{const e=document.getElementById(i);e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return r.left>=0&&r.right<=390&&r.width>0})")
         ok("7. 폰 폭 390 에서 백업·복원 단추가 보임", r, [True, True])
-        if SHOTS:
-            F.evaluate("()=>exportData()"); F.wait_for_timeout(500)
-            F.screenshot(path=os.path.join(SHOTS, "backup_390.png"))
         b.close()
     srv.shutdown()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL")
