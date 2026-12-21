@@ -4732,11 +4732,17 @@ function lpIsStudy(u){
 function lpStudyBlank(){
   try{
     const a=JSON.parse(localStorage.getItem('lp_user')||'{}'),d=JSON.parse(localStorage.getItem('lp_v3_data')||'{}'),n=o=>Object.keys(o||{}).length;
-    const r=(a.v13||{}).rank||{},items=((a.v13||{}).routine||{}).items||[];
-    return U.lv===1&&!U.xp&&!U.quizTotal&&!U.gameCount&&!U.lessonCount&&!n(U.ac)&&!n(U.seen)&&!n(U.wrongNotes)&&!n(U.bookmarks)
+    const only=(o,ks)=>Object.keys(o||{}).every(k=>ks.includes(k)),v13=a.v13||{},v14=a.v14||{};
+    /* 숫자는 모두 0, 켬/끔은 모두 끔이어야 빈 것. 처음부터 값이 정해진 칸은 빼고 본다 */
+    const zero=(o,k)=>['quizInjected','achievements','id','interval','ease','target','reward','dailyHours','weeks'].includes(k)||typeof o==='string'||(o&&typeof o==='object'?Object.keys(o).every(j=>zero(o[j],j)):!o);
+    return U.lv===1&&['xp','quizTotal','gameCount','lessonCount','pomoSessions','streak'].every(k=>!U[k])
+      &&['ac','seen','wrongNotes','bookmarks','dailyXP','battleLog','gamesPlayed','completedLessons','summativeResults'].every(k=>!n(U[k]))
       &&!d.totalXP&&!d.timerTotal&&!d.maxCombo&&!n(d.sr)
-      &&n(a.v11srDeck)<=10&&!(a.v11srDeck||[]).some(c=>c.lastReview)/* 처음부터 든 복습 카드 10장 */&&Object.keys(a).every(k=>['studyDays','v4badges','v5badges','v6badges','v7badges','v11srDeck','league','v13','v14'].includes(k))
-      &&!r.rp&&!r.wins&&!r.losses&&!r.draws&&!items.some(i=>i.done)&&!Object.values((a.v14||{}).mastery||{}).some(Boolean);
+      &&only(a,['studyDays','v4badges','v5badges','v6badges','v7badges','v11srDeck','league','v13','v14'])
+      &&n(a.v11srDeck)<=10&&!(a.v11srDeck||[]).some(c=>c.lastReview)   /* 처음부터 든 복습 카드 10장 */
+      &&only(v13,['quizInjected','rank','routine','achievements'])&&zero(v13)
+      &&only(v14,['quizInjected','mastery','reviews','streakTower','competitiveness','quests','wrongPatterns','simData','olympiad','achievements'])&&zero(v14)
+      &&(v13.achievements||[]).concat(v14.achievements||[]).every(x=>['badge_custom','heatmap_first','radar_scan'].includes(x));
   }catch(e){return false;}
 }
 let lpPlan=null;   /* {fill:{이름표:값}, pick:[{name,put}]} — 되살리기를 누를 때까지 아무것도 쓰지 않는다 */

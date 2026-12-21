@@ -278,6 +278,20 @@ def main():
             ok(f"10. 사본 {nm}: 멈추고 기록 그대로, 그대로 말함", [dump(K) == was, "사본" in box(K), K.evaluate("()=>window._re||0")], [True, True, 0])
             K.context.close()
 
+        # ---- 12. 레벨 1·경험치 0 이어도 남긴 기록이 하나라도 있으면 '빈 폰'으로 보지 않는다
+        N = phone({}); N.evaluate("()=>{for(let i=0;i<5;i++)go(i)}"); N.wait_for_timeout(1500)
+        ok("12. 탭만 둘러본 폰은 빈 폰", N.evaluate("()=>lpStudyBlank()"))
+        seen = N.evaluate("""()=>{const was=localStorage.getItem('lp_user'),v3=localStorage.getItem('lp_v3_data'),out=[];
+          const t=(n,f)=>{const a=JSON.parse(was);f(a);localStorage.setItem('lp_user',JSON.stringify(a));if(lpStudyBlank())out.push(n);localStorage.setItem('lp_user',was)};
+          t('직접 만든 퀴즈',a=>a.v13.customQuizzes=[{q:'가',a:'나'}]);t('배틀',a=>a.v13.battle={w:1});t('순위전 패',a=>a.v13.rank.losses=1);t('루틴 연속',a=>a.v13.routine.streak=2);t('루틴 하나 함',a=>a.v13.routine.items[0].done=true);t('업적',a=>a.v13.achievements.push('exam_perfect'));
+          t('탑',a=>a.v14.streakTower.bestFloor=3);t('올림피아드',a=>a.v14.olympiad.wins=1);t('퀘스트',a=>a.v14.quests[0].progress=1);t('숙달',a=>a.v14.mastery['수학_분수']=5);t('복습',a=>a.v14.reviews[0].reps=1);t('오답 분석',a=>a.v14.wrongPatterns.types.misread=1);
+          t('복습 카드 넘김',a=>a.v11srDeck[0].lastReview='2026-12-20');t('카드 더 만듦',a=>a.v11srDeck.push({q:'가'}));t('보석',a=>a.v6gems=1);t('과목 경험치',a=>a.xp_수학=5);t('연속',a=>a.v9streak={current:1});t('모르는 칸',a=>a.v14.새것={a:0});
+          const d=JSON.parse(v3);d.sr={a:1};localStorage.setItem('lp_v3_data',JSON.stringify(d));if(lpStudyBlank())out.push('v3 복습');localStorage.setItem('lp_v3_data',v3);
+          for(const [k,v] of [['battleLog',[1]],['gamesPlayed',{a:1}],['completedLessons',{a:1}],['summativeResults',[1]],['pomoSessions',1],['seen',{a:1}],['bookmarks',['a']],['wrongNotes',[1]],['dailyXP',{a:1}],['quizTotal',1]]){const o=U[k];U[k]=v;if(lpStudyBlank())out.push(k);U[k]=o;}
+          return [out,lpStudyBlank()]}""")
+        ok("12. 기록이 하나라도 있으면(29가지) 묻게 됨", seen, [[], True])
+        N.context.close()
+
         # ---- 11. 막음 3: 내려받기가 막힌 화면(앱 안)
         M = phone(dict(GAMES, lp6=J(U)))
         M.evaluate("()=>{HTMLAnchorElement.prototype.click=function(){};Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window._cp=t}}})}")
