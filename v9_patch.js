@@ -119,7 +119,10 @@ function updateStreak(){
   const today=_today();
   if(s.lastDate===today)return s;
   const yesterday=_lpDay(new Date(Date.now()-86400000));
-  if(s.lastDate===yesterday){
+  /* 예전에는 아침 9시 전 공부가 하루 앞 날짜로 적혔다. 그때 적힌 기록은 처음 한 번만 하루를 봐준다. */
+  const oldDate=!s.localDate&&s.lastDate===_lpDay(new Date(Date.now()-2*86400000));
+  s.localDate=true;
+  if(s.lastDate===yesterday||oldDate){
     s.current++;
     s.lastDate=today;
     s.history.push(today);

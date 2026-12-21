@@ -94,6 +94,26 @@ def main():
         g = dict(base, weeklyGoal={"week": "2026-12-20", "xpTarget": 300, "quizTarget": 30, "videoTarget": 10, "bonusClaimed": True})
         u, _, _ = visit(g, at(2026, 12, 23, 10), "()=>renderGoalArea()", "()=>sv()")
         ok("6. 이번 주 목표·받은 보너스 유지", [u["weeklyGoal"]["xpTarget"], u["weeklyGoal"]["bonusClaimed"]], [300, True])
+        # 옛 판(영국 시각)이 어제 아침 공부를 '그저께'로 적어 둔 연속 학습(lp_user.v9streak) — 새 판이 끊으면 안 된다
+        def v9(s9, when):
+            c = b.new_context(timezone_id="Asia/Seoul", service_workers="block"); pg = c.new_page()
+            pg.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort()); pg.clock.install(time=when)
+            pg.add_init_script("if(!localStorage.getItem('lp_user'))localStorage.setItem('lp_user'," + json.dumps(json.dumps({"v9streak": s9})) + ")")
+            pg.goto(url, wait_until="load"); pg.clock.run_for(1500)
+            pg.evaluate("()=>{try{v9ListenAnswer(0,0)}catch(e){}}")
+            r = json.loads(pg.evaluate("()=>localStorage.getItem('lp_user')"))["v9streak"]; c.close()
+            return r
+        old9 = {"current": 12, "best": 12, "lastDate": "2026-12-20", "freezes": 0, "history": ["2026-12-20"]}
+        r = v9(old9, at(2026, 12, 22, 10))
+        ok("8. 옛 기록이 하루 앞으로 적혀 있어도 12일 → 13일로 이어짐", [r["current"], r["freezes"], r["lastDate"]], [13, 0, "2026-12-22"])
+        r = v9(r, at(2026, 12, 24, 10))
+        ok("8. 봐주는 것은 첫 한 번만 — 그 뒤 하루 쉬면 1일", r["current"], 1)
+        r = v9(dict(old9, freezes=2), at(2026, 12, 22, 10))
+        ok("8. 보호권도 안 씀", [r["current"], r["freezes"]], [13, 2])
+        r = v9(dict(old9, lastDate="2026-12-19"), at(2026, 12, 22, 10))
+        ok("8. 정말 이틀 넘게 쉰 기록은 예전처럼 1일", r["current"], 1)
+        r = v9(dict(old9, lastDate="2026-12-21"), at(2026, 12, 22, 10)); r = v9(r, at(2026, 12, 24, 10))
+        ok("8. 제대로 적힌 기록은 봐주지 않음", r["current"], 1)
         b.close()
     srv.shutdown()
     left = [os.path.basename(f) for f in [os.path.join(ROOT, "index.html")] + glob.glob(os.path.join(ROOT, "v*_patch.js"))

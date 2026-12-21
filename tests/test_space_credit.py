@@ -68,7 +68,7 @@ def main():
             if not old:
                 ok("2. 없는 파일(404) 0", [m for m in missing if "favicon" not in m], [])
                 ok("2. 스크립트 오류 0", errs, [])
-                r = pg.evaluate("""()=>{const e=[...document.querySelectorAll('.tut-card *')].find(x=>x.childElementCount===0&&/Solar System Scope/.test(x.textContent));if(!e)return null;
+                r = pg.evaluate("""()=>{const e=[...document.querySelectorAll('.tut-card *')].find(x=>[...x.children].every(c=>c.tagName==='BR')&&/Earth Normal Map/.test(x.textContent));if(!e)return null;
                   const a=e.getBoundingClientRect(),k=e.closest('.tut-card').getBoundingClientRect(),bt=[...document.querySelectorAll('.tut-card button')].every(x=>{const q=x.getBoundingClientRect();return q.bottom<=innerHeight&&q.width>0});
                   return [a.left>=0&&a.right<=innerWidth,k.top>=0&&k.bottom<=innerHeight,bt]}""")
                 ok("4. 3D 안내 창에 출처가 안 잘리고 보임(폭 390)", r, [True, True, True])
