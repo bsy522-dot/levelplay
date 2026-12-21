@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>역사 만화 — 배움퀘스트</title>
+<style>
+:root{--ink:#1c2430;--sub:#566270;--line:#d9dee6;--bg:#f4f7ff;--card:#fff;--acc:#b83a08;--soft:#fff1e9}
+:root.dark{--ink:#eaeef4;--sub:#a5b0bd;--line:#343f4d;--bg:#12171f;--card:#1b222c;--acc:#ff9a63;--soft:#33241b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:0 16px 80px}h1{font-size:24px;margin:8px 0 2px;line-height:1.35}h2{font-size:19px;line-height:1.4;margin:0}p{margin:0}
+.s{color:var(--sub);font-size:15px}button{font:inherit;color:inherit;cursor:pointer}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:14px}
+.bar button,.next button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:10px}.bar span{margin-left:auto;color:var(--sub);font-size:15px}
+.sec{margin:22px 0 10px}
+.ep{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+.ep img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:8px;background:var(--soft)}.ep b{display:block;font-size:18px;line-height:1.4}
+.cut{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 18px;overflow:hidden}.cut>div{padding:14px 16px 16px}
+.cut img{display:block;width:100%;height:auto;aspect-ratio:5/3;background:var(--soft)}
+.l{margin-top:12px}.say{border:1px solid var(--line);border-radius:14px;padding:10px 14px}.say b{display:block;font-size:14px;color:var(--acc)}
+.sign{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:15px}
+details{margin-top:10px;font-size:15px;color:var(--sub)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}details ul{margin:0;padding-left:20px}
+.foot{border-top:1px solid var(--line);padding-top:12px;margin:8px 0 18px}.next{display:flex;justify-content:space-between;gap:10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head><body><main id="m"></main>
+<script src="episodes.js"></script>
+<script>
+/* 역사 만화 — 배움퀘스트 안의 따로 떨어진 화면. 글·그림은 episodes.js 와 img/ (만드는 곳: 08_컨텐츠/역사만화_보기/레벨플레이_내보내기.py) */
+const E=window.EPISODES,M=document.getElementById("m");let listY=0;
+/* 앱에서 고른 어두운 화면을 따라간다(읽기만). 고른 적이 없으면 밝은 화면 */
+try{if((JSON.parse(localStorage.getItem("lp6")||"{}")||{}).theme==="dark")document.documentElement.classList.add("dark")}catch(e){}
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+const src=(e,i)=>`img/${e.id}/${String(i).padStart(2,"0")}.webp`;
+function list(){document.title="역사 만화 — 배움퀘스트";const out=[];
+ for(const s of [...new Set(E.map(e=>e.series))]){const L=E.filter(e=>e.series===s);
+  out.push(el("h2",{className:"sec",textContent:s+" 이야기"}));
+  for(const e of L)out.push(el("button",{className:"ep",onclick:()=>{listY=scrollY;location.hash=e.id}},el("img",{src:src(e,e.cover),alt:""}),
+   el("span",{},el("b",{textContent:e.title}),el("span",{className:"s",textContent:`${e.sub} · ${e.cuts.length}컷${e.level?" · "+e.level:""}`}))))}
+ M.replaceChildren(el("div",{className:"bar"},el("button",{textContent:"← 배움퀘스트",onclick:()=>location.href="../../index.html"})),el("h1",{textContent:"역사 만화"}),...out)}
+function read(e){document.title=e.title+" — 역사 만화";const i=E.indexOf(e),p=E[i-1],n=E[i+1];
+ const cuts=e.cuts.map((c,j)=>el("article",{className:"cut"},el("img",{src:src(e,j+1),alt:c.title,loading:j<2?"eager":"lazy",width:1280,height:768}),el("div",{},el("h2",{textContent:`${j+1}. ${c.title}`}),
+  ...c.lines.map(([w,t])=>w==="해설"?el("p",{className:"l",textContent:t}):w==="표지"?el("p",{className:"l sign",textContent:t}):el("p",{className:"l say"},el("b",{textContent:w}),t)),
+  ...(c.notes.length?[el("details",{},el("summary",{textContent:"더 알아보기"}),el("ul",{},...c.notes.map(x=>el("li",{textContent:x}))))]:[]))));
+ const go=(x,t)=>x?el("button",{textContent:t,onclick:()=>location.hash=x.id}):el("span");
+ M.replaceChildren(el("div",{className:"bar"},el("button",{textContent:"← 만화 목록",onclick:()=>location.hash=""}),el("span",{textContent:e.series+" 이야기"})),
+  el("h1",{textContent:e.title}),el("p",{className:"s",textContent:e.sub,style:"margin-bottom:16px"}),...cuts,el("p",{className:"s foot",textContent:e.foot}),el("nav",{className:"next"},go(p,"← 앞 이야기"),go(n,"다음 이야기 →")));scrollTo(0,0)}
+function show(){const e=E.find(x=>x.id===location.hash.slice(1));if(e)read(e);else{list();scrollTo(0,listY)}}
+addEventListener("hashchange",show);show();
+</script></body></html>

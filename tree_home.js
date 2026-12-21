@@ -186,7 +186,9 @@
     var root = el('lpTree'); if (!root) return;
     var cur = T.st[T.st.length - 1], h = '';
     if (cur.lvl === 0) {
-      h = '<div class="lt-grid lt-g0">' + data().map(function (s) {
+      /* 역사 만화(1222) — 따로 떨어진 만화 화면으로 가는 카드 하나. 게임·과목 색인에는 넣지 않는다 */
+      h = '<div class="lt-grid lt-g0"><a class="lt-tile lt-subj" id="ltHistoryComics" style="--c:#b83a08;text-decoration:none" href="games/history-comics/index.html">' +
+        '<span class="lt-deco">' + ico('i-comic') + '</span><span class="lt-row"><span class="lt-chip">' + ico('i-comic') + '</span><span><span class="lt-nm">역사 만화</span><span class="lt-n">고려·대만 이야기</span></span></span></a>' + data().map(function (s) {
         return '<button class="lt-tile lt-subj"' + tileStyle(s) + ' onclick="lpTree.open(\'' + s.k + '\')">' +
           '<span class="lt-deco">' + ico(s.sym) + '</span>' +
           '<span class="lt-row"><span class="lt-chip">' + ico(s.sym) + '</span><span><span class="lt-nm">' + esc(s.nm) + '</span><span class="lt-n">' + s.total + '개 · ' + tierBasis() + ' 기준</span></span></span>' +
