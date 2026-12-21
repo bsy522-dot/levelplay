@@ -4587,7 +4587,7 @@ function lpCollectGames(){
   return g;
 }
 /* 아래 한 가지 원칙: 지금 폰에 있는 기록은 사람이 알고 고르기 전에는 줄지 않는다(2026-12-21).
-   - 되살리기는 비어 있는 것만 채운다. 이미 있고 내용이 다른 것은 게임마다 고르며, 처음에는 모두 '지금 것 두기'다.
+   - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 고르며, 안 고른 것은 이 폰 것 그대로다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'수학 워크북'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
   [/^simcity/,'도시 만들기'],[/^hb_/,'집짓기'],[/^civevo/,'문명진화'],[/^cooking/,'요리왕'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^sv\d/,'노래방'],
@@ -4677,7 +4677,7 @@ async function lpWrite(kind,put){
 /* ---- 화면 */
 function lpBox(html){document.getElementById('moB').innerHTML='<div style="font-size:14px;line-height:1.6;word-break:keep-all">'+html+'</div>';document.getElementById('mo').classList.add('sh');}
 const LP_BTN='width:100%;margin-top:8px;font-size:14px',LP_AREA='class="fi" rows="4" autocomplete="off" spellcheck="false" style="margin-top:8px;font-size:12px;resize:none;word-break:break-all;user-select:text;-webkit-user-select:text"';
-function lpSay(m){const e=document.getElementById('lpMsg');if(e)e.textContent=m;else lpRestoreBox(m);}
+function lpSay(m){const e=document.getElementById('lpMsg');if(e){e.textContent=m;e.scrollIntoView({block:'center'});}else lpRestoreBox(m);}
 /* 본체 기록 U + 모든 게임 기록을 파일로 내려받고, 파일이 안 생기는 곳(앱 안)을 위해 같은 백업을 글자로도 준다. */
 async function exportData(){
   try{
@@ -4732,26 +4732,6 @@ function lpIsStudy(u){
   return obj(u)&&num(u.lv)&&u.lv>=1&&num(u.xp)&&(!('xm' in u)||num(u.xm)&&u.xm>0)&&obj(u.st)&&Object.values(u.st).every(num)
     &&['badges','ac','mp','bookmarks','wrongNotes'].every(k=>!(k in u)||Array.isArray(u[k]))&&['seen','dailyXP'].every(k=>!(k in u)||obj(u[k]));
 }
-/* 아직 공부한 적 없는 폰인가. 칸마다 비어 있거나, 앱을 처음 열 때 생기는 값과 글자까지 같아야(날짜·번호표만 빼고) 빈 것이다.
-   하나라도 다르거나 모르는 칸이 있으면 '기록 있음' → 사람이 고른다. 처음 값이 바뀌면 test_backup.py 12번이 어느 칸인지 알려 준다. */
-const LP_FRESH=new Set(('lp6.lv:83dcefb7 lp6.xm:247ef836 lp6.st:c81ff59f lp6.stats:a1abc3ec lp6.badges:e76ac9c5 lp6.dailyMission:84aa75b3 lp6.weeklyGoal:a8b404b2 '
-  +'lp_v3_data._xpMerged2608:fdfc4c8d lp_v3_data.soundOn:fdfc4c8d lp_v3_data.dailyXP:64fcabd7 lp_user.league:7dbf3d80 lp_user.studyDays:a0082d05 lp_user.v11srDeck:90049d19 lp_user.v4badges:02890dd7 lp_user.v7badges:4ec39847 '
-  +'v13.achievements:d8c04f78 v13.quizInjected:fdfc4c8d v13.rank:b1ee0c4e v13.routine:24733a60 v14.achievements:0a995e34 v14.quizInjected:fdfc4c8d v14.competitiveness:c56b8d3d v14.mastery:a93d15d5 v14.olympiad:bd240858 '
-  +'v14.quests:db5f571c v14.reviews:14e902c1 v14.simData:e6d47393 v14.streakTower:01aeb902 v14.wrongPatterns:fc88a550').split(' '));
-/* 기록이 아니라 화면 설정·알림인 칸 */
-const LP_NOT_RECORD=['nk','ageTier','kidMode','onboarded','lang','theme','themeV15','themeChosen','fontSize','highContrast','tabsVisited','notifications','_lastNotifDate','leaderboard'].map(k=>'lp6.'+k).concat('lp_user._v6BoostNotified');
-function lpStudyUsed(){
-  const used=[],look=(at,o)=>Object.keys(o||{}).forEach(k=>{
-    const v=o[k],name=at+'.'+k;
-    if(at==='lp_user'&&(k==='v13'||k==='v14')){look(k,v);return;}
-    if(!v||typeof v==='object'&&!Object.keys(v).length||LP_NOT_RECORD.includes(name))return;
-    let t=JSON.stringify(v).replace(/"\d{4}-(?:\d\d-\d\d|W\d\d)"/g,'""').replace(/sr_\d+_\d+/g,'').replace(/"weekXP":\d+/,'"weekXP":0');
-    if(k==='studyDays')t=t.replace(/^\{"":\d+\}$/,'{"":1}');   /* 오늘 하루 몇 번 열었나 */
-    if(!LP_FRESH.has(name+':'+lpCrc(t)))used.push(name);
-  });
-  try{look('lp6',U);look('lp_user',JSON.parse(localStorage.getItem('lp_user')||'{}'));look('lp_v3_data',JSON.parse(localStorage.getItem('lp_v3_data')||'{}'));}catch(e){used.push('못 읽음');}
-  return used;
-}
 let lpPlan=null;   /* {fill:{이름표:값}, pick:[{name,put}]} — 되살리기를 누를 때까지 아무것도 쓰지 않는다 */
 function lpRead(text){
   let data;try{data=JSON.parse(text);}catch(e){}
@@ -4761,39 +4741,35 @@ function lpRead(text){
   delete u.notifications;
   sv();
   const date=v2&&/^\d{4}-\d\d-\d\d$/.test(data.date)?data.date:'';
-  const n=a=>(a||[]).length,blank=!lpStudyUsed().length&&(!U.nk||U.nk===u.nk),same=U.lv===u.lv&&U.xp===u.xp&&(U.quizTotal||0)>=(u.quizTotal||0)&&n(U.badges)>=n(u.badges),ahead=U.lv>u.lv||U.lv===u.lv&&U.xp>u.xp;
   const fill={},pick={};
   const add=(k,v)=>{
-    const now=localStorage.getItem(k),name=lpGameName(k),study=name==='공부 기록';
+    const now=localStorage.getItem(k),name=lpGameName(k);
     if(k==='bq_kid_v1'){let pin='';try{pin=JSON.parse(now).parent.pin||'';}catch(e){}v=lpKidPin(v,pin);}
     if(now===v||now!==null&&k==='lp_ui')return;
-    if(now===null||study&&blank)fill[k]=v;
-    else if(!(study&&ahead))(pick[name]=pick[name]||{})[k]=v;
+    if(now===null)fill[k]=v;else (pick[name]=pick[name]||{})[k]=v;
   };
   if(v2&&data.games&&typeof data.games==='object')Object.keys(data.games).forEach(k=>{if(LP_SAVE_RE.test(k)&&typeof data.games[k]==='string')add(k,data.games[k]);});
-  const mine=JSON.stringify(Object.assign({},U,u));
-  if(!same||pick['공부 기록'])add('lp6',mine);
+  add('lp6',JSON.stringify(Object.assign({},U,u)));
   const names=Object.keys(pick).sort((a,b)=>(b==='공부 기록')-(a==='공부 기록'));
-  const filled=[...new Set(Object.keys(fill).map(k=>k==='lp6'?'공부 기록(레벨 '+u.lv+')':lpGameName(k)))].filter(n=>n!=='공부 기록'||!fill.lp6);
-  const stay=ahead?'공부 기록은 지금(레벨 '+U.lv+')이 백업(레벨 '+u.lv+')보다 앞서 있어서 그대로 둬요.':'';
-  if(!filled.length&&!names.length){lpSay(stay||'지금 기록과 같아서 바꿀 것이 없어요.');return;}
+  const filled=[...new Set(Object.keys(fill).map(lpGameName))];
+  if(!filled.length&&!names.length){lpSay('지금 기록과 같아서 바꿀 것이 없어요.');return;}
   lpPlan={fill:fill,pick:names.map(n=>pick[n])};
-  const who=o=>'<b>'+(sanIn(o.nk||'')||'이름 없음')+'</b> · 레벨 '+o.lv;
-  lpBox('<b style="font-size:16px">데이터 복원</b><div style="margin-top:4px">지금 폰: '+who(U)+'<br>백업: '+who(u)+' · '+(date||'날짜 모름')+'</div>'
+  const who=o=>'<b>'+(sanIn(o.nk||'')||'이름 없음')+'</b> · 레벨 '+o.lv,last=Object.keys(U.dailyXP||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop();
+  lpBox('<b style="font-size:16px">데이터 복원</b><div style="margin-top:4px">이 폰: '+who(U)+'<br><small>'+(last?'마지막 공부한 날 '+last:'아직 공부한 날이 없어요')+'</small><br>백업: '+who(u)+'<br><small>'+(date?'만든 날 '+date:'만든 날은 적혀 있지 않아요')+'</small></div>'
     +(U.nk&&U.nk!==u.nk?'<div role="alert" style="margin-top:6px;padding:8px;border:2px solid var(--rd);border-radius:8px;color:var(--rd);font-weight:700">이름이 달라요. 다른 사람의 백업이 아닌지 봐 주세요.</div>':'')
     +'<div id="lpMsg"<div id="lpMsg" role="status" style="font-weight:700;color:var(--rd)"></div>'
-    +(stay?'<div style="margin-top:8px">'+stay+'</div>':'')
-    +(filled.length?'<div style="margin-top:8px"><b>지금 비어 있어서 채울 것</b><br>'+filled.join(', ')+'</div>':'')
-    +(names.length?'<div style="margin-top:8px"><b>지금도 있는 기록</b><br>그대로 두면 지금 것이 남아요.</div>'+names.map((n,i)=>
+    +(filled.length?'<div style="margin-top:8px"><b>이 폰에 없어서 채울 것</b><br>'+filled.join(', ')+'</div>':'')
+    +(names.length?'<div style="margin-top:8px"><b>이 폰에도 있는 기록</b><br>고르지 않은 것은 이 폰 것 그대로예요.</div>'+names.map((n,i)=>
       '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span>'+n+'</span>'
-      +'<select id="lpPick'+i+'" aria-label="'+n+'" class="fi" style="width:auto;min-height:44px;font-size:13px"><option value="now">지금 것 두기</option><option value="file">백업 것으로 바꾸기</option></select></label>').join(''):'')
+      +'<select id="lpPick'+i+'" aria-label="'+n+'" class="fi" style="width:auto;min-height:44px;font-size:13px"><option value="">골라 주세요</option><option value="now">이 폰 것 두기'+(n==='공부 기록'?' (레벨 '+U.lv+')':'')+'</option><option value="file">백업 것으로 바꾸기'+(n==='공부 기록'?' (레벨 '+u.lv+')':'')+'</option></select></label>').join(''):'')
     +'<div style="display:flex;gap:8px;margin-top:4px"><button class="bt bs" onclick="cMo()" style="'+LP_BTN+'">그만두기</button><button class="bt bp" id="lpGo" onclick="lpRestoreGo()" style="'+LP_BTN+'">되살리기</button></div>');
 }
 function lpRestoreGo(){
   const put=Object.assign({},lpPlan.fill);
-  Object.keys(put).forEach(k=>{if(localStorage.getItem(k)!==null&&lpGameName(k)!=='공부 기록')delete put[k];});   /* 창을 연 사이 다른 탭에서 새로 생긴 기록은 안 덮는다 */
-  lpPlan.pick.forEach((p,i)=>{if(document.getElementById('lpPick'+i).value==='file')Object.assign(put,p);});
-  if(!Object.keys(put).length){cMo();return;}
+  Object.keys(put).forEach(k=>{if(localStorage.getItem(k)!==null)delete put[k];});   /* 창을 연 사이 다른 탭에서 새로 생긴 기록은 안 덮는다 */
+  const chosen=lpPlan.pick.map((p,i)=>document.getElementById('lpPick'+i).value);
+  lpPlan.pick.forEach((p,i)=>{if(chosen[i]==='file')Object.assign(put,p);});
+  if(chosen.length&&!chosen.some(Boolean)||!Object.keys(put).length){lpSay('바꿀 것을 골라 주세요. 아직 아무것도 바꾸지 않았어요.');return;}
   return lpWrite('restore',put);
 }
 /* 사본 뒤로 되살리기·되돌리기가 바꾼 것만 그때 것으로 돌린다. 그 뒤에 새로 한 다른 게임 기록은 남는다. */

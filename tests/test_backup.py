@@ -133,6 +133,11 @@ def main():
         def pick(pg, name):
             pg.select_option(f'#moB select[aria-label="{name}"]', "file")
 
+        def keep(pg, name):
+            pg.select_option(f'#moB select[aria-label="{name}"]', "now")
+
+        ASK = "골라 주세요"
+
         def V2(u, games, date="2026-12-01"):
             return {"app": "baeumquest", "v": 2, "date": date, "u": u, "games": games}
 
@@ -165,7 +170,10 @@ def main():
                 A.wait_for_timeout(500)
                 A.evaluate("t=>{document.getElementById('lpPaste').value='메모 앞말 '+t.replace(/(.{70})/g,'$1\\n')+' 뒷말'}", text)
                 press(A, "붙여 넣은 글자로 되살리기")
-            ok(f"1. ({how}) 빈 폰은 고를 것 없이 채울 것만 보여 줌", [rows(A), "레벨 9" in box(A), "동물농장" in box(A)], [{}, True, True])
+            ok(f"1. ({how}) 새 폰은 앱이 만들어 둔 공부 기록만 고르고 나머지는 채움", [rows(A), "레벨 9" in box(A), "동물농장" in box(A)], [{"공부 기록": ASK}, True, True])
+            press(A, "되살리기")
+            ok(f"1. ({how}) 하나도 안 고르면 골라 달라고 하고 아무것도 안 바뀜", ["바꿀 것을 골라 주세요" in box(A), "animalFarmSave" in dump(A)], [True, False])
+            pick(A, "공부 기록")
             ok(f"1. ({how}) 누르기 전에는 아무것도 안 바뀜", "animalFarmSave" in dump(A), False)
             press(A, "되살리기")
             now = dump(A)
@@ -183,7 +191,7 @@ def main():
 
         # ---- 2. 옛 형식(본체만)
         B = phone({})
-        put_file(B, U); press(B, "되살리기", 3000)
+        put_file(B, U); pick(B, "공부 기록"); press(B, "되살리기", 3000)
         ok("2. 옛 백업(본체만)도 되살아남", B.evaluate("()=>[U.nk,U.lv,U.xp,U.quizTotal]"), ["시험이", 9, 321, 77])
         B.context.close()
 
@@ -191,12 +199,17 @@ def main():
         high = dict(U, lv=15, xp=50, quizTotal=300)
         cur = {"lp6": J(high), "animalFarmSave": J({"day": 90}), "lp_user": J({"v6gems": 999})}
         C = phone(cur); was = dump(C)
-        msg = put_file(C, dict(U, lv=5, xp=1)) + box(C)
+        put_file(C, dict(U, lv=5, xp=1))
         ok("3. 옛 백업을 넣어도 기록 그대로", dump(C), was)
-        ok("3. 왜 안 바꿨는지 알려 줌", "앞서" in msg)
+        ok("3. 공부 기록도 사람이 고르게 함(처음엔 안 골라짐)", rows(C), {"공부 기록": ASK})
+        press(C, "되살리기")
+        ok("3. 안 고르고 누르면 골라 달라고 하고 그대로", ["바꿀 것을 골라 주세요" in box(C), dump(C) == was], [True, True])
+        keep(C, "공부 기록"); press(C, "되살리기")
+        ok("3. 모두 이 폰 것으로 두면 됐다고 하지 않음", ["바꿀 것을 골라 주세요" in box(C), dump(C) == was], [True, True])
         put_file(C, V2(dict(U, lv=5, xp=1), {"animalFarmSave": J({"day": 3}), "cookingMaster": J({"coins": 7}), "lp_user": J({"v6gems": 1})}))
-        ok("3. 공부 기록은 고르는 칸에 없고 농장만 있음", rows(C), {"동물농장": "지금 것 두기"})
+        ok("3. 공부 기록과 농장을 따로 고름", rows(C), {"공부 기록": ASK, "동물농장": ASK})
         ok("3. 창에 백업 날짜", "2026-12-01" in box(C))
+        keep(C, "공부 기록")
         press(C, "되살리기", 3000); now = dump(C)
         ok("3. 지금 있는 농장은 안 덮고, 없던 요리 기록만 채움", [now["animalFarmSave"], now.get("cookingMaster")], [J({"day": 90}), J({"coins": 7})])
         ok("3. 레벨·경험치·보석 그대로", C.evaluate("()=>[U.lv,U.xp,U.quizTotal,JSON.parse(localStorage.getItem('lp_user')).v6gems]"), [15, 50, 300, 999])
@@ -213,13 +226,13 @@ def main():
         put_file(D, new); press(D, "그만두기")
         ok("4. 그만두면 기록 그대로", dump(D), was)
         put_file(D, new)
-        ok("4. 처음에는 모두 '지금 것 두기'", set(rows(D).values()), {"지금 것 두기"})
-        ok("4. 창에 지금 폰과 백업의 이름·레벨·날짜", ["지금 폰: 시험이 · 레벨 2" in box(D), "백업: 시험이 · 레벨 9 · 2026-12-01" in box(D), "이름이 달라요" in box(D)], [True, True, False])
+        ok("4. 처음에는 아무것도 안 골라져 있음", set(rows(D).values()), {ASK})
+        ok("4. 창에 지금 폰과 백업의 이름·레벨·날짜", ["이 폰: 시험이 · 레벨 2\n마지막 공부한 날 2026-12-19" in box(D), "백업: 시험이 · 레벨 9\n만든 날 2026-12-01" in box(D), "이름이 달라요" in box(D)], [True, True, False])
         D.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='civevo_new'&&!window._q){window._q=1;throw new DOMException('full','QuotaExceededError');}return o.call(this,k,v);}}")
         pick(D, "동물농장"); pick(D, "공부 기록"); press(D, "되살리기")
         ok("4. 쓰다가 자리가 모자라면 전부 원래대로", dump(D), was)
         ok("4. 자리가 모자랐다고 알려 줌", "자리가 모자라" in box(D) + D.evaluate("()=>document.getElementById('tst').textContent"))
-        put_file(D, new); press(D, "되살리기"); now = dump(D)
+        put_file(D, new); keep(D, "동물농장"); press(D, "되살리기"); now = dump(D)
         ok("4. 목록에 없는 이름·글자가 아닌 값은 안 써짐", [now.get("otherapp_token"), now["piano-v3-progress"]], [None, GAMES["piano-v3-progress"]])
         ok("4. 고르지 않으면 비어 있던 것만 채워짐", [k for k in set(now) | set(was) if now.get(k) != was.get(k)], ["civevo_new"])
         ok("4. 오류 없음", D.errs, [])
@@ -236,8 +249,8 @@ def main():
         # ---- 8. 막음 1: 레벨·경험치가 같아도 지금 농장(90일)이 백업(41일)으로 줄지 않는다
         G = phone({"lp6": J(U), "animalFarmSave": J({"day": 90}), "simcity_v3_auto": J({"pop": 9})}); still(G)
         put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1}), "cookingMaster": J({"coins": 7})}))
-        ok("8. 게임마다 따로 고르는 칸", rows(G), {"동물농장": "지금 것 두기", "도시 만들기": "지금 것 두기"})
-        press(G, "되살리기"); now = dump(G)
+        ok("8. 게임마다 따로 고르는 칸", {k: v for k, v in rows(G).items() if k != "공부 기록"}, {"동물농장": ASK, "도시 만들기": ASK})
+        keep(G, "동물농장"); press(G, "되살리기"); now = dump(G)
         ok("8. 안 고르면 지금 농장·도시 그대로, 빈 것만 채움", [now["animalFarmSave"], now["simcity_v3_auto"], now.get("cookingMaster")], [J({"day": 90}), J({"pop": 9}), J({"coins": 7})])
         put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1})})); pick(G, "도시 만들기"); press(G, "되살리기"); now = dump(G)
         ok("8. 고른 도시만 바뀌고 농장은 그대로", [now["animalFarmSave"], now["simcity_v3_auto"]], [J({"day": 90}), J({"pop": 1})])
@@ -249,7 +262,7 @@ def main():
         opened = lambda pg: (pg.evaluate("()=>{go(4)}"), pg.wait_for_timeout(300), pg.click("#importBtn"), pg.wait_for_timeout(600))
         opened(H); ok("9. 되살린 적이 없으면 되돌리기 단추가 없음", "되돌리기" in box(H), False); was = dump(H)
         put_file(H, V2(dict(U, nk="형", lv=20, xp=0), {"animalFarmSave": J({"day": 5}), "cookingMaster": J({"coins": 7})}))
-        asked = ["지금 폰: 시험이 · 레벨 3" in box(H), "백업: 형 · 레벨 20 · 2026-12-01" in box(H), "이름이 달라요" in box(H)]
+        asked = ["이 폰: 시험이 · 레벨 3" in box(H), "백업: 형 · 레벨 20\n만든 날 2026-12-01" in box(H), "이름이 달라요" in box(H)]
         if SHOTS:
             H.screenshot(path=os.path.join(SHOTS, "other_name_390.png"))
         pick(H, "공부 기록"); pick(H, "동물농장"); press(H, "되살리기")
@@ -272,7 +285,7 @@ def main():
         opened(H); press_undo(H, "되돌리기 전으로 되돌리기"); press(H, "되돌리기"); now = dump(H)
         ok("9. 되돌린 것도 다시 되돌릴 수 있음", [json.loads(now["lp6"])["lv"], now["animalFarmSave"], now.get("cookingMaster")], [20, J({"day": 5}), J({"coins": 7})])
         for i in range(3):
-            put_file(H, V2(U, {f"civevo_x{i}": "1"})); press(H, "되살리기")
+            put_file(H, V2(U, {f"civevo_x{i}": "1"})); keep(H, "공부 기록"); press(H, "되살리기")
         n = H.evaluate("()=>new Promise(r=>{const q=indexedDB.open('baeumquest_restore');q.onsuccess=()=>{const a=q.result.transaction('copies').objectStore('copies').count();a.onsuccess=()=>{q.result.close();r(a.result)}}})")
         ok("9. 사본은 최근 3개까지만", n, 3)
         ok("9. 오류 없음", H.errs, [])
@@ -288,19 +301,7 @@ def main():
             ok(f"10. 사본 {nm}: 멈추고 기록 그대로, 그대로 말함", [dump(K) == was, "사본" in box(K), K.evaluate("()=>window._re||0")], [True, True, 0])
             K.context.close()
 
-        # ---- 12. 레벨 1·경험치 0 이어도 남긴 기록이 하나라도 있으면 '빈 폰'으로 보지 않는다
-        N = phone({}); N.evaluate("()=>{for(let i=0;i<5;i++)go(i)}"); N.wait_for_timeout(1500)
-        ok("12. 탭만 둘러본 폰은 빈 폰(기록으로 보인 칸 없음)", N.evaluate("()=>lpStudyUsed()"), [])
-        seen = N.evaluate("""()=>{const was=localStorage.getItem('lp_user'),v3=localStorage.getItem('lp_v3_data'),out=[];
-          const t=(n,f)=>{const a=JSON.parse(was);f(a);localStorage.setItem('lp_user',JSON.stringify(a));if(!lpStudyUsed().length)out.push(n);localStorage.setItem('lp_user',was)};
-          t('직접 만든 퀴즈',a=>a.v13.customQuizzes=[{q:'가',a:'나'}]);t('배틀',a=>a.v13.battle={w:1});t('순위전 패',a=>a.v13.rank.losses=1);t('루틴 연속',a=>a.v13.routine.streak=2);t('루틴 하나 함',a=>a.v13.routine.items[0].done=true);t('업적',a=>a.v13.achievements.push('exam_perfect'));
-          t('탑',a=>a.v14.streakTower.bestFloor=3);t('올림피아드',a=>a.v14.olympiad.wins=1);t('퀘스트',a=>a.v14.quests[0].progress=1);t('숙달',a=>a.v14.mastery['수학_분수']=5);t('복습',a=>a.v14.reviews[0].reps=1);t('오답 분석',a=>a.v14.wrongPatterns.types.misread=1);
-          t('복습 카드 넘김',a=>a.v11srDeck[0].lastReview='2026-12-20');t('카드 더 만듦',a=>a.v11srDeck.push({q:'가'}));t('보석',a=>a.v6gems=1);t('과목 경험치',a=>a.xp_수학=5);t('연속',a=>a.v9streak={current:1});t('모르는 칸',a=>a.v14.새것={a:0});t('루틴 글 바꿈',a=>a.v13.routine.items[0].text='책 읽기');t('다른 업적',a=>a.v4badges=['x']);t('이틀 연 날',a=>a.studyDays={'2026-12-20':1,'2026-12-21':1});
-          const d=JSON.parse(v3);d.sr={a:1};localStorage.setItem('lp_v3_data',JSON.stringify(d));if(!lpStudyUsed().length)out.push('v3 복습');localStorage.setItem('lp_v3_data',v3);
-          for(const [k,v] of [['battleLog',[1]],['gamesPlayed',{a:1}],['completedLessons',{a:1}],['summativeResults',[1]],['pomoSessions',1],['seen',{a:1}],['bookmarks',['a']],['wrongNotes',[1]],['dailyXP',{a:1}],['quizTotal',1],['badges',['first_quiz']],['displayBadges',['a']],['morningStudy',1],['새칸',{a:0}]]){const o=U[k];U[k]=v;if(!lpStudyUsed().length)out.push(k);U[k]=o;}
-          return [out,!lpStudyUsed().length]}""")
-        ok("12. 기록이 하나라도 있으면(36가지) 묻게 됨", seen, [[], True])
-        N.context.close()
+        # ---- 12. 레벨 1·경험치 0 이어도 이 폰에 있는 기록은 사람이 고르기 전에는 안 바뀐다
         for nm, js, get in (("직접 만든 퀴즈 3개", "a=>a.v13.customQuizzes=[1,2,3].map(i=>({q:'문제'+i,a:'답'}))", "a=>a.v13?.customQuizzes?.length"),
                             ("탑 쌓기 12층", "a=>a.v14.streakTower.floors=a.v14.streakTower.bestFloor=12", "a=>a.v14?.streakTower?.floors"),
                             ("복습 5번", "a=>a.v14.reviews[0].reps=5", "a=>a.v14?.reviews?.[0].reps")):
@@ -308,8 +309,10 @@ def main():
             N.evaluate("([js])=>{const a=JSON.parse(localStorage.getItem('lp_user'));eval(js)(a);localStorage.setItem('lp_user',JSON.stringify(a))}", [js])
             read = lambda: N.evaluate("([g])=>eval(g)(JSON.parse(localStorage.getItem('lp_user')))", [get])
             was = read()
-            put_file(N, V2(U, {"lp_user": J({"v6gems": 5}), "cookingMaster": "1"})); r = rows(N); press(N, "되살리기")
-            ok(f"12. {nm}만 있는 폰(레벨 1·경험치 0): 묻고, 안 고르면 그대로", [r, read(), N.evaluate("()=>U.lv"), dump(N).get("cookingMaster")], [{"공부 기록": "지금 것 두기"}, was, 1, "1"])
+            put_file(N, V2(U, {"lp_user": J({"v6gems": 5}), "cookingMaster": "1"})); r = rows(N); press(N, "되살리기"); a = [r, read(), N.evaluate("()=>U.lv"), dump(N).get("cookingMaster")]
+            ok(f"12. {nm}만 있는 폰: 묻고, 안 고르면 그대로", a, [{"공부 기록": ASK}, was, 1, None])
+            keep(N, "공부 기록"); press(N, "되살리기")
+            ok(f"12. {nm}만 있는 폰: 이 폰 것 두기면 그대로, 없던 요리만 채움", [read(), N.evaluate("()=>U.lv"), dump(N).get("cookingMaster")], [was, 1, "1"])
             N.context.close()
 
         # ---- 13. 사본을 만드는 사이 그만두기 / 되돌리기 창의 글이 사실과 맞는지
@@ -353,6 +356,10 @@ def main():
             put_file(M, V2(dict(U, lv=12), {"animalFarmSave": "1", "simcity_v3_auto": "2", "history-rpg-x": "3", "lp_user": "{}"})); M.screenshot(path=os.path.join(SHOTS, "restore_pick_390.png"))
             M.set_viewport_size({"width": 1280, "height": 800}); M.wait_for_timeout(400); M.screenshot(path=os.path.join(SHOTS, "restore_pick_pc.png"))
             M.set_viewport_size({"width": 390, "height": 844})
+        put_file(M, V2(dict(U, lv=12), {k: "1" for k in GAMES})); M.evaluate("()=>document.getElementById('lpGo').scrollIntoView()"); press(M, "되살리기")
+        ok("11. 고를 것이 많아 길어도 '골라 주세요' 글이 눈에 보임", M.evaluate("()=>{const r=document.getElementById('lpMsg').getBoundingClientRect(),c=document.getElementById('moC').getBoundingClientRect();return r.height>0&&r.top>=c.top&&r.bottom<=c.bottom}"))
+        if SHOTS:
+            M.screenshot(path=os.path.join(SHOTS, "restore_many_390.png"))
         ok("11. 폭 390 에서 옆으로 안 넘침", M.evaluate("()=>[...document.querySelectorAll('#moB *:not(button span)')].every(e=>{const r=e.getBoundingClientRect();return r.right<=innerWidth+1&&r.left>=-1})"))
         ok("11. 오류 없음", M.errs, [])
         M.context.close()
