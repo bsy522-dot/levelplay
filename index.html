@@ -4587,7 +4587,7 @@ function lpCollectGames(){
   return g;
 }
 /* 아래 한 가지 원칙: 지금 폰에 있는 기록은 사람이 알고 고르기 전에는 줄지 않는다(2026-12-21).
-   - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 고르며, 안 고른 것은 이 폰 것 그대로다.
+   - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 모두 골라야 하고, 그전에는 아무것도 쓰지 않는다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'수학 워크북'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
   [/^simcity/,'도시 만들기'],[/^hb_/,'집짓기'],[/^civevo/,'문명진화'],[/^cooking/,'요리왕'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^sv\d/,'노래방'],
@@ -4757,9 +4757,9 @@ function lpRead(text){
   const who=o=>'<b>'+(sanIn(o.nk||'')||'이름 없음')+'</b> · 레벨 '+o.lv,last=Object.keys(U.dailyXP||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop();
   lpBox('<b style="font-size:16px">데이터 복원</b><div style="margin-top:4px">이 폰: '+who(U)+'<br><small>'+(last?'마지막 공부한 날 '+last:'아직 공부한 날이 없어요')+'</small><br>백업: '+who(u)+'<br><small>'+(date?'만든 날 '+date:'만든 날은 적혀 있지 않아요')+'</small></div>'
     +(U.nk&&U.nk!==u.nk?'<div role="alert" style="margin-top:6px;padding:8px;border:2px solid var(--rd);border-radius:8px;color:var(--rd);font-weight:700">이름이 달라요. 다른 사람의 백업이 아닌지 봐 주세요.</div>':'')
-    +'<div id="lpMsg"<div id="lpMsg" role="status" style="font-weight:700;color:var(--rd)"></div>'
+    +'<div id="lpMsg" role="status" style="font-weight:700;color:var(--rd)"></div>'
     +(filled.length?'<div style="margin-top:8px"><b>이 폰에 없어서 채울 것</b><br>'+filled.join(', ')+'</div>':'')
-    +(names.length?'<div style="margin-top:8px"><b>이 폰에도 있는 기록</b><br>고르지 않은 것은 이 폰 것 그대로예요.</div>'+names.map((n,i)=>
+    +(names.length?'<div style="margin-top:8px"><b>이 폰에도 있는 기록</b><br>하나씩 모두 골라 주세요.</div>'+names.map((n,i)=>
       '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span>'+n+'</span>'
       +'<select id="lpPick'+i+'" aria-label="'+n+'" class="fi" style="width:auto;min-height:44px;font-size:13px"><option value="">골라 주세요</option><option value="now">이 폰 것 두기'+(n==='공부 기록'?' (레벨 '+U.lv+')':'')+'</option><option value="file">백업 것으로 바꾸기'+(n==='공부 기록'?' (레벨 '+u.lv+')':'')+'</option></select></label>').join(''):'')
     +'<div style="display:flex;gap:8px;margin-top:4px"><button class="bt bs" onclick="cMo()" style="'+LP_BTN+'">그만두기</button><button class="bt bp" id="lpGo" onclick="lpRestoreGo()" style="'+LP_BTN+'">되살리기</button></div>');
@@ -4767,9 +4767,13 @@ function lpRead(text){
 function lpRestoreGo(){
   const put=Object.assign({},lpPlan.fill);
   Object.keys(put).forEach(k=>{if(localStorage.getItem(k)!==null)delete put[k];});   /* 창을 연 사이 다른 탭에서 새로 생긴 기록은 안 덮는다 */
-  const chosen=lpPlan.pick.map((p,i)=>document.getElementById('lpPick'+i).value);
-  lpPlan.pick.forEach((p,i)=>{if(chosen[i]==='file')Object.assign(put,p);});
-  if(chosen.length&&!chosen.some(Boolean)||!Object.keys(put).length){lpSay('바꿀 것을 골라 주세요. 아직 아무것도 바꾸지 않았어요.');return;}
+  const picks=lpPlan.pick.map((p,i)=>document.getElementById('lpPick'+i)),left=picks.filter(e=>!e.value);
+  if(left.length){   /* 하나라도 안 골랐으면 빈 것 채우기까지 멈추고, 그 칸 바로 위에 알린다 */
+    left[0].parentNode.before(document.getElementById('lpMsg'));left[0].focus();
+    lpSay('아직 안 고른 것이 있어요: '+left.map(e=>e.getAttribute('aria-label')).join(', '));return;
+  }
+  picks.forEach((e,i)=>{if(e.value==='file')Object.assign(put,lpPlan.pick[i]);});
+  if(!Object.keys(put).length){lpSay('바꾼 것이 없어요.');return;}
   return lpWrite('restore',put);
 }
 /* 사본 뒤로 되살리기·되돌리기가 바꾼 것만 그때 것으로 돌린다. 그 뒤에 새로 한 다른 게임 기록은 남는다. */
@@ -4787,7 +4791,12 @@ async function lpUndoAsk(at){
     +'<div style="margin-top:6px">'+(back.length?'그때 기록으로 돌아갈 것: '+back.join(', ')+'<br>':'')+(gone.length?'기록이 없던 때로 돌아갈 것: '+gone.join(', ')+'<br>':'')+'그 뒤에 여기에 더 쌓인 것은 빠져요. 지금 기록도 남겨 두니 다시 되돌릴 수 있어요.</div><div id="lpMsg" role="status" style="font-weight:700;color:var(--rd)"></div>'
     +'<div style="display:flex;gap:8px;margin-top:4px"><button class="bt bs" onclick="cMo()" style="'+LP_BTN+'">그만두기</button><button class="bt bp" id="lpGo" onclick="lpUndoGo('+at+')" style="'+LP_BTN+'">되돌리기</button></div>');
 }
-async function lpUndoGo(at){const p=await lpUndoPut(at);if(p){sv();return lpWrite('undo',p.put);}}
+async function lpUndoGo(at){
+  const go=document.getElementById('lpGo');go.disabled=true;
+  const p=await lpUndoPut(at);go.disabled=false;
+  if(!p||!go.isConnected)return;   /* 기다리는 사이 그만두기·닫기를 눌렀다 */
+  sv();return lpWrite('undo',p.put);
+}
 
 function setupGlobalShortcuts(){
   document.addEventListener('keydown',function(e){
