@@ -6,7 +6,7 @@
 import os, shutil, subprocess, tempfile, sys
 
 GAME = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-KEEP = ['index.html', 'css', 'js', 'vendor', 'data', 'art']
+KEEP = ['index.html', 'css', 'js', 'vendor', 'data', 'art', 'robots.txt', '_headers']  # 2026-12-02 검색 차단(가족용, 공개 검색 제외)
 PROJECT = 'pokered-edu-bsy'
 
 def main():
