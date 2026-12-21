@@ -1,5 +1,5 @@
 // LevelPlay Service Worker - 오프라인 캐시 지원
-const CACHE_NAME = 'levelplay-v101-commercial-20261220';
+const CACHE_NAME = 'levelplay-v102-20261221';
 
 // 즉시 새 SW로 전환 메시지
 self.addEventListener('message', e => {

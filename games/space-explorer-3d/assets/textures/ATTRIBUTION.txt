@@ -1,0 +1,4 @@
+Planet, sun, moon and milky way textures: Solar System Scope (https://www.solarsystemscope.com/textures/)
+Licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Changes: 2K versions used as is. *_normal.jpg (surface relief) were made from these images.
+saturn_ring.png and saturn_ring_normal.jpg are our own drawings, not from Solar System Scope.

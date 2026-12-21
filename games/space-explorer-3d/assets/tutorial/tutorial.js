@@ -83,6 +83,7 @@
           '<li>❓ <strong>퀴즈</strong>를 맞히면 🏅 배지를 받아요</li>' +
           '<li>🔧 샘플을 모아 <strong>로켓을 강화</strong>해 더 멀리!</li>' +
         '</ul>' +
+        '<div style="margin-top:10px;font-size:11px;line-height:1.5;opacity:.75">행성 그림: Solar System Scope (CC BY 4.0), 겉면 굴곡은 이를 바탕으로 만듦</div>' +
       '</div>' +
       '<div class="tut-actions">' +
         '<button class="tut-btn tut-btn-secondary" data-tut-act="skip">건너뛰기</button>' +
