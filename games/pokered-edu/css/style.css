@@ -251,6 +251,9 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .slot-acts button{flex:1;padding:.6em;border:0;border-radius:11px;background:#e6ecf5;color:#334;font-weight:700;font-size:.86em}
 .slot-audit{background:#f6f8fc;border-radius:10px;padding:.55em .7em;font-size:.76em;color:#3a4a63;line-height:1.65}
 .slot-audit div{word-break:keep-all}
+.slot-text{width:100%;box-sizing:border-box;border:2px solid #d7e2f2;border-radius:10px;padding:.6em;font:14px/1.45 monospace;
+  color:#334;background:#fff;word-break:break-all;resize:vertical;user-select:text;-webkit-user-select:text}
+.slot-err{font-size:.86em;min-height:1.4em}
 
 /* ── 보기 3개 (쉬운 문제) ── */
 .quiz .ans.three button:last-child { grid-column: 1 / -1; }

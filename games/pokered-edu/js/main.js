@@ -12,7 +12,7 @@ import { initLearn, GRADES } from './learn/tutor.js';
 import * as MENU from './menus.js';
 /* ★세이브 슬롯 관리(5개) — 병석님 요청으로 되살린 기능 */
 import { startViaSlot } from './savemgr.js';
-import { repairMisSaved as SV_REPAIR } from './saves.js';
+import { repairMisSaved as SV_REPAIR, hasAnySlot } from './saves.js';
 import { charSheet, KINDS, CW, CH } from './art/chars.js';
 
 const AI_FACES = ['oak', 'rival', 'brock', 'mom', 'nurse', 'clerk', 'bugcatcher', 'youngster', 'oldman', 'camper', 'player', 'misty', 'rocket', 'hiker', 'surge', 'bill', 'erika', 'koga', 'sabrina', 'blaine', 'giovanni', 'lorelei', 'bruno', 'agatha', 'lance', 'champion'];
@@ -69,7 +69,8 @@ async function title() {
   if (hasSave()) items.push(['이어하기', 'cont']);
   items.push(['새로 시작', 'new']);
   /* ★세이브 관리(슬롯 5개). 병석님 요청으로 되살린 기능. */
-  if (hasSave()) items.push(['🗂 세이브 관리 (5개 슬롯)', 'slots']);
+  /* 새 기기에서도 다른 기기에서 빼 둔 글자를 되살릴 수 있게 길을 연다 */
+  items.push([hasSave() || hasAnySlot() ? '🗂 세이브 관리 (5개 슬롯)' : '📝 글자로 되살리기', 'slots']);
   let sel = 0;
   const btns = items.map(([l, v], i) => el('button', { onclick: () => go(v) }, l));
   opts.append(...btns);

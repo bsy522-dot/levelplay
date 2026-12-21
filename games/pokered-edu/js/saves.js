@@ -89,7 +89,7 @@ export function listSlots() {
       ...s,
       n,
       exists: !!cur,
-      protected: !!s.protected,
+      protected: n === 1 || !!s.protected,
       name: s.name || (cur ? (cur.name || '주인공') : ''),
       map: cur ? cur.map : s.map,
       x: cur ? cur.x : s.x, y: cur ? cur.y : s.y,
@@ -233,6 +233,71 @@ export function createSlot() {
   return { ok: false, msg: '슬롯이 모두 찼습니다(' + SLOT_COUNT + '개). 빈 슬롯을 지우고 다시 쓰세요.' };
 }
 
+/* ── 글자로 빼기 / 글자로 되살리기 (2026-12-21) ──
+ * 기기를 바꾸거나 브라우저 기록이 지워져도 모험을 잃지 않게, 저장 한 칸을 한 줄 글자로 만든다.
+ *   모양: PKQ1.<검사 숫자>.<저장 내용>.   (1 = 글자 모양의 판 번호)
+ * ★되살리기는 '빈 칸 2~5' 에만 쓴다. 슬롯 1 과 이미 기록이 든 칸, 백업 칸은 절대 쓰지 않는다. */
+const TEXT_VER = 1;
+function crc32(bytes) {
+  let c = ~0;
+  for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return (~c >>> 0).toString(16).padStart(8, '0');
+}
+export function slotToText(n) {
+  const s = read(keyOf(n));
+  if (!s) return { ok: false, msg: '슬롯 ' + n + ' 은 비어 있습니다.' };
+  const bytes = new TextEncoder().encode(JSON.stringify(s));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  const body = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return { ok: true, text: `PKQ${TEXT_VER}.${crc32(bytes)}.${body}.` };
+}
+function textToState(text) {
+  /* 메모장·메신저가 넣은 줄바꿈과 앞뒤 말은 무시한다 */
+  const m = /PKQ(\d+)\.([0-9a-f]{8})\.([\w-]+)\./.exec(String(text || '').replace(/\s+/g, ''));
+  if (!m) return { msg: '저장 글자가 아니거나 일부가 빠졌어요. 처음부터 끝까지 모두 붙여 넣어 주세요.' };
+  if (Number(m[1]) !== TEXT_VER) return { msg: '더 새로운 게임에서 뺀 글자예요. 게임을 껐다 켠 뒤 다시 해 주세요.' };
+  try {
+    const bytes = Uint8Array.from(atob(m[3].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    if (crc32(bytes) !== m[2]) throw new Error('crc');
+    const s = JSON.parse(new TextDecoder().decode(bytes));
+    if (typeof s.map !== 'string' || !Array.isArray(s.party) || !s.flags || !s.dex) throw new Error('shape');
+    return { state: s };
+  } catch (e) { return { msg: '글자가 빠지거나 바뀌었어요. 처음부터 끝까지 다시 복사해 주세요.' }; }
+}
+/* 기록이 든 칸이 하나라도 있나 (읽기만 — 첫 화면에서 쓴다) */
+export function hasAnySlot() {
+  for (let n = 1; n <= SLOT_COUNT; n++) if (read(keyOf(n))) return true;
+  return false;
+}
+/* 정말 빈 칸만: 읽을 수 없게 깨진 기록도 '있는 것'으로 치고, 지금 노는 칸은 곧 저장이 들어올 자리라 뺀다 */
+function emptySlot() {
+  const act = activeSlot();
+  for (let n = 2; n <= SLOT_COUNT; n++) if (n !== act && localStorage.getItem(SLOT_KEY(n)) === null) return n;
+  return 0;
+}
+export function textToEmptySlot(text) {
+  const t = textToState(text);
+  if (!t.state) return { ok: false, msg: t.msg };
+  const n = emptySlot();
+  if (!n) return { ok: false, msg: '슬롯 2~5 가 모두 차 있어요. 빈 칸을 먼저 만들어 주세요.' };
+  const s = t.state;
+  /* ★모험 번호(started)는 새로 준다. 같은 번호가 두 칸에 있으면 repairMisSaved 가 한쪽을 덮을 수 있다. */
+  const used = new Set([s.started]);
+  for (let i = 1; i <= SLOT_COUNT; i++) used.add((read(keyOf(i)) || {}).started);
+  s.started = Date.now();
+  while (used.has(s.started)) s.started += 1;
+  s._slot = n;
+  if (!write(SLOT_KEY(n), s)) return { ok: false, msg: '저장 공간이 부족합니다. (기기의 저장 용량을 확인하세요)' };
+  const m = meta();
+  m.slots = m.slots.filter((x) => x.n !== n);
+  m.slots.push({ n, name: (s.name || '주인공') + ' · 글자로 되살림', map: s.map, x: s.x, y: s.y,
+    badges: (s.badges || []).length, party: s.party.length, created: Date.now(), saved: s._savedAt || Date.now() });
+  m.next = Math.max(m.next || 1, n + 1);
+  saveMeta(m);
+  return { ok: true, slot: n };
+}
+
 /* ── 슬롯 지우기 ──
  * ★절대 지워지지 않는 두 가지를 막는다.
  *   - 'protected' 슬롯(최초의 모험)
@@ -241,7 +306,8 @@ export function createSlot() {
 export function canDeleteSlot(n) {
   const m = meta();
   const s = m.slots.find((x) => x.n === n);
-  if (s && s.protected) return { ok: false, msg: '슬롯 1(처음 모험)은 보호되어 지울 수 없습니다.' };
+  /* 새 기기에서 관리 화면을 먼저 열면 '보호' 표시 없이 슬롯 1 이 생긴다 → 번호로도 막는다 */
+  if (n === 1 || (s && s.protected)) return { ok: false, msg: '슬롯 1(처음 모험)은 보호되어 지울 수 없습니다.' };
   if (activeSlot() === n) return { ok: false, msg: '지금 플레이 중인 슬롯은 지울 수 없습니다. 다른 슬롯으로 먼저 옮기세요.' };
   return { ok: true };
 }

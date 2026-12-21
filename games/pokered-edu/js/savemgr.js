@@ -105,7 +105,7 @@ async function doMoveOutside(n, api, onPick) {
     return;
   }
   /* ★패널이 키/포커스를 붙잡으면 choose() 가 안 뜬다(2026-10-03 확인) → 패널을 먼저 닫고 묻는다. */
-  api.close(null);
+  api.close('again');
   await new Promise((res) => setTimeout(res, 260));
 
   const yes = await choose([
@@ -125,7 +125,7 @@ async function doMoveOutside(n, api, onPick) {
 
 export async function saveManager(onPick) {
   const pick = onPick || defaultPick;
-  await panel('💾 세이브 관리', (body, api) => {
+  const closed = await panel('💾 세이브 관리', (body, api) => {
     const rerender = () => { body.innerHTML = ''; draw(body, api, rerender, pick); };
 
     body.append(el('p', { class: 'sm-note' },
@@ -137,6 +137,8 @@ export async function saveManager(onPick) {
       el('button', { onclick: () => { api.close(null); } }, '← 처음으로'),
     ));
   }, { wide: true });
+  /* 고르지 않고 닫음 = 첫 화면으로 (예전엔 빈 화면에 갇혔다) */
+  if (closed === null) location.reload();
 }
 
 function draw(body, api, rerender, pick) {
@@ -172,6 +174,7 @@ function draw(body, api, rerender, pick) {
         title: '이 슬롯의 주인공을 포켓몬센터 밖으로 보냅니다 (포켓몬·배지·금화는 그대로)',
         onclick: () => doMoveOutside(n, api, pick),
       }, '🚪 밖으로 보내기'));
+      acts.append(el('button', { title: '이 슬롯의 모험을 글자로 바꿔 메모나 메신저에 옮겨 둡니다', onclick: () => doTextOut(n) }, '📝 글자로 빼기'));
       card.append(acts);
       if (!del.ok && !s.protected) card.append(el('div', { class: 'slot-lock' }, del.msg));
     } else {
@@ -182,6 +185,8 @@ function draw(body, api, rerender, pick) {
     grid.append(card);
   }
   body.append(grid);
+  body.append(el('div', { class: 'slot-acts' },
+    el('button', { onclick: () => doTextIn(rerender) }, '📝 글자로 되살리기')));
 
   /* ── 자동 백업 목록 ── */
   const bks = SV.listBackups();
@@ -222,7 +227,7 @@ function draw(body, api, rerender, pick) {
 /* ── 동작들 ── */
 
 async function doPick(n, s, pick, api, rerender) {
-  api.close(null);
+  api.close('pick');
   await pick(n);
 }
 
@@ -267,6 +272,49 @@ async function doDelete(n, s, api, rerender) {
   sfx(r.ok ? 'bump' : 'bump');
   toast(warn + ' / ' + r.msg);
   if (r.ok) rerender();
+}
+
+/* 저장 한 칸을 글자로 — 다른 기기로 옮기거나 따로 적어 둘 때 */
+function doTextOut(n) {
+  const r = SV.slotToText(n);
+  if (!r.ok) { toast(r.msg); sfx('bump'); return; }
+  panel('📝 슬롯 ' + n + ' 글자로 빼기', (body, api) => {
+    api.onKey((k) => k === 'a');   /* 확인 키로 실수로 닫히지 않게 */
+    const note = el('p', { class: 'sm-note' }, '아래 글자를 모두 복사해 메모나 메신저에 붙여 두세요. 다른 기기에서 [글자로 되살리기]에 붙여 넣으면 이 모험이 살아납니다.');
+    const ta = el('textarea', { class: 'slot-text', readonly: true, rows: 6, 'aria-label': '저장 글자' });
+    ta.value = r.text;
+    const copy = async () => {
+      let done = false;
+      try { await navigator.clipboard.writeText(r.text); done = true; } catch (e) {
+        ta.focus(); ta.select();
+        try { done = document.execCommand('copy'); } catch (e2) { /* 아래 안내로 */ }
+      }
+      if (done) btn.textContent = '복사됨';
+      else { ta.focus(); ta.select(); btn.textContent = '복사'; note.textContent = '자동 복사가 막혀 있어요. 글자가 모두 골라져 있으니 길게 눌러 [복사]를 눌러 주세요.'; }
+    };
+    const btn = el('button', { onclick: copy }, '복사');
+    body.append(note, ta, el('div', { class: 'slot-acts' }, btn));
+  });
+}
+
+/* 글자 → 빈 칸(2~5)에만. 지금 있는 기록은 하나도 바꾸지 않는다 */
+function doTextIn(rerender) {
+  panel('📝 글자로 되살리기', (body, api) => {
+    api.onKey((k) => k === 'a');
+    const err = el('p', { class: 'slot-lock slot-err', role: 'alert' });
+    const ta = el('textarea', { class: 'slot-text', rows: 6, placeholder: '여기에 붙여 넣으세요', 'aria-label': '저장 글자 붙여 넣기' });
+    const go = () => {
+      const r = SV.textToEmptySlot(ta.value);
+      if (!r.ok) { err.textContent = r.msg; sfx('bump'); return; }
+      sfx('item');
+      api.close(null);
+      rerender();
+      root().querySelectorAll('.slot-card')[r.slot - 1]?.scrollIntoView({ block: 'center' });
+    };
+    body.append(
+      el('p', { class: 'sm-note' }, '빼 둔 글자를 붙여 넣으면 빈 슬롯에 그 모험이 들어갑니다. 지금 있는 모험은 그대로입니다.'),
+      ta, err, el('div', { class: 'slot-acts' }, el('button', { onclick: go }, '되살리기')));
+  });
 }
 
 async function doRestore(i, rerender) {
