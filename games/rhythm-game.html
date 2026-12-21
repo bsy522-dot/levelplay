@@ -251,8 +251,11 @@ let zeroPerf=0;              // 폴백 클록(performance.now 기준 0점)
 let zeroAudio=0;             // 오디오 클록 0점 (ACTX.currentTime 단위)
 let songGain=null;           // 예약된 곡 전체가 통과하는 게인 (중단 시 여기만 끊음)
 
+let audLat=0;                // 스피커까지 소리가 늦게 나오는 시간(초). 첫 노트가 나오기 전에 재고 곡이 끝날 때까지 고정
+function readAudLat(){const v=ACTX?ACTX.outputLatency:0;return Number.isFinite(v)?Math.min(0.4,Math.max(0,v)):0;}
+
 function elapsedMs(){
-  if(ACTX&&zeroAudio)return(ACTX.currentTime-zeroAudio)*1000;
+  if(ACTX&&zeroAudio)return(ACTX.currentTime-zeroAudio-audLat)*1000;
   return performance.now()-zeroPerf;
 }
 
@@ -341,6 +344,7 @@ function startGame(s){
   const leadMs=COUNT_BEATS*beatMs>=curTravel+200?COUNT_BEATS*beatMs:curTravel+200;
 
   stopSongAudio();
+  audLat=readAudLat();
   if(ACTX){
     // ── 음악 전체를 오디오 클록에 예약: 이 시계가 게임의 유일한 시계 ──
     songGain=ACTX.createGain();songGain.gain.value=1;songGain.connect(ACTX.destination);
@@ -389,6 +393,8 @@ function updateHUD(){
 
 function gameLoop(){
   if(!gameActive)return;
+  // 블루투스는 소리가 실제로 나가기 시작해야 값이 나온다 — 첫 노트가 보이기 전까지만 다시 잰다
+  if(elapsedMs()<-curTravel)audLat=readAudLat();
   const elapsed=elapsedMs();
 
   // Progress bar

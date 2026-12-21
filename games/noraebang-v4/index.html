@@ -408,6 +408,7 @@ body.singing #singControls{display:flex}
     <div class="set-row"><span>마이크</span><button id="btnMic" aria-pressed="false">꺼짐</button></div>
     <div class="set-row"><span>따라 부를 멜로디</span><button id="btnGuide" class="active" aria-pressed="true">켜짐</button></div>
     <div class="set-row"><span>키 (높낮이)</span><div class="set-key"><button id="btnKeyDn" title="키 내리기" aria-label="키 내리기">▼</button><b id="keyVal">0</b><button id="btnKeyUp" title="키 올리기" aria-label="키 올리기">▲</button></div></div>
+    <div class="set-row" style="flex-wrap:wrap;gap:0 12px;padding:8px 0"><span>소리 늦음</span><div class="set-key"><button id="btnLatDn" title="소리 늦음 줄이기" aria-label="소리 늦음 줄이기">◀</button><b id="latVal" style="min-width:62px;white-space:nowrap">0.18초</b><button id="btnLatUp" title="소리 늦음 늘리기" aria-label="소리 늦음 늘리기">▶</button></div><small style="flex-basis:100%;font-size:13px;line-height:1.4;color:#c9b8e8;word-break:keep-all">블루투스 스피커로 부르면 ▶ 를 몇 번 눌러 주세요.</small></div>
     <div class="set-row"><span>음이름</span><div class="seg" id="noteLangSeg"><button data-nl="ko">도레미</button><button data-nl="en">C D E</button></div></div>
     <button id="btnHS" class="set-wide">내 기록 보기</button>
   </div>
@@ -1738,8 +1739,9 @@ let practiceMode=false,tempoMul=1,loopStart=-1,loopEnd=-1,showNoteNames=false;
 // v4 wiring
 let curNoteId=null,beatPulse=0,shaderOn=false;
 let comboMilestones={5:false,10:false,20:false};
-// v4.1: 판정은 마이크 파이프라인 지연+가창 반응만큼 과거 시점 노트와 비교 (localStorage sv4_lat 초단위로 튜닝 가능)
-const JUDGE_LAT=Math.min(0.5,Math.max(0,parseFloat(localStorage.getItem('sv4_lat'))||0.18));
+// v4.1: 판정은 마이크 파이프라인 지연+가창 반응만큼 과거 시점 노트와 비교 (⚙ 설정 '소리 늦음', localStorage sv4_lat 초단위. 0 도 고른 값이다)
+let JUDGE_LAT=0.18;
+try{const v=parseFloat(localStorage.getItem('sv4_lat'));if(Number.isFinite(v))JUDGE_LAT=Math.min(0.5,Math.max(0,v));}catch(e){}
 
 // v4.1: 노트 하나의 판정 결과를 점수·콤보·FX에 반영 (게임루프 2곳+endSong 공용)
 function applyNoteScore(res){
@@ -2345,6 +2347,7 @@ function syncSettings(){
   const bm=document.getElementById('btnMic');if(bm){bm.textContent=micOn?'켜짐':'꺼짐';bm.classList.toggle('active',micOn);bm.setAttribute('aria-pressed',String(micOn));}
   const bg=document.getElementById('btnGuide');if(bg){bg.textContent=guideOn?'켜짐':'꺼짐';bg.classList.toggle('active',guideOn);bg.setAttribute('aria-pressed',String(guideOn));}
   const kv=document.getElementById('keyVal');if(kv)kv.textContent=(keyShift>0?'+':'')+keyShift;
+  const lv=document.getElementById('latVal');if(lv)lv.textContent=JUDGE_LAT.toFixed(2)+'초';
   document.querySelectorAll('#noteLangSeg button').forEach(b=>{const on=b.dataset.nl===noteLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
 }
 function closeSettings(){const p=document.getElementById('setPanel');if(p)p.hidden=true;const b=document.getElementById('btnSet');if(b)b.setAttribute('aria-expanded','false');}
@@ -2366,6 +2369,9 @@ document.getElementById('btnStop').onclick=()=>{if(gState==='singing')endSong();
 function showKeyFb(){syncSettings();const fb=document.getElementById('lineFb');if(!fb)return;fb.textContent='키 '+(keyShift>0?'+':'')+keyShift;fb.style.color='#c084fc';lastLineFbTime=performance.now();}
 document.getElementById('btnKeyUp').onclick=()=>{keyShift=Math.min(keyShift+1,6);showKeyFb();};
 document.getElementById('btnKeyDn').onclick=()=>{keyShift=Math.max(keyShift-1,-6);showKeyFb();};
+function setLat(d){JUDGE_LAT=Math.min(0.5,Math.max(0,Math.round((JUDGE_LAT+d)*100)/100));try{localStorage.setItem('sv4_lat',String(JUDGE_LAT));}catch(e){}syncSettings();}
+document.getElementById('btnLatUp').onclick=()=>setLat(0.05);
+document.getElementById('btnLatDn').onclick=()=>setLat(-0.05);
 document.getElementById('btnMic').onclick=async()=>{if(micOn)stopMic();else await startMic();};
 document.getElementById('btnHS').onclick=()=>{
   closeSettings();
