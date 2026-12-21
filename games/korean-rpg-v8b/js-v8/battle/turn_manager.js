@@ -78,8 +78,20 @@ export class TurnManager extends EventTarget {
   confirmMove(unit, newPos) {
     if (this.currentPhase !== PHASE.ALLY_MOVE) return false;
     if (unit !== this.selectedUnit) return false;
+    unit._moveFrom = { x: unit.x, y: unit.y };   // 무르기용 — 차례가 끝나거나 행동을 시작하면 지운다
     unit.x = newPos.x; unit.y = newPos.y;
     this._setPhase(PHASE.ALLY_ACTION, { unit });
+    return true;
+  }
+
+  // ── 이동 무르기: 움직이기 전 자리로 되돌리고 이동 단계를 다시 연다 ──
+  //   (예전에는 새 자리에서 이동 단계를 다시 열어, 되풀이하면 끝없이 움직일 수 있었다)
+  undoMove() {
+    const unit = this.selectedUnit;
+    if (this.currentPhase !== PHASE.ALLY_ACTION || !unit || !unit._moveFrom) return false;
+    unit.x = unit._moveFrom.x; unit.y = unit._moveFrom.y;
+    unit._moveFrom = null;
+    this._setPhase(PHASE.ALLY_MOVE, { unit });
     return true;
   }
 
@@ -94,6 +106,7 @@ export class TurnManager extends EventTarget {
   endUnitTurn() {
     if (this.selectedUnit) {
       this.selectedUnit.acted = true;
+      this.selectedUnit._moveFrom = null;
       this.selectedUnit = null;
     }
     // 승패 체크

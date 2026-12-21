@@ -2191,9 +2191,9 @@ function handleDPadInput(cmd) {
     if (phase === PHASE.ALLY_TARGETING) {
       cancelTargeting();
     } else if (phase === PHASE.ALLY_ACTION) {
-      // 액션 메뉴 취소 → 이동 단계로 복귀
-      hideUnitPanel();
-      tm._setPhase(PHASE.ALLY_MOVE, { unit: tm.selectedUnit });
+      // 액션 메뉴 취소 → 움직이기 전 자리로 무르고 이동 단계로 복귀
+      const u = tm.selectedUnit;
+      if (tm.undoMove() && u.mesh) placeUnitMesh(u.mesh, u);
     } else if (phase === PHASE.ALLY_MOVE) {
       // 이동 단계 취소 → 유닛 선택 해제
       _detachSelectionRing();
@@ -2469,6 +2469,15 @@ function unbindCanvasClick() {
   _canvasBound = null;
 }
 
+// 이 유닛이 한 턴에 움직여서 때릴 수 있는 칸 전부 (중복 없이)
+function _reachTiles(unit) {
+  const seen = new Map();
+  for (const p of calcMoveRange(unit, GameState.map, GameState.units)) {
+    for (const t of calcAttackRange({ x: p.x, y: p.y, rng: unit.rng }, GameState.map)) seen.set(t.x + ',' + t.y, t);
+  }
+  return [...seen.values()];
+}
+
 function onTileClick(gx, gy) {
   const tm = GameState.turnManager;
   const phase = tm.currentPhase;
@@ -2477,12 +2486,14 @@ function onTileClick(gx, gy) {
   const clickedUnit = GameState.units.find(u => u.hp > 0 && u.x === gx && u.y === gy);
 
   if (phase === PHASE.ALLY_SELECT) {
+    clearHighlights();   // 앞서 눌러 본 적의 '닿는 칸'을 지운다
     if (clickedUnit && clickedUnit.team === 'ally' && !clickedUnit.acted) {
       tm.selectUnit(clickedUnit);
       audio.playSFX('click');
     } else if (clickedUnit) {
       // 정보 표시
       showUnitPanel(clickedUnit, { actions: [] });
+      if (clickedUnit.team === 'enemy') showAttackRange(_reachTiles(clickedUnit));
     }
     return;
   }
@@ -2506,7 +2517,8 @@ function onTileClick(gx, gy) {
     }
     // 이동 애니메이션
     animateMove(unit.mesh, unit, { x: gx, y: gy }, 350).then(() => {
-      tm.confirmMove(unit, { x: gx, y: gy });
+      // 걷는 도중 취소·다른 칸을 눌러 이동이 확정되지 않았으면 모습도 제자리로
+      if (!tm.confirmMove(unit, { x: gx, y: gy })) { if (unit.mesh) placeUnitMesh(unit.mesh, unit); return; }
       audio.playSFX('click');
     });
     return;
@@ -2543,6 +2555,7 @@ function onTileClick(gx, gy) {
 
 // ── 공격/스킬 실행 ───────────────────────────────
 async function performAttack(attacker, target) {
+  attacker._moveFrom = null;   // 때리기 시작하면 이동을 무를 수 없다
   try { hideAttackPreview(); } catch (e) {}
   clearHighlights();
   // 컷인 활성 (3D 카메라 + HTML 오버레이 병행 트리거)
@@ -2607,6 +2620,7 @@ async function performAttack(attacker, target) {
 }
 
 async function performSkill(caster, skillDef, targets) {
+  caster._moveFrom = null;     // 스킬을 쓰기 시작하면 이동을 무를 수 없다
   clearHighlights();
   // 컷인 (단일 대상 스킬에 한해)
   const isSingleTarget = targets.length === 1 && targets[0].mesh;
