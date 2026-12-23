@@ -1,4 +1,4 @@
-"""역사 만화 화면 시험 (2026-12-22, 12-23 통째 만화 13편 추가) — 홈 카드 → 목록 → 컷 3편·통째 13편 그림 → 뒤로, 폰 390·PC 1200.
+"""역사 만화 화면 시험 (2026-12-22, 12-23 통째 만화 30편 추가) — 홈 카드 → 목록 → 컷 3편·통째 30편 그림 → 뒤로, 폰 390·PC 1200.
 실행: python tests/test_history_comics.py [사진 둘 폴더]"""
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
@@ -25,9 +25,9 @@ with sync_playwright() as p:
         ok(tag + " 홈에 카드 하나", g.locator("#ltHistoryComics").count() == 1); shot("홈")
         ok(tag + " 다른 과목 카드 그대로", g.locator(".lt-subj").count() > 5, g.locator(".lt-subj").count())
         g.evaluate("document.getElementById('ltHistoryComics').click()"); g.wait_for_selector(".ep"); g.wait_for_timeout(400)
-        ok(tag + " 만화 열여섯 편", g.locator(".ep").count() == 16, g.locator(".ep").count())
+        ok(tag + " 만화 33편", g.locator(".ep").count() == 33, g.locator(".ep").count())
         ok(tag + " 줄거리 세 묶음", g.evaluate("[...document.querySelectorAll('h2.sec')].map(x=>x.textContent).join('|')") == "고려 이야기|대만 이야기|대만 문화유산 이야기")
-        ok(tag + " 가족 여행은 안 올림", "가족" not in g.inner_text("main")); ok(tag + " 옛 패치가 안 끼어듦", g.evaluate("document.querySelectorAll('script[src*=_patch]').length") == 0); shot("목록")
+        ok(tag + " 가족 여행·호텔 나오는 Ep.28 은 안 올림", "가족" not in g.inner_text("main") and "시먼홍루" not in g.inner_text("main")); ok(tag + " 옛 패치가 안 끼어듦", g.evaluate("document.querySelectorAll('script[src*=_patch]').length") == 0); shot("목록")
         for i in ("goryeo01", "taiwan05", "taiwan06"):
             g.goto(URL + "games/history-comics/index.html#" + i); g.wait_for_selector(".cut")
             g.evaluate("document.querySelectorAll('img').forEach(x=>x.loading='eager')")
@@ -36,7 +36,7 @@ with sync_playwright() as p:
             ok(f"{tag} {i} 가로 넘침 0", g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             ok(f"{tag} {i} 만들 때 메모 없음", not any(t in g.inner_text("main") for t in ("인서트", "받은 대본", "시험 화면")))
             if i == "goryeo01": shot("읽기")
-        PAGES = {"taiwan03": 1, "taiwan04": 2, "taiwan08": 2, "taiwan09": 2, "taiwan10": 2, "taiwan11": 2, "taiwan12": 2, "taiwan13": 2, "taiwan14": 2, "taiwan15": 4, "taiwan16": 1, "heritage30": 1, "heritage33": 1}
+        PAGES = {"taiwan01": 1, "taiwan02": 1, "taiwan03": 1, "taiwan04": 2, "taiwan07": 2, "taiwan08": 2, "taiwan09": 2, "taiwan10": 2, "taiwan11": 2, "taiwan12": 2, "taiwan13": 2, "taiwan14": 2, "taiwan15": 4, "taiwan16": 4, "taiwan17": 4, "taiwan18": 4, "taiwan19": 3, "heritage20": 3, "heritage21": 2, "heritage22": 2, "heritage23": 2, "heritage24": 2, "heritage25": 2, "heritage26": 2, "heritage27": 1, "heritage29": 1, "heritage30": 1, "heritage31": 1, "heritage32": 1, "heritage33": 1}
         for i, k in PAGES.items():
             g.goto(URL + "games/history-comics/index.html#" + i); g.wait_for_selector(".pg")
             g.evaluate("document.querySelectorAll('img').forEach(x=>x.loading='eager')")
@@ -45,7 +45,7 @@ with sync_playwright() as p:
             ok(f"{tag} {i} 가로 넘침 0", g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             ok(f"{tag} {i} 설명 글 없음", g.locator(".cut").count() == 0)
             if i == "taiwan15": shot("통째만화")
-            if i == "taiwan16": ok(tag + " 16화 뒷부분 준비 중 안내", "2~4쪽)은 준비 중" in g.inner_text("main"))
+            ok(f"{tag} {i} 빠진 쪽 없음", "준비 중" not in g.inner_text("main"))
         ok(tag + " 폰에서만 크게 보기 안내", g.evaluate("getComputedStyle(document.querySelector('.hint')).display") == ("block" if w < 700 else "none"))
         g.click("text=← 만화 목록"); g.wait_for_selector(".ep"); g.evaluate("scrollTo(0,200)"); y = g.evaluate("scrollY")
         g.evaluate("document.querySelectorAll('.ep')[2].click()"); g.wait_for_selector(".cut,.pg"); g.go_back(); g.wait_for_selector(".ep")
