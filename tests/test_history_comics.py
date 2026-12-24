@@ -25,7 +25,7 @@ with sync_playwright() as p:
         ok(tag + " 홈에 카드 하나", g.locator("#ltHistoryComics").count() == 1); shot("홈")
         ok(tag + " 다른 과목 카드 그대로", g.locator(".lt-subj").count() > 5, g.locator(".lt-subj").count())
         g.evaluate("document.getElementById('ltHistoryComics').click()"); g.wait_for_selector(".ep"); g.wait_for_timeout(400)
-        ok(tag + " 만화 34편", g.locator(".ep").count() == 34, g.locator(".ep").count())
+        ok(tag + " 만화 36편", g.locator(".ep").count() == 36, g.locator(".ep").count())
         ok(tag + " 줄거리 세 묶음", g.evaluate("[...document.querySelectorAll('h2.sec')].map(x=>x.textContent).join('|')") == "고려 이야기|대만 이야기|대만 문화유산 이야기")
         ok(tag + " 가족 여행은 안 올림", "가족" not in g.inner_text("main")); ok(tag + " 옛 패치가 안 끼어듦", g.evaluate("document.querySelectorAll('script[src*=_patch]').length") == 0); shot("목록")
         for i in ("goryeo01",):
@@ -36,7 +36,7 @@ with sync_playwright() as p:
             ok(f"{tag} {i} 가로 넘침 0", g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             ok(f"{tag} {i} 만들 때 메모 없음", not any(t in g.inner_text("main") for t in ("인서트", "받은 대본", "시험 화면")))
             if i == "goryeo01": shot("읽기")
-        PAGES = {"taiwan01": 1, "taiwan02": 1, "taiwan03": 1, "taiwan04": 2, "taiwan05": 1, "taiwan06": 1, "taiwan07": 2, "taiwan08": 2, "taiwan09": 2, "taiwan10": 2, "taiwan11": 2, "taiwan12": 2, "taiwan13": 2, "taiwan14": 2, "taiwan15": 4, "taiwan16": 4, "taiwan17": 4, "taiwan18": 4, "taiwan19": 3, "heritage20": 3, "heritage21": 2, "heritage22": 2, "heritage23": 2, "heritage24": 2, "heritage25": 2, "heritage26": 2, "heritage27": 1, "heritage28": 1, "heritage29": 1, "heritage30": 1, "heritage31": 1, "heritage32": 1, "heritage33": 1}
+        PAGES = {"taiwan01": 1, "taiwan02": 1, "taiwan03": 1, "taiwan04": 2, "taiwan05": 1, "taiwan06": 1, "taiwan07": 2, "taiwan08": 2, "taiwan09": 2, "taiwan10": 2, "taiwan11": 2, "taiwan12": 2, "taiwan13": 2, "taiwan14": 2, "taiwan15": 4, "taiwan16": 4, "taiwan17": 4, "taiwan18": 4, "taiwan19": 3, "heritage20": 3, "heritage21": 2, "heritage22": 2, "heritage23": 2, "heritage24": 2, "heritage25": 2, "heritage26": 2, "heritage27": 1, "heritage28": 1, "heritage29": 1, "heritage30": 1, "heritage31": 1, "heritage32": 1, "heritage33": 1, "heritage34": 2, "heritage35": 2}
         for i, k in PAGES.items():
             g.goto(URL + "games/history-comics/index.html#" + i); g.wait_for_selector(".pg")
             g.evaluate("document.querySelectorAll('img').forEach(x=>x.loading='eager')")
