@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>문명진화</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Gowun Dodum';src:url(./font.woff2?v=1) format('woff2')}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe6ee;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;color:#3b2a1a}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#say{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(92vw,720px);box-sizing:border-box;padding:14px 26px 13px;background:#fffaf0f2;border-radius:28px;box-shadow:0 4px 0 #0000001f,0 10px 28px #0003;font-size:clamp(19px,2.3vw,25px);line-height:1.42;text-align:center;word-break:keep-all;text-wrap:balance;pointer-events:none;transition:opacity .25s,transform .25s}
+#say.off{opacity:0;transform:translate(-50%,14px)}
+#need{display:flex;justify-content:center;gap:16px;margin-top:7px}#need:empty{display:none}
+#need span{position:relative;display:grid;justify-items:center;font-size:17px;line-height:1;color:#7a5b38}
+#need img{width:58px;height:58px;display:block}#need .ok{color:#2f8a3e}#need .ok img{filter:saturate(1.1)}
+#top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top button{pointer-events:auto;font:inherit;font-size:18px;color:#3b2a1a;background:#fffaf0f2;border:0;border-radius:24px;min-height:48px;min-width:48px;padding:0 18px;box-shadow:0 3px 0 #0000001f,0 6px 16px #0002;cursor:pointer}
+#ok{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:inherit;font-size:22px;min-height:56px;padding:0 34px;border:0;border-radius:28px;background:#d9713c;color:#fff;box-shadow:0 4px 0 #a94f22,0 8px 20px #0003;cursor:pointer}
+body.busy #book{visibility:hidden}
+#h{position:fixed;left:0;top:0;width:54px;height:54px;margin:-27px;border-radius:50%;border:4px solid #fff;background:#ffffff59;box-shadow:0 0 0 2px #0002,0 4px 14px #0004;pointer-events:none;opacity:0;transition:opacity .3s}
+#card{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#2a1c0e66;opacity:0;pointer-events:none;transition:opacity .3s;overflow:auto;touch-action:pan-y}
+#card.on{opacity:1;pointer-events:auto}
+#card .p{width:min(94vw,720px);box-sizing:border-box;background:#fff8e8;border-radius:26px;padding:24px 24px 22px;box-shadow:0 18px 60px #0007;text-align:center;transform:translateY(16px);transition:transform .3s;margin:auto}
+#card.on .p{transform:none}
+#card h2{margin:0 0 4px;font-size:32px;font-weight:400}#card .s{color:#8a6a44;font-size:18px;margin:0 0 14px}
+#card .c{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;margin:0 0 14px}
+#card .c div{width:112px;font-size:16px;line-height:1.25;color:#7a5b38;word-break:keep-all}#card .c img{width:92px;height:92px;display:block;margin:0 auto 2px}
+#card img[src$=jpg]{border-radius:18px}#card .c b{font-weight:400;font-size:26px;color:#c98a3c}#card .c .z{width:136px;color:#3b2a1a;font-size:18px}#card .c .z img{width:124px;height:124px}
+#card ul{list-style:none;margin:0 auto 18px;padding:0;max-width:500px;text-align:left;font-size:19px;line-height:1.5;word-break:keep-all}#card li{padding:7px 0 7px 14px;border-left:4px solid #e8c98c;margin:8px 0}
+#card button{font:inherit;font-size:22px;min-height:58px;padding:0 40px;border:0;border-radius:29px;background:#d9713c;color:#fff;box-shadow:0 4px 0 #a94f22;cursor:pointer}
+#card button:active{transform:translateY(3px);box-shadow:0 1px 0 #a94f22}
+#card .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0 18px}#card .g button{all:unset;cursor:pointer;background:#fbeccb;border-radius:18px;padding:10px 6px;font-size:18px;text-align:center}#card .g img{width:88px;height:88px;display:block;margin:0 auto}
+#era{position:fixed;inset:0;display:grid;place-items:center;background:#fff4dc;opacity:0;pointer-events:none;transition:opacity .9s;text-align:center;font-size:clamp(26px,5vw,46px);line-height:1.35;word-break:keep-all;padding:24px}#era small{display:block;font-size:.55em;color:#8a6a44;margin-top:8px}#era.on{opacity:1}
+@media (orientation:landscape) and (max-height:520px){#say{font-size:17px;padding:8px 20px;max-width:calc(100vw - 270px);bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));border-radius:22px}#ok{left:auto;right:16px;bottom:16px;transform:none;font-size:18px;min-height:48px;padding:0 22px}#need{gap:10px;margin-top:3px}#need img{width:38px;height:38px}#need span{grid-auto-flow:column;align-items:center;gap:4px}#card .p{padding:14px 20px;width:min(94vw,760px)}#card{padding:8px}#card .c{margin:0 0 6px}#card .c div{font-size:14px}#card .c img{width:54px;height:54px}#card .c .z{font-size:16px}#card .c .z img{width:62px;height:62px}#card h2{font-size:23px;margin:0}#card .s{font-size:15px;margin:0 0 4px}#card li{margin:3px 0;padding:1px 0 1px 12px;font-size:15px;line-height:1.35}#card ul{margin-bottom:8px;max-width:680px}#card button{min-height:48px;font-size:19px}}
+</style></head><body>
+<div id="top"><button id="home" aria-label="배움퀘스트로 돌아가기">나가기</button><button id="book">만든 것</button></div>
+<div id="say" class="off"><div id="tx"></div><div id="need"></div></div><div id="h"></div><div id="card"></div><div id="era" class="on"><div>문명진화<small>골짜기를 만드는 중</small></div></div>
+<script type="module" src="./game.js"></script></body></html>

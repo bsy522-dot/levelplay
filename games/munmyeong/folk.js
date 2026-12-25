@@ -1,0 +1,16 @@
+// 까치. 사람은 doll.js.
+import { T, V, S, R, PI, clamp, mix, add } from './core.js'; import { hAt } from './land.js'; import { toy as rim, ell } from './doll.js';
+export { person, handAt, fur, WEAR, toy } from './doll.js'; const a = V(), d = V();
+
+/* ---------- 길잡이 까치 ---------- */
+export function magpie() {
+  const G = new T.Group(); S.add(G); const bk = rim('#14161c'), wt = rim('#f6f4ee'), bl = rim('#1f4f86'), gr = rim('#1c5a50'); const B = new T.Group(); G.add(B); const mk = (g, m, p = B) => add(g, m, 0, 0, 0, p);
+  mk(ell(0, .16, -.02, .07, .075, .125), bk); mk(ell(0, .135, .02, .062, .062, .1), wt); mk(ell(0, .255, .1, .056, .054, .06), bk); mk(new T.ConeGeometry(.017, .062, 10).rotateX(PI / 2).translate(0, .25, .182), bk); for (const s of [-1, 1]) { mk(ell(s * .043, .268, .131, .01, .01, .008, 10), wt); mk(ell(s * .046, .268, .135, .0065, .0065, .006, 10), bk); mk(new T.CylinderGeometry(.0055, .0055, .1, 6).translate(s * .026, .05, .0), bk); }
+  const tail = new T.Group(); tail.position.set(0, .165, -.12); B.add(tail); for (let i = -2; i <= 2; i++) { const t = add(new T.BoxGeometry(.024, .007, .24 - Math.abs(i) * .035).translate(0, 0, -.11), i % 2 ? gr : bl, i * .012, -Math.abs(i) * .003, 0, tail); t.rotation.y = i * .05; }
+  const wing = [-1, 1].map(s => { const w = new T.Group(); w.position.set(s * .055, .2, .02); B.add(w); const g = (x0, x1, z0, z1, m) => { const q = new T.BufferGeometry(); const n = 6, p = [], ix = []; for (let i = 0; i <= n; i++) { const t = i / n, x = mix(x0, x1, t), h = Math.sin(clamp(t * .8 + .2) * PI) * .3 + .7; p.push(s * x, .006, z0 * h, s * x, .0, z1 * h); if (i < n) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); } } q.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); q.setAttribute('uv', new T.BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); q.setIndex(ix); q.computeVertexNormals(); m = m.clone(); m.side = 2; add(q, m, 0, 0, 0, w); }; g(0, .1, .05, -.09, rim('#f6f4ee')); g(.09, .26, .045, -.1, rim('#1f4f86')); return w; });
+  const M = { G, p: V(1, 1.4, 2), to: V(1, 1.4, 2), st: 'sit', t: 0, k: 0, from: V(), hop: 0, ry: 0, goal: null, bw: 0,
+    fly(p) { if (M.to.distanceTo(p) < .4 && M.st != 'sit') return; M.from.copy(M.p); M.to.copy(p); M.k = 0; M.len = Math.max(.7, M.from.distanceTo(p) / 7.5); M.st = 'fly'; },
+    draw(dt) { M.t += dt; if (M.st == 'fly') { M.k = Math.min(1, M.k + dt / M.len); const e = M.k * M.k * (3 - 2 * M.k); a.copy(M.p); M.p.lerpVectors(M.from, M.to, e); M.p.y += Math.sin(e * PI) * Math.min(3, 1 + M.len); const gy = hAt(M.p.x, M.p.z) + .5; if (M.k < .9 && M.k > .1) M.p.y = Math.max(M.p.y, gy); d.copy(M.p).sub(a); if (d.lengthSq() > 1e-6) M.ry = Math.atan2(d.x, d.z); M.bw = 1; if (M.k >= 1) M.st = 'sit'; } else { M.bw *= Math.exp(-dt * 9); M.hop -= dt; if (M.hop < -.3) M.hop = .8 + R() * 2.4; }
+      const h = M.st == 'sit' && M.hop < 0 ? Math.sin(-M.hop / .3 * PI) * .09 : 0; G.position.copy(M.p); G.position.y += h; G.rotation.y = M.ry; B.rotation.x = M.bw * .1 + (M.st == 'sit' ? Math.max(0, Math.sin(M.t * 1.7)) ** 6 * .35 : 0); const f = Math.sin(M.t * 21); wing.forEach((w, i) => { const s = i ? 1 : -1; w.rotation.z = s * mix(-1.42, f * .85, M.bw); w.rotation.y = s * (1 - M.bw) * 1.25; }); tail.rotation.x = -.12 + Math.sin(M.t * 5) * .05 * (1 - M.bw); } };
+  G.scale.setScalar(1.15); return M;
+}

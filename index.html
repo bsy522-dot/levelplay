@@ -1308,7 +1308,8 @@ const GMS=[
 {nm:'도시 만들기',em:'🏙️',u:'games/simcity-v3.html',th:'simcity-v3',si:'i-tower',pc:'#1D4ED8',d:'도시건설+경제+재난+옛날 이야기'},
 {nm:'집짓기',em:'🏠',u:'games/house-builder-v4.html',th:'house-builder-v4',si:'i-home',pc:'#B45309',d:'내 집 꾸미기 + 한옥·초가집 짓기'},
 {nm:'동물 공부 모험',em:'🌿',u:'games/animal-adventure/index.html',th:'animal-adventure',si:'i-leaf',pc:'#2F6B3A',d:'풀숲에 숨은 우리나라 보호 동물 8마리 찾기 + 한 문제 퀴즈 · 도감'},
-{nm:'문명 진화 ✨',em:'🏛️',u:'games/civilization-evolution/index.html',th:'civilization-evolution',si:'i-society',pc:'#A16207',d:'AI 픽셀아트 24장+동적BGM+AI내레이터 · 석기→현대 7시대'},
+{nm:'문명진화',em:'🪨',u:'games/munmyeong/index.html',th:'munmyeong',si:'i-society',pc:'#A16207',d:'3D 골짜기를 걸어 다니며 돌 떼고 불 피우고 토기 굽고 움집 짓기 · 구석기와 신석기'},
+{nm:'문명진화 옛판',em:'🏛️',u:'games/civilization-evolution/index.html',th:'civilization-evolution',si:'i-society',pc:'#A16207',d:'그림으로 보는 석기부터 현대까지 7시대'},
 {nm:'우주 탐험 3D ✨',em:'🌌',u:'games/space-explorer-3d/index.html',th:'space-explorer-3d',si:'i-orbit',pc:'#3730A3',d:'Three.js 3D · 행성 8개+태양·달 10곳 자전공전 · 셰이더+파티클 · BGM/SFX'},
 {nm:'우주 탐험',em:'🚀',u:'games/space-explorer.html',th:'space-explorer',si:'i-telescope',pc:'#4338CA',d:'태양계 8행성 과학탐사'},
 {nm:'요리왕',em:'🍳',u:'games/yoriwang/index.html',th:'yoriwang',si:'i-cook',pc:'#BE185D',d:'진짜 조리법 그대로 썰고 볶고 끓이는 3D 부엌 15가지 · 손님 주문 받기'},
@@ -2845,7 +2846,7 @@ GAME_CATS['한글 배우기']='korean';GAME_CATS['타이핑 게임']='korean';GA
 GAME_CATS['문장 만들기']='english';GAME_CATS['영어 단어 Lv.1~10']='english';GAME_CATS['세계지도 퀴즈']='history';
 GAME_CATS['수학 퍼즐']='math';GAME_CATS['스도쿠']='math';GAME_CATS['별볼이 모험 수학 워크북']='math';
 GAME_CATS['과학 실험실']='science';GAME_CATS['주기율표']='science';GAME_CATS['우주 탐험']='science';
-GAME_CATS['시간여행']='history';GAME_CATS['한국사 영웅전']='history';GAME_CATS['문명 진화']='history';
+GAME_CATS['시간여행']='history';GAME_CATS['한국사 영웅전']='history';GAME_CATS['문명진화']='history';
 GAME_CATS['피아노 마스터']='music';GAME_CATS['바이올린 리듬']='music';GAME_CATS['노래방']='music';GAME_CATS['리듬 게임']='music';GAME_CATS['색소폰 마스터']='music';
 GAME_CATS['복싱 트레이너']='sports';GAME_CATS['골프 트래커']='sports';
 GAME_CATS['도시 만들기']='creative';GAME_CATS['집짓기']='creative';GAME_CATS['동물 공부 모험']='kids';GAME_CATS['요리왕']='creative';GAME_CATS['동물농장']='creative';
@@ -2853,7 +2854,7 @@ GAME_CATS['별빛 대모험']='kids';GAME_CATS['별빛 RPG']='kids';GAME_CATS['�
 GAME_CATS['별빛 대모험 v2']='kids';GAME_CATS['별빛 RPG v2']='kids';
 // 버전/이모지 표기로 매핑 누락됐던 게임 보강
 GAME_CATS['노래방 v4 ✨']='music';GAME_CATS['한국사 영웅전 v8']='history';
-GAME_CATS['별빛 RPG v3 ✨']='kids';GAME_CATS['하츄핑 UNIFIED v4 🌸']='kids';GAME_CATS['문명 진화 ✨']='history';
+GAME_CATS['별빛 RPG v3 ✨']='kids';GAME_CATS['하츄핑 UNIFIED v4 🌸']='kids';GAME_CATS['문명진화 옛판']='history';
 GAME_CATS['우주 탐험 3D ✨']='science';GAME_CATS['동물농장 타이쿤']='creative';
 
 function getVideoCat(v){
@@ -3164,7 +3165,7 @@ const GAME_META={
 '도시 만들기':{d:2,xp:20,min:0,hook:'내 도시, 재난 버텨낼까?'},
 '집짓기':{d:2,xp:20,min:0,hook:'내 집 설계, 몇 층까지?'},'동물 공부 모험':{d:1,xp:12,min:0,hook:'숨은 친구 8마리 다 찾을 수 있어?'},'별빛 대모험 v2':{d:1,xp:12,min:0,hook:'보스 이길 수 있어?'},
 '별빛 RPG v2':{d:2,xp:20,min:0,hook:'엔딩까지 갈 수 있어?'},'별빛 RPG v3 ✨':{d:2,xp:20,min:0,hook:'숨겨진 엔딩 찾을 수 있어?'},
-'하츄핑 UNIFIED v4 🌸':{d:1,xp:15,min:0,hook:'엔딩까지 갈 수 있어?'},'문명 진화 ✨':{d:2,xp:20,min:0,hook:'인류 끝까지 이끌 수 있어?'},
+'하츄핑 UNIFIED v4 🌸':{d:1,xp:15,min:0,hook:'엔딩까지 갈 수 있어?'},'문명진화':{d:2,xp:20,min:0,hook:'돌멩이 하나로 마을까지 만들어 볼까?'},'문명진화 옛판':{d:2,xp:20,min:0,hook:'인류 끝까지 이끌 수 있어?'},
 '우주 탐험 3D ✨':{d:2,xp:20,min:0,hook:'행성을 다 찾을 수 있어?'},'우주 탐험':{d:2,xp:20,min:5,hook:'우주 끝까지 날아갈 수 있어?'},
 '요리왕':{d:2,xp:20,min:5,hook:'이대로 진짜 부엌에서 해 볼까?'},'동물농장 타이쿤':{d:2,xp:20,min:0,hook:'내 농장, 얼마나 커질까?'},
 '별볼이 모험 수학 워크북':{d:1,xp:25,min:15,hook:'별볼이와 5일 모험을 완주해 볼까?'}
@@ -4571,7 +4572,7 @@ function updateFontSizeButtons(){
 const LP_SAVE_RE=new RegExp('^(?:'+[
   'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
   'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
-  'simcity_v3_\\w+','hb_v[34]_\\w+','civevo_\\w+','cookingMaster','yoriwang',
+  'simcity_v3_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','cookingMaster','yoriwang',
   'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
   'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
   'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
@@ -4590,7 +4591,7 @@ function lpCollectGames(){
    - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 모두 골라야 하고, 그전에는 아무것도 쓰지 않는다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'수학 워크북'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
-  [/^simcity/,'도시 만들기'],[/^hb_/,'집짓기'],[/^civevo/,'문명진화'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^sv\d/,'노래방'],
+  [/^simcity/,'도시 만들기'],[/^hb_/,'집짓기'],[/^munmyeong/,'문명진화'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^sv\d/,'노래방'],
   [/^boxing/,'복싱'],[/^g(t_|olf)/,'골프'],[/^space/,'우주 탐험'],[/^mathb/,'매스 배틀러'],[/^history/,'한국사 영웅전'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
   [/^math_/,'수학 퍼즐'],[/^memory/,'기억력 카드'],[/^periodic/,'주기율표'],[/^rhythm/,'리듬 게임'],[/^sent/,'영어 문장'],[/^sudoku/,'스도쿠'],[/^timeline/,'시간여행'],[/^typing/,'타이핑'],
   [/^world/,'세계지도'],[/^wordcon/,'단어 연결'],[/^science/,'과학 실험']];

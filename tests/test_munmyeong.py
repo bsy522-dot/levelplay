@@ -1,0 +1,43 @@
+"""문명진화 — 배움퀘스트 카드에서 열려 걸어가고, 돌을 줍고, 돌을 떼는지. 기록이 남는지 (폰 390).
+실행: python tests/test_munmyeong.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
+import functools, http.server, os, socketserver, sys, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def main():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
+        def log_message(self, *a): pass
+        def handle(self):
+            try: super().handle()
+            except (ConnectionError, OSError): pass   # 창이 닫히며 끊긴 연결
+    base = sys.argv[1] if len(sys.argv) > 1 else None
+    if not base:
+        srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
+    fails = []
+    def ok(name, v): print("통과" if v else "FAIL", name); v or fails.append(name)
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "munmyeong" in r.url else None)
+        pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
+        ok("새 판과 옛판 카드", pg.evaluate("()=>GMS.filter(g=>g.nm.startsWith('문명')).map(g=>g.nm+'|'+g.u)") == ["문명진화|games/munmyeong/index.html", "문명진화 옛판|games/civilization-evolution/index.html"])
+        ok("카드 그림", pg.evaluate("fetch('assets/thumbs/munmyeong.jpg').then(r=>r.ok)"))
+        go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(600)
+        pg.evaluate("()=>oG('games/munmyeong/index.html','문명진화')"); f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=40000); pg.wait_for_timeout(1500)
+        bx = pg.query_selector("#gF").bounding_box(); ok("첫 안내 글", "둥근 돌" in f.inner_text("#tx")); ok("글꼴", f.evaluate("document.fonts.check('20px \"Gowun Dodum\"','문명')"))
+        p0 = f.evaluate("[__g.me.p.x,__g.me.p.z]"); pg.touchscreen.tap(bx["x"] + bx["width"] * .75, bx["y"] + bx["height"] * .5); pg.wait_for_timeout(1500); p1 = f.evaluate("[__g.me.p.x,__g.me.p.z]"); d = ((p0[0] - p1[0]) ** 2 + (p0[1] - p1[1]) ** 2) ** .5; ok(f"누른 데로 걸어감 ({d:.1f}m)", d > .8)
+        for k in ("cobble", "hammer"):
+            f.evaluate("k=>{const n=__g.nodes.filter(n=>n.on&&n.it==k).sort((a,b)=>Math.hypot(a.x-__g.me.p.x,a.z-__g.me.p.z)-Math.hypot(b.x-__g.me.p.x,b.z-__g.me.p.z))[0];__g.use(n)}", k)
+            f.wait_for_function("k=>(__g.sv().inv[k]||0)>0", arg=k, timeout=20000)
+        f.wait_for_function("__g.sv().s==1", timeout=5000); ok("돌 둘을 주우면 다음 이야기", True); f.evaluate("__g.use(__g.goal())"); f.wait_for_function("__g.me.mode=='craft'", timeout=25000); pg.wait_for_timeout(1500)
+        for _ in range(4):
+            q = f.evaluate("()=>{const b=__g.cr()&&__g.cr().bot();if(!b||!b.tap)return null;const s=__g.toScreen(__g.V(b.tap.x,b.tap.y,b.tap.z).add(__g.stage.position));return [s.x,s.y]}"); q and pg.touchscreen.tap(bx["x"] + q[0], bx["y"] + q[1]); pg.wait_for_timeout(700)
+        ok("돌을 치면 조각이 떨어짐", f.evaluate("__g.stage.children.length") >= 4); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "munmyeong_test.png"))
+        ok("기록이 남음", f.evaluate("JSON.parse(localStorage.getItem('munmyeong')||'{}').s") == 1)
+        ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
+    print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
+
+if __name__ == "__main__": sys.exit(main())
