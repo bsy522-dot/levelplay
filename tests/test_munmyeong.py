@@ -37,6 +37,13 @@ def main():
             q = f.evaluate("()=>{const b=__g.cr()&&__g.cr().bot();if(!b||!b.tap)return null;const s=__g.toScreen(__g.V(b.tap.x,b.tap.y,b.tap.z).add(__g.stage.position));return [s.x,s.y]}"); q and pg.touchscreen.tap(bx["x"] + q[0], bx["y"] + q[1]); pg.wait_for_timeout(700)
         ok("돌을 치면 조각이 떨어짐", f.evaluate("__g.stage.children.length") >= 4); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "munmyeong_test.png"))
         ok("기록이 남음", f.evaluate("JSON.parse(localStorage.getItem('munmyeong')||'{}').s") == 1)
+        # 하다가 끈 사람이 다시 켜도 열리는지 (토기를 만든 뒤 켜면 첫 화면이 안 뜨던 사고 2026-12-26)
+        for st, wear in ((14, "hide"), (27, "bronze"), (41, "hanbok"), (57, "now")):
+            f.evaluate("v=>localStorage.setItem('munmyeong',JSON.stringify(v))", {"s": st, "inv": {"sat": 1}, "done": ["knap", "fire", "mak", "axe", "house", "pot"], "wear": wear, "t": .3, "on": {"handaxe": 1, "stoneaxe": 1}})
+            pg.evaluate("()=>{const e=document.querySelector('#gF');e.src=e.src}"); pg.wait_for_timeout(700); f = pg.query_selector("#gF").content_frame()
+            try: f.wait_for_function("window.__ok", timeout=25000); r = f.evaluate("__g.sv().s") >= st
+            except Exception: r = False
+            ok(f"{st}번째 이야기까지 한 사람이 다시 켜기", r)
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 

@@ -53,7 +53,7 @@ export function sculpt(cx, cz, r, f) { const g = [0, 0, 0, 0], P = ground.geomet
 /* ---------- 하늘 ---------- */
 export const sky = (() => {
   const m = new T.ShaderMaterial({ side: 1, depthWrite: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: `varying vec3 d; uniform vec3 sky0,sky1,sunDir,sunCol; uniform float time; uniform sampler2D nt; void main(){ vec3 v=normalize(d); float h=v.y+.16; vec3 c=mix(sky1,sky0,smoothstep(0.,.62,h)); vec2 q=v.xz/(h+.12); float n=texture2D(nt,q*.055+time*.0009).r*.6+texture2D(nt,q*.16-time*.0007).g*.4; float cl=smoothstep(.5,.72,n)*smoothstep(.0,.16,h); c=mix(c,mix(sky1,vec3(1.),.75)*mix(.86,1.08,smoothstep(.5,.85,n)),cl*.85); float s=max(dot(v,sunDir),0.); c+=sunCol*(pow(s,700.)*3.+pow(s,14.)*.16); gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    fragmentShader: `varying vec3 d; uniform vec3 sky0,sky1,sunDir,sunCol; uniform float time,spc; uniform sampler2D nt; void main(){ vec3 v=normalize(d); float h=v.y+.16; vec3 c=mix(sky1,sky0,smoothstep(0.,.62,h)); vec2 q=v.xz/(h+.12); float n=texture2D(nt,q*.055+time*.0009).r*.6+texture2D(nt,q*.16-time*.0007).g*.4; float cl=smoothstep(.5,.72,n)*smoothstep(.0,.16,h)*(1.-spc); c=mix(c,mix(sky1,vec3(1.),.75)*mix(.86,1.08,smoothstep(.5,.85,n)),cl*.85); float s=max(dot(v,sunDir),0.); c+=sunCol*(pow(s,700.)*3.+pow(s,14.)*.16*(1.-spc)); gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const o = new T.Mesh(new T.SphereGeometry(1, 48, 24), m); o.frustumCulled = false; o.renderOrder = -10; S.add(o); return o;
 })();
 

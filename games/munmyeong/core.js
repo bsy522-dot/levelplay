@@ -22,7 +22,7 @@ export const S = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .1, 260);
 export const sun = new T.DirectionalLight('#fff1d6', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 26, bottom: -18, near: 1, far: 90 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; S.add(sun, sun.target);
 export const hemi = new T.HemisphereLight('#cfe8ff', '#7d8a52', 1.5); S.add(hemi);
 S.fog = new T.Fog('#cfe6ee', 40, 120);
-export const U = { time: { value: 0 }, me: { value: V() }, sunDir: { value: V(0, 1, 0) }, sunCol: { value: C('#fff') }, sky0: { value: C('#4aa3e0') }, sky1: { value: C('#cfe9f2') }, clear: { value: new T.Vector4(0, 0, 0, 0) } };
+export const U = { time: { value: 0 }, me: { value: V() }, sunDir: { value: V(0, 1, 0) }, sunCol: { value: C('#fff') }, sky0: { value: C('#4aa3e0') }, sky1: { value: C('#cfe9f2') }, clear: { value: new T.Vector4(0, 0, 0, 0) }, spc: { value: 0 } };
 
 export const lam = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o }), std = (c, r = .7, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
 export const cv = (w, h, d, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; d(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new T.CanvasTexture(c); if (!o.raw) t.colorSpace = T.SRGBColorSpace; if (o.rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t; };
