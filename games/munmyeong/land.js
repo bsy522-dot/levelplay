@@ -47,6 +47,7 @@ export const ground = (() => {
 })();
 
 /* 땅 모양 바꾸기: f(x, z, 높이, [풀,모래,바위,흙]) → 새 높이 */
+export const keep = (cx, cz, r) => { const m = new Map(), k = (x, z) => x.toFixed(2) + ',' + z.toFixed(2); sculpt(cx, cz, r, (x, z, h, g) => { m.set(k(x, z), [h, ...g]); return h; }); return () => sculpt(cx, cz, r, (x, z, h, g) => { const q = m.get(k(x, z)); for (let i = 0; i < 4; i++) g[i] = q[i + 1]; return q[0]; }); };
 export function sculpt(cx, cz, r, f) { const g = [0, 0, 0, 0], P = ground.geometry.attributes.position, D = HT.image.data; for (let j = 0; j < NZ; j++) { const z = GZ(j); if (Math.abs(z - cz) > r) continue; for (let i = 0; i < NX; i++) { const x = GX(i); if (Math.abs(x - cx) > r) continue; const k = j * NX + i; for (let q = 0; q < 4; q++) g[q] = GM[k * 4 + q]; const h = f(x, z, HG[k], g); HG[k] = h; P.setY(k, h); for (let q = 0; q < 4; q++) GM[k * 4 + q] = g[q]; D[k * 4] = T.DataUtils.toHalfFloat(h); D[k * 4 + 1] = T.DataUtils.toHalfFloat(g[0]); D[k * 4 + 2] = T.DataUtils.toHalfFloat(g[1]); D[k * 4 + 3] = T.DataUtils.toHalfFloat(g[3]); } } P.needsUpdate = ground.geometry.attributes.sp.needsUpdate = HT.needsUpdate = true; ground.geometry.computeVertexNormals(); }
 
 /* ---------- 하늘 ---------- */
