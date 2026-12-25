@@ -4,7 +4,7 @@ export { T };
 export const $ = i => document.getElementById(i), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, C = c => new T.Color(c);
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const R = Math.random;
+export const R = Math.random, land = { h: () => 0 }; // 땅 높이를 묻는 곳: 게임마다 자기 땅을 끼운다
 
 /* ---------- 둥근 땅: 모든 물체의 화면 위치를 거리의 제곱만큼 내린다(그림자 계산은 빼고) ---------- */
 export const BEND = .0034, B0 = 9;

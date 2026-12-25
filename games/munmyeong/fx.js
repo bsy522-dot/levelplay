@@ -1,5 +1,5 @@
 // 연기·먼지·불꽃·물방울과 모닥불
-import { T, V, C, S, U, R, PI, clamp, mix, add, bendGLSL } from './core.js'; import { hAt } from './land.js';
+import { T, V, C, S, U, R, PI, clamp, mix, add, bendGLSL, land } from './core.js'; const hAt = (x, z) => land.h(x, z);
 const N = 420, pos = new Float32Array(N * 3), dat = new Float32Array(N * 4), al = new Float32Array(N), P = []; let nx = 0;
 const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('d', new T.BufferAttribute(dat, 4)); g.setAttribute('al', new T.BufferAttribute(al, 1));
 const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 800 } }, vertexShader: `attribute vec4 d; attribute float al; varying vec3 c; varying float a; uniform float h; void main(){ c=d.rgb; a=al; vec4 mvPosition=viewMatrix*vec4(position,1.); ${bendGLSL} gl_Position=projectionMatrix*mvPosition; gl_PointSize=min(260.,d.a*h/max(.2,-mvPosition.z)); if(al<=0.) gl_Position=vec4(2.); }`, fragmentShader: `varying vec3 c; varying float a; void main(){ float r=length(gl_PointCoord-.5)*2.; float k=smoothstep(1.,.25,r)*a; if(k<.01) discard; gl_FragColor=vec4(c,k);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });

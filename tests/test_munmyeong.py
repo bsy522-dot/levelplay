@@ -44,6 +44,13 @@ def main():
             try: f.wait_for_function("window.__ok", timeout=25000); r = f.evaluate("__g.sv().s") >= st
             except Exception: r = False
             ok(f"{st}번째 이야기까지 한 사람이 다시 켜기", r)
+        # 앞 단계에서 재료를 미리 다 주워 둔 사람도 다음 이야기로 넘어가는지 (삼 3개에서 멈추던 사고 2026-12-26)
+        st = 14
+        f.evaluate("v=>localStorage.setItem('munmyeong',JSON.stringify(v))", {"s": st, "inv": {"hemp": 9, "sat": 1}, "done": ["knap", "fire", "mak", "axe", "house", "pot"], "wear": "hide", "t": .3, "on": {"handaxe": 1, "stoneaxe": 1}})
+        pg.evaluate("()=>{const e=document.querySelector('#gF');e.src=e.src}"); pg.wait_for_timeout(700); f = pg.query_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=25000)
+        try: f.wait_for_function("n=>__g.sv().s>n", arg=st, timeout=8000); r = True
+        except Exception: r = False
+        ok("미리 주운 재료로도 다음 이야기로 넘어감", r)
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 
