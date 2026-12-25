@@ -1,0 +1,47 @@
+"""우리 도시 — 배움퀘스트 카드에서 열리고, 안내·짓기·되돌리기·나가기·이어 하기가 되는지 (폰 390).
+실행: python tests/test_dosi.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
+import functools, http.server, os, socketserver, sys, threading, time
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def main():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
+        def log_message(self, *a): pass
+        def handle(self):
+            try: super().handle()
+            except (ConnectionError, OSError): pass   # 창이 닫히며 끊긴 연결
+    base = sys.argv[1] if len(sys.argv) > 1 else None
+    if not base:
+        srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); srv.daemon_threads = True
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
+    fails = []
+    def ok(name, v): print("통과" if v else "FAIL", name); v or fails.append(name)
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "dosi" in r.url else None)
+        pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
+        ok("새 판과 옛판 카드", pg.evaluate("()=>GMS.filter(g=>g.u.includes('dosi')||g.u.includes('simcity')).map(g=>gameVN(g)+'|'+g.u)") == ["우리 도시|games/dosi/index.html", "도시 만들기 옛판|games/simcity-v3.html"])
+        ok("카드 그림", pg.evaluate("fetch('assets/thumbs/dosi.jpg').then(r=>r.ok)"))
+        go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(600)
+        def enter():
+            pg.evaluate("()=>oG('games/dosi/index.html','우리 도시')"); f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=40000); pg.wait_for_timeout(1500); return f
+        f = enter(); tap = lambda q: f.locator(q).first.tap()
+        ok("첫 화면 글꼴", f.evaluate("document.fonts.check('900 20px BB','우리 도시')")); ok("첫 화면 놀이 네 가지", f.evaluate("document.querySelectorAll('#menu [data-m]').length") == 4)
+        ok("예시 도시가 보임", f.evaluate("__g.G.b.length") > 500 and f.evaluate("__g.G.b.filter(b=>b.c<0).length") == 0)
+        tap("[data-m=ex]"); pg.wait_for_timeout(1500); f.evaluate("__g.showB(__g.G.b.find(b=>b.k=='water'))"); tap("#card [data-a=tour]"); pg.wait_for_timeout(300); ok("정수장 속 들여다보기", "뭉치기" in f.inner_text("#card"))
+        for _ in range(5): tap("#card [data-a=n]"); pg.wait_for_timeout(120)
+        ok("다섯 단계 뒤 닫힘", f.evaluate("document.getElementById('card').className") == "p"); tap("#dg"); pg.wait_for_timeout(700); ok("땅속 보기", f.evaluate("__g.P.dig")); tap("#dg"); tap("#ov"); pg.wait_for_timeout(300); tap("#modal [data-a=fire]"); ok("소방차 7분 지도", f.evaluate("__g.P.view") == "fire"); tap("#home"); pg.wait_for_timeout(500)
+        tap("[data-m=guide]"); pg.wait_for_timeout(1500); ok("안내 첫 단계", "길부터 내요" in f.inner_text("#mis")); tap("#bar [data-c=road]"); pg.wait_for_timeout(700)
+        n0 = f.evaluate("__g.M.K.filter(k=>k==1).length"); box = pg.locator("#gF").bounding_box(); x, y = box["x"] + 195, box["y"] + 480; pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); n1 = f.evaluate("__g.M.K.filter(k=>k==1).length"); ok(f"길 긋기 {n0}→{n1}", n1 > n0); tap("#un"); ok("되돌리기", f.evaluate("__g.M.K.filter(k=>k==1).length") == n0)
+        f.evaluate("()=>{for(const [i,j] of __g.HR)__g.sim.setKind(i,j,1,{});__g.sim.relink()}"); f.wait_for_function("document.getElementById('modal').classList.contains('on')", timeout=15000); ok("단계가 끝나면 옛날 이야기", "바둑판" in f.inner_text("#modal")); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "dosi_test.png")); tap("#modal [data-a=ok]"); pg.wait_for_timeout(600); ok("다음 단계", "집 지을 땅" in f.inner_text("#mis"))
+        tap("#home"); pg.wait_for_timeout(500); ok("중간에 나가면 첫 화면·이어 하기", f.evaluate("document.querySelector('[data-m=load]')!=null")); f = enter() if f.is_detached() else f
+        tap("[data-m=load]"); pg.wait_for_timeout(900); ok("이어 하면 두 번째 단계", "집 지을 땅" in f.inner_text("#mis")); f.evaluate("__g.startRain(0)"); pg.wait_for_timeout(400); f.evaluate("__g.stopRain()")
+        ok("백업에 들어감", pg.evaluate("()=>typeof BK_RE!=='undefined'?BK_RE.test('dosiCity'):document.documentElement.innerHTML.includes(\"'dosiCity'\")"))
+        tap("#home"); pg.wait_for_timeout(400); tap("#home2"); pg.wait_for_timeout(1500); ok("배움퀘스트로 나가기", pg.evaluate("()=>{const e=document.getElementById('gF');return !e||!e.offsetParent||!/dosi/.test(e.src)}"))
+        ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
+    print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
+
+if __name__ == "__main__": sys.exit(main())
