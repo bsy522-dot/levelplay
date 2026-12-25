@@ -2,8 +2,8 @@
 import { T, V, C, R, PI, clamp, mix, sm, rng, noise, fbm, snd, add, S, U, std, lam, cv, merge, paint, lathe } from './core.js';
 import { vc, vf, vd, IT, wood, blades, axeStone, cordG, pebble, POT } from './item.js'; import { puff, dust, chips, flame, splash, tween } from './fx.js'; import { CRAFT, hitP } from './craft.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), Y = V(0, 1, 0);
-const bowl = (c = '#8a5f38', r = .1) => new T.Mesh(lathe([[0, 0], [r * .6, .004], [r * .95, r * .45], [r, r * .7], [r * .92, r * .7], [r * .84, r * .45], [r * .5, r * .12], [0, r * .1]], 36), lam(c, { side: 2 }));
-const disc = (r, c, o = {}) => new T.Mesh(new T.CircleGeometry(r, 36).rotateX(-PI / 2), std(c, .15, 0, o));
+export const bowl = (c = '#8a5f38', r = .1) => new T.Mesh(lathe([[0, 0], [r * .6, .004], [r * .95, r * .45], [r, r * .7], [r * .92, r * .7], [r * .84, r * .45], [r * .5, r * .12], [0, r * .1]], 36), lam(c, { side: 2 }));
+export const disc = (r, c, o = {}) => new T.Mesh(new T.CircleGeometry(r, 36).rotateX(-PI / 2), std(c, .15, 0, o));
 
 /* ---------- 돌도끼: 쪼기 → 물 묻혀 갈기 → 자루에 묶기 ---------- */
 CRAFT.axe = g => {
