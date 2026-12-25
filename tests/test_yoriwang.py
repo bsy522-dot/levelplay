@@ -36,7 +36,7 @@ def main():
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(1500); ok("요리 카드를 누르면 도마로", f.evaluate("__y.s+__y.v") == "cookcut")
         for _ in range(6): pg.touchscreen.tap(x, y); pg.wait_for_timeout(450)
         n = f.evaluate("__y.cuts.length"); ok(f"톡톡 누르면 썰림 ({n}번)", n >= 4)
-        ok("요리 여섯 가지와 완성 사진", f.evaluate("Promise.all(__y.DISHES.map(d=>fetch('./t/d_'+d.id+'.jpg').then(r=>r.ok))).then(a=>a.length>=6&&a.every(Boolean))"))
+        ok("요리 열두 가지와 완성 사진", f.evaluate("Promise.all(__y.DISHES.map(d=>fetch('./t/d_'+d.id+'.jpg').then(r=>r.ok))).then(a=>a.length>=12&&a.every(Boolean))"))
         f.locator("#tab").tap(); ok("조리법 종이", "대파" in f.locator("#sheet").inner_text()); f.locator("#qt").tap(); pg.wait_for_timeout(600); ok("다른 요리 고르기로 돌아옴", f.evaluate("__y.s") == "home")
         ok("글꼴", f.evaluate("document.fonts.check('700 40px \"Gowun Batang\"','요리왕')")); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "yoriwang_hub.png"))
         pg.evaluate("()=>oG('games/cooking-master.html','요리왕 옛판')"); pg.wait_for_timeout(1500); ok("옛판도 열림", "cooking-master" in pg.query_selector("#gF").content_frame().url)
