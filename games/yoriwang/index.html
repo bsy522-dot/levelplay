@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>요리왕</title>
-<meta name="claude:search" content="요리왕. 진짜 3D 부엌에서 대파를 썰고, 가스 손잡이를 돌려 불을 맞추고, 달걀을 부치고 김치볶음밥을 만드는 요리 시뮬레이터 게임. 단추나 메뉴 없이 부엌의 물건을 직접 눌러 요리한다.">
+<meta name="claude:search" content="요리왕. 진짜 3D 부엌에서 대파를 썰고, 가스 손잡이를 돌려 불을 맞추고, 달걀을 부치고 라면을 끓이고 떡볶이와 된장찌개를 만드는 요리 시뮬레이터 게임. 실제 조리법의 분량과 시간을 그대로 따른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 @font-face{font-family:'Gowun Batang';font-weight:700;src:url(./font.woff2) format('woff2')}
@@ -10,7 +10,26 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #mm{position:fixed;color:#fff;font-size:22px;text-shadow:0 1px 4px #000c;pointer-events:none;transform:translate(-50%,-100%);opacity:0}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#d9cbb8;color:#5a3420;font-size:24px;transition:opacity .6s;pointer-events:none}
 @media (orientation:landscape) and (max-height:520px){#say{padding:40px 24px 14px;font-size:19px}.done #say{left:52%;top:0;display:grid;align-content:center;padding:0 20px;background:linear-gradient(90deg,#0000,#000a 30%)}}
+#tab{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top,0px));display:none;font:inherit;font-size:19px;color:#4a2412;background:#fdf6e4;border:0;border-radius:4px 4px 12px 4px;padding:11px 16px;min-height:46px;box-shadow:0 3px 10px #0006;cursor:pointer}
+.cook #tab{display:block}
+#sheet{position:fixed;inset:0;background:#2a140a99;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:22px 14px}
+#sheet[hidden]{display:none}
+#sheet .p{max-width:620px;margin:0 auto;background:#fdf8ec;color:#3a1608;border-radius:10px;padding:26px 24px 22px;box-shadow:0 14px 50px #0008}
+#sheet h1{font-size:34px;margin:0}
+#sheet .m{margin:4px 0 16px;color:#8a5a34;font-size:18px}
+#sheet ul{list-style:none;margin:0 0 18px;padding:14px 0;border:solid #e2d2b0;border-width:2px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;font-size:18px}
+#sheet ul li{display:flex;justify-content:space-between;gap:8px}
+#sheet ul b{color:#a0522d;text-align:right}
+#sheet ol{margin:0;padding:0 0 0 30px;font-size:20px;line-height:1.5}
+#sheet ol li{padding:5px 8px;word-break:keep-all}
+#sheet ol .d{color:#a8957c}
+#sheet ol .n{background:#ffe3a6;border-radius:6px}
+#sheet .w{font-size:18px;line-height:1.55;margin:16px 0;color:#6b4326;word-break:keep-all}
+#sheet .b{display:flex;gap:10px}
+#sheet button{flex:1;font:inherit;font-size:18px;min-height:52px;border:0;border-radius:8px;background:#c0452a;color:#fff;cursor:pointer}
+#sheet #qt{background:#e9dabb;color:#4a2412}
+@media (max-width:460px){#sheet ul{grid-template-columns:1fr;gap:4px}}
 </style></head><body>
-<div id="say"></div><div id="mm"></div><div id="load">부엌에 불을 켜는 중</div>
+<div id="say"></div><button id="tab">조리법</button><div id="sheet" hidden></div><div id="mm"></div><div id="load">부엌에 불을 켜는 중</div>
 <script type="module" src="./game.js"></script>
 </body></html>
