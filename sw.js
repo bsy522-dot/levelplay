@@ -273,7 +273,6 @@ const STATIC_ASSETS = [
   './games/civilization-evolution/assets/sprites/vfx/sparkle.png',
   './games/civilization-evolution/assets/sprites/vfx/water_splash.png',
   './games/space-explorer.html',
-  './games/cooking-master.html',
   './games/animal-farm.html',
   // ── 공유 벤더 라이브러리 (오프라인 3D · P2P) ──
   './games/_vendor/three-0.160.0/build/three.module.min.js',
