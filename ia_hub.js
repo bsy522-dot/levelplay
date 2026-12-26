@@ -758,6 +758,7 @@
       + '<div class="band" style="background:' + s.ac + '"></div>'
       + '<div class="gn">' + esc(vt(it)) + '</div><div class="gd">' + esc(m.hook || g.d) + '</div>'
       + '<div class="gmeta"><span class="gtime">' + (m.min > 0 ? m.min + '분' : '∞') + '</span><span class="gxp">+' + m.xp + 'XP</span></div>'
+      + (typeof lpMsnTag === 'function' ? lpMsnTag(g.u) : '')
       + '<div class="play">▶ 플레이</div>'
       + '<button class="lp-linkb" title="이어서 볼 것" onclick="event.stopPropagation();lpShowNext(' + it.i + ')">' + svg('i-repeat') + ' 이어서</button>'
       + '</div>';

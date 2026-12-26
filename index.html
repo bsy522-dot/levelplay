@@ -211,6 +211,8 @@ html.kid .mh-cta{font-size:16px;min-height:60px}
 .stat-summary-item .sl{font-size:9px;color:var(--t3);margin-top:2px}
 /* 뱃지 시스템 */
 .badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gmsn{display:block;font-size:14px;font-weight:700;color:var(--t2);margin-top:6px;text-align:left}.gmsn:empty{display:none}.gcard .gmsn{padding:0 10px 8px}.gthi{overflow:hidden}.gthi img{width:100%;height:100%;object-fit:cover;display:block}.gmsn .ico{color:#c98a12;font-size:15px;vertical-align:-.15em;margin-right:4px}.gmsn i{display:block;height:6px;border-radius:3px;background:rgba(120,120,130,.18);margin-top:4px;overflow:hidden}.gmsn i b{display:block;height:100%;border-radius:3px;background:#e0a526}
+.msnr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;margin-bottom:6px;border:0;border-radius:14px;background:var(--c1);color:var(--t1);font:inherit;text-align:left;cursor:pointer}.msnr img{width:76px;height:48px;border-radius:9px;object-fit:cover;flex:none}.msnr>span{flex:1;min-width:0}.msnr>span>b{font-size:15px}.msnr .gmsn{margin-top:2px}.msn0{font-size:14px;color:var(--t2);padding:4px 2px 8px}
 @media(min-width:480px){.badge-grid{grid-template-columns:repeat(5,1fr)}}
 .badge-item{background:var(--c1);border:1px solid rgba(139,92,246,.08);border-radius:var(--r);padding:8px;text-align:center;position:relative;transition:.15s}
 .badge-item.earned{border-color:rgba(251,191,36,.3);background:linear-gradient(135deg,var(--c1),rgba(251,191,36,.06))}
@@ -900,6 +902,7 @@ button:focus-visible,[role="tab"]:focus-visible,a:focus-visible,.gc:focus-visibl
 <div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> 이번 주 목표</div><div id="goalArea"></div>
 <div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> 주간 학습 요약</div><div id="weekSummaryArea"></div>
 <div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> 과목별 학습 통계</div><div id="statsArea"></div>
+<div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg> 게임 메달</div><div id="medalArea" style="margin-bottom:8px"></div>
 <div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg> 뱃지 진열장</div><div id="badgeArea"></div>
 <div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg> 학습 히트맵</div><div id="heatmapArea" style="background:var(--c1);border-radius:var(--r);padding:10px;margin-bottom:8px"></div><div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cross"/></svg> <span data-i18n="wrong_notes">오답노트</span></div><div id="wrongNotesArea" style="margin-bottom:8px"></div><div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-radar"/></svg> 능력치</div><div style="font-size:10px;color:var(--t3);line-height:1.7;margin:-4px 0 6px;text-align:center;overflow-wrap:anywhere">배운 과목에 따라 오릅니다 — 무작위가 아니에요.<br>수학·코딩 → 기술 · 과학·역사·사회 → 지식 · 미술·음악 → 창의력<br>영어·국어 → 소통 · 체육·건강 → 체력 · 인성 → 리더십</div><div style="width:200px;height:200px;margin:0 auto"><canvas id="sC" width="200" height="200"></canvas></div><div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> <span data-i18n="bookmarks">내 북마크</span></div><div id="bmList" style="margin-bottom:8px"></div><div class="sec"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg> <span data-i18n="settings">설정</span></div><div style="background:var(--c1);border-radius:var(--r);padding:10px;margin-bottom:8px"><div><span style="font-size:12px;font-weight:600">연령 프로필</span><div class="age-sw" id="ageSw"></div><div style="font-size:9px;color:var(--t3);margin-top:6px">화면 톤·글자 크기·마스코트·콘텐츠가 함께 바뀝니다</div></div><div style="display:none;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:600" data-i18n="mode_select">모드 선택</span><button class="bt" id="modeBtn" onclick="tgMode()" style="font-size:10px;padding:4px 10px"></button></div><div style="display:none;font-size:9px;color:var(--t3);margin-top:4px" data-i18n="kid_mode_desc">아이모드: 성인 콘텐츠 숨김</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(139,92,246,.08)"><span style="font-size:12px;font-weight:600" data-i18n="theme">테마</span><div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" tabindex="0" role="switch" aria-label="다크/라이트 모드 전환"><span style="font-size:10px" id="themeLabel">다크</span><div class="toggle-track"><div class="toggle-thumb"></div></div></div></div><div style="font-size:9px;color:var(--t3);margin-top:4px">다크/라이트 모드 전환</div>
 <!-- 언어 설정 -->
@@ -1034,12 +1037,22 @@ window.ico=ico;window.icoId=icoId;window.lpIcoMisses=function(){return _icoMiss;
 function _thEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function gameThumb(g,extraCls){
   if(!g)return '';
+  /* 새로 만든 게임(games/<폴더>/index.html)은 실제 게임 화면 그림으로 */
+  if(g.th&&/^games\/[\w-]+\/index\.html$/.test(g.u||''))return '<div class="gth gthi'+(extraCls?' '+extraCls:'')+'"><img src="assets/thumbs/'+g.th+'.jpg" loading="lazy" alt="'+_thEsc(gameVN(g))+'" onerror="lpThumbFail(this)"></div>';
   var sym=g.si||'i-play', col=g.pc||'#4338CA';
   return '<div class="gth gthp'+(extraCls?' '+extraCls:'')+'" style="--pc:'+col+'"'
     +' role="img" aria-label="'+_thEsc(gameVN(g))+'">'
     +'<svg class="ico gthp-i" aria-hidden="true" focusable="false"><use href="#'+sym+'"/></svg>'
     +'</div>';
 }
+/* 게임 미션(games/_common/quest.js 가 msn_<폴더> 에 적음): 카드에는 '메달 3 / 11', '나' 화면에는 진열장 */
+function lpMsnKey(u){const m=/games\/([\w-]+)\/index\.html/.exec(u||'');return m?m[1]:'';}
+function lpMsnOf(k){if(!k)return null;try{const j=JSON.parse(localStorage.getItem('msn_'+k));if(!j||typeof j!=='object')return null;const c=v=>Math.max(0,Math.min(99,parseInt(v,10)||0)),n=c(j.n);return n?{k:Math.min(n,c(j.k)),n:n}:null;}catch(e){return null;}}
+function lpMsnIn(k){const m=lpMsnOf(k);if(!m||!m.k)return '';return '<svg class="ico" aria-hidden="true" focusable="false"><use href="#'+(m.k>=m.n?'i-trophy':'i-medal')+'"/></svg>'+(m.k>=m.n?'미션을 모두 깼어요':'메달 '+m.k+' / '+m.n)+'<i><b style="width:'+Math.round(m.k/m.n*100)+'%"></b></i>';}
+function lpMsnTag(u){const k=lpMsnKey(u);return k?'<span class="gmsn" data-msn="'+k+'">'+lpMsnIn(k)+'</span>':'';}
+function lpMsnSync(){document.querySelectorAll('[data-msn]').forEach(e=>{e.innerHTML=lpMsnIn(e.dataset.msn);});try{renderMedalShelf();}catch(e){}}
+function renderMedalShelf(){const el=document.getElementById('medalArea');if(!el)return;const L=GMS.map(g=>({g,m:lpMsnOf(lpMsnKey(g.u))})).filter(x=>x.m&&x.m.k);
+  el.innerHTML=L.length?L.map(x=>'<button class="msnr" onclick="oG(\''+x.g.u+'\',\''+x.g.nm+'\')">'+(x.g.th?'<img src="assets/thumbs/'+x.g.th+'.jpg" loading="lazy" alt="">':'')+'<span><b>'+gameVN(x.g)+'</b>'+lpMsnTag(x.g.u)+'</span></button>').join(''):'<p class="msn0">게임에서 미션을 깨면 여기에 메달이 모여요.</p>';}
 /* 404·로드 실패 시 이모지로 되돌아가지 않는다 — 중립 색면 + 게임 첫 글자 */
 function lpThumbFail(img){
   try{
@@ -1467,7 +1480,7 @@ function playSim(u,n){document.getElementById('moB').innerHTML='<div id="simSpn"
 const _3D_GAMES=new Set(['games/boxing-trainer-v5.html','games/korean-rpg-v8b/index.html']);
 function oG(u,n){U.gameCount++;if(!U.gamesPlayed)U.gamesPlayed={};U.gamesPlayed[n]=true;xp(15,'게임: '+n);trackMission('game');sv();checkBadges();var _u=u+(u.indexOf('?')>=0?'&':'?')+'_cb='+Date.now();if(_3D_GAMES.has(u)){window.open(_u,'_blank');return;}document.getElementById('gT').textContent=gameVN(n);document.getElementById('gF').src=_u;document.getElementById('gO').classList.add('sh');window._gArm=0;lpWake(1);}
 function lpGameBar(show){var o=document.getElementById('gO');if(o)o.classList.toggle('nobar',!show);}
-function cG(){try{lpRot.set(false);}catch(e){}document.getElementById('gO').classList.remove('sh','nobar');const f=document.getElementById('gF');if(f){const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n);}window._gArm=0;lpWake(0);}
+function cG(){try{lpRot.set(false);}catch(e){}document.getElementById('gO').classList.remove('sh','nobar');const f=document.getElementById('gF');if(f){const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n);}window._gArm=0;lpWake(0);try{lpMsnSync();}catch(e){}}
 // 0929: 닫을 때 src='' 로 비우면 방문 기록이 한 칸 쌓여, 다음 게임에서 뒤로가기가 '빈 화면 → 지난 피아노 처음부터'로 새어 나갔다.
 // 새 창(iframe)으로 바꿔 끼우면 다음 oG 의 src 가 빈 창을 대신해 기록이 안 쌓인다.
 // 0929: 게임 중엔 화면이 꺼지지 않게 — 곡을 듣는 동안 화면이 꺼져 '앱이 꺼졌다'고 느끼던 문제. 15분 동안 손을 안 대면 풀어 배터리를 지킨다.
@@ -3612,6 +3625,7 @@ function showBadgeModal(bd){
      새 화면 위에 그대로 얹혀 있어서, go() 에서도 걷어내도록 해 두었다. */
 }
 function renderBadgeArea(){
+  try{renderMedalShelf();}catch(e){}
   const el=document.getElementById('badgeArea');if(!el)return;
   el.innerHTML='<div class="badge-grid">'+BADGE_DEFS.map(bd=>{
     const earned=U.badges.includes(bd.id);
@@ -4578,7 +4592,7 @@ function updateFontSizeButtons(){
 const LP_SAVE_RE=new RegExp('^(?:'+[
   'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
   'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
-  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','golfIsle','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
+  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
   'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
   'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
   'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
@@ -4598,7 +4612,7 @@ function lpCollectGames(){
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'수학 워크북'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
   [/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^sv\d/,'노래방'],
-  [/^boxingGym/,'복싱'],[/^boxing/,'복싱 옛판'],[/^golfIsle/,'바닷가 골프'],[/^g(t_|olf)/,'골프 옛판'],[/^ujuTrip/,'우주 여행'],[/^space/,'우주 탐험 옛판'],[/^mathb/,'매스 배틀러'],[/^history/,'한국사 영웅전 옛판'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
+  [/^boxingGym/,'복싱'],[/^boxing/,'복싱 옛판'],[/^golfIsle/,'바닷가 골프'],[/^msn_/,'게임 미션과 메달'],[/^g(t_|olf)/,'골프 옛판'],[/^ujuTrip/,'우주 여행'],[/^space/,'우주 탐험 옛판'],[/^mathb/,'매스 배틀러'],[/^history/,'한국사 영웅전 옛판'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
   [/^math_/,'수학 퍼즐'],[/^memory/,'기억력 카드'],[/^periodic/,'주기율표'],[/^rhythm/,'리듬 게임'],[/^sent/,'영어 문장'],[/^sudoku/,'스도쿠'],[/^timeline/,'시간여행'],[/^typing/,'타이핑'],
   [/^world/,'세계지도'],[/^wordcon/,'단어 연결'],[/^science/,'과학 실험']];
 function lpGameName(k){const f=LP_GAME_NAMES.find(n=>n[0].test(k));return f?f[1]:'그 밖의 게임';}

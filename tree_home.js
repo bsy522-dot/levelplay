@@ -233,7 +233,7 @@
             var draw = function (list) { return '<div class="lt-grid ' + (pic ? 'lt-g3p' : 'lt-g3') + '">' + list.map(function (it) {
               var th = pic ? thumbOf(it) : '';
               return pic
-                ? '<button class="lt-tile lt-ep' + (it.kind === 'game' && gRank(it) === 0 ? ' lt-big' : '') + '"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')">' + (th ? img(th) : '<span class="lt-noimg">' + ico(kd.sym) + '</span>') + '<span class="lt-nm">' + esc(title(it)) + '</span>' + (it.kind === 'game' && gRank(it) === 0 && it.g && it.g.d ? '<span class="lt-say">' + esc(it.g.d) + '</span>' : '') + '</button>'
+                ? '<button class="lt-tile lt-ep' + (it.kind === 'game' && gRank(it) === 0 ? ' lt-big' : '') + '"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')">' + (th ? img(th) : '<span class="lt-noimg">' + ico(kd.sym) + '</span>') + '<span class="lt-nm">' + esc(title(it)) + '</span>' + (it.kind === 'game' && gRank(it) === 0 && it.g && it.g.d ? '<span class="lt-say">' + esc(it.g.d) + '</span>' + (window.lpMsnTag ? window.lpMsnTag(it.g.u) : '') : '') + '</button>'
                 : '<button class="lt-tile lt-item"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')"><span class="lt-dot">' + ico(kd.sym) + '</span><span class="lt-nm">' + esc(title(it)) + '</span></button>';
             }).join('') + '</div>'; };
             var now = u.items.filter(function (it) { return !isOld(it); }), past = u.items.filter(isOld);
