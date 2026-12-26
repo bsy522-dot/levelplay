@@ -1,6 +1,6 @@
 """문명진화 — 배움퀘스트 카드에서 열려 걸어가고, 돌을 줍고, 돌을 떼는지. 기록이 남는지 (폰 390).
 실행: python tests/test_munmyeong.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
-import functools, http.server, os, socketserver, sys, threading
+import functools, http.server, os, socketserver, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,6 +59,16 @@ def main():
         try: f.wait_for_function("__g.sv().s>7", timeout=60000); r = True
         except Exception: r = False
         ok("단추 한 번으로 가서 캐 옴", r)
+        # 만들기는 손 그림이 있는 데를 톡톡 누르기만 해도 끝난다(문지르기·끌기를 못 해도)
+        for mk, lim in (("fire", 45), ("grain", 60)):
+            f.evaluate("v=>localStorage.setItem('munmyeong',JSON.stringify(v))", {"s": 3 if mk == "fire" else 19, "inv": {}, "done": ["knap"], "wear": "hide", "t": .3, "on": {"handaxe": 1}})
+            pg.evaluate("()=>{const e=document.querySelector('#gF');e.src=e.src}"); pg.wait_for_timeout(700); f = pg.query_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=25000); pg.wait_for_timeout(700)
+            f.evaluate("m=>__g.begin(m)", mk); n = 0; t0 = time.time()
+            while time.time() - t0 < lim and f.evaluate("__g.me.mode") == "craft":
+                h = f.evaluate("(()=>{const h=document.getElementById('h'),m=/translate\\(([-\\d.]+)px, ?([-\\d.]+)px/.exec(h.style.transform);return h.style.opacity=='1'&&m?[+m[1],+m[2]]:null})()")
+                if h: pg.touchscreen.tap(bx["x"] + h[0], bx["y"] + h[1]); n += 1; pg.wait_for_timeout(600)
+                else: pg.wait_for_timeout(120)
+            ok(f"톡톡 누르기만으로 만들기({mk}, {n}번)", f.evaluate("__g.me.mode") != "craft")
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 
