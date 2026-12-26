@@ -13,7 +13,7 @@ export const S = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .05, 60);
 export const sun = new T.DirectionalLight('#ffe9cc', 2.6); sun.position.set(-4.2, 6.2, 3.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: .5, far: 18 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .018; S.add(sun, sun.target);
 export const fill = new T.DirectionalLight('#a9c8ff', .9); fill.position.set(5, 3.5, -3); S.add(fill); export const hemi = new T.HemisphereLight('#fff4e4', '#8a6a4c', .55); S.add(hemi);
 export let W = 1, H = 1; export const onsize = []; const size = () => { W = innerWidth; H = innerHeight; ren.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); onsize.forEach(f => f()); }; addEventListener('resize', size); size();
-export const U = { t: { value: 0 } };
+export const U = { t: { value: 0 }, wet: { value: 0 } };
 
 export const std = (c, r = .7, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o }), phy = (c, r, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: r, ...o });
 export const cv = (w, h, d, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; d(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new T.CanvasTexture(c); if (!o.raw) t.colorSpace = T.SRGBColorSpace; if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...o.rep); } t.anisotropy = 8; return t; };
