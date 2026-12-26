@@ -1,0 +1,11 @@
+// 노래자랑 미션 열한 가지. 한 장을 깰 때마다 무대가 달라진다: 무대옷 → 응원봉 → 밤 무대와 트로피
+import { Quest } from '../_common/quest.js?v=3'; import { SV, TEST, NOSAVE } from './base.js'; import * as ST from './stage.js'; import { ic, say, isOpen } from './ui.js';
+const I = n => ic(n).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+export const missions = A => { const Q = Quest({ game: 'norae', name: '노래자랑', test: NOSAVE, mute: () => SV.mute, say, busy: () => isOpen() || A.busy(), onGift: () => gifts(), css: { a: '#f2b827', g: '#d8432e', p: '#fffaee', i: '#33261f', s: '#7d6b58' }, ch: [
+  { t: '첫 무대', done: '소리를 내고, 낮고 높게 불러 보고, 첫 노래까지 끝냈어요.', gift: { t: '무대옷', b: '입어 보기', s: '반짝이 옷과 초록 정장을 입고 노래해요', ic: I('wear'), go: () => A.closet() }, L: [
+    { id: 'voice', t: '아~ 하고 소리 내기', s: '소리를 내면 은행잎이 두둥실 떠올라요', ic: I('leaf'), go: () => A.first() }, { id: 'high', t: '낮은 소리, 높은 소리', s: '굵고 낮게 한 번, 가늘고 높게 한 번', ic: I('updn'), go: () => A.first(1) }, { id: 'first', t: '첫 노래 끝까지', s: '작은 별을 한 줄씩 따라 불러요', ic: I('mic'), go: () => A.song('star', { mode: 'learn' }) }] },
+  { t: '목소리 솜씨', done: '높낮이로 날고, 길게 내고, 듣고 따라 하고, 민요까지 불렀어요.', gift: { t: '응원봉 관객', b: '보러 가기', s: '노래할 때 모두 응원봉을 흔들어 줘요', ic: I('wand'), go: () => A.song('row', {}) }, L: [
+    { id: 'bal', t: '풍선 타고 은행잎 모으기', s: '높은 소리로 오르고 낮은 소리로 내려와요. 15장 모으기', ic: I('bal'), go: () => A.bal() }, { id: 'kite', t: '한숨에 길게 연 띄우기', s: '숨을 크게 쉬고 한 가지 높이로 길게', ic: I('kite'), go: () => A.kite() }, { id: 'echo', t: '메아리 셋', s: '짧은 가락을 듣고 그대로 따라 해요', ic: I('echo'), go: () => A.echo() }, { id: 'folk', t: '장구 장단에 민요 한 곡', s: '아리랑, 도라지 타령, 밀양 아리랑 가운데 하나', ic: I('drum'), go: () => A.song('arirang', {}) }] },
+  { t: '큰 무대', done: '세 곡 본선까지 마친 우리 동네 노래왕이에요.', gift: { t: '밤 무대와 트로피', b: '보러 가기', s: '불꽃이 터지는 밤 무대에서 노래해요', ic: I('cup'), go: () => A.nightShow() }, L: [
+    { id: 'solo', t: '안내 소리 없이 혼자', s: '피리 소리를 끄고 60점을 넘겨요', ic: I('solo'), go: () => A.song('nabi', { guide: 0 }) }, { id: 'eng', t: '영어 노래 한 곡', s: '생일 축하 노래를 영어로 불러요', ic: I('abc'), go: () => A.song('bday', { lang: 'en' }) }, { id: 'round', t: '친구와 돌림노래', s: '친구가 두 마디 늦게 따라와요. 내 노래를 지켜요', ic: I('round'), go: () => A.song('jacques', { round: 2 }) }, { id: 'final', t: '노래자랑 본선 세 곡', s: '쉬운 노래, 민요, 영어 노래를 이어 불러요', ic: I('cup'), go: () => A.final() }] }] });
+  const gifts = () => { ST.FX.stick = Q.has(1) ? 1 : 0; ST.cup.visible = !!Q.has(2); }; gifts(); return { Q, gifts }; };

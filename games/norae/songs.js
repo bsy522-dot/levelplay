@@ -1,0 +1,100 @@
+// 노래책: 저작권이 끝난 곡조만. 우리말 노랫말은 전래 민요 말고는 이 게임에서 새로 지음(자료\facts.json)
+// 음: 이름+옥타브+길이(w4 h2 q1 e½ s¼, 점 '.'), 길이를 안 쓰면 앞과 같음, '~' 다음 같은 음과 이음, r 쉼
+// 말: 음 하나에 한 토막, '-' 앞 글자를 이어 부름, '/' 줄 바꿈. ch: 마디마다 화음(한 마디에 둘이면 나눠 씀), pk: 못갖춘마디 길이
+export const SONGS = [
+  { id: 'star', no: 101, t: '작은 별', by: '프랑스 민요', lv: 1, ts: [4, 4], bpm: 92, st: 'kids',
+    m: 'c4q c4 g4 g4 | a4 a4 g4h | f4q f4 e4 e4 | d4 d4 c4h | g4q g4 f4 f4 | e4 e4 d4h | g4q g4 f4 f4 | e4 e4 d4h | c4q c4 g4 g4 | a4 a4 g4h | f4q f4 e4 e4 | d4 d4 c4h',
+    ch: 'C|F C|F C|G C|C F|C G|C F|C G|C|F C|F C|G C',
+    ko: '작 은_ 별 이_ 떴 어 요 / 우 리_ 집_ 위 에_ 하 나 / 엄 마_ 얼 굴_ 닮 은_ 별 / 아 빠_ 웃 음_ 닮 은_ 별 / 작 은_ 별 아_ 잘_ 자 렴 / 내 일_ 밤 에_ 또_ 보 자',
+    en: 'Twin kle_ twin kle_ lit tle_ star / How_ I_ won der_ what_ you_ are / Up_ a bove_ the_ world_ so_ high / Like_ a_ dia mond_ in_ the_ sky / Twin kle_ twin kle_ lit tle_ star / How_ I_ won der_ what_ you_ are',
+    rd: ['트윙클 트윙클 리틀 스타', '하우 아이 원더 왓 유 아', '업 어버브 더 월드 소 하이', '라이크 어 다이아몬드 인 더 스카이', '트윙클 트윙클 리틀 스타', '하우 아이 원더 왓 유 아'] },
+  { id: 'nabi', no: 102, t: '나비야', by: '독일 민요', lv: 1, ts: [4, 4], bpm: 100, st: 'kids',
+    m: 'g4q e4 e4h | f4q d4 d4h | c4q d4 e4 f4 | g4 g4 g4h | g4q e4 e4h | f4q d4 d4h | c4q e4 g4 g4 | c4h rh | d4q d4 d4 d4 | d4 e4 f4h | e4q e4 e4 e4 | e4 f4 g4h | g4q e4 e4h | f4q d4 d4h | c4q e4 g4 g4 | c4w',
+    ch: 'C|G7|C|C|C|G7|C G|C|G|G7|C|C|C|G7|C G|C',
+    ko: '나 비 야_ 어 디 가 / 노 란_ 꽃 이_ 피 었 네 / 봄 바 람_ 타 고 서 / 우 리_ 집 에_ 와 / 꽃 잎_ 위 에_ 앉 아 서 / 달 콤 한_ 꿀_ 맛 보 고 / 나 비 야_ 내 일 도 / 놀 러_ 오 렴_ 꼭' },
+  { id: 'london', no: 103, t: '런던 다리', by: '영국 민요', lv: 1, ts: [4, 4], bpm: 108, st: 'pop',
+    m: 'g4q. a4e g4q f4 | e4 f4 g4h | d4q e4 f4h | e4q f4 g4h | g4q. a4e g4q f4 | e4 f4 g4h | d4h g4 | e4q c4h.',
+    ch: 'C|C|G7|C|C|C|G|C',
+    ko: '런 던_ 다 리_ 건 너 자 / 건 너 자_ 건 너 자 / 모 두_ 같 이_ 손 잡 고 / 건 너 가 자',
+    ko2: '런 던_ 다 리_ 건 너 자 / 뛰 어 서_ 뛰 어 서 / 모 두_ 같 이_ 노 래 해 / 다_ 왔 구 나',
+    en: 'Lon don_ Bridge_ is_ fall ing_ down / fall ing_ down_ fall ing_ down / Lon don_ Bridge_ is_ fall ing_ down / My_ fair_ la dy',
+    rd: ['런던 브리지 이즈 폴링 다운', '폴링 다운 폴링 다운', '런던 브리지 이즈 폴링 다운', '마이 페어 레이디'] },
+  { id: 'row', no: 104, t: '노를 저어라', by: '미국 동요', lv: 1, ts: [6, 8], bpm: 116, st: 'kids',
+    m: 'c4q. c4 | c4q d4e e4q. | e4q d4e e4q f4e | g4h. | c5e c5 c5 g4 g4 g4 | e4 e4 e4 c4 c4 c4 | g4q f4e e4q d4e | c4h.',
+    ch: 'C|C|C|C|C|C|G|C',
+    ko: '노 를_ 저 어 라 / 강 물_ 따 라 서 / 랄 랄 라_ 랄 랄 라_ 랄 랄 라_ 랄 랄 라 / 꿈 나 라 까 지',
+    ko2: '바 람_ 타 고 서 / 별 빛_ 따 라 서 / 뱃 노 래_ 뱃 노 래_ 뱃 노 래_ 뱃 노 래 / 달 나 라 까 지',
+    en: 'Row_ row_ row_ your_ boat / Gent ly_ down_ the_ stream / Mer ri ly_ mer ri ly_ mer ri ly_ mer ri ly / Life_ is_ but_ a_ dream',
+    rd: ['로우 로우 로우 유어 보트', '젠틀리 다운 더 스트림', '메릴리 메릴리 메릴리 메릴리', '라이프 이즈 벗 어 드림'] },
+  { id: 'jacques', no: 105, t: '일어나요', by: '프랑스 돌림노래', lv: 1, ts: [4, 4], bpm: 104, st: 'kids', round: 2,
+    m: 'c4q d4 e4 c4 | c4 d4 e4 c4 | e4 f4 g4h | e4q f4 g4h | g4e a4 g4 f4 e4q c4 | g4e a4 g4 f4 e4q c4 | c4 g3 c4h | c4q g3 c4h',
+    ch: 'C|C|C|C|C|C|C|C',
+    ko: '일 어 나 요_ 일 어 나 요 / 아 침 해_ 떴 어 요 / 짹 짹_ 새 가_ 노 래 / 멍 멍_ 강 아 지 도 / 좋 은_ 날_ 좋 은_ 날',
+    ko2: '안 녕_ 안 녕_ 안 녕_ 안 녕 / 오 늘 도_ 만 났 네 / 깡 충_ 토 끼_ 친 구 / 어 흥_ 호 랑 이 도 / 참_ 좋 다_ 참_ 좋 다',
+    en: 'Frè re_ Jac ques_ Frè re_ Jac ques / Dor mez_ vous_ dor mez_ vous / Son nez_ les_ ma ti nes / Son nez_ les_ ma ti nes / Ding_ daing_ dong_ ding_ daing_ dong',
+    rd: ['프레르 자크 프레르 자크', '도르메 부 도르메 부', '소네 레 마티네', '소네 레 마티네', '딩 댕 동 딩 댕 동'], fr: 1 },
+  { id: 'bday', no: 106, t: '생일 축하 노래', by: '힐 자매', lv: 1, ts: [3, 4], bpm: 96, st: 'kids', pk: 1,
+    m: 'd4e. d4s | e4q d4 g4 | f#4q f#4 d4e. d4s | e4q d4 a4 | g4q g4 d4e. d4s | d5q b4 g4 | f#4 e4 c5e. c5s | b4q g4 a4 | g4q g4', ch: 'G|G|D|D|G|G|C|G D|G',
+    ko: '생 일_ 축 하 합 니 다 / 생 일_ 축 하 합 니 다 / 사 랑 하 는_ 내_ 친 구 / 생 일_ 축 하 합 니 다',
+    en: 'Hap py_ birth day_ to_ you -_ / Hap py_ birth day_ to_ you -_ / Hap py_ birth day_ dear_ friend -_ / Hap py_ birth day_ to_ you -',
+    rd: ['해피 버스데이 투 유', '해피 버스데이 투 유', '해피 버스데이 디어 프렌드', '해피 버스데이 투 유'] },
+  { id: 'joy', no: 201, t: '환희의 송가', by: '베토벤', lv: 2, ts: [4, 4], bpm: 112, st: 'pop',
+    m: 'e4q e4 f4 g4 | g4 f4 e4 d4 | c4 c4 d4 e4 | e4q. d4e d4h | e4q e4 f4 g4 | g4 f4 e4 d4 | c4 c4 d4 e4 | d4q. c4e c4h | d4q d4 e4 c4 | d4 e4e f4 e4q c4 | d4 e4e f4 e4q d4 | c4 d4 g3 e4~ | e4 e4 f4 g4 | g4 f4 e4 d4 | c4 c4 d4 e4 | d4q. c4e c4h',
+    ch: 'C|G|C|C G|C|G|C|G C|G|G C|G C|Am G|C|G|C|G C',
+    ko: '기 쁜_ 노 래_ 함 께_ 불 러 / 푸 른_ 하 늘_ 저_ 멀 리 / 손 을_ 잡 고_ 발 을_ 맞 춰 / 모 두_ 같 이_ 노 래 해 / 너 와_ 나 의_ 작 은 -_ 소 리 / 모 여 - 서_ 큰_ 노 래_ 돼 / 기 쁜_ 노 래_ 함 께_ 불 러 / 온_ 세 상 이_ 하 나 로' },
+  { id: 'brahms', no: 202, t: '자장가', by: '브람스', lv: 2, ts: [3, 4], bpm: 84, st: 'soft', pk: 1,
+    m: 'e4e e4 | g4q. e4e e4q | g4h e4e g4 | c5q b4q. a4e | a4q g4 d4e e4 | f4q d4 d4e e4 | f4h d4e f4 | b4e a4 g4q b4 | c5h c4e c4 | c5h a4e f4 | g4h e4e c4 | f4q g4 a4 | g4h c4e c4 | c5h a4e f4 | g4h e4e c4 | f4q e4 d4 | c4h',
+    ch: 'C|C|C|C|G|G7|G7|G|C|F|C|G7|C|F|C|G7|C',
+    ko: '잘_ 자 요_ 내_ 아 가 / 달 님 도_ 잠 을_ 자 요 / 포 근 한_ 이 불_ 속 에 / 꽃 향 기_ 스 며 들 어 / 해 님 이_ 웃 으 면 / 반 갑 게_ 깨 어 나 / 해 님 이_ 웃 으 면 / 또_ 만 나_ 놀 아 요' },
+  { id: 'arirang', no: 301, t: '아리랑', by: '우리 민요', lv: 2, ts: [9, 8], bpm: 112, st: 'folk',
+    m: 'c4q.~ c4q d4e c4q d4e | f4q.~ f4q g4e f4q g4e | a4q. g4e a4e g4e f4q d4e | c4q.~ c4q d4e c4e d4e re | f4q.~ f4q g4e f4q g4e | a4q g4e f4q d4e c4q d4e | f4q.~ f4q g4e f4q. | f4q.~ f4q. rq. | c5q.~ c5q. c5q. | c5q. a4q. g4q. | a4q. g4q a4e f4q d4e | c4q.~ c4q d4e c4e d4e re | f4q.~ f4q g4e f4q g4e | a4q g4e f4q d4e c4q d4e | f4q.~ f4q g4e f4q. | f4q.~ f4q. rq.',
+    ch: 'F|F|F|C|F|Dm|F|F|F|F|F|C|F|Dm|F|F',
+    ko: '아 리 랑 -_ 아 리 랑 - / 아 라 - - 리 - 요 - - - / 아 리 랑 -_ 고 - 개 - 로 - / 넘 어 간 다 / 나 를_ 버 리 고 / 가 시 는_ 님 - 은 - - - / 십 리 도 -_ 못 -_ 가 - 서 - / 발 병_ 난 다' },
+  { id: 'doraji', no: 302, t: '도라지 타령', by: '경기 민요', lv: 2, ts: [9, 8], bpm: 150, st: 'folk',
+    m: 'a4q. a4 a4 | a4q.~ a4q g4e f4q. | c5q.~ c5q. d5q c5e | a4q.~ a4q g4e f4q. | g4q a4e a4q.~ a4q. | g4q a4e g4q f4e d4e c4q | d4q. f4q.~ f4q d4e | c4q.~ c4q. rq. | a4q. a4q.~ a4q. | a4q.~ a4q g4e f4q. | c5q.~ c5q. d5q c5e | a4q.~ a4q g4e f4q. | g4q a4e a4q. a4q. | g4q a4e g4q f4e d4e c4q | d4q. f4q.~ f4q d4e | c4q.~ c4q. rq. | d4q. d4q f4e c4q. | d4q. d4q f4e c4q. | f4q. f4q.~ f4q g4e | f4q.~ f4q. g4q. | a4q. a4 a4 | a4q.~ a4q g4e f4q. | c5q c5e c5q. d5q c5e | a4q.~ a4q g4e f4q. | g4q a4e a4q. a4q. | g4q a4e g4q f4e d4e c4q | d4q. f4q. d4q. | c4q.~ c4q. rq.',
+    ch: 'F|F|F|F|Dm|C|Dm|C|F|F|F|F|Dm|C|Dm|C|Dm|Dm|F|F|F|F|F|F|Dm|C|Dm|C',
+    ko: '도 라 지_ 도 라 지 / 백 도 - 라 - 지 / 심 - 심_ 산 - 천 - 에 - / 백 도 라 지 / 한_ 두_ 뿌 리 만 / 캐 어 - 도 - - / 대 바 구 니_ 철 -_ 철 -_ 철 - / 다_ 넘 는 다 / 에 헤 - 요_ 에 헤 - 요 / 에 헤 - 요 - / 에 야 라_ 난 - 다 / 지 화 자 - -_ 좋 - 다 / 얼 - 씨 구_ 좋 - 구 - 나 - / 내_ 사 랑 아' },
+  { id: 'miryang', no: 303, t: '밀양 아리랑', by: '경상 민요', lv: 3, ts: [9, 8], bpm: 150, st: 'folk',
+    m: 'd5e d5q c5e d5 c5 a4q. | d5e d5q c5e d5 c5 a4q. | d5q. c5e d5 c5 a4 g4 a4 | c5q.~ c5e d5e c5e a4q. | a4e a4q g4q f4e d4e f4q | a4e a4q g4q c5e a4q g4e | f4q. f4e g4 f4 d4 c4 a3 | d4q.~ d4q f4e d4q. | d4q a3e d4q f4e d4q. | d4q a3e d4q f4e d4q. | d5e d5q c5e d5 c5 a4 g4 a4 | c5q.~ c5e d5e c5e a4q. | a4q. g4q f4e d4e f4q | a4q. g4q c5e a4q g4e | f4q. f4e g4 f4 d4 c4 a3 | d4q.~ d4q f4e d4q.',
+    ch: 'Dm|Dm|Dm|F|Dm|Dm|Dm|Dm|Dm|Dm|Dm|F|Dm|F|Dm|Dm',
+    ko: '날_ 좀_ 보 - - 소_ 날_ 좀_ 보 - - 소 / 날_ 좀 - -_ 보 - - 소 - - - / 동 지_ 섣 달 - -_ 꽃_ 본_ 듯 이 - - / 날_ 좀 - -_ 보 - - 소 - - / 아 리 아 리 랑_ 쓰 리 쓰 리 랑 / 아 라 리 - 가_ 났 - - 네 - - - / 아 리 랑 - -_ 고 개 - 로 - / 날_ 넘 - 겨_ 주 - - 소 - -' },
+  { id: 'jingle', no: 401, t: '징글벨', by: '피어폰트 1857', lv: 2, ts: [4, 4], bpm: 120, st: 'pop',
+    m: 'e4q e4 e4h | e4q e4 e4h | e4q g4 c4q. d4e | e4w | f4q f4 f4q. f4e | f4q e4 e4 e4e e4 | e4q d4 d4 e4 | d4h g4 | e4q e4 e4h | e4q e4 e4h | e4q g4 c4q. d4e | e4w | f4q f4 f4q. f4e | f4q e4 e4 e4e e4 | g4q g4 f4 d4 | c4w',
+    ch: 'C|C|C|C|F|C|D7|G|C|C|C|C|F|C|G|C', ko: null,
+    en: 'Jin gle_ bells_ jin gle_ bells / Jin gle_ all_ the_ way / Oh_ what_ fun_ it_ is_ to_ ride / in_ a_ one_ horse_ o pen_ sleigh_ hey / Jin gle_ bells_ jin gle_ bells / Jin gle_ all_ the_ way / Oh_ what_ fun_ it_ is_ to_ ride / in_ a_ one_ horse_ o pen_ sleigh',
+    rd: ['징글 벨스 징글 벨스', '징글 올 더 웨이', '오 왓 펀 잇 이즈 투 라이드', '인 어 원 호스 오픈 슬레이 헤이', '징글 벨스 징글 벨스', '징글 올 더 웨이', '오 왓 펀 잇 이즈 투 라이드', '인 어 원 호스 오픈 슬레이'], me: '눈길을 달리는 썰매 방울 노래' },
+  { id: 'bonnie', no: 402, t: '마이 보니', by: '스코틀랜드 민요', lv: 2, ts: [3, 4], bpm: 132, st: 'pop', pk: 1,
+    m: 'd4q | b4 a4 g4 | a4 g4 e4 | d4 b3h~ | b3h d4q | b4 a4 g4 | g4 f#4 g4 | a4h.~ | a4h d4q | b4 a4 g4 | a4 g4 e4 | d4 b3h~ | b3h d4q | e4 a4 g4 | f#4 e4 f#4 | g4h.~ | g4h rq | d4h. | g4 | e4 | a4 | f#4q f#4 f#4 | f#4 e4 f#4 | g4h a4q | b4h. | d4h. | g4 | e4 | a4 | f#4q f#4 f#4 | f#4 e4 f#4 | g4h.~ | g4h.',
+    ch: 'G|G|C|G|G|G|A7|D7|D7|G|C|G|G|C|D7|G|G|G|G7|C|A7|D7|D7|G|G|G|G7|C|A7|D7|D7|G|G', ko: null,
+    en: 'My_ Bon nie_ lies_ o ver_ the_ o cean / My_ Bon nie_ lies_ o ver_ the_ sea / My_ Bon nie_ lies_ o ver_ the_ o cean / Oh_ bring_ back_ my_ Bon nie_ to_ me / Bring_ back_ bring_ back / Bring_ back_ my_ Bon nie_ to_ me_ to_ me / Bring_ back_ bring_ back / Bring_ back_ my_ Bon nie_ to_ me',
+    rd: ['마이 보니 라이즈 오버 디 오션', '마이 보니 라이즈 오버 더 시', '마이 보니 라이즈 오버 디 오션', '오 브링 백 마이 보니 투 미', '브링 백 브링 백', '브링 백 마이 보니 투 미 투 미', '브링 백 브링 백', '브링 백 마이 보니 투 미'], me: '바다 건너 간 보니를 기다리는 노래' },
+  { id: 'night', no: 403, t: '고요한 밤', by: '그루버 1818', lv: 2, ts: [6, 8], bpm: 92, st: 'soft',
+    m: 'g4q. a4e g4q | e4h. | g4q. a4e g4q | e4h. | d5h d5q | b4h. | c5h c5q | g4h. | a4h a4q | c5q. b4e a4q | g4q. a4e g4q | e4h. | a4h a4q | c5q. b4e a4q | g4q. a4e g4q | e4h. | d5h d5q | f5q. d5e b4q | c5h. | e5h. | c5q. g4e e4q | g4q. f4e d4q | c4h.~ | c4h.',
+    ch: 'C|C|C|C|G|G|C|C|F|F|C|C|F|F|C|C|G|G|C|C|C|G|C|C', ko: null,
+    en: 'Si - lent_ night_ ho - ly_ night / All_ is_ calm_ all_ is_ bright / Round_ yon_ vir - gin_ mo ther_ and_ child / Ho ly_ in fant_ so_ ten der_ and_ mild / Sleep_ in_ hea ven ly_ peace - / Sleep -_ in_ hea ven ly_ peace',
+    rd: ['사일런트 나이트 홀리 나이트', '올 이즈 캄 올 이즈 브라이트', '라운드 욘 버진 마더 앤드 차일드', '홀리 인펀트 소 텐더 앤드 마일드', '슬립 인 헤븐리 피스', '슬립 인 헤븐리 피스'], me: '아기가 고요히 잠든 겨울밤 노래' },
+  { id: 'auld', no: 404, t: '올드 랭 사인', by: '스코틀랜드 · 번스', lv: 3, ts: [4, 4], bpm: 88, st: 'soft', pk: 1,
+    m: 'c4q | f4q. f4e f4q a4 | g4q. f4e g4q a4 | f4q. f4e a4q c5 | d5h. d5q | c5q. a4e a4q f4 | g4q. f4e g4q a4 | f4q. d4e d4q c4 | f4h. d5q | c5q. a4e a4q f4 | g4q. f4e g4q d5 | c5q. a4e a4q c5 | d5h. d5q | c5q. a4e a4q f4 | g4q. f4e g4q a4 | f4q. d4e d4q c4 | f4h.',
+    ch: 'F|F|C|F|Bb|F|C|Bb C|F|F|C|F|Bb|F|C|Bb C|F', ko: null,
+    en: "Should_ auld_ ac quain tance_ be_ for got / and_ ne ver_ brought_ to_ mind / Should_ auld_ ac quain tance_ be_ for got / and_ auld -_ lang -_ syne / For_ auld -_ lang -_ syne_ my_ jo / for_ auld -_ lang -_ syne / We'll_ tak_ a_ cup_ o'_ kind ness_ yet / for_ auld -_ lang -_ syne",
+    rd: ['슈드 올드 어퀘인턴스 비 포갓', '앤드 네버 브로트 투 마인드', '슈드 올드 어퀘인턴스 비 포갓', '앤드 올드 랭 사인', '포 올드 랭 사인 마이 조', '포 올드 랭 사인', '윌 탁 어 컵 오 카인드니스 옛', '포 올드 랭 사인'], me: '오랜 벗을 잊지 말자는 송년 노래' },
+  { id: 'grace', no: 405, t: '어메이징 그레이스', by: '1779 · 곡조 1829', lv: 3, ts: [3, 4], bpm: 76, st: 'soft', pk: 1,
+    m: 'd4q | g4h b4e g4 | b4h a4q | g4h e4q | d4h d4q | g4h b4e g4 | b4h a4q | d5h.~ | d5h b4q | d5q. b4e d5 b4 | g4h d4q | e4q. g4e g4 e4 | d4h d4q | g4h b4e g4 | b4h a4q | g4h.',
+    ch: 'G|G|G|C|G|G|Em|D|D|G|G|C|G|Em|G D|G', ko: null,
+    en: 'A ma zing -_ grace_ how_ sweet_ the_ sound / that_ saved_ a -_ wretch_ like_ me / I_ once -_ was -_ lost_ but_ now -_ am -_ found / was_ blind_ but -_ now_ I_ see',
+    rd: ['어메이징 그레이스 하우 스위트 더 사운드', '댓 세이브드 어 레치 라이크 미', '아이 원스 워즈 로스트 벗 나우 앰 파운드', '워즈 블라인드 벗 나우 아이 시'], me: '길을 잃었다가 다시 찾은 기쁨을 담은 노래' },
+];
+/* 악보 풀기 → { notes:[{b 박자리,d 길이,m 높이,s 글자,sp 띄어쓰기,ln 줄,i}], bars:[{b,len,ch:[{b,d,c}]}], lines:[{b0,b1,i0,i1,tx}], len, lo, hi } */
+/* 짧은 노래는 두 번: 2절은 새 노랫말(영어는 같은 말) */
+const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, DU = { w: 4, h: 2, q: 1, e: .5, s: .25 };
+export const barLen = ts => ts[0] * 4 / ts[1];
+export function compile(s, lang = 'ko') {
+  if (!s[lang]) lang = s.ko ? 'ko' : 'en'; const two = !!s.ko2, BL = barLen(s.ts), notes = [], bars = []; let b = 0, dur = 1, tie = 0; const chs = s.ch.split('|');
+  const M0 = s.m.split('|'), nb = M0.length; (two ? [...M0, ...M0] : M0).forEach((bar, k) => { const b0 = b; for (const tk of bar.trim().split(/\s+/)) { const q = /^(r|[a-g][#b]?\d)([whqes]?)(\.?)(~?)$/.exec(tk); if (!q) throw Error(s.id + ' 악보 ' + tk); if (q[2]) dur = DU[q[2]] * (q[3] ? 1.5 : 1); if (q[1] != 'r') { const m = PC[q[1][0]] + (q[1][1] == '#' ? 1 : q[1].length == 3 && q[1][1] == 'b' ? -1 : 0) + (+q[1].slice(-1) + 1) * 12; if (tie) notes[notes.length - 1].d += dur; else notes.push({ b, d: dur, m }); tie = !!q[4]; } b += dur; }
+    const len = b - b0, C = (chs[k % nb] || chs[chs.length - 1]).trim().split(' '); bars.push({ b: b0, len, k, full: Math.abs(len - BL) < 1e-6, ch: C.map((c, i) => { const cut = C.length == 2 ? (s.ts[0] == 3 ? 2 : len / 2) : len; return { b: b0 + i * cut, d: C.length == 2 ? (i ? len - cut : cut) : len, c }; }) }); });
+  const lines = [], L = (s[lang] + (two ? ' / ' + (s[lang + '2'] || s[lang]) : '')).split('/').map(l => l.trim().split(/\s+/)); let i = 0;
+  L.forEach((T, ln) => { const i0 = i; let tx = ''; for (const t of T) { const n = notes[i++]; if (!n) throw Error(s.id + ' 말이 음보다 많음'); const raw = t.replace(/_$/, ''); n.sp = /_$/.test(t); n.s = raw == '-' ? '' : raw; n.ln = ln; n.i = i - 1; tx += n.s + (n.sp ? ' ' : ''); } lines.push({ i0, i1: i - 1, b0: notes[i0].b, b1: notes[i - 1].b + notes[i - 1].d, tx: tx.trim(), rd: s.rd && lang == 'en' ? s.rd[ln % s.rd.length] : '' }); });
+  if (i != notes.length) throw Error(`${s.id} ${lang} 음 ${notes.length} 말 ${i}`);
+  const M = notes.map(n => n.m); return { s, lang, BL, notes, bars, lines, len: b, lo: Math.min(...M), hi: Math.max(...M), pk: s.pk || 0 };
+}
+export const byId = id => SONGS.find(s => s.id == id);
