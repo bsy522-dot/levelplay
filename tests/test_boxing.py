@@ -49,6 +49,22 @@ def main():
         d = f.evaluate("(()=>{const a=__g.me.P,b=__g.op.P,x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z);return [(Math.sin(a.ry)*x+Math.cos(a.ry)*z)/l,-(Math.sin(b.ry)*x+Math.cos(b.ry)*z)/l]})()")
         ok(f"두 선수가 서로 마주 봄 {d[0]:.2f} {d[1]:.2f}", min(d) > .9); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "boxing_test.png"))
         tap("#home"); pg.wait_for_timeout(1300); ok("시합 중에 나가면 첫 화면", f.evaluate("document.getElementById('menu').className") == "on")
+        # 하던 데서 이어 하기: 놀이마다 하던 자리가 남고, 다시 열면 그 자리부터
+        seed = lambda now: f.evaluate("n=>{window.__hold=1;const o=JSON.parse(localStorage.getItem('boxingGym'));o.now=n;localStorage.setItem('boxingGym',JSON.stringify(o))}", now)
+        def again():
+            f.evaluate("location.reload()"); pg.wait_for_timeout(1500); f.wait_for_function("window.__ok", timeout=40000); pg.wait_for_timeout(700)
+        for now, want in ((dict(m="base", id="jab", p=2, k=3, i=3), "잽"), (dict(m="combo", id="0-2", s=1, i=1, err=0, gs=[]), "원투훅"), (dict(m="bag", t=31, n=12, best=4, f=["원투"]), "31초"),
+                          (dict(m="fight", f=0, r=2, t=20, a=.2, op=.5, rs=[[9, 4]], S=dict(me=70, br=80, land=12, got=5, dg=2, by={}, zone={}, land0=9, got0=4)), "2라운드")):
+            seed(now); again(); lab = f.inner_text("#menu .go"); tap("#menu .go"); pg.wait_for_timeout(2600); g = f.evaluate("__g.snap&&__g.snap()") or {}
+            same = all((abs(g.get(k, -9) - v) < 3 if k in ("t", "n") else g.get(k) == v) for k, v in now.items() if k in ("m", "id", "p", "i", "s", "r", "t", "n", "rs"))
+            ok(f"이어 하기: {lab.splitlines()[-1]}", want in lab and same)
+            tap("#home"); pg.wait_for_timeout(900)
+        ok("나가면 하던 자리가 남음", (f.evaluate("JSON.parse(localStorage.getItem('boxingGym')).now") or {}).get("m") == "fight")
+        # 미션: 원투를 끝까지 했으니 깨져 있고, 띠를 누르면 목록, 하러 가기를 누르면 바로 그 놀이
+        ok("원투 미션이 깨짐", f.evaluate("JSON.parse(localStorage.getItem('msn_boxing')).d.onetwo") is not None); ok("미션 열한 가지", f.evaluate("__g.Q.n") == 11)
+        tap("#msn button"); pg.wait_for_timeout(500); ok("미션 목록", f.locator(".qx-l .r").count() == 11); tap(".qx-l .r.n"); pg.wait_for_timeout(1500); ok("하러 가기", f.evaluate("__g.mode") == "base"); tap("#home"); pg.wait_for_timeout(900)
+        f.evaluate("window.__hold=1;localStorage.setItem('msn_boxing',JSON.stringify({v:1,d:{},p:{},g:{0:1,1:1,2:1}}))"); again(); pg.wait_for_timeout(600)
+        ok("선물: 금빛 글러브·벨트·사진", f.evaluate("__g.me.P.mats.glove.metalness>.2&&!!__g.belt&&__g.belt.visible&&__g.S.children.some(o=>o.children.some(c=>c.material&&c.material.map&&c.material.map.isRenderTargetTexture))"))
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 
