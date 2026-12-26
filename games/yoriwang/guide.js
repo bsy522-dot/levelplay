@@ -26,6 +26,7 @@ export function grade(v, x, y, o = {}) { // v 2 딱 · 1 좋아요 · 0 아쉬�
 const vis = (e, on) => { const d = on ? '' : 'none'; if (e.style.display != d) e.style.display = d; }, arc = (r, a, b) => { const p = t => { const q = -PI / 2 + t * 4.712; return `${(Math.cos(q) * r).toFixed(1)} ${(Math.sin(q) * r).toFixed(1)}`; }; return `M${p(a)}A${r} ${r} 0 ${(b - a) * 4.712 > PI ? 1 : 0} 1 ${p(b)}`; };
 export function hide() { for (const e of [ar, rg, hd, ga, dial, rub]) vis(e, 0); }
 hide();
+bn.onanimationend = () => { bn.className = ''; };
 export const banner = (a, b) => { if (!a) { bn.className = ''; return; } bn.innerHTML = `<b>${a}</b><span>${b}</span>`; bn.className = ''; void bn.offsetWidth; bn.className = 'on'; };
 export function finish(n, snd) { hide(); bn.className = ''; st3.forEach((e, i) => { e.style.setProperty('--f', '0%'); if (i < n) setTimeout(() => { e.style.setProperty('--f', '100%'); e.className = ''; void e.offsetWidth; e.className = 'in'; snd.hit(660 * [1, 1.26, 1.5][i], .5, .16); }, 350 + i * 380); }); cb.className = 'end'; cb.textContent = `딱 맞춘 손길 ${G.hit}번` + (G.best > 2 ? ` · ${G.best}번 연속` : ''); }
 /* c = { x,y 자리, r 고리 크기, up 화살표 높이, wait 아직 기다림, lab 화살표 글, ring 고리 배율(1이면 딱), now 지금!, hand 손짓, dial [L,lo,hi], bar {p,z0,z1,t,c} } */

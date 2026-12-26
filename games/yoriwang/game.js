@@ -2,9 +2,9 @@
 import { T, $, V, R, PI, clamp, mix, sm, dec, ren, S, cam, sun, tex, pbr, std, phy, cv, add, lathe, rbox, model, wait, steel, black, PAN, knob, lcd, pan, fire } from './base.js';
 import { HAND } from './hand.js';
 import { K, LOAF, loafGeo, prop, isSea, still, bread, brownFace } from './food.js';
-import { DISHES, FACT, ASK } from './dishes.js?v=18';
+import { DISHES, FACT, ASK } from './dishes.js?v=19';
 import { cake, RL, BL, KB } from './extra.js';
-import * as GD from './guide.js?v=18';
+import * as GD from './guide.js?v=19';
 
 const PX = 4.6, ZS = -1.98, YS = .72, BX = -4.75, BY = .41, BZ = .35, XE = -3.75, SPEED = 10;
 const NM = { water: '물', oil: '식용유', soy: '간장', sesame: '참기름', salt: '소금', sugar: '설탕', gochu: '고춧가루', gochujang: '고추장', doenjang: '된장', garlicj: '다진 마늘', jam: '딸기잼', egg: '달걀', eggmix: '푼 달걀', scal: '대파', scald: '대파', onion: '양파', onions: '양파', kimchi: '김치', rice: '밥', ramen: '면', soup: '분말스프', pack: '건더기', butter: '버터', bread: '식빵', straw: '딸기', ttk: '떡', fish: '어묵', sauce: '양념장', anchovy: '멸치', potato: '감자', zuc: '애호박', tofu: '두부', greens: '대파와 고추', apple: '사과', banana: '바나나', kiwi: '키위', strawc: '딸기', yogurt: '요거트', honey: '꿀', pepper: '후추', beef: '소고기', beefm: '재운 고기', chick: '닭고기', chickm: '양념한 닭고기', pear: '간 배', sweet: '고구마', cabb: '양배추', perilla: '깻잎', ttks: '떡', mirim: '맛술', kkae: '참깨', gim: '김가루', flour: '부침가루', batter: '반죽', jjok: '쪽파', carm: '당근', carrot: '당근', scalm: '대파', eroll: '계란말이', kong: '콩나물', kongm: '무친 콩나물', spin: '시금치', spinm: '무친 시금치', carj: '당근', carjm: '볶은 당근', shii: '표고버섯', shiis: '버섯', shiim: '볶은 버섯', dang: '당면', dangw: '불린 당면', dangb: '삶은 당면', beefs: '소고기', ham: '햄', hamm: '구운 햄', dan: '단무지', gims: '김', ricem: '간한 밥', jidan: '달걀지단', gimb: '김밥' };
