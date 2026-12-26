@@ -1,7 +1,7 @@
 // 이야기 순서와 알려 줄 사실. 숫자는 조사 자료에서 확인된 것만 쓴다.
 export const NAME = { cobble: '강자갈', hammer: '망치돌', handaxe: '주먹도끼', stick: '마른 나뭇가지', tinder: '마른 풀', pole: '장대', bough: '잎가지', log: '통나무', clay: '찰흙', blank: '단단한 돌', grind: '숫돌', stoneaxe: '돌도끼', reed: '억새', fish: '물고기', hemp: '삼', ore: '철광석', coal: '석탄', lime: '석회석', sand: '하얀 모래', cement: '시멘트', rebar: '철근', pane: '유리창', chip: '칩', phone: '휴대폰', sat: '인공위성', nuri: '누리호', tower: '높은 건물', wafer: '웨이퍼', wire: '구리선', rail: '레일', wheel: '바퀴', bulb: '전구', train: '증기기차', mulberry: '닥나무', bark: '닥나무 껍질', hanji: '한지', wax: '밀랍', tile: '기와', celadon: '청자', print: '활자로 찍은 종이', malachite: '공작석', tin: '주석', copper: '구리', rice: '벼 이삭', dagger: '청동검', thread: '실', seed: '조 씨앗', ear: '조 이삭' };
 export const STEPS = [
-  { say: '강가에 둥근 돌이 많아요. 까치를 따라가 볼까요?', get: { cobble: 1, hammer: 1 } },
+  { say: '강가에 둥근 돌이 많아요. 화살표를 따라가요!', get: { cobble: 1, hammer: 1 } },
   { say: '마당으로 돌아와 가죽 위에 앉아요.', make: 'knap' },
   { say: '밤은 춥고 깜깜해요. 숲에서 불을 피울 것을 모아요.', get: { stick: 3, tinder: 1 } },
   { say: '돌을 둘러 놓은 자리로 가요.', make: 'fire' },

@@ -51,6 +51,14 @@ def main():
         try: f.wait_for_function("n=>__g.sv().s>n", arg=st, timeout=8000); r = True
         except Exception: r = False
         ok("미리 주운 재료로도 다음 이야기로 넘어감", r)
+        # 숫돌은 주웠는데 단단한 돌이 어디 있는지 몰라 막히던 자리(회장님 2026-12-26): 남은 것만 말하고, 화살표가 가리키고, 단추 한 번으로 캔다
+        f.evaluate("v=>localStorage.setItem('munmyeong',JSON.stringify(v))", {"s": 7, "inv": {"grind": 1}, "done": ["knap", "fire", "mak"], "wear": "hide", "t": .3, "on": {"handaxe": 1, "hammer": 1, "fire": 1}})
+        pg.evaluate("()=>{const e=document.querySelector('#gF');e.src=e.src}"); pg.wait_for_timeout(700); f = pg.query_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=25000); pg.wait_for_timeout(1500)
+        ok("남은 재료만 말함", f.inner_text("#tx") == "돌산에서 단단한 돌을 캐요."); ok("재료 이름표", "단단한 돌" in f.inner_text("#need") and "다 됐어요" in f.inner_text("#need")); ok("화살표에 이름", f.is_visible("#ar svg") and f.inner_text("#ar b") == "단단한 돌")
+        q = f.evaluate("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('#go').getBoundingClientRect())"); pg.touchscreen.tap(bx["x"] + q[0], bx["y"] + q[1])
+        try: f.wait_for_function("__g.sv().s>7", timeout=60000); r = True
+        except Exception: r = False
+        ok("단추 한 번으로 가서 캐 옴", r)
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 
