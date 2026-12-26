@@ -14,10 +14,10 @@ export const tex = (f, raw) => TX[f] ||= (left++, (t => { if (!raw) t.colorSpace
 const v0 = V(); export const scr = (p, c) => { v0.copy(p).project(c); return { x: (v0.x + 1) / 2 * W, y: (1 - v0.y) / 2 * H, d: v0.z }; };
 /* ---------- 손가락: 한 손가락 = 끌기, 두 손가락 = 벌리기 ---------- */
 export const hand = { on: null }; const pt = new Map(); let mv = 0, t0 = 0, pd = 0, pc = null;
-const el = ren.domElement, h = (k, ...a) => hand.on && hand.on[k] && hand.on[k](...a);
+const el = ren.domElement, h = (k, ...a) => !hand.lock && hand.on && hand.on[k] && hand.on[k](...a);
 el.addEventListener('pointerdown', e => { snd.on(); try { el.setPointerCapture(e.pointerId); } catch { } pt.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pt.size == 1) { mv = 0; t0 = performance.now(); h('down', e.clientX, e.clientY); } else { mv = 99; const [a, b] = [...pt.values()]; pd = Math.hypot(a.x - b.x, a.y - b.y); pc = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; h('cancel'); } });
 el.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (pt.size == 1) { mv += Math.abs(dx) + Math.abs(dy); h('drag', dx, dy, e.clientX, e.clientY); } else if (pt.size == 2) { const [a, b] = [...pt.values()], d = Math.hypot(a.x - b.x, a.y - b.y), q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; if (pd > 0 && d > 0) h('zoom', pd / d, q.x, q.y); h('pan', q.x - pc.x, q.y - pc.y); pd = d; pc = q; } });
-const up = e => { const p = pt.get(e.pointerId); if (!p) return; pt.delete(e.pointerId); if (pt.size == 0) { h('up', p.x, p.y); if (mv < 12 && performance.now() - t0 < 600 && e.type == 'pointerup') h('tap', p.x, p.y); } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+const up = e => { const p = pt.get(e.pointerId); if (!p) return; pt.delete(e.pointerId); if (pt.size == 0) { h('up', p.x, p.y); if (mv < 12 && performance.now() - t0 < 600 && e.type == 'pointerup') { h('tap', p.x, p.y); if (!hand.lock && hand.help) hand.help(); } } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 el.addEventListener('wheel', e => { e.preventDefault(); h('zoom', Math.exp(clamp(e.deltaY, -120, 120) * .0016), e.clientX, e.clientY); }, { passive: false });
 /* ---------- 소리 ---------- */
 let mute = 0; const { nz: n0, tone: t00, on } = sn0, nz = (...a) => mute || n0(...a), tone = (...a) => mute || t00(...a);
