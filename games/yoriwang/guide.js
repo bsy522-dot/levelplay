@@ -9,15 +9,17 @@ box.innerHTML = `<svg id="gs"><g id="dial"><path class="d0"/><path class="dz"/><
 <div id="hu"><div id="st3"><i></i><i></i><i></i></div><div id="cb"></div></div>`;
 const Q = s => box.querySelector(s), ar = $('ar'), arT = ar.firstChild, rg = $('rg'), r1 = Q('.r1'), hd = $('hd'), ga = $('ga'), po = $('po'), dial = $('dial'), rub = $('rub'), cb = $('cb'), bn = $('bn'), st3 = [...$('st3').children];
 export const SK = { g: {}, save() { } }; // 손에 익은 정도: 하는 일마다 몇 번 해 봤는지
+export const M = { ff: 0 }; /* 하던 자리로 되짚는 동안에는 점수·글을 쉬게 한다 */
 export const G = { sum: 0, max: 0, n: 0, hit: 0, combo: 0, best: 0, idle: 0, on: 1 };
 export const reset = () => { Object.assign(G, { sum: 0, max: 0, n: 0, hit: 0, combo: 0, best: 0, idle: 0 }); cb.className = cb.textContent = bn.className = ''; stars(); hide(); };
 export const novice = v => (SK.g[v] || 0) < 3;
-export const did = v => { SK.g[v] = (SK.g[v] || 0) + 1; SK.save(); };
+export const did = v => { if (M.ff) return; SK.g[v] = (SK.g[v] || 0) + 1; SK.save(); };
 export const ratio = () => G.max ? G.sum / G.max : 0;
 export const starN = ok => ratio() >= .78 && ok ? 3 : ratio() >= .5 ? 2 : 1;
 const stars = () => { const q = ratio() * Math.min(1, G.n / 4) * 3.3; st3.forEach((e, i) => e.style.setProperty('--f', Math.round(clamp(q - i) * 100) + '%')); };
 const T2 = ['딱 좋아요!', '바로 그거예요!', '완벽해요!'];
 export function grade(v, x, y, o = {}) { // v 2 딱 · 1 좋아요 · 0 아쉬움
+  if (M.ff) return;
   const w = o.w ?? 1; G.sum += v * w; G.max += 2 * w; G.n += w; if (v == 2) { G.hit++; G.combo++; G.best = Math.max(G.best, G.combo); } else G.combo = 0; stars();
   po.innerHTML = `<b class="g${v}">${o.t || (v == 2 ? T2[G.hit % 3] : v == 1 ? '좋아요' : '조금 아쉬워요')}</b>${v == 2 ? [...Array(10)].map((_, i) => `<i style="--a:${i * 36}deg"></i>`).join('') : ''}`; po.style.left = clamp(x, 90, innerWidth - 90) + 'px'; po.style.top = clamp(y, 120, innerHeight - 150) + 'px'; po.className = ''; void po.offsetWidth; po.className = 'on';
   cb.textContent = G.combo > 1 ? `${G.combo}번 연속` : ''; cb.className = ''; if (G.combo > 1) { void cb.offsetWidth; cb.className = 'on'; }
@@ -27,7 +29,8 @@ const vis = (e, on) => { const d = on ? '' : 'none'; if (e.style.display != d) e
 export function hide() { for (const e of [ar, rg, hd, ga, dial, rub]) vis(e, 0); }
 hide();
 bn.onanimationend = () => { bn.className = ''; };
-export const banner = (a, b) => { if (!a) { bn.className = ''; return; } bn.innerHTML = `<b>${a}</b><span>${b}</span>`; bn.className = ''; void bn.offsetWidth; bn.className = 'on'; };
+export const back = g => { Object.assign(G, g, { idle: 0 }); stars(); };
+export const banner = (a, b) => { if (!a || M.ff) { bn.className = ''; return; } bn.innerHTML = `<b>${a}</b><span>${b}</span>`; bn.className = ''; void bn.offsetWidth; bn.className = 'on'; };
 export function finish(n, snd) { hide(); bn.className = ''; st3.forEach((e, i) => { e.style.setProperty('--f', '0%'); if (i < n) setTimeout(() => { e.style.setProperty('--f', '100%'); e.className = ''; void e.offsetWidth; e.className = 'in'; snd.hit(660 * [1, 1.26, 1.5][i], .5, .16); }, 350 + i * 380); }); cb.className = 'end'; cb.textContent = `딱 맞춘 손길 ${G.hit}번` + (G.best > 2 ? ` · ${G.best}번 연속` : ''); }
 /* c = { x,y 자리, r 고리 크기, up 화살표 높이, wait 아직 기다림, lab 화살표 글, ring 고리 배율(1이면 딱), now 지금!, hand 손짓, dial [L,lo,hi], bar {p,z0,z1,t,c} } */
 let lab = '', bt = '';
