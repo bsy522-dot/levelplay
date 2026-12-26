@@ -739,6 +739,7 @@
   function vt(it) { return (it && it.kind === 'game' && it.g && typeof gameVN === 'function') ? gameVN(it.g) : it.t; }
 
   function playRank(it) { return it.kind !== 'game' ? 2 : /옛판/.test(vt(it)) ? 3 : REBUILT[it.t] ? 0 : 1; }
+  window.lpPlayRank = playRank;   /* 과목 트리(tree_home.js)도 같은 차례를 쓴다 */
 
   function gameCard(it) {
     var g = it.g, s = SB[it.s];

@@ -65,6 +65,9 @@
   /* 게임은 앱의 표시 이름으로('노래방 v4 ✨' → '노래방') */
   function title(it) { if (it.kind === 'game' && typeof window.gameVN === 'function') { try { return window.gameVN(it.g || it.t); } catch (e) {} } return it.t; }
 
+  function gRank(it) { try { return window.lpPlayRank ? window.lpPlayRank(it) : 1; } catch (e) { return 1; } }
+  function isOld(it) { return it.kind === 'game' && /옛판/.test(title(it)); }
+
   /* ---- 나이에 맞는가: 옛 학습·퀴즈 화면과 같은 규칙 ---- */
   function tierNow() { try { return typeof lpTier === 'function' ? lpTier() : 'elementary'; } catch (e) { return 'elementary'; } }
   /* 홈 카드 숫자의 기준(2026-11-30 점검): 홈은 지금 나이에 맞는 것만 세므로 과목 탭 전체 수와 다르다 → 기준을 적는다 */
@@ -116,6 +119,10 @@
         var src = a[kd.k];
         var units = src.uo.map(function (u) { return { nm: u, items: src.units[u] }; });
         if (kd.k !== 'lesson') units.sort(function (x, y) { return y.items.length - x.items.length; });
+        if (kd.k === 'game') {   /* 새로 만든 게임 먼저, 옛판은 맨 뒤(접어 둠) — 1226 회장님: 과목 안 게임이 옛 모양 그대로로 보임 */
+          units.forEach(function (u) { u.items.sort(function (x, y) { return gRank(x) - gRank(y) || x.i - y.i; }); });
+          var old = 0; units.forEach(function (u) { old += u.items.filter(isOld).length; }); if (old < src.n) src.n -= old;
+        }
         total += src.n;
         return { k: kd.k, nm: kd.nm, sym: kd.sym, n: src.n, units: units };
       });
@@ -147,6 +154,7 @@
   function preview(kd) {
     var all = [].concat.apply([], kd.units.map(function (u) { return u.items; }));
     if (kd.k === 'comic' || kd.k === 'story' || kd.k === 'game') {
+      if (kd.k === 'game' && all[0] && gRank(all[0]) === 0) return '<div class="lt-one">' + img(thumbOf(all[0])) + '</div><span class="lt-prev">' + esc(title(all[0])) + '</span>';
       var th = all.map(thumbOf).filter(Boolean).slice(0, 3);
       if (th.length) return '<div class="lt-thumbs">' + th.map(function (s) { return img(s); }).join('') + '</div>';
     }
@@ -222,12 +230,14 @@
             h = '<button class="lt-mix"' + tileStyle(s) + ' onclick="lpTree.quiz(' + (cur.u || 0) + ')">' + ico('i-playarrow') + ' 풀기 (' + Math.min(QN, u.items.length) + '문제)</button>';
           } else {
             var pic = { comic: 1, story: 1, video: 1, game: 1 }[kd.k];
-            h = '<div class="lt-grid ' + (pic ? 'lt-g3p' : 'lt-g3') + '">' + u.items.map(function (it) {
+            var draw = function (list) { return '<div class="lt-grid ' + (pic ? 'lt-g3p' : 'lt-g3') + '">' + list.map(function (it) {
               var th = pic ? thumbOf(it) : '';
               return pic
-                ? '<button class="lt-tile lt-ep"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')">' + (th ? img(th) : '<span class="lt-noimg">' + ico(kd.sym) + '</span>') + '<span class="lt-nm">' + esc(title(it)) + '</span></button>'
+                ? '<button class="lt-tile lt-ep' + (it.kind === 'game' && gRank(it) === 0 ? ' lt-big' : '') + '"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')">' + (th ? img(th) : '<span class="lt-noimg">' + ico(kd.sym) + '</span>') + '<span class="lt-nm">' + esc(title(it)) + '</span>' + (it.kind === 'game' && gRank(it) === 0 && it.g && it.g.d ? '<span class="lt-say">' + esc(it.g.d) + '</span>' : '') + '</button>'
                 : '<button class="lt-tile lt-item"' + tileStyle(s) + ' onclick="lpTree.item(' + it.i + ')"><span class="lt-dot">' + ico(kd.sym) + '</span><span class="lt-nm">' + esc(title(it)) + '</span></button>';
-            }).join('') + '</div>';
+            }).join('') + '</div>'; };
+            var now = u.items.filter(function (it) { return !isOld(it); }), past = u.items.filter(isOld);
+            h = !now.length || !past.length ? draw(u.items) : draw(now) + '<details class="lt-past"><summary>예전 게임 ' + past.length + '개</summary>' + draw(past) + '</details>';
           }
         }
       }
@@ -396,6 +406,9 @@
     '.lt-mix .ico{width:22px;height:22px}',
     '.lt-ep{padding:10px;gap:8px;min-height:56px}',
     '.lt-thumbs .lt-noimg{width:32%;aspect-ratio:3/4;border-radius:8px}',
+    '.lt-one img,.lt-one .lt-noimg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block}',
+    '.lt-ep.lt-big{grid-column:span 2}.lt-ep.lt-big img{aspect-ratio:16/10}.lt-ep.lt-big .lt-nm{font-size:19px;white-space:normal}.lt-say{display:block;font-size:14px;line-height:1.5;color:var(--t2,#5b6472);text-align:left;font-weight:500}',
+    '.lt-past{margin-top:18px}.lt-past summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--t2,#5b6472)}.lt-past summary::before{content:"›";margin-right:8px;font-size:20px;transition:transform .15s}.lt-past[open] summary::before{transform:rotate(90deg)}.lt-past .lt-grid{margin-top:8px;opacity:.85}',
     '.lt-ep img,.lt-noimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 10%,var(--c1));color:var(--cc)}',
     '.lt-ep .lt-nm{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}',
     '.lt-item{flex-direction:row;align-items:center;gap:10px;padding:12px 14px;min-height:56px}',
