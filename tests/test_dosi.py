@@ -29,16 +29,28 @@ def main():
         def enter():
             pg.evaluate("()=>oG('games/dosi/index.html','우리 도시')"); f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=40000); pg.wait_for_timeout(1500); return f
         f = enter(); tap = lambda q: f.locator(q).first.tap()
-        ok("첫 화면 글꼴", f.evaluate("document.fonts.check('900 20px BB','우리 도시')")); ok("첫 화면 놀이 네 가지", f.evaluate("document.querySelectorAll('#menu [data-m]').length") == 4)
+        ok("첫 화면 글꼴", f.evaluate("document.fonts.check('900 20px BB','우리 도시')")); ok("첫 화면 놀이 네 가지", f.evaluate("document.querySelectorAll('#menu [data-m]').length") == 4); ok('첫 화면 미션 띠', '첫 이웃이 이사 와요' in f.inner_text('#msn'))
         ok("예시 도시가 보임", f.evaluate("__g.G.b.length") > 500 and f.evaluate("__g.G.b.filter(b=>b.c<0).length") == 0)
         tap("[data-m=ex]"); pg.wait_for_timeout(1500); f.evaluate("__g.showB(__g.G.b.find(b=>b.k=='water'))"); tap("#card [data-a=tour]"); pg.wait_for_timeout(300); ok("정수장 속 들여다보기", "뭉치기" in f.inner_text("#card"))
         for _ in range(5): tap("#card [data-a=n]"); pg.wait_for_timeout(120)
-        ok("다섯 단계 뒤 닫힘", f.evaluate("document.getElementById('card').className") == "p"); tap("#dg"); pg.wait_for_timeout(700); ok("땅속 보기", f.evaluate("__g.P.dig")); tap("#dg"); tap("#ov"); pg.wait_for_timeout(300); tap("#modal [data-a=fire]"); ok("소방차 7분 지도", f.evaluate("__g.P.view") == "fire"); tap("#home"); pg.wait_for_timeout(500)
+        ok("다섯 단계 뒤 닫힘", f.evaluate("document.getElementById('card').className") == "p"); ok("미션: 정수장 끝까지", f.evaluate("__g.Q.done('inside')")); tap("#dg"); pg.wait_for_timeout(700); ok("땅속 보기", f.evaluate("__g.P.dig")); f.wait_for_function("__g.Q.done('under')", timeout=20000); ok("미션: 땅속 세 가지 줄", True); tap("#dg"); tap("#ov"); pg.wait_for_timeout(300); tap("#modal [data-a=fire]"); ok("소방차 7분 지도", f.evaluate("__g.P.view") == "fire"); tap("#home"); pg.wait_for_timeout(500)
         tap("[data-m=guide]"); pg.wait_for_timeout(1500); ok("안내 첫 단계", "길부터 내요" in f.inner_text("#mis")); tap("#bar [data-c=road]"); pg.wait_for_timeout(700)
         n0 = f.evaluate("__g.M.K.filter(k=>k==1).length"); box = pg.locator("#gF").bounding_box(); x, y = box["x"] + 195, box["y"] + 480; pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); n1 = f.evaluate("__g.M.K.filter(k=>k==1).length"); ok(f"길 긋기 {n0}→{n1}", n1 > n0); tap("#un"); ok("되돌리기", f.evaluate("__g.M.K.filter(k=>k==1).length") == n0)
         f.evaluate("()=>{for(const [i,j] of __g.HR)__g.sim.setKind(i,j,1,{});__g.sim.relink()}"); f.wait_for_function("document.getElementById('modal').classList.contains('on')", timeout=15000); ok("단계가 끝나면 옛날 이야기", "바둑판" in f.inner_text("#modal")); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "dosi_test.png")); tap("#modal [data-a=ok]"); pg.wait_for_timeout(600); ok("다음 단계", "집 지을 땅" in f.inner_text("#mis"))
-        tap("#home"); pg.wait_for_timeout(500); ok("중간에 나가면 첫 화면·이어 하기", f.evaluate("document.querySelector('[data-m=load]')!=null")); f = enter() if f.is_detached() else f
+        f.evaluate("()=>{const v=__g.vw;v.x=-6;v.z=9;v.d=17;__g.day.set(15)}"); tap("#home"); pg.wait_for_timeout(500); ok("중간에 나가면 첫 화면·이어 하기", f.evaluate("document.querySelector('[data-m=load]')!=null")); f = enter() if f.is_detached() else f
         tap("[data-m=load]"); pg.wait_for_timeout(900); ok("이어 하면 두 번째 단계", "집 지을 땅" in f.inner_text("#mis")); f.evaluate("__g.startRain(0)"); pg.wait_for_timeout(400); f.evaluate("__g.stopRain()")
+        # 시장님 도시: 보던 자리와 시각까지 그대로, 이웃이 이사 오면 미션 하나, 첫 장을 다 깨면 대관람차
+        f.evaluate("()=>{__g.P.mode='mayor';__g.G.free=1;const {sim,HH,G}=__g,p=(k,i,j)=>{const m=__g.spot(k,i,j);sim.put(k,0,Math.min(...m.map(q=>q[0])),Math.min(...m.map(q=>q[1])),0,{now:1})};for(let j=19;j<33;j++)sim.setKind(23,j,1,{});sim.relink();p('water',24,20);p('wind',31,35);for(const [i,j] of HH)sim.setKind(i,j,2,{});sim.relink();for(let i=0;i<500;i++)__g.tick(.1,0)}")
+        pg.wait_for_timeout(1500); ok(f"이웃이 이사 옴 {f.evaluate('__g.G.pop')}명", f.evaluate("__g.G.pop") > 0 and f.evaluate("__g.Q.done('light')"))
+        f.evaluate("()=>{const v=__g.vw;v.x=-6;v.z=9;v.d=17;__g.day.set(15)}"); pg.wait_for_timeout(300); f.evaluate("()=>{__g.P.spd=0}"); tap("#home"); pg.wait_for_timeout(500); tap("[data-m=load]"); pg.wait_for_timeout(1200)
+        v = f.evaluate("[__g.vw.x,__g.vw.z,__g.vw.d,__g.day.h]"); ok(f"보던 자리와 시각 그대로 {[round(a, 1) for a in v]}", abs(v[0] + 6) < .3 and abs(v[1] - 9) < .3 and abs(v[2] - 17) < .5 and 14.8 < v[3] < 16)
+        f.evaluate("()=>{__g.Q.hit('walk')}"); f.wait_for_function("document.querySelector('.qx-c .ok')", timeout=30000); pg.wait_for_timeout(600); f.locator(".qx-c .ok").tap(force=True); pg.wait_for_timeout(900); ok("첫 장 선물 대관람차", f.evaluate("__g.P.tool&&__g.P.tool.k") == "wheel")
+        for _ in range(12):
+            if f.evaluate("__g.G.b.some(b=>b.k=='wheel')"): break
+            q = f.evaluate("()=>{const e=document.getElementById('hand');return e.style.opacity=='1'?[parseFloat(e.style.left),parseFloat(e.style.top)]:null}")
+            if q: b0 = pg.locator("#gF").bounding_box(); pg.touchscreen.tap(b0["x"] + q[0], b0["y"] + q[1])
+            pg.wait_for_timeout(700)
+        ok("손 그림을 따라 누르면 지어짐", f.evaluate("__g.G.b.some(b=>b.k=='wheel')")); f.evaluate("()=>{for(let i=0;i<120;i++)__g.tick(.1,0);__g.goTop(__g.G.b.find(b=>b.k=='wheel'))}"); pg.wait_for_timeout(500); ok("대관람차 타기", f.evaluate("!!__g.P.top")); tap("#card [data-a=d]"); ok("내려오기", not f.evaluate("!!__g.P.top"))
         ok("백업에 들어감", pg.evaluate("()=>typeof BK_RE!=='undefined'?BK_RE.test('dosiCity'):document.documentElement.innerHTML.includes(\"'dosiCity'\")"))
         tap("#home"); pg.wait_for_timeout(400); tap("#home2"); pg.wait_for_timeout(1500); ok("배움퀘스트로 나가기", pg.evaluate("()=>{const e=document.getElementById('gF');return !e||!e.offsetParent||!/dosi/.test(e.src)}"))
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
