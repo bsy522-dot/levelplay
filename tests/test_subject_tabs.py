@@ -12,7 +12,7 @@ def ok(n,g,w=True):
 U=sys.argv[1] if len(sys.argv)>1 else None
 if not U:
     srv=socketserver.ThreadingTCPServer(('127.0.0.1',0),functools.partial(Q,directory=R)); srv.daemon_threads=True; threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_address[1]}/index.html'
-WANT={'sports':'복싱','science':'우주 여행','society':'우리 도시','art':'우리 집 짓기','history':'한국사 영웅전','world':'문명진화','mind':'요리왕'}
+WANT={'sports':'복싱','science':'과학 실험실','society':'우리 도시','art':'우리 집 짓기','history':'한국사 영웅전','world':'문명진화','mind':'요리왕','music':'피아노','math':'수학 마을','language':'한글 마을'}
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']); c=b.new_context(viewport={'width':390,'height':844},service_workers='block'); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200]))
     g.goto(U,wait_until='load'); g.wait_for_function('window.lpOpenSubject&&window.lpIaCoverage',timeout=30000); g.wait_for_timeout(1200)

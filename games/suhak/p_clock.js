@@ -1,0 +1,40 @@
+// 시계탑: 탑의 큰 시계 바늘을 손가락으로 돌린다. 긴바늘을 돌리면 짧은바늘도 따라 돈다(톱니처럼)
+import { T, V, PI, snd, clamp, day, tex, font, fitSun } from './base.js';
+import { TY, D, lab, own, wipe, tools, item } from './desk.js';
+import { angOf } from './gen.js';
+const CY = 8.4, FZ = 1.84, RF = 1.45, PL = { z: FZ + .08 }, d2r = d => d * PI / 180, wrap = a => ((a + 540) % 360) - 180;
+const angP = p => (Math.atan2(p.x, p.y - CY) * 180 / PI + 360) % 360, onC = (a, r) => [Math.sin(d2r(a)) * r, CY + Math.cos(d2r(a)) * r, FZ + .1];
+const face = kind => tex(1024, 1024, (x, w) => { const c = w / 2; x.fillStyle = '#fffdf5'; x.beginPath(); x.arc(c, c, c - 4, 0, 7); x.fill(); x.lineWidth = 26; x.strokeStyle = '#22305c'; x.beginPath(); x.arc(c, c, c - 16, 0, 7); x.stroke(); x.lineCap = 'round';
+  if (kind == 'pro') { x.strokeStyle = '#d5dbe8'; x.lineWidth = 3; for (let r = 1; r < 4; r++) { x.beginPath(); x.arc(c, c, c * r / 4, 0, 7); x.stroke(); } return; }
+  for (let i = 0; i < 60; i++) { const a = i / 60 * PI * 2, b = i % 5 == 0; x.strokeStyle = '#22305c'; x.lineWidth = b ? 12 : 5; x.beginPath(); x.moveTo(c + Math.sin(a) * (c - 40), c - Math.cos(a) * (c - 40)); x.lineTo(c + Math.sin(a) * (c - (b ? 92 : 66)), c - Math.cos(a) * (c - (b ? 92 : 66))); x.stroke(); }
+  if (kind == 'rad') { x.fillStyle = '#ec4d74'; x.font = font(58); x.textAlign = 'center'; x.textBaseline = 'middle'; const L = ['0', 'π/6', 'π/3', 'π/2', '2π/3', '5π/6', 'π', '7π/6', '4π/3', '3π/2', '5π/3', '11π/6']; L.forEach((t, i) => { const a = i / 12 * PI * 2; x.fillText(t, c + Math.sin(a) * (c - 165), c - Math.cos(a) * (c - 165)); }); return; }
+  x.fillStyle = '#22305c'; x.font = font(118); x.textAlign = 'center'; x.textBaseline = 'middle'; for (let h = 1; h <= 12; h++) { const a = h / 12 * PI * 2; x.fillText(h, c + Math.sin(a) * (c - 170), c - Math.cos(a) * (c - 170) + 6); } });
+/* 각도기 고리: 바늘 A 에 붙어 함께 돈다. 0 이 A 쪽, 시계 방향으로 커진다 */
+const proTex = () => tex(1024, 1024, (x, w) => { const c = w / 2; x.lineCap = 'round'; for (let i = 0; i < 360; i++) { const a = i / 180 * PI, L = i % 10 == 0 ? 70 : i % 5 == 0 ? 48 : 30; x.strokeStyle = i % 10 ? 'rgba(34,48,92,.7)' : '#22305c'; x.lineWidth = i % 10 ? 3 : 6; x.beginPath(); x.moveTo(c + Math.sin(a) * (c - 30), c - Math.cos(a) * (c - 30)); x.lineTo(c + Math.sin(a) * (c - 30 - L), c - Math.cos(a) * (c - 30 - L)); x.stroke(); } x.fillStyle = '#22305c'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < 360; i += 30) { const a = i / 180 * PI, r = c - 150; x.font = font(54); x.save(); x.translate(c + Math.sin(a) * r, c - Math.cos(a) * r); x.rotate(a); x.fillText(i, 0, 0); x.restore(); } });
+const hand = (w, len, c) => { const g = new T.Group(), s = new T.Shape([new T.Vector2(-w / 2, -.18), new T.Vector2(w / 2, -.18), new T.Vector2(w / 2, len - w * 1.4), new T.Vector2(0, len), new T.Vector2(-w / 2, len - w * 1.4)]); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .04, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 1 }), new T.MeshStandardMaterial({ color: c, roughness: .4 })); m.castShadow = true; g.add(m); g.len = len; return own(g, 1); };
+const M = { r: 20,
+  build(G) { },
+  start(lv, q) { const L = this.G.L; wipe(L); this.lv = lv; this.q = q; const S = this.S = {}; tools([]);
+    const fc = own(new T.Mesh(new T.CircleGeometry(RF, 72), (() => { const t = face(lv == 4 ? 'pro' : lv == 6 ? 'rad' : 'n'); return new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .3, roughness: .5 }); })()), 1); fc.position.set(0, CY, FZ); L.add(fc); const rim = own(new T.Mesh(new T.TorusGeometry(RF + .02, .07, 10, 72), new T.MeshStandardMaterial({ color: '#ffc93c', roughness: .35, metalness: .4 })), 1); rim.position.set(0, CY, FZ); L.add(rim);
+    const cap = own(new T.Mesh(new T.CylinderGeometry(.11, .11, .14, 24).rotateX(PI / 2), new T.MeshStandardMaterial({ color: '#ffc93c', metalness: .4, roughness: .35 })), 1); cap.position.set(0, CY, FZ + .13); L.add(cap);
+    if (lv == 4) { S.pro = own(new T.Mesh(new T.CircleGeometry(RF - .04, 72), new T.MeshBasicMaterial({ map: proTex(), transparent: true })), 1); S.pro.position.set(0, CY, FZ + .01); L.add(S.pro); S.a = 0; S.b = 0; S.A = hand(.12, 1.36, '#ec4d74'); S.B = hand(.09, 1.12, '#4f8ff0'); S.A.position.set(0, CY, FZ + .03); S.B.position.set(0, CY, FZ + .07); L.add(S.A, S.B);
+      const arm = k => item({ pl: PL, r: 48, p: () => V(...onC(S[k], k == 'a' ? 1.2 : .95)), down: p => { S.g = angP(p); snd.pick(); }, move: p => { const a = angP(p); S[k] = (Math.round(a) + 360) % 360; if (Math.round(a) != S.g) { snd.tick(); S.g = Math.round(a); } this.draw(); }, up: () => D.change(1) }); arm('b'); arm('a'); this.draw(); this.lit(); return; }
+    const R6 = lv == 6 ? q.R : 1.25; S.H = hand(.16, .78, '#22305c'); S.Mn = hand(.1, R6, '#ff7a3d'); S.H.position.set(0, CY, FZ + .03); S.Mn.position.set(0, CY, FZ + .07); L.add(S.H, S.Mn); S.H.visible = lv != 6;
+    if (lv == 6) { S.arc = own(new T.Mesh(new T.RingGeometry(R6 - .05, R6 + .05, 64, 1, 0, .01), new T.MeshBasicMaterial({ color: '#ec4d74', transparent: true, opacity: .8 })), 1); S.arc.position.set(0, CY, FZ + .02); L.add(S.arc); lab([0, CY - RF - .3, FZ + .1], `분침 길이 ${q.R} m`, 's'); }
+    S.t = lv == 3 ? q.s : lv == 6 ? 0 : this.t0(q); S.lt = Math.round(S.t);
+    const drag = (k, per) => item({ pl: PL, r: 50, p: () => { const o = S[k]; return V(...onC(-o.rotation.z * 180 / PI, o.len * .82)); }, down: p => { S.g = angP(p); snd.pick(); }, move: p => { const a = angP(p), d = wrap(a - S.g); S.g = a; S.t += d * per; if (lv == 6) S.t = clamp(S.t, -5, 70); const r = Math.round(S.t); if (r != S.lt) { (r % 2 ? snd.tick : snd.tock)(); S.lt = r; } this.draw(); }, up: () => { S.t = Math.round(S.t); this.draw(); D.change(1); } });
+    drag('Mn', 1 / 6); if (lv != 6) drag('H', 2); this.draw(); this.lit(); },
+  t0(q) { if (this.lv == 5) return 610; return q.t == 0 ? 180 : 0; },
+  draw() { const S = this.S; if (this.lv == 4) { S.A.rotation.z = -d2r(S.a); S.B.rotation.z = -d2r(S.b); S.pro.rotation.z = -d2r(S.a); return; } const t = S.t; S.Mn.rotation.z = -d2r(t * 6); S.H.rotation.z = -d2r(t / 2); if (S.arc) { S.arc.geometry.dispose(); S.arc.geometry = new T.RingGeometry(this.q.R - .05, this.q.R + .05, 64, 1, PI / 2 - Math.max(.001, d2r(t * 6)), Math.max(.001, d2r(t * 6))); } if (this.lv == 3) { const h = 7 + (((t / 60) % 12) + 12) % 12; if (Math.abs(h - (S.hh ?? -9)) > .05) { S.hh = h; day.set(h); this.lit(); } } },
+  lit() { day.dir.copy(V(.25, .8, 1).transformDirection(this.G.matrixWorld)); const w = this.G.localToWorld(V(0, CY, FZ)); fitSun(w.x, w.z, 7); },
+  state() { const S = this.S; return this.lv == 4 ? { a: S.a, b: S.b } : { t: Math.round(S.t) }; },
+  goal() { const q = this.q, lv = this.lv, S = this.S; if (lv == 5) { if (q.k == 'on') { const now = ((Math.round(S.t) % 720) + 720) % 720; let best = null; for (let h = 1; h <= 12; h++) if (Math.abs(angOf(h * 60) - q.x) < .01) { const t = h * 60 % 720, d = Math.abs(((t - now + 1080) % 720) - 360); if (!best || d < best.d) best = { t, d }; } return best.t; } return (q.h % 12) * 60 + Math.round(q.m); } return q.t; },
+  /* 짧은바늘로 크게, 긴바늘로 마무리 */
+  next() { const S = this.S, lv = this.lv, q = this.q; const arc = (o, from, to, r) => { const n = Math.max(2, Math.ceil(Math.abs(to - from) / 15)); return { path: [...Array(n + 1)].map((_, i) => onC(from + (to - from) * i / n, r)) }; };
+    if (lv == 4) { let d = ((S.b - S.a) % 360 + 360) % 360; d = d > 180 ? 360 - d : d; return Math.abs(d - q.x) <= 1 ? null : arc(S.B, S.b, S.a + q.x + (S.b - S.a > 180 ? 360 : 0), .95); }
+    const g = this.goal(), t = Math.round(S.t); if (lv == 6) return t == g ? null : arc(S.Mn, t * 6, g * 6, S.Mn.len * .82);
+    let d = ((g - t) % 720 + 720) % 720; if (d == 0) return null; if (d > 360) d -= 720; if (Math.abs(d) >= 30) return arc(S.H, t / 2, (t + d) / 2, .64); return arc(S.Mn, t * 6, (t + d) * 6, 1.02); },
+  frame() { return { pts: [[-RF - .2, CY - RF - .45, FZ], [RF + .2, CY - RF - .45, FZ], [-RF - .2, CY + RF + .2, FZ], [RF + .2, CY + RF + .2, FZ]], pitch: 4, sun: 7, keepSun: 1 }; },
+  leave() { wipe(this.G.L); day.set(10); }
+};
+export default M;

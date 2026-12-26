@@ -1,0 +1,97 @@
+// 항구 마을: 바다, 돌바닥 광장, 파스텔 집들, 등대, 배, 갈매기, 그리고 놀이마다 쓰는 자리(가게 셋·펫 호텔 놀이방·무대·부두)
+import './fonts.js';
+import { T, V, PI, C, R, S, add, cv, merge, paint, rng, lathe, CU, restored } from './base.js';
+import { VC, mk } from './models.js';
+import { person, WEAR, wr } from '../munmyeong/doll.js';
+const P = paint, M = a => merge(a), rnd = rng(11);
+const bx = (w, h, d, x, y, z, c, ry = 0) => P(new T.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), c);
+const cy = (rt, rb, h, x, y, z, c, n = 16) => P(new T.CylinderGeometry(rt, rb, h, n).translate(x, y, z), c);
+const lm = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o });
+export const sign = (t, w, h, bg, fg, o = {}) => cv(w * 8, h * 8, (c, W, H) => { c.fillStyle = bg; if (o.r) { c.beginPath(); c.roundRect(0, 0, W, H, o.r * 8); c.fill(); } else c.fillRect(0, 0, W, H); if (o.edge) { c.strokeStyle = o.edge; c.lineWidth = 10; c.strokeRect(10, 10, W - 20, H - 20); } c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; let f = H * .62; c.font = `900 ${f}px BB, Arial Black, sans-serif`; while (c.measureText(t).width > W * .88) { f *= .93; c.font = `900 ${f}px BB, Arial Black, sans-serif`; } c.fillText(t, W / 2, H * .54); });
+const board = (t, w, h, bg, fg, o) => new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: sign(t, w * 16, h * 16, bg, fg, o) }));
+export const ST = {}; // 놀이 자리들
+export const PPL = {};
+
+/* ---------- 바다: 물결 속 해 반짝임, 둑 가까이 흰 거품 ---------- */
+const seaM = new T.ShaderMaterial({ fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), tm: CU.time, sd: { value: V(-.42, .2, .88).normalize() } },
+  vertexShader: `varying vec3 wp; uniform float tm;\n#include <fog_pars_vertex>\nvoid main(){ vec4 w=modelMatrix*vec4(position,1.); w.y+=sin(w.x*.35+tm*1.3)*.05+sin(w.z*.5-tm*1.1)*.05; wp=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+  fragmentShader: `varying vec3 wp; uniform float tm; uniform vec3 sd;\n#include <fog_pars_fragment>\nfloat h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec3 v=normalize(cameraPosition-wp); float d=length(cameraPosition.xz-wp.xz); vec2 p=wp.xz*.55; float a=n(p+vec2(tm*.35,tm*.2)), b=n(p*2.3-vec2(tm*.5,-tm*.3)); vec3 N=normalize(vec3((a-.5)*.5+(b-.5)*.3,1.,(b-.5)*.5-(a-.5)*.3)); vec3 c=mix(vec3(.1,.62,.66),vec3(.05,.3,.45),smoothstep(4.,90.,d)); float fr=pow(1.-max(0.,dot(N,v)),3.); c=mix(c,vec3(1.,.82,.68),fr*.55); vec3 r=reflect(-v,N); float s=pow(max(0.,dot(r,sd)),180.); c+=vec3(1.,.82,.55)*s*3.; c+=vec3(1.)*smoothstep(5.6,4.6,wp.z)*smoothstep(.55,.75,n(vec2(wp.x*1.5+tm*.4,tm*.6)))*.5; gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}` });
+const sea = new T.Mesh(new T.PlaneGeometry(600, 400, 120, 60).rotateX(-PI / 2).translate(0, -.75, 200), seaM); sea.receiveShadow = false; S.add(sea);
+
+/* ---------- 땅: 돌바닥 광장과 잔디, 바다 쪽 둑 ---------- */
+const cob = cv(512, 512, (c, w, h) => { c.fillStyle = '#b9a58c'; c.fillRect(0, 0, w, h); const r = rng(3); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const q = (y % 2) * 16, l = 205 + r() * 40, k = r(); c.fillStyle = `rgb(${l},${l - 22 - k * 14},${l - 48 - k * 18})`; c.beginPath(); c.roundRect(x * 32 + q - 14 + 2, y * 32 + 2, 28, 28, 9); c.fill(); for (const dx of [-w, w]) { c.beginPath(); c.roundRect(x * 32 + q - 14 + 2 + dx, y * 32 + 2, 28, 28, 9); c.fill(); } } }, { rep: 1 }); cob.repeat.set(16, 12);
+const ground = add(new T.PlaneGeometry(80, 60).rotateX(-PI / 2).translate(0, 0, -25.5), lm('#fff', { map: cob })); ground.castShadow = false;
+add(bx(80, 2, .9, 0, -1, 4.55, '#8d8170'), lm('#fff', { vertexColors: true })).castShadow = false; add(bx(80, .14, .5, 0, .07, 4.3, '#e7dccb'), lm('#fff', { vertexColors: true }));
+{ const g = []; for (const [x, z, w, d] of [[-14, -6, 6, 9], [14, -6, 6, 9], [-2.5, -14.5, 30, 2]]) { g.push(bx(w, .1, d, x, .05, z, '#7cbf5a')); g.push(bx(w + .2, .14, d + .2, x, .04, z, '#e7dccb')); } add(M(g), lm('#fff', { vertexColors: true })).castShadow = false; }
+
+/* ---------- 집들: 파스텔 벽, 기와·슬레이트 지붕, 흰 창틀, 화분 ---------- */
+{ const g = [], gw = [], cols = ['#f6b5a8', '#a8d8d0', '#ffd98a', '#b9c8f0', '#f2e9dc', '#f7c6d9', '#c7e3a8', '#ffc59e'], roofs = ['#3f4a5a', '#b5523b', '#4e6a7a', '#8a3b2f'];
+  const row = (z, y0, n, ry = 0) => { let x = -26; for (let i = 0; x < 26 && i < n; i++) { const w = 3 + rnd() * 1.6, h = 4.6 + rnd() * 3, d = 5, c = cols[(i * 3 + (z | 0)) % cols.length], rc = roofs[i % roofs.length], cx = x + w / 2; g.push(bx(w, h, d, cx, y0 + h / 2, z, c)); const r = new T.CylinderGeometry(.01, w * .78, 1.6, 4, 1).rotateY(PI / 4).scale(1, 1, d / w * .95).translate(cx, y0 + h + .8, z); g.push(P(r, rc)); g.push(bx(.5, 1.4, .5, cx + w * .25, y0 + h + 1, z - 1, '#a65a44'));
+      for (let f = 0; f < Math.floor((h - 1) / 1.7); f++) for (let k = 0; k < Math.max(1, Math.round(w / 1.4)); k++) { const wx = cx - w / 2 + (k + .5) * w / Math.max(1, Math.round(w / 1.4)), wy = y0 + 1.5 + f * 1.7, wz = z + d / 2; if (f == 0 && k == 0 && y0 == 0) { gw.push(bx(.8, 1.7, .1, wx, y0 + .85, wz, '#5b3a2a'), bx(.95, .1, .14, wx, y0 + 1.75, wz, '#fff')); continue; } gw.push(bx(.7, .95, .08, wx, wy, wz, '#fff'), bx(.56, .8, .1, wx, wy, wz + .01, rnd() < .25 ? '#ffd98a' : '#5f86a8'), bx(.78, .1, .22, wx, wy - .52, wz + .06, '#fff')); if (rnd() < .3) gw.push(bx(.72, .18, .22, wx, wy - .65, wz + .1, '#8a5a32'), ...[0, 1, 2].map(j => P(new T.SphereGeometry(.09, 6, 5).translate(wx - .2 + j * .2, wy - .5, wz + .12), ['#ff6fa3', '#e8433a', '#ffd23f'][j]))); }
+      x += w + .02; } };
+  row(-18, 0, 14); row(-27, 2.5, 14); g.push(bx(60, 2.5, 8, 0, 1.25, -27, '#d9c7a8'));
+  for (const z of [-11, -2]) for (const s of [-1, 1]) { /* 옆쪽 집들 */ for (let i = 0; i < 2; i++) { const cx = s * (19 + i * 4.2), h = 5 + rnd() * 2, c = cols[(i + (z & 3) + (s > 0 ? 3 : 0)) % 8]; g.push(bx(4, h, 4.4, cx, h / 2, z, c)); g.push(P(new T.CylinderGeometry(.01, 3.2, 1.5, 4, 1).rotateY(PI / 4).scale(1, 1, 1.1).translate(cx, h + .75, z), roofs[(i + 1) % 4])); for (let f = 0; f < 2; f++) gw.push(bx(.08, .95, .7, cx - s * 2.02, 1.6 + f * 1.8, z - .8, '#fff'), bx(.1, .8, .56, cx - s * 2.03, 1.6 + f * 1.8, z - .8, '#5f86a8'), bx(.08, .95, .7, cx - s * 2.02, 1.6 + f * 1.8, z + .9, '#fff'), bx(.1, .8, .56, cx - s * 2.03, 1.6 + f * 1.8, z + .9, '#5f86a8')); } }
+  const h = add(M(g), lm('#fff', { vertexColors: true })); h.castShadow = h.receiveShadow = true; add(M(gw), lm('#fff', { vertexColors: true })).castShadow = false;
+}
+/* 둥근 나무·가로등·벤치·꽃밭·우체통·전화 부스·버스 정류장 */
+const trees = []; { const g = [], L = [[-12, -3], [-15, -8], [-12.5, -9.5], [12, -3], [15.5, -8], [12.8, -9.8], [-9, -15], [9, -15], [3.5, -15], [-3.5, -15], [-16, -1], [16, -1]];
+  for (const [x, z] of L) { const s = .8 + rnd() * .5; g.push(cy(.12 * s, .16 * s, 1.6 * s, x, .8 * s, z, '#8a5a32', 8)); for (let i = 0; i < 4; i++) { const a = i * 1.7, q = new T.IcosahedronGeometry((.75 + rnd() * .3) * s, 1).translate(x + Math.cos(a) * .45 * s * (i ? 1 : 0), (2 + (i ? 0 : .5)) * s, z + Math.sin(a) * .45 * s * (i ? 1 : 0)); g.push(P(q, ['#6cbf55', '#5aae48', '#7fcc62', '#63b84f'][i])); } trees.push([x, z]); }
+  for (const [x, z] of [[-1.6, 3.6], [1.6, 3.6], [-10, 3.6], [10, 3.6], [-4.6, -6.4]]) { g.push(cy(.06, .08, 3, x, 1.5, z, '#2f4858', 8), cy(.18, .12, .4, x, 3.1, z, '#2f4858', 8), cy(.15, .15, .3, x, 2.85, z, '#ffe8a3', 8)); }
+  for (const [x, z, r] of [[-2.2, 3.2, 0], [2.2, 3.2, 0]]) { g.push(bx(1.5, .08, .45, x, .45, z, '#c98a45', r), bx(1.5, .4, .08, x, .7, z + .2, '#c98a45', r), bx(.08, .45, .4, x - .65, .22, z, '#2f4858'), bx(.08, .45, .4, x + .65, .22, z, '#2f4858')); }
+  g.push(cy(.22, .22, 1.0, -3.4, .5, -4.8, '#e8433a', 14), P(new T.SphereGeometry(.22, 14, 8, 0, PI * 2, 0, PI / 2).translate(-3.4, 1, -4.8), '#e8433a'), bx(.3, .05, .05, -3.4, .82, -4.58, '#2d2d2d'));
+  g.push(bx(.9, 2.3, .9, 3.6, 1.15, -4.6, '#e8433a'), bx(.7, 1.6, .05, 3.6, 1.1, -4.13, '#ffe8a3'), bx(.92, .25, .92, 3.6, 2.42, -4.6, '#c83228'));
+  for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; g.push(P(new T.SphereGeometry(.16, 6, 5).translate(Math.cos(a) * 1.25, .22, -4.4 + Math.sin(a) * .8), ['#ff6fa3', '#ffd23f', '#e8433a', '#b07ae0', '#fff'][i % 5])); } g.push(cy(1.05, 1.1, .3, 0, .15, -4.4, '#e7dccb', 24).scale(1, 1, .7).translate(0, 0, -1.32), cy(.95, .95, .32, 0, .16, -4.4, '#6a4a32', 24).scale(1, 1, .68).translate(0, 0, -1.4));
+  const t = add(M(g), lm('#fff', { vertexColors: true })); t.castShadow = t.receiveShadow = true; }
+const hello = board('HELLO HARBOR', 3.0, .6, '#16323f', '#ffe8a3', { r: .2 }); hello.position.set(0, 3.35, 3.62); S.add(hello); { const h2 = hello.clone(); h2.rotation.y = PI; h2.position.z = 3.58; S.add(h2); add(M([bx(.12, 3.7, .12, -1.6, 1.85, 3.6, '#2f4858'), bx(.12, 3.7, .12, 1.6, 1.85, 3.6, '#2f4858'), bx(3.4, .1, .16, 0, 3.7, 3.6, '#2f4858')]), lm('#fff', { vertexColors: true })); }
+const tel = board('PHONE', .8, .22, '#c83228', '#fff'); tel.position.set(3.6, 2.15, -4.14); S.add(tel);
+
+/* ---------- 등대와 부두, 배, 갈매기 ---------- */
+const beam = new T.Mesh(new T.ConeGeometry(1.4, 14, 24, 1, true).rotateZ(PI / 2).translate(7, 0, 0), new T.MeshBasicMaterial({ color: '#fff6c8', transparent: true, opacity: .0, depthWrite: false, side: 2, fog: false }));
+{ const g = [], x = 13, z = 10.5; g.push(bx(3.4, 1.4, 9, 9.6, -.1, 8.5, '#8d8170', .5)); for (let i = 0; i < 9; i++) g.push(bx(1.6, .08, .26, 8.2 + i * .62, .62, 4.9 + i * .82, '#b08250', .5)); const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; g.push(P(new T.CylinderGeometry(1 - t * .35 - .045, 1 - (t - .125) * .35 - .045, 1, 24, 1).translate(x, .6 + (i - .5) * 1 + .5, z), i % 2 ? '#fffaf0' : '#e8433a')); } g.push(cy(.85, .85, .2, x, 9.2, z, '#2f4858', 20), cy(.6, .6, 1.2, x, 9.9, z, '#ffe8a3', 16), P(new T.ConeGeometry(.85, .9, 20).translate(x, 10.95, z), '#e8433a'), cy(1.6, 1.8, .8, x, .2, z, '#8d8170', 18)); void pts;
+  add(M(g), lm('#fff', { vertexColors: true })); beam.position.set(13, 9.9, 10.5); S.add(beam); }
+export const boats = []; for (const [x, z, c, r] of [[-6, 11, '#e8433a', .3], [3, 16, '#2a9d8f', -.4], [-14, 18, '#ffbf3c', 1.2], [20, 24, '#3f7fd9', 2]]) { const g = new T.Group(), hull = M([P(lathe([[0, 0], [.6, .05], [.9, .45], [0, .45]].map(p => [p[0], p[1]]), 20).scale(2.4, 1, 1), c), bx(.08, 3, .08, 0, 1.9, 0, '#6b4423'), P(new T.ConeGeometry(1.1, 2.4, 3).scale(1, 1, .06).translate(.6, 2.1, 0), '#fffaf0'), bx(4.2, .1, 1.7, 0, .45, 0, '#c98a45')]); const m = new T.Mesh(hull, VC); m.castShadow = true; g.add(m); g.position.set(x, -.9, z); g.rotation.y = r; S.add(g); boats.push(g); }
+const gullG = M([P(new T.ConeGeometry(.08, .45, 6).rotateX(PI / 2), '#fff'), P(new T.BoxGeometry(.5, .02, .14).translate(.27, 0, 0).rotateZ(.25), '#f3f3f3'), P(new T.BoxGeometry(.5, .02, .14).translate(-.27, 0, 0).rotateZ(-.25), '#f3f3f3'), P(new T.ConeGeometry(.03, .1, 6).rotateX(PI / 2).translate(0, 0, .26), '#ffb300')]);
+const gulls = [...Array(5)].map((_, i) => { const m = new T.Mesh(gullG, VC); m.userData = { r: 6 + i * 2.5, h: 6 + i * .9, s: .25 + i * .05, a: i * 1.3, x: (i - 2) * 3, z: 6 + i }; S.add(m); return m; });
+
+/* ---------- 사람: 셋을 만들어 자리를 옮겨 가며 쓴다 ---------- */
+WEAR.lab = { m: wr({ top: '#fbfbf7', low: '#fbfbf7', split: .2, collar: '#dfe6ea', band: '#cfd8dc' }), sl: () => WEAR.lab.m(), trim: '#cfd8dc', cuff: '#fbfbf7', pants: '#4a5568', belt: null };
+export function people() { if (PPL.mom) return PPL; PPL.mom = person({ wear: 'nowW', k: 1.22, girl: 1, style: 'back', hair: '#4a2a1a', seed: 5, skin: '#f7c2a0' }); PPL.boy = person({ wear: 'now', k: .98, seed: 3, hair: '#2a1a12', style: 'mop', skin: '#e9b48e', iris: 'dark' }); PPL.girl = person({ wear: 'nowG', k: .96, girl: 1, style: 'braid', hair: '#8a4a22', seed: 7, iris: 'green' }); for (const k in PPL) { PPL[k].G.traverse(o => { if (o.isMesh) o.castShadow = true; }); PPL[k].G.visible = false; } return PPL; }
+export const place = (P, x, z, ry, y = 0) => { P.G.position.set(x, y, z); P.ry = ry; P.G.visible = true; P.sp = 0; P.sit = 0; P.hands = null; P.look = null; P.mood = 'calm'; };
+
+/* ---------- 놀이 자리 ---------- */
+const grp = (x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; S.add(g); return g; };
+const vm = (o, g) => { const m = new T.Mesh(o, VC); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+/* 가게: 판매대 위 여덟 칸(나무 상자), 바구니, 손님 자리. 사진기는 주인 자리(판매대 뒤)에서 손님 쪽을 본다 */
+function booth(key, x, z, ry, name, awn, base) { const g = grp(x, z, ry), a = [], rf = []; a.push(bx(2.3, .82, .7, 0, .41, 0, base), bx(2.4, .06, .78, 0, .85, 0, '#e9d7b8')); for (const s of [-1, 1]) for (const q of [-1, 1]) a.push(bx(.07, 2.3, .07, s * 1.15, 1.15, q * .38 + (q > 0 ? .05 : 0), '#fffaf0'));
+  for (let i = 0; i < 10; i++) rf.push(P(new T.BoxGeometry(.24, .04, 1.2).translate(0, 0, 0).rotateX(-.3).translate(-1.08 + i * .24, 2.38, .12), i % 2 ? '#fffaf0' : awn)); for (let i = 0; i < 10; i++) rf.push(P(new T.CylinderGeometry(.12, .12, .24, 12, 1, false, 0, PI).rotateZ(PI / 2).rotateY(PI / 2).translate(-1.08 + i * .24, 2.2, .7), i % 2 ? '#fffaf0' : awn));
+  vm(M(a), g); const roof = vm(M(rf), g), s = board(name, 1.9, .42, '#16323f', '#fffaf0', { r: .08, edge: '#ffbf3c' }); s.position.set(0, 2.62, .5); s.rotation.x = -.15; g.add(s); const s2 = s.clone(); s2.position.set(0, 2.62, -.42); s2.rotation.set(.15, PI, 0); g.add(s2);
+  const slots = []; vm(bx(1.96, .14, .32, -.12, .95, .13, key == 'lab' ? '#cfd8dc' : '#a8642a'), g); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const p = V(-.88 + c * .46 + (r ? .1 : 0), .88 + r * .14, -.2 + r * .32); slots.push(p); if (key != 'lab') vm(M([bx(.4, .025, .26, p.x, p.y + .012, p.z, '#b8834a'), bx(.4, .06, .02, p.x, p.y + .04, p.z + .12, '#a8642a'), bx(.4, .06, .02, p.x, p.y + .04, p.z - .12, '#a8642a'), bx(.02, .06, .26, p.x - .19, p.y + .04, p.z, '#a8642a'), bx(.02, .06, .26, p.x + .19, p.y + .04, p.z, '#a8642a')]), g); }
+  const bk = mk('basket', 1.15); bk.position.set(.92, .88, .2); g.add(bk);
+  return ST[key] = { g, slots, roof: [roof, s, s2], bk: V(.92, .95, .2), cust: V(.25, 0, 1.05), cam: { at: V(.05, 1.0, .4), yaw: PI, pitch: .42, hw: 1.25, hh: .75, pts: [V(-1.05, .86, -.34), V(1.12, .86, -.34), V(-1.05, .86, .3), V(1.12, .86, .3), V(-1.05, 1.12, -.34), V(1.12, 1.12, -.34), V(.25, 1.34, 1.05), V(.25, .95, 1.05)], ptsP: [V(.25, 2.15, 1.05)] } }; }
+booth('fruit', -6.8, -1.6, .5, 'FRUIT MARKET', '#e8433a', '#c98a45');
+booth('bakery', -7.2, -8.6, .62, 'BAKERY', '#f39ac7', '#e8c49a');
+{ const L = booth('lab', 7.2, -8.6, -.62, 'UNIVERSITY LAB', '#3f7fd9', '#eef2f5'); const b = new T.Mesh(new T.PlaneGeometry(1.9, .9), new T.MeshLambertMaterial({ map: cv(512, 240, (c, w, h) => { c.fillStyle = '#2f4f3f'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a5a32'; c.lineWidth = 14; c.strokeRect(0, 0, w, h); c.fillStyle = '#f4f1e6'; c.font = '900 34px BB, serif'; c.fillText('H2O', 40, 70); c.fillText('E = mc2', 210, 120); c.fillText('F = ma', 60, 190); c.fillText('pH 7', 360, 200); }) })); b.position.set(0, 1.7, -.4); L.g.add(b); }
+/* 펫 호텔 놀이방: 앞이 트인 방. 놓을 자리(zones)마다 영어 이름이 있다 */
+{ const g = grp(6.9, -1.4, -.5), a = []; a.push(bx(3.4, .12, 2.6, 0, .06, 0, '#e9c79a'), bx(3.4, 2.3, .12, 0, 1.15, -1.3, '#fbe3c8'), bx(.12, 1.1, 2.6, -1.7, .55, 0, '#f6cfa8'), bx(.12, 1.1, 2.6, 1.7, .55, 0, '#f6cfa8'), bx(3.5, .1, .16, 0, 2.3, -1.26, '#fffaf0'), bx(1.0, .8, .06, .2, 1.55, -1.22, '#bfe6ff'), bx(1.12, .08, .1, .2, 1.95, -1.2, '#fffaf0'), bx(1.12, .08, .1, .2, 1.15, -1.2, '#fffaf0'), bx(.06, .8, .08, .2, 1.55, -1.2, '#fffaf0'));
+  for (let i = 0; i < 9; i++) a.push(bx(.36, .005, 2.6, -1.52 + i * .38, .123, 0, i % 2 ? '#e2bc8e' : '#e9c79a')); vm(M(a), g);
+  const s = board('PET HOTEL', 1.6, .36, '#16323f', '#ffe8a3', { r: .08 }); s.position.set(-.85, 2.0, -1.23); g.add(s);
+  const F = { table: [-.35, 0, -.15], chair: [-1.3, 0, -.15, PI / 2], box: [1.0, 0, .48], sofa: [.55, 0, -.92], basket: [-1.25, 0, .82], lamp: [1.45, 0, -1.0], rug: [-.1, .12, .5] }, fo = {};
+  for (const k in F) { const [x, y, z, r] = F[k], m = mk(k); m.position.set(x, y + (k == 'rug' ? 0 : .12), z); m.rotation.y = r || 0; g.add(m); fo[k] = m; } const sh = mk('shelf'); sh.position.set(-.45, 1.15, -1.1); g.add(sh);
+  const Z = [['in', 'box', 1.0, .16, .48], ['on', 'box', 1.0, .44, .48], ['behind', 'box', 1.0, .12, -.2], ['in front of', 'box', 1.0, .12, .95], ['next to', 'box', 1.5, .12, .5], ['on', 'table', -.35, .65, -.15], ['under', 'table', -.35, .12, -.15], ['on', 'chair', -1.3, .46, -.15], ['between', 'chair|table', -.92, .12, -.15], ['on', 'sofa', .55, .5, -.88], ['in front of', 'sofa', .3, .12, -.42], ['on', 'shelf', -.45, 1.17, -1.1], ['in', 'basket', -1.25, .16, .82], ['on', 'rug', -.1, .14, .5], ['next to', 'lamp', 1.1, .12, -1.0]].map(([p, t, x, y, z]) => ({ p, t, at: V(x, y, z) }));
+  ST.room = { g, zones: Z, fo, mat: [V(-.9, .12, 1.12), V(-.35, .12, 1.12), V(.2, .12, 1.12), V(.75, .12, 1.12)], cam: { at: V(.1, .55, 0), yaw: 0, pitch: .62, hw: 1.95, hh: 1.25, pts: [V(-1.5, .12, 1.25), V(1.62, .12, 1.25), V(-1.5, .12, -1.15), V(1.62, .12, -1.15), V(-1.2, 1.18, -.92), V(-.45, 1.4, -1.1), V(1.5, 1.35, -1.0), V(1.62, .45, .5)], ptsP: [V(-1.2, 1.85, -.92)] }, kid: V(-1.2, .12, -.92) }; }
+/* 무대: 나무 마루, 붉은 막, 깃발 줄 */
+{ const g = grp(0, -11, 0), a = [bx(5.2, .4, 3, 0, .2, 0, '#c98a45'), bx(5.4, .06, 3.2, 0, .41, 0, '#e2bc8e')]; for (let i = 0; i < 13; i++) a.push(bx(.38, .005, 3, -2.4 + i * .4, .44, 0, i % 2 ? '#d9b080' : '#e2bc8e')); for (const s of [-1, 1]) { a.push(bx(.25, 3.2, .25, s * 2.7, 1.6, -1.4, '#8a3b2f')); for (let i = 0; i < 6; i++) a.push(P(new T.CylinderGeometry(.14, .17, 2.8, 8).translate(s * (2.35 - i * .14), 1.82, -1.45 + i * .03), '#c83228')); } a.push(bx(5.6, .5, .3, 0, 3.25, -1.4, '#8a3b2f'), bx(5.2, 2.9, .08, 0, 1.85, -1.55, '#2a5d74'));
+  for (let i = 0; i < 16; i++) { const x = -2.6 + i * .35, y = 2.95 - Math.sin(i / 15 * PI) * .35; a.push(P(new T.ConeGeometry(.12, .25, 3).rotateX(PI).scale(1, 1, .2).translate(x, y, -1.2), ['#ffbf3c', '#e8433a', '#14a3a8', '#fffaf0'][i % 4])); }
+  vm(M(a), g); const s = board('STORY STAGE', 2.4, .44, '#ffbf3c', '#16323f', { r: .1 }); s.position.set(0, 3.25, -1.23); g.add(s);
+  ST.stage = { g, y: .44, cam: { at: V(.15, .98, .15), yaw: 0, pitch: .26, hw: 1.85, hh: 1.0, pts: [V(-1.55, .44, .7), V(1.95, .44, .7), V(-1.55, .44, -.45), V(1.95, .44, -.45), V(-1.55, 1.55, 0), V(1.95, 1.55, 0)] } }; }
+ST.pier = { cam: { at: V(1, 3.4, 16), yaw: PI - .45, pitch: .07, hw: 5, hh: 3.4 } };
+ST.title = { cam: { at: V(0, 2.2, -7), yaw: .12, pitch: .32, hw: 12, hh: 6 } };
+
+/* ---------- 매 장면 움직임 ---------- */
+let lb = 0; export function townTick(dt, t) { for (const [i, b] of boats.entries()) { b.position.y = -.9 + Math.sin(t * 1.1 + i) * .08; b.rotation.z = Math.sin(t * .9 + i * 2) * .04; b.rotation.x = Math.sin(t * .7 + i) * .03; }
+  for (const m of gulls) { const u = m.userData, a = u.a + t * u.s; m.position.set(u.x + Math.cos(a) * u.r, u.h + Math.sin(t * 2 + u.a) * .3, u.z + Math.sin(a) * u.r * .6); m.rotation.set(0, -a - PI / 2 * (u.s > 0 ? 1 : -1), Math.sin(t * 3 + u.a) * .25); m.scale.set(1, 1 + Math.sin(t * 9 + u.a) * .3, 1); }
+  beam.rotation.y = t * .8; beam.material.opacity = lb; }
+export const beamOn = v => { lb = v; };
+restored.push(() => { seaM.needsUpdate = true; });
+void C; void R; void trees; void cy;

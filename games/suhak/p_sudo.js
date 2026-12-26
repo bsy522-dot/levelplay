@@ -1,0 +1,32 @@
+// 스도쿠 카페: 쟁반의 말(과일·숫자)을 칸에 놓는다. 겹치면 바로 빨개지고, 빈칸을 누르면 올 수 있는 것을 알려 준다
+import { T, PI, snd, tex, font } from './base.js';
+import { TY, D, table, pile, piece, put, lab, own, wipe, tools, board } from './desk.js';
+import { peers, units, logicStep, J } from './gen.js';
+const FR = ['사과', '귤', '포도', '바나나'], TC = ['#ec4d74', '#ff7a3d', '#ffc93c', '#1fa88a', '#2f9fd4', '#8b6fd6', '#d98a2b', '#5a6b9a', '#e0473f'];
+const fruit = (x, i, c, s) => { x.save(); x.translate(c, c); x.scale(s, s); if (i == 0) { x.fillStyle = '#e8322a'; x.beginPath(); x.arc(-.22, .05, .5, 0, 7); x.arc(.22, .05, .5, 0, 7); x.fill(); x.fillStyle = '#4f9e4a'; x.beginPath(); x.ellipse(.2, -.55, .22, .1, -.5, 0, 7); x.fill(); }
+  if (i == 1) { x.fillStyle = '#ff8a1a'; x.beginPath(); x.arc(0, .05, .62, 0, 7); x.fill(); x.fillStyle = '#3f8f3a'; x.beginPath(); x.ellipse(.1, -.6, .2, .09, -.4, 0, 7); x.fill(); }
+  if (i == 2) { x.fillStyle = '#8b4fc6'; for (const [a, b] of [[-.3, -.3], [0, -.3], [.3, -.3], [-.15, 0], [.15, 0], [0, .3]]) { x.beginPath(); x.arc(a, b, .2, 0, 7); x.fill(); } x.fillStyle = '#4f9e4a'; x.fillRect(-.04, -.72, .08, .26); }
+  if (i == 3) { x.fillStyle = '#ffd23c'; x.beginPath(); x.arc(0, -.35, .75, .45, PI - .45); x.arc(0, -.9, .9, PI - .55, .55, true); x.fill(); x.fillStyle = '#7a5a2a'; x.fillRect(.5, .08, .1, .1); }
+  x.restore(); };
+const face = (v, pic) => tex(256, 256, (x, w) => { const c = w / 2; x.fillStyle = '#fffdf5'; x.beginPath(); x.arc(c, c, c - 4, 0, 7); x.fill(); x.lineWidth = 14; x.strokeStyle = pic ? '#22305c' : TC[v - 1]; x.stroke(); if (pic) fruit(x, v - 1, c, 82); else { x.fillStyle = '#22305c'; x.font = font(160); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(v, c, c + 10); } });
+const tokenMake = (v, pic, r) => { const g = new T.Group(), b = new T.Mesh(new T.CylinderGeometry(r, r * 1.04, .06, 28), new T.MeshStandardMaterial({ color: pic ? '#f4ead8' : TC[v - 1], roughness: .5 })), t = new T.Mesh(new T.CircleGeometry(r * .94, 28).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: face(v, pic), roughness: .6 })); b.position.y = .03; t.position.y = .062; b.castShadow = true; g.add(b, t); return g; };
+const M = { r: 14.6,
+  build(G) { table(G, 4, 3.3, '#cfe9dc', '#1f6b56'); },
+  start(lv, q) { const L = this.G.L; wipe(L); this.lv = lv; this.q = q; const n = q.n, cs = n == 4 ? .5 : n == 6 ? .4 : .29, W = cs * n, S = this.S = { n, cs, x0: -W / 2, z0: -W / 2 - .3, P: peers(n, q.bh, q.bw), U: units(n, q.bh, q.bw), bad: new Set(), tip: -1 }; tools([]); const key = (pic => v => (pic ? 'sf' : 'sn') + n + '_' + v)(q.pic), r = Math.min(cs * .42, 1.4 / n);
+    S.B = own(board(W + .08, W + .08, 1024, (x, w) => { const c = (w - 16) / n, o = 8; x.fillStyle = '#7a5236'; x.fillRect(0, 0, w, w); for (let i = 0; i < n * n; i++) { const R = Math.floor(i / n), C = i % n; x.fillStyle = S.bad.has(i) ? '#ffb3c4' : i == S.tip ? '#fff0b8' : (Math.floor(R / q.bh) + Math.floor(C / q.bw)) % 2 ? '#f3e3c8' : '#fff6e4'; x.fillRect(o + C * c + 2, o + R * c + 2, c - 4, c - 4); if (q.g[i]) { if (q.pic) { x.save(); x.translate(o + C * c, o + R * c); fruit(x, q.g[i] - 1, c / 2, c * .36); x.restore(); } else { x.fillStyle = '#22305c'; x.font = font(c * .62); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.g[i], o + (C + .5) * c, o + (R + .5) * c + c * .04); } } }
+      x.strokeStyle = '#22305c'; for (let k = 0; k <= n; k++) { const t = k % q.bw == 0, u = k % q.bh == 0; x.lineWidth = t ? 10 : 2; x.beginPath(); x.moveTo(o + k * c, o); x.lineTo(o + k * c, o + n * c); x.stroke(); x.lineWidth = u ? 10 : 2; x.beginPath(); x.moveTo(o, o + k * c); x.lineTo(o + n * c, o + k * c); x.stroke(); } }), 1); S.B.position.set(0, TY + .004, S.z0 + W / 2); L.add(S.B);
+    S.cell = []; for (let i = 0; i < n * n; i++) if (!q.g[i]) S.cell[i] = pile({ x: S.x0 + (i % n + .5) * cs, z: S.z0 + (Math.floor(i / n) + .5) * cs, y: TY + .005, r: cs * .5, max: 1, lay: () => [0, 0, 0], tapBack: true, i });
+    const sp = Math.min(.36, 3.1 / n), tz = S.z0 + W + .32; S.src = []; for (let v = 1; v <= n; v++) { const x = (v - (n + 1) / 2) * sp, k = key(v); S.src[v] = pile({ x, z: tz, y: TY, src: k, val: v, make: () => tokenMake(v, q.pic, r), r: r, hy: .06, pr: Math.min(44, sp * 120) }); const c = piece(k, v, () => tokenMake(v, q.pic, r)); c.fixed = 1; c.o.position.set(x, TY, tz); }
+    D.tapFn = p => { const C = Math.floor((p.x - S.x0) / cs), R = Math.floor((p.z - S.z0) / cs); if (C < 0 || R < 0 || C >= n || R >= n) return; const i = R * n + C; if (S.cell[i]?.items.length || q.g[i]) return; S.tip = i; const g = this.grid(), can = []; for (let v = 1; v <= n; v++) if (!S.P[i].some(j => g[j] == v)) can.push(q.pic ? FR[v - 1] : v); snd.tap(); S.tl.set(can.length ? `이 칸에 올 수 있는 것: ${can.join(', ')}` : '이 칸에는 올 것이 없어요. 앞에서 놓은 것을 살펴봐요.'); S.B.redraw(); };
+    S.tl = lab([0, TY + .1, S.z0 - .2], '빈칸을 누르면 올 수 있는 것을 알려 줘요', 's'); this.changed(); },
+  grid() { const S = this.S, g = this.q.g.slice(); S.cell.forEach((p, i) => { if (p?.items[0]) g[i] = p.items[0].v; }); return g; },
+  changed() { const S = this.S, g = this.grid(), b = new Set(); for (let i = 0; i < g.length; i++) if (g[i] && !this.q.g[i] && S.P[i].some(j => g[j] == g[i])) b.add(i); if (b.size > S.bad.size) snd.oops(); S.bad = b; if (S.tip >= 0 && g[S.tip]) S.tip = -1; S.B.redraw(); },
+  state() { return { g: this.grid() }; },
+  /* 다음 한 수와 그 까닭(한 칸에 하나뿐 / 한 줄에 한 곳뿐) */
+  step() { const S = this.S, q = this.q, g = this.grid(); for (const i of S.bad) return { bad: i }; for (let i = 0; i < g.length; i++) if (g[i] && g[i] != q.sol[i]) return { bad: i }; return logicStep(g, S.n, S.P, S.U); },
+  hintMsg() { const s = this.step(), q = this.q; if (!s) return ''; if (s.bad != null) return '빨간 칸이나 잘못 놓인 것을 눌러 빼요.'; const nm = q.pic ? FR[s.v - 1] : s.v; return s.k == 'only' ? `이 칸에는 ${J(nm, '만', '만')} 올 수 있어요.` : `이 ${s.u.k == 'row' ? '가로줄' : s.u.k == 'col' ? '세로줄' : '굵은 칸'}에서 ${J(nm, '이', '가')} 갈 곳은 여기뿐이에요.`; },
+  next() { const S = this.S, s = this.step(); if (!s) return null; if (s.bad != null) return { tap: S.cell[s.bad].items[0].o.position.toArray() }; const c = S.cell[s.i], src = S.src[s.v]; return { drag: [[src.x, TY + .05, src.z], [c.x, TY + .05, c.z]] }; },
+  frame() { const S = this.S, W = S.cs * S.n, h = Math.max(W / 2 + .08, 1.15); return { pts: [[-h, TY, S.z0 - .3], [h, TY, S.z0 - .3], [-h, TY, S.z0 + W + .55], [h, TY, S.z0 + W + .55]], pitch: 70 }; },
+  leave() { wipe(this.G.L); }
+};
+export default M;
