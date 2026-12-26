@@ -1,0 +1,10 @@
+// 설날 한마당 미션 열한 가지. 한 장을 깰 때마다 마당이 달라진다: 상모 → 달밤 → 풍물패
+import { Quest } from '../_common/quest.js?v=3'; import { SV, NOSAVE } from './base.js'; import { ic, say, isOpen } from './ui.js';
+const I = n => ic(n).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+export const missions = A => Quest({ game: 'rideum', name: '리듬 한마당', test: NOSAVE, mute: () => SV.mute, say, busy: () => isOpen() || A.busy(), onGift: () => A.gifts(), css: { a: '#f2b827', g: '#d8432e', p: '#fffaee', i: '#33261f', s: '#7d6b58' }, ch: [
+  { t: '마당 놀이', done: '떡을 치고, 널을 뛰고, 제기까지 찼어요.', gift: { t: '상모', b: '써 보기', s: '박자를 맞출수록 긴 끈이 빙글빙글 돌아요', ic: I('hat'), go: () => A.wear('hat') }, L: [
+    { id: 'tteok', t: '떡메로 인절미 치기', s: '한 박에 한 번씩 꾹', ic: I('mallet'), go: () => A.ready('tteok') }, { id: 'neol', t: '널뛰어 담 너머 보기', s: '길게 기다렸다가 쿵', ic: I('seesaw'), go: () => A.ready('neol') }, { id: 'jegi', t: '제기를 안 떨어뜨리고 차기', s: '차고 쉬고, 쉬는 박을 세어요', ic: I('jegi'), go: () => A.ready('jegi') }] },
+  { t: '두 손 장단', done: '두 손을 따로 쓰고, 듣고 따라 치고, 장구 장단도 익혔어요.', gift: { t: '달밤 마당', b: '보러 가기', s: '청사초롱에 불이 켜지고 달밤에 놀아요', ic: I('moon'), go: () => A.wear('night') }, L: [
+    { id: 'sled', t: '왼손 오른손으로 썰매 밀기', s: '반 박씩 번갈아 결승선까지', ic: I('sled'), go: () => A.ready('sled') }, { id: 'dadeum', t: '할머니 다듬이 따라 치기', s: '잘 듣고 그대로 네 번', ic: I('bat'), go: () => A.ready('dadeum') }, { id: 'sema', t: '아리랑의 장단, 세마치', s: '덩 덩 덕쿵덕, 셋씩 세 박', ic: I('jang'), go: () => A.ready('sema') }, { id: 'jajin', t: '신나는 자진모리', s: '덩 쿵 쿵덕 쿵, 셋씩 네 박', ic: I('jang'), go: () => A.ready('jajin') }] },
+  { t: '한마당', done: '박을 지키고, 장단을 만들고, 한마당까지 마쳤어요.', gift: { t: '함께 치는 풍물패', b: '같이 치기', s: '꽹과리와 징이 장구 장단에 맞춰 함께 울려요', ic: I('band'), go: () => A.wear('far') }, L: [
+    { id: 'norm', t: '기다려 주지 않아도 80점', s: '보통 빠르기에서 때를 맞춰 쳐요', ic: I('clk'), go: () => A.ready('tteok', 2) }, { id: 'keep', t: '손뼉 없이 박 지키기', s: '소리가 멎어도 같은 빠르기로 열여섯 번', ic: I('buk'), go: () => A.ready('keep') }, { id: 'make', t: '내 장단 만들어 치기', s: '칸을 눌러 만들고, 직접 끝까지 쳐요', ic: I('grid'), go: () => A.make() }, { id: 'final', t: '설날 한마당', s: '여섯 자리를 쉬지 않고 이어서', ic: I('yard'), go: () => A.ready('final') }] }] });
