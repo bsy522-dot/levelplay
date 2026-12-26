@@ -95,6 +95,11 @@ def main():
             pg.evaluate("s=>{for(const k in s)localStorage.setItem(k,s[k])}", store)
             pg.goto(base + "/index.html?ui=old", wait_until="load")
             pg.wait_for_timeout(1500)
+            last, same = None, 0   # 앱이 켜지며 스스로 적는 기록(출석·리그)이 끝날 때까지 — PC 가 바쁘면 1.5초를 넘긴다
+            for _ in range(40):
+                now = dump(pg); same = same + 1 if now == last else 0; last = now
+                if same >= 4: break
+                pg.wait_for_timeout(400)
             return pg
 
         def dump(pg):
@@ -257,12 +262,12 @@ def main():
         # ---- 8. 막음 1: 레벨·경험치가 같아도 지금 농장(90일)이 백업(41일)으로 줄지 않는다
         G = phone({"lp6": J(U), "animalFarmSave": J({"day": 90}), "simcity_v3_auto": J({"pop": 9})}); still(G)
         put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1}), "cookingMaster": J({"coins": 7})}))
-        ok("8. 게임마다 따로 고르는 칸", {k: v for k, v in rows(G).items() if k != "공부 기록"}, {"동물농장": ASK, "도시 만들기": ASK})
+        ok("8. 게임마다 따로 고르는 칸", {k: v for k, v in rows(G).items() if k != "공부 기록"}, {"동물농장": ASK, "도시 만들기 옛판": ASK})
         was = dump(G); keep(G, "동물농장"); press(G, "되살리기")
-        ok("8. 하나라도 안 골랐으면 채울 것도 안 채우고 이름을 알려 줌", [dump(G) == was, "아직 안 고른 것이 있어요: " in box(G) and "도시 만들기" in box(G).split("아직 안 고른 것이 있어요: ")[1].split("\n")[0], "동물농장" in box(G).split("아직 안 고른 것이 있어요: ")[-1].split("\n")[0]], [True, True, False])
+        ok("8. 하나라도 안 골랐으면 채울 것도 안 채우고 이름을 알려 줌", [dump(G) == was, "아직 안 고른 것이 있어요: " in box(G) and "도시 만들기 옛판" in box(G).split("아직 안 고른 것이 있어요: ")[1].split("\n")[0], "동물농장" in box(G).split("아직 안 고른 것이 있어요: ")[-1].split("\n")[0]], [True, True, False])
         press_rest(G, "되살리기"); now = dump(G)
         ok("8. 안 고르면 지금 농장·도시 그대로, 빈 것만 채움", [now["animalFarmSave"], now["simcity_v3_auto"], now.get("cookingMaster")], [J({"day": 90}), J({"pop": 9}), J({"coins": 7})])
-        put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1})})); pick(G, "도시 만들기"); press_rest(G, "되살리기"); now = dump(G)
+        put_file(G, V2(U, {"animalFarmSave": J({"day": 41}), "simcity_v3_auto": J({"pop": 1})})); pick(G, "도시 만들기 옛판"); press_rest(G, "되살리기"); now = dump(G)
         ok("8. 고른 도시만 바뀌고 농장은 그대로", [now["animalFarmSave"], now["simcity_v3_auto"]], [J({"day": 90}), J({"pop": 1})])
         G.context.close()
 
@@ -328,15 +333,15 @@ def main():
         # ---- 13. 사본을 만드는 사이 그만두기 / 되돌리기 창의 글이 사실과 맞는지
         P = phone({"lp6": J(dict(U, lv=5)), "simcity_v3_auto": J({"pop": 9})}); still(P); was = dump(P)
         P.evaluate("()=>{const o=IDBObjectStore.prototype.put;window._o=o;const f=IDBFactory.prototype.open;window._f=f;IDBFactory.prototype.open=function(...a){const q={},r=f.apply(this,a);r.onupgradeneeded=()=>{q.result=r.result;q.onupgradeneeded&&q.onupgradeneeded()};r.onsuccess=()=>setTimeout(()=>{q.result=r.result;q.onsuccess()},800);return q}}")
-        put_file(P, V2(U, {"simcity_v3_auto": J({"pop": 1}), "animalFarmSave": J({"day": 5})})); pick(P, "도시 만들기"); press_rest(P, "되살리기", 200)
+        put_file(P, V2(U, {"simcity_v3_auto": J({"pop": 1}), "animalFarmSave": J({"day": 5})})); pick(P, "도시 만들기 옛판"); press_rest(P, "되살리기", 200)
         press(P, "그만두기", 4500)
         ok("13. 사본을 만드는 사이 그만두면 정말 멈춤", [{k: v for k, v in dump(P).items() if k != "lp6"} == {k: v for k, v in was.items() if k != "lp6"}, P.evaluate("()=>[U.lv,window._re||0]")], [True, [5, 0]])
         P.evaluate("()=>{window._slow=IDBFactory.prototype.open;IDBFactory.prototype.open=window._f}")
         ok("13. 그만둔 사본은 되돌리기 단추로 안 남음", P.evaluate("async()=>(await lpCopies()).length"), 0)
-        put_file(P, V2(dict(U, lv=5), {"simcity_v3_auto": J({"pop": 1}), "animalFarmSave": J({"day": 5})})); pick(P, "도시 만들기"); press_rest(P, "되살리기")
+        put_file(P, V2(dict(U, lv=5), {"simcity_v3_auto": J({"pop": 1}), "animalFarmSave": J({"day": 5})})); pick(P, "도시 만들기 옛판"); press_rest(P, "되살리기")
         P.evaluate("()=>{U.lv=9;sv();go(4)}"); opened(P); press_undo(P, "되살리기 전으로 되돌리기"); t = box(P)
         ok("13. 레벨이 안 바뀌는 되돌리기에는 레벨 글이 없음", "레벨" in t, False)
-        ok("13. 무엇이 어떻게 돌아가는지 사실대로", ["그때 기록으로 돌아갈 것: 도시 만들기" in t, "기록이 없던 때로 돌아갈 것: 동물농장" in t], [True, True])
+        ok("13. 무엇이 어떻게 돌아가는지 사실대로", ["그때 기록으로 돌아갈 것: 도시 만들기 옛판" in t, "기록이 없던 때로 돌아갈 것: 동물농장" in t], [True, True])
         was = dump(P)
         for how, wait, stop in (("바로 '그만두기'", 50, lambda: press(P, "그만두기", 5000)), ("바로 닫기(✕)", 50, lambda: (P.evaluate("()=>document.querySelector('#moC .x').click()"), P.wait_for_timeout(5000))), ("사본을 만드는 중에 '그만두기'", 1800, lambda: press(P, "그만두기", 5000))):
             P.evaluate("()=>{IDBFactory.prototype.open=window._slow}"); press(P, "되돌리기", wait); stop()

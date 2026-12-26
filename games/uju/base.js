@@ -1,0 +1,27 @@
+// 바탕: 화면, 두 세상(우주 SP / 땅 S), 손가락, 소리. 우주에서는 길이 1 = 화면용 길이, 땅에서는 1 = 1m
+import { T, $, V, PI, C, clamp, mix, sm, rng, R, ren, S, cam, sun, hemi, add, cv, lam, std, merge, paint, warp, noise, fbm, lathe, bendGLSL, U as CU, land, snd as sn0 } from '../munmyeong/core.js';
+T.ShaderChunk.project_vertex = T.ShaderChunk.project_vertex.replace(bendGLSL, ''); // '둥근 땅'은 쓰지 않는다
+export { T, $, V, PI, C, clamp, mix, sm, rng, R, ren, S, cam, sun, hemi, add, cv, lam, std, merge, paint, warp, noise, fbm, lathe, CU, land };
+export const TAU = PI * 2, D2R = PI / 180, damp = (a, b, k, dt) => mix(b, a, Math.exp(-k * dt)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), lmix = (a, b, t) => Math.exp(mix(Math.log(a), Math.log(b), t)), hash = (x, y = 0) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', 'vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; vec3 c=1.-exp(-color*1.12-color*color*.42); float l=dot(c,vec3(.2126,.7152,.0722)); return clamp(mix(vec3(l),c,1.12),0.,1.); }');
+ren.toneMapping = T.CustomToneMapping; ren.toneMappingExposure = 1; S.fog = null; ren.setClearColor('#070b1f', 1);
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 1.6;
+export const SP = new T.Scene(), sc = new T.PerspectiveCamera(40, 1, .01, 1e5); // 우주
+export let W = 1, H = 1; export const onsize = [];
+const size = () => { W = innerWidth; H = innerHeight; ren.setSize(W, H); for (const c of [cam, sc]) { c.aspect = W / H; c.updateProjectionMatrix(); } onsize.forEach(f => f()); }; addEventListener('resize', size); size();
+export const TX = {}, tl = new T.TextureLoader(); let left = 0; export const loaded = () => left == 0;
+export const tex = (f, raw) => TX[f] ||= (left++, (t => { if (!raw) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = T.RepeatWrapping; return t; })(tl.load('tex/' + f, () => left--, undefined, () => left--)));
+const v0 = V(); export const scr = (p, c) => { v0.copy(p).project(c); return { x: (v0.x + 1) / 2 * W, y: (1 - v0.y) / 2 * H, d: v0.z }; };
+/* ---------- 손가락: 한 손가락 = 끌기, 두 손가락 = 벌리기 ---------- */
+export const hand = { on: null }; const pt = new Map(); let mv = 0, t0 = 0, pd = 0, pc = null;
+const el = ren.domElement, h = (k, ...a) => hand.on && hand.on[k] && hand.on[k](...a);
+el.addEventListener('pointerdown', e => { snd.on(); try { el.setPointerCapture(e.pointerId); } catch { } pt.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pt.size == 1) { mv = 0; t0 = performance.now(); h('down', e.clientX, e.clientY); } else { mv = 99; const [a, b] = [...pt.values()]; pd = Math.hypot(a.x - b.x, a.y - b.y); pc = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; h('cancel'); } });
+el.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (pt.size == 1) { mv += Math.abs(dx) + Math.abs(dy); h('drag', dx, dy, e.clientX, e.clientY); } else if (pt.size == 2) { const [a, b] = [...pt.values()], d = Math.hypot(a.x - b.x, a.y - b.y), q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; if (pd > 0 && d > 0) h('zoom', pd / d, q.x, q.y); h('pan', q.x - pc.x, q.y - pc.y); pd = d; pc = q; } });
+const up = e => { const p = pt.get(e.pointerId); if (!p) return; pt.delete(e.pointerId); if (pt.size == 0) { h('up', p.x, p.y); if (mv < 12 && performance.now() - t0 < 600 && e.type == 'pointerup') h('tap', p.x, p.y); } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+el.addEventListener('wheel', e => { e.preventDefault(); h('zoom', Math.exp(clamp(e.deltaY, -120, 120) * .0016), e.clientX, e.clientY); }, { passive: false });
+/* ---------- 소리 ---------- */
+let mute = 0; const { nz: n0, tone: t00, on } = sn0, nz = (...a) => mute || n0(...a), tone = (...a) => mute || t00(...a);
+export const snd = { on, nz, tone, set mute(v) { mute = v; if (v) sn0.bg(0, 0, 0); }, get mute() { return mute; }, rumble: v => { if (!mute) sn0.bg(v * .4, v * 9, v * 6); else sn0.bg(0, 0, 0); }, pop: () => tone(520, .12, .1, 'sine', 940), tick: () => tone(1300, .05, .03, 'triangle'), whoosh: () => { nz(500, .5, .22, .7, 'lowpass'); tone(180, .06, .7, 'sine', 420); }, beep: (f = 880) => tone(f, .12, .12, 'sine'), done: () => [523, 659, 784].forEach((f, i) => tone(f, .1, .3, 'triangle', f, i * .08)), great: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .11, .5, 'triangle', f, i * .1)), bad: () => tone(220, .13, .22, 'triangle', 150), thud: () => { tone(90, .5, .3, 'sine', 45); nz(240, .8, .3, .2, 'lowpass'); }, clunk: () => { nz(700, 2, .4, .08); tone(160, .4, .16, 'triangle', 90); }, step: () => nz(340, .7, .16, .09, 'lowpass'), pick: () => { tone(700, .1, .08, 'triangle', 1100); }, boom: () => { nz(180, .4, .9, 1.4, 'lowpass'); tone(60, .5, .9, 'sine', 30); } };
+/* 별자국 없는 동그란 빛 */
+export const glowT = cv(256, 256, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (let i = 0; i <= 20; i++) { const t = i / 20; q.addColorStop(t, `rgba(255,255,255,${Math.pow(1 - t, 2.6)})`); } g.fillStyle = q; g.fillRect(0, 0, w, w); });
+export const glow = (c, s, o = 1, p = SP) => { const m = new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); m.scale.setScalar(s); p.add(m); return m; };
