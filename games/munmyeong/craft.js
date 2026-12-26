@@ -22,7 +22,7 @@ CRAFT.knap = g => {
     hp.lerp(tgt, 1 - Math.exp(-dt * (hit ? 34 : 9))); ham.position.copy(hp); ham.rotation.set(hp.x * 3, 0, hp.y * 2); P.hands = [H(hp.x - .02, hp.y + .02, hp.z - .05), H(.13, W.y - .05 - (W.y - G.position.y), W.z - .06)]; P.hk = 1; P.lean = .16; P.nod = .06;
     for (const f of fall) if (f.v) { f.v.y -= 6 * dt; f.position.addScaledVector(f.v, dt); f.rotation.x += f.w.x * dt; f.rotation.y += f.w.y * dt; if (f.position.y < .05) { f.position.y = .046; f.rotation.x = 0; f.rotation.z = 0; f.v = null; if (R() < .6) snd.stone(.18); } } };
   c.hint = t => { const i = face > 0 ? 0 : 1; if (end || hit) return null; if (got[i].size >= BINS.length) return face > 0 ? V(mix(-.15, .15, t), .3, .48) : null; const b = BINS.findIndex((_, k) => !got[i].has(k)), q = BINS[b], e = O.S * TEAR(q), v = G.localToWorld(V(Math.cos(q) * e, 0, Math.sin(q) * e)).sub(stage.position); v.s = 1 - .3 * Math.max(0, Math.sin(t * PI * 2)); return v; };
-  c.end = () => { P.nod = 0; }; c.bot = () => { const i = face > 0 ? 0 : 1; if (end || hit || Math.abs(spin - spinTo) > .1) return null; if (got[i].size >= BINS.length) return { drag: [V(-.15, .3, .45), V(.15, .3, .45)] }; return { tap: c.hint(0) }; }; return c;
+  c.end = () => { P.nod = 0; }; c.bot = () => { const i = face > 0 ? 0 : 1; if (end || hit || Math.abs(spin - spinTo) > .1) return null; if (got[i].size >= BINS.length) return { drag: [V(-.15, .3, .45), V(.15, .3, .45)] }; return { tap: c.hint(0) }; }; c.ph = () => face > 0 ? got[0].size : 20 + got[1].size + (end ? 20 : 0); return c;
 };
 
 /* ---------- 불 피우기: 비비기 → 불씨 → 불기 → 나무 넣기 ---------- */
@@ -41,5 +41,5 @@ CRAFT.fire = g => {
   const oldDown = c.down; c.down = (ray, e) => { oldDown(ray, e); if (ph >= 4 && ph < 6 && !c.go) { const p = hitP(ray, V(0, 1, 0), stage.position.clone().setY(stage.position.y + .06)); if (!p) return; const x = p.x - stage.position.x; if (Math.abs(x) < .12) return; const o = c.pile[x < 0 ? 0 : 1]; if (o.used) return; if (!(o.big && ph == 4)) o.used = 1; o.t = 0; o.a = o.position.clone(); c.go = o; snd.pop(); } };
   c.hint = t => ph == 0 ? V(Math.sin(t * PI * 4) * .16, .3, Z + .1) : ph == 1 ? emb.position.clone() : ph == 2 ? Object.assign(V(0, .22, Z + .06), { s: .85 }) : ph == 4 && !c.go ? V(-.42, .06, .62) : ph == 5 && !c.go ? V(.42, .06, .62) : null;
   c.hold = () => ph == 2;
-  c.bot = () => ph == 0 ? { rub: [V(-.2, .3, Z), V(.2, .3, Z)] } : ph == 1 ? { tap: emb.position.clone() } : ph == 2 ? { hold: V(0, .22, Z) } : (ph == 4 || ph == 5) && !c.go ? { tap: c.hint(0) } : null; c.end = () => { P.nod = 0; }; return c;
+  c.bot = () => ph == 0 ? { rub: [V(-.2, .3, Z), V(.2, .3, Z)] } : ph == 1 ? { tap: emb.position.clone() } : ph == 2 ? { hold: V(0, .22, Z) } : (ph == 4 || ph == 5) && !c.go ? { tap: c.hint(0) } : null; c.end = () => { P.nod = 0; }; c.ph = () => ph; return c;
 }; CRAFT.fire.at = 'hearth';
