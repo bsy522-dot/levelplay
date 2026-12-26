@@ -1,4 +1,4 @@
-"""우주 여행 — 배움퀘스트 카드에서 열리고, 달 여행·태양계·걷기·실험실·여권·나가기가 되는지 (폰 390).
+"""우주 여행 — 배움퀘스트 카드에서 열리고, 달 여행·태양계·걷기·실험실·여권·미션·이어 하기·나가기가 되는지 (폰 390).
 실행: python tests/test_uju.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
@@ -45,6 +45,15 @@ def main():
         f.evaluate("__g.LB.go('sat')"); pg.wait_for_timeout(1200); q = f.locator("#act button").bounding_box(); pg.mouse.move(q["x"] + 50, q["y"] + 50); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(3500); ok("위성을 던지면 떨어짐", f.evaluate("__g.LB.dbg.won") and "km" in mis())
         tap("#home"); pg.wait_for_timeout(500); tap("#modal .x"); f.evaluate("__g.LB.mode.quit()"); pg.wait_for_timeout(500); tap("[data-m=pass]"); pg.wait_for_timeout(700); ok("여권에 도장 자리 스물셋", f.evaluate("document.querySelectorAll('.stp div').length") == 23); ok("걸은 달에 도장", f.evaluate("__g.SV.walk.moon") == 1 if f.evaluate("!!window.__g") else True); tap("#modal .x"); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "uju_test.png"))
+        # 미션 열한 가지, 선물, 하던 자리
+        go = lambda js: f.evaluate("()=>{const g=__g;" + js + "}")
+        ok("미션 열한 가지", f.evaluate("__g.MQ.Q.n") == 11); f.locator("#qs .qx-s").tap(); pg.wait_for_timeout(500); ok("미션 목록이 열림", f.locator(".qx-l.on .r").count() == 11); f.locator(".qx-l .x").tap(); pg.wait_for_timeout(300)
+        go("g.enter(g.WK.mode,{f:()=>g.WK.leap()})"); pg.wait_for_timeout(1200); tap("#act [data-k=r]"); f.wait_for_function("__g.WK.st.q&&__g.WK.st.q.pos()>-6.4", timeout=20000); f.locator("#act [data-k=j]").tap(force=True); f.wait_for_function("__g.MQ.Q.done('leap')", timeout=20000); ok("달 구덩이를 뛰어넘음", True)
+        go("g.enter(g.WK.mode,{f:()=>g.WK.rescue()})"); pg.wait_for_timeout(1000); tap("#act [data-k=w]"); f.wait_for_function("__g.WK.st.q&&__g.WK.st.q.ph==1", timeout=40000); q = f.locator("#act [data-k=p]").bounding_box(); pg.mouse.move(q["x"] + 40, q["y"] + 40); pg.mouse.down(); f.wait_for_function("__g.MQ.Q.done('rescue')", timeout=30000); pg.mouse.up(); ok("화성 로봇을 밀어 구함", True)
+        go("g.MQ.riddle()"); pg.wait_for_timeout(900)
+        for _ in range(3): k = f.evaluate("__g.MQ.ask.L[__g.MQ.ask.i][0]"); f.locator(f"#strip [data-k={k}]").tap(); pg.wait_for_timeout(900); tap("#mis .n"); pg.wait_for_timeout(500)
+        ok("행성 수수께끼 셋", f.evaluate("__g.MQ.Q.done('riddle')")); go("g.WK.st.gift.suit=g.WK.st.gift.car=g.WK.st.gift.base=true;g.enter(g.WK.mode,{id:'moon'})"); pg.wait_for_timeout(1200); tap("#act [data-k=c]"); f.wait_for_function("__g.WK.st.car.on", timeout=20000); pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + 8, cy - 50, steps=4); pg.wait_for_timeout(2500); pg.mouse.up(); d = f.evaluate("__g.WK.st.car.d"); ok(f"월면차를 타고 {d:.0f}m 달림", d > 5); tap("#act [data-k=c]"); pg.wait_for_timeout(600); tap("#act [data-k=s]"); pg.wait_for_timeout(700); ok("우주복 다섯 벌", f.locator("#modal .suits canvas").count() == 5); tap("#modal [data-a=o]"); pg.wait_for_timeout(400)
+        go("g.enter(g.WK.mode,{id:'mars'});g.WK.st.w.at(3,7,1);g.keep()"); at = f.evaluate("localStorage.getItem('ujuTrip')"); ok("하던 자리와 옷이 저장됨", '"id":"mars"' in at and '"suit":"o"' in at); tap("#home"); pg.wait_for_timeout(500); f.locator("#modal.on .x").count() and tap("#modal .x"); go("g.WK.mode.quit()"); pg.wait_for_timeout(500); ok("첫 화면에 이어서 하기", "화성 걷기" in f.inner_text("#menu .w")); tap("#menu .w"); pg.wait_for_timeout(1000); ok("서 있던 곳에서 이어짐", f.evaluate("Math.hypot(__g.WK.st.w.p.x-3,__g.WK.st.w.p.z-7)") < 1); tap("#home"); pg.wait_for_timeout(400); f.locator("#modal.on .x").count() and tap("#modal .x"); go("g.WK.mode.quit()"); pg.wait_for_timeout(500)
         ok("백업에 들어감", pg.evaluate("()=>typeof BK_RE!=='undefined'?BK_RE.test('ujuTrip'):document.documentElement.innerHTML.includes(\"'ujuTrip'\")"))
         tap("#home2"); pg.wait_for_timeout(1500); ok("배움퀘스트로 나가기", pg.evaluate("()=>{const e=document.getElementById('gF');return !e||!e.offsetParent||!/uju/.test(e.src)}"))
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
