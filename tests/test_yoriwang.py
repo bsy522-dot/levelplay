@@ -34,9 +34,10 @@ def main():
         f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__y&&__y.ready", timeout=30000); pg.wait_for_timeout(1200)
         bx = pg.query_selector("#gF").bounding_box(); x, y = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] * .6
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(1500); ok("요리 카드를 누르면 도마로", f.evaluate("__y.s+__y.v") == "cookcut")
-        for _ in range(6): pg.touchscreen.tap(x, y); pg.wait_for_timeout(450)
-        n = f.evaluate("__y.cuts.length"); ok(f"톡톡 누르면 썰림 ({n}번)", n >= 4)
-        ok("요리 열다섯 가지와 완성 사진", f.evaluate("Promise.all(__y.DISHES.map(d=>fetch('./t/d_'+d.id+'.jpg').then(r=>r.ok))).then(a=>a.length>=15&&a.every(Boolean))"))
+        ok("첫 카드는 '첫 요리 배우기'이고 칼 옆에 화살표가 뜸", f.evaluate("__y.D.id") == "lesson" and f.locator("#ar").is_visible())
+        for _ in range(6): f.wait_for_function("!__y.cue||__y.cue.now", timeout=5000); pg.touchscreen.tap(x, y); pg.wait_for_timeout(200)
+        n = f.evaluate("__y.cuts.length"); ok(f"고리에 맞춰 누르면 썰림 ({n}번)", n >= 4); ok("딱 맞춘 손길과 연속이 올라감", f.evaluate("__y.G.hit>=3&&__y.G.best>=2"))
+        ok("요리마다 난이도가 있고 쉬운 것부터", f.evaluate("__y.DISHES.every((d,i,a)=>d.lv>=0&&(!i||a[i-1].lv<=d.lv))")); ok("요리 열여섯 가지와 완성 사진", f.evaluate("Promise.all(__y.DISHES.map(d=>fetch('./t/d_'+d.id+'.jpg').then(r=>r.ok))).then(a=>a.length>=16&&a.every(Boolean))"))
         f.locator("#tab").tap(); ok("조리법 종이", "대파" in f.locator("#sheet").inner_text()); f.locator("#qt").tap(); pg.wait_for_timeout(600); ok("다른 요리 고르기로 돌아옴", f.evaluate("__y.s") == "home")
         ok("글꼴", f.evaluate("document.fonts.check('700 40px \"Gowun Batang\"','요리왕')")); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "yoriwang_hub.png"))
         f.locator("#open").tap(); pg.wait_for_timeout(400); t = f.locator("#sheet").inner_text(); ok("손님 받기를 누르면 주문표", "손님 부탁" in t and "첫 번째 손님" in t); f.locator("#go").tap(); pg.wait_for_timeout(1200); ok("주문받은 요리 시작", f.evaluate("__y.s") == "cook")

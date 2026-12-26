@@ -14,11 +14,12 @@ ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.toneMapping = T.ACESFilmic
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; document.body.prepend(ren.domElement);
 export const S = new T.Scene(); export const cam = new T.PerspectiveCamera(40, 1, .1, 60);
 { // 스캔한 밝은 방의 빛
-  const b = dec(ENV.d, Uint8Array), f = new Float32Array(ENV.w * ENV.h * 4);
+  const b = dec(ENV.d, Uint8Array), f = new Float32Array(ENV.w * ENV.h * 4), hf = new Uint16Array(f.length);
   for (let i = 0; i < ENV.w * ENV.h; i++) { const e = 2 ** (b[i * 4 + 3] - 136); for (let k = 0; k < 3; k++) f[i * 4 + k] = b[i * 4 + k] * e; f[i * 4 + 3] = 1; }
-  const t = new T.DataTexture(f, ENV.w, ENV.h, T.RGBAFormat, T.FloatType); t.mapping = T.EquirectangularReflectionMapping; t.flipY = true; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true;
-  for (let i = 0; i < f.length; i++) if (i % 4 < 3) f[i] *= .62;
-  S.environment = new T.PMREMGenerator(ren).fromEquirectangular(t).texture;
+  for (let i = 0; i < f.length; i++) hf[i] = T.DataUtils.toHalfFloat(Math.min(65000, i % 4 < 3 ? f[i] * .62 : 1));
+  const t = new T.DataTexture(hf, ENV.w, ENV.h, T.RGBAFormat, T.HalfFloatType); /* 폰은 32비트 실수 그림을 부드럽게 못 읽는 것이 많아 16비트로 */ t.mapping = T.EquirectangularReflectionMapping; t.flipY = true; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true;
+  const light = () => { t.needsUpdate = true; S.environment = new T.PMREMGenerator(ren).fromEquirectangular(t).texture; }; light();
+  ren.domElement.addEventListener('webglcontextrestored', () => setTimeout(light, 60)); // 폰이 화면을 되살리면 방의 빛도 다시 만든다(안 그러면 부엌이 캄캄해진다)
 }
 S.background = new T.Color('#d9cbb8');
 export const sun = new T.DirectionalLight('#ffedd0', 4.2); sun.position.set(-6, 9, 3.2); sun.target.position.set(-.4, 0, 0); sun.castShadow = true;

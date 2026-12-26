@@ -6,6 +6,26 @@ const fire = (f, t, s) => ({ v: 'fire', lo: FIRE[f][0], hi: FIRE[f][1], f, t, s:
 const eggJudge = (g, a, want = '반숙') => { if (g.tw < 62) a(0, '달걀 흰자가 덜 익었습니다.'); else if (g.eb > 1.5) a(0, '달걀 가장자리가 탔습니다. 불을 줄이세요.'); else a(1, g.ty < 65 ? '달걀은 노른자가 흐르는 반숙입니다.' : '달걀은 노른자까지 익은 완숙입니다.'); };
 
 export const DISHES = [
+  { id: 'lesson', nm: '첫 요리 배우기', sub: '파달걀볶음밥으로 손에 익혀요', min: 10, kcal: 525, nu: [71, 14, 20], serve: 'dome', tool: 'spoon',
+    ing: [['밥', '1공기 210g'], ['달걀', '1개'], ['대파', '1/4대'], ['식용유', '1큰술'], ['진간장', '1큰술']],
+    shelf: ['egg', 'scal', 'rice'], sea: ['oil', 'soy'], need: ['scal'],
+    why: '파를 먼저 기름에 볶으면 기름에 파 향이 배어 밥맛이 좋아집니다.',
+    steps: [
+      { v: 'cut', k: 'scal', mm: 6, n: 8, t: '대파를 6mm로 송송 썬다' },
+      fire('중', '팬을 중불에 올린다', '불 손잡이를 돌려 초록 칸에 맞추세요'),
+      { v: 'pour', k: 'oil', q: 15, t: '식용유 1큰술을 두른다', s: '식용유를 꾹 누르고 있다가\n막대가 초록 칸에 오면 떼세요' },
+      { v: 'egg', k: 'egg', T: 130, t: '달걀을 깨 넣는다' },
+      { v: 'take', k: 'eggpan', t: '흰자가 굳으면 달걀을 덜어 둔다', when: g => g.tw >= 45, early: '아직 흰자가 흐릅니다', s: g => g.tw < 62 ? '흰자가 하얗게 굳기를 기다립니다' : g.ty < 64 ? '지금! 달걀을 눌러 꺼내세요\n노른자가 흐르는 반숙입니다' : '노른자까지 익었습니다. 달걀을 눌러 꺼내세요' },
+      { v: 'add', k: 'scal', t: '남은 기름에 대파를 볶아 파 향을 낸다', s: '노란 고리가 딱 맞을 때\n대파를 눌러 넣으세요' },
+      { v: 'stir', until: g => g.ck.scal >= .35, s: '팬을 동그랗게 문질러 저으세요\n파 향이 기름에 배어납니다' },
+      { v: 'add', k: 'rice', t: '밥 한 공기를 넣고 볶는다', s: '파 향이 올라왔습니다. 지금 밥을 넣으세요' },
+      { v: 'stir', until: g => g.coat >= .8, s: '밥알이 풀리게 고루 저으세요' },
+      { v: 'pour', k: 'soy', q: 15, t: '간장 1큰술을 팬 가장자리에 붓고 섞는다', s: '간장을 꾹 눌러 부으세요\n이번에도 초록 칸에서 떼면 됩니다' },
+      { v: 'stir', until: g => g.soyLeft < .15, s: '간장이 끓습니다. 타기 전에 섞으세요' },
+      fire(0, '불을 끈다'),
+      { v: 'plate', t: '접시에 담고 달걀을 올린다' }],
+    judge(g, a) { eggJudge(g, a); if (g.burn > .3) a(0, '바닥이 눌었습니다. 팬 바닥까지 저어 주세요.'); if (g.soyChar > .5) a(0, '간장이 타서 씁니다. 끓으면 바로 섞으세요.'); } },
+
   { id: 'kimchi_rice', nm: '김치볶음밥', min: 15, kcal: 610, nu: [90, 19, 25], serve: 'dome', tool: 'spoon',
     ing: [['밥', '1공기 210g'], ['신김치', '150g'], ['달걀', '1개'], ['대파', '1/4대'], ['양파', '1/4개'], ['식용유', '1큰술'], ['진간장', '1큰술'], ['설탕', '1작은술'], ['고춧가루', '1작은술'], ['참기름', '1작은술']],
     shelf: ['egg', 'scal', 'onion', 'kimchi', 'rice'], sea: ['oil', 'soy', 'sesame', 'sugar', 'gochu'], need: ['scal', 'onion'],
@@ -426,6 +446,10 @@ export const DISHES = [
 ];
 
 // 재료 이야기: 자료/facts.json 에서 근거를 확인한 것만 (낱말이 재료 이름에 들어 있으면 보여 준다)
+// 쉬운 것부터 늘어놓는다. lv 0 배우기 · 1 쉬움 · 2 보통 · 3 어려움
+const ORDER = { lesson: 0, egg_fry: 1, jumeokbap: 1, toast: 1, ramen: 1, fruit_salad: 1, egg_roll: 2, kimchi_rice: 2, tteokbokki: 2, pajeon: 2, bulgogi: 2, doenjang: 3, dakgalbi: 3, bibimbap: 3, gimbap: 3, japchae: 3 }, OK = Object.keys(ORDER);
+DISHES.sort((a, b) => OK.indexOf(a.id) - OK.indexOf(b.id)).forEach(d => d.lv = ORDER[d.id]);
+
 export const FACT = {
   쪽파: '밀가루에 물을 넣고 많이 치대면 글루텐이 생겨 질겨집니다. 전 반죽은 덩어리만 풀릴 만큼 섞습니다.',
   달걀: '투명한 흰자는 익으면 하얗게 굳습니다. 센 불에 오래 익히면 질겨집니다.', 신김치: '김치는 채소를 소금에 절여 발효한 음식입니다. 유산균은 볶으면 줄어듭니다.', 라면: '라면 면은 보통 밀가루 면을 튀겨 말린 것입니다. 끓는 물을 먹고 부풀어 부드러워집니다.', 식빵: '빵을 구우면 겉이 노릇해지면서 고소한 향이 납니다.', 버터: '버터는 우유의 지방으로 만듭니다.',
