@@ -1317,6 +1317,7 @@ const GMS=[
 {nm:'주기율표',em:'⚗️',u:'games/periodic-table.html',th:'periodic-table',si:'i-chem',pc:'#0E7490',d:'원소 기호·이름 퀴즈'},
 {nm:'피아노',em:'🎹',u:'games/piano/index.html',th:'piano',si:'i-music',pc:'#6D28D9',d:'손가락 번호부터 월광까지. 떨어지는 음표를 따라 88건반을 쳐요'},
 {nm:'피아노 마스터',em:'🎹',u:'games/piano-v3.html',th:'piano-v3',si:'i-music',pc:'#6D28D9',d:'따라치기 26곡 · 큰 건반 7개 · 혼자 연주 · 배우기'},
+{nm:'악기 교실',em:'🎻',u:'games/akgi/index.html',th:'akgi',si:'i-note',pc:'#8C3A1D',d:'진짜 바이올린을 켜고 색소폰을 불어 보는 햇살 연습실. 첫 소리부터 미뉴에트까지'},
 {nm:'바이올린 리듬',em:'🎻',u:'games/ViolinReal-v3.html',th:'ViolinReal-v3',si:'i-note',pc:'#7C3AED',d:'따라 켜기 16곡 · 혼자 연주 · 배우기 · 악기 도구'},
 {nm:'노래방',em:'🎤',u:'games/norae/index.html',th:'norae',si:'i-sound',pc:'#C2410C',d:'우리 동네 노래자랑 무대에서 16곡. 내 목소리가 은행잎이 되어 음을 따라가요'},
 {nm:'리듬 한마당',em:'🥁',u:'games/rideum/index.html',th:'rideum',si:'i-sound',pc:'#C2410C',d:'떡메·널뛰기·썰매·다듬이·장구까지, 설날 마당에서 박자를 손에 익혀요'},
@@ -1344,7 +1345,7 @@ const GMS=[
 {nm:'매스 배틀러 ⚡',em:'🔢',u:'games/mathbattler/index.html',th:'mathbattler',si:'i-target',pc:'#B91C1C',d:'수학·과학 46토픽 · 포켓몬 151캐스터 · 테마 한 줄로 교체'},
 ];
 /* 화면에 보이는 게임 이름 — nm 은 분류·메타·배지·놀아 본 기록·ia_hub 의 열쇠라 그대로 두고, 그릴 때만 이 표로 바꾼다 */
-const GAME_VN={'주기율표':'주기율표 옛판','동물농장 타이쿤':'동물농장 옛판','문장 만들기':'문장 만들기 옛판','타이핑 게임':'타이핑 게임 옛판','영어 단어 Lv.1~10':'영어 단어 옛판','단어 연결':'단어 연결 옛판','한글 배우기':'한글 배우기 옛판','스도쿠':'스도쿠 옛판','수학 퍼즐':'수학 퍼즐 옛판','피아노 마스터':'피아노 옛판','골프 트래커':'골프 트래커 옛판','한국사 영웅전 v8':'한국사 영웅전 옛판','복싱 트레이너':'복싱 옛판','도시 만들기':'도시 만들기 옛판','집짓기':'집짓기 옛판','우주 탐험 3D ✨':'우주 탐험 3D 옛판','우주 탐험':'우주 탐험 옛판','바이올린 리듬':'바이올린','노래방 v4 ✨':'노래방 옛판','리듬 게임':'리듬 게임 옛판'};function gameVN(g){var n=(g&&typeof g==='object')?g.nm:g;return GAME_VN[n]||n;}
+const GAME_VN={'바이올린 리듬':'바이올린 옛판','색소폰 마스터':'색소폰 옛판','주기율표':'주기율표 옛판','동물농장 타이쿤':'동물농장 옛판','문장 만들기':'문장 만들기 옛판','타이핑 게임':'타이핑 게임 옛판','영어 단어 Lv.1~10':'영어 단어 옛판','단어 연결':'단어 연결 옛판','한글 배우기':'한글 배우기 옛판','스도쿠':'스도쿠 옛판','수학 퍼즐':'수학 퍼즐 옛판','피아노 마스터':'피아노 옛판','골프 트래커':'골프 트래커 옛판','한국사 영웅전 v8':'한국사 영웅전 옛판','복싱 트레이너':'복싱 옛판','도시 만들기':'도시 만들기 옛판','집짓기':'집짓기 옛판','우주 탐험 3D ✨':'우주 탐험 3D 옛판','우주 탐험':'우주 탐험 옛판','바이올린 리듬':'바이올린','노래방 v4 ✨':'노래방 옛판','리듬 게임':'리듬 게임 옛판'};function gameVN(g){var n=(g&&typeof g==='object')?g.nm:g;return GAME_VN[n]||n;}
 
 let QUIZ=[
 {q:'태양계 여덟 행성 중 가장 큰 행성은?',a:['목성','토성','해왕성','천왕성'],c:0,cat:'과학'},
@@ -2874,7 +2875,7 @@ GAME_CATS['문장 만들기']='english';GAME_CATS['영어 단어 Lv.1~10']='engl
 GAME_CATS['수학 퍼즐']='math';GAME_CATS['스도쿠']='math';GAME_CATS['별볼이 모험 수학 워크북']='math';
 GAME_CATS['과학 실험실 옛판']='science';GAME_CATS['주기율표']='science';GAME_CATS['우주 여행']='science';GAME_CATS['과학 실험실']='science';GAME_CATS['햇살 농장']='creative';GAME_CATS['영어 여행']='english';GAME_CATS['한글 마을']='korean';GAME_CATS['수학 마을']='math';GAME_CATS['피아노']='music';GAME_CATS['바닷가 골프']='sports';GAME_CATS['우주 탐험']='science';
 GAME_CATS['시간여행']='history';GAME_CATS['한국사 영웅전']='history';GAME_CATS['문명진화']='history';
-GAME_CATS['피아노 마스터']='music';GAME_CATS['바이올린 리듬']='music';GAME_CATS['노래방']='music';GAME_CATS['리듬 한마당']='music';GAME_CATS['리듬 게임']='music';GAME_CATS['색소폰 마스터']='music';
+GAME_CATS['피아노 마스터']='music';GAME_CATS['악기 교실']='music';GAME_CATS['바이올린 리듬']='music';GAME_CATS['노래방']='music';GAME_CATS['리듬 한마당']='music';GAME_CATS['리듬 게임']='music';GAME_CATS['색소폰 마스터']='music';
 GAME_CATS['복싱']='sports';GAME_CATS['복싱 트레이너']='sports';GAME_CATS['골프 트래커']='sports';
 GAME_CATS['우리 도시']='creative';GAME_CATS['도시 만들기']='creative';GAME_CATS['우리 집 짓기']='creative';GAME_CATS['집짓기']='creative';GAME_CATS['동물 공부 모험']='kids';GAME_CATS['요리왕']='creative';GAME_CATS['동물농장']='creative';
 GAME_CATS['별빛 대모험']='kids';GAME_CATS['별빛 RPG']='kids';GAME_CATS['색깔 맞히기']='kids';GAME_CATS['기억력 카드']='kids';
@@ -3186,7 +3187,7 @@ const GAME_META={
 '리듬 한마당':{d:1,xp:25,min:0,hook:'설날 한마당을 끝까지 칠 수 있어?'},'리듬 게임':{d:2,xp:20,min:5,hook:'박자 다 맞힐 수 있어?'},'단어 연결':{d:2,xp:20,min:5,hook:'몇 단어나 이을 수 있어?'},
 '기억력 카드':{d:1,xp:10,min:5,hook:'몇 장까지 기억할 수 있어?'},'스도쿠':{d:3,xp:22,min:15,hook:'빈칸 다 채울 수 있어?'},
 '문장 만들기':{d:2,xp:20,min:5,hook:'이 단어들, 이을 수 있어?'},'주기율표':{d:3,xp:25,min:5,hook:'몇 개나 알고 있어?'},
-'피아노 마스터':{d:2,xp:20,min:8,hook:'오늘 몇 곡 완주할까?'},'바이올린 리듬':{d:2,xp:20,min:7,hook:'끝 단계까지 갈 수 있어?'},
+'피아노 마스터':{d:2,xp:20,min:8,hook:'오늘 몇 곡 완주할까?'},'악기 교실':{d:2,xp:25,min:0,hook:'첫 소리부터 미뉴에트까지 켤 수 있어?'},'바이올린 리듬':{d:2,xp:20,min:7,hook:'끝 단계까지 갈 수 있어?'},
 '노래방':{d:1,xp:25,min:0,hook:'동네 노래자랑에서 노래왕이 될 수 있어?'},'노래방 v4 ✨':{d:2,xp:20,min:5,hook:'내 음정 몇 점짜리일까?'},'복싱':{d:2,xp:25,min:0,hook:'원투훅, 0.5초 안에 칠 수 있어?'},'복싱 트레이너':{d:2,xp:20,min:6,hook:'챔피언벨트 딸 수 있어?'},
 '골프 트래커':{d:3,xp:22,min:0,hook:'내 스윙 몇 타짜리일까?'},'한국사 영웅전':{d:2,xp:25,min:0,hook:'단군의 나라, 네가 세워 볼래?'},'한국사 영웅전 v8':{d:3,xp:25,min:0,hook:'천하를 제패할 영웅은?'},
 '우리 도시':{d:2,xp:25,min:0,hook:'5만 명이 사는 시로 키울 수 있어?'},'도시 만들기':{d:2,xp:20,min:0,hook:'내 도시, 재난 버텨낼까?'},
@@ -3579,7 +3580,7 @@ const BADGE_DEFS=[
   {id:'quiz_master',ic:'🧠',nm:'퀴즈 마스터',desc:'총 100문제 풀기',check:()=>U.quizTotal>=100},
   {id:'game_addict',ic:'🕹️',nm:'게임 중독',desc:'5종류 게임 플레이',check:()=>{if(!U.gamesPlayed)return false;const types=Object.keys(U.gamesPlayed);return types.length>=5;}},
   {id:'piano_debut',ic:'🎹',nm:'피아니스트 데뷔',desc:'피아노 마스터 첫 플레이',check:()=>U.gamesPlayed&&U.gamesPlayed['피아노 마스터']},
-  {id:'music_lover',ic:'🎶',nm:'음악의 신',desc:'음악 게임 3종 플레이',check:()=>{if(!U.gamesPlayed)return false;const m=['피아노','노래방','리듬 한마당','피아노 마스터','바이올린 리듬','노래방 v4 ✨','리듬 게임'];return m.filter(g=>U.gamesPlayed[g]).length>=3;}},
+  {id:'music_lover',ic:'🎶',nm:'음악의 신',desc:'음악 게임 3종 플레이',check:()=>{if(!U.gamesPlayed)return false;const m=['피아노','노래방','리듬 한마당','악기 교실','피아노 마스터','바이올린 리듬','노래방 v4 ✨','리듬 게임'];return m.filter(g=>U.gamesPlayed[g]).length>=3;}},
   {id:'versatile',ic:'🌈',nm:'다재다능',desc:'5개 다른 과목 레슨 완료',check:()=>Object.keys(U.stats.lessonsBySubject).length>=5},
   {id:'bookworm',ic:'📚',nm:'독서왕',desc:'50개 레슨 완료',check:()=>U.lessonCount>=50},
   {id:'explorer',ic:'🧭',nm:'탐험가',desc:'모든 탭 방문',check:()=>U.tabsVisited&&U.tabsVisited.length>=5},
@@ -4600,7 +4601,7 @@ function updateFontSizeButtons(){
 const LP_SAVE_RE=new RegExp('^(?:'+[
   'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
   'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
-  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
+  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','akgiRoom','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
   'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
   'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
   'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
@@ -4619,7 +4620,7 @@ function lpCollectGames(){
    - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 모두 골라야 하고, 그전에는 아무것도 쓰지 않는다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'수학 워크북'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
-  [/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^sv\d/,'노래방 옛판'],
+  [/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^akgiRoom/,'악기 교실'],[/^sv\d/,'노래방 옛판'],
   [/^boxingGym/,'복싱'],[/^boxing/,'복싱 옛판'],[/^golfIsle/,'바닷가 골프'],[/^msn_/,'게임 미션과 메달'],[/^g(t_|olf)/,'골프 옛판'],[/^ujuTrip/,'우주 여행'],[/^gwahakLab/,'과학 실험실'],[/^nongjangLife/,'햇살 농장'],[/^yeongeoTrip/,'영어 여행'],[/^hangeulVillage/,'한글 마을'],[/^suhakTown/,'수학 마을'],[/^pianoHouse/,'피아노'],[/^space/,'우주 탐험 옛판'],[/^mathb/,'매스 배틀러'],[/^history/,'한국사 영웅전 옛판'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
   [/^math_/,'수학 퍼즐'],[/^memory/,'기억력 카드'],[/^periodic/,'주기율표'],[/^rhythm/,'리듬 게임 옛판'],[/^sent/,'영어 문장'],[/^sudoku/,'스도쿠'],[/^timeline/,'시간여행'],[/^typing/,'타이핑'],
   [/^world/,'세계지도'],[/^wordcon/,'단어 연결'],[/^science/,'과학 실험']];
