@@ -1,4 +1,5 @@
 """한국사 영웅전 — 배움퀘스트 카드에서 열리고, 첫 이야기·마을 걷기·말 걸기·칸 싸움·이어하기가 되는지 (폰 390).
+처음 하는 사람: '쉬움'이 기본이고, 화살표·손가락만 따라 눌러 첫 마을과 첫 싸움을 끝까지 해내는지. 져도 그 자리에서 이어지는지.
 실행: python tests/test_yeongung.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
@@ -31,11 +32,37 @@ def main():
         def at(q, sec=60):   # 장면 하나를 바로 연다(저장 안 됨)
             pg.evaluate("q=>{const e=document.querySelector('#gF');e.src='games/yeongung/index.html?'+q}", q); pg.wait_for_timeout(700); g = pg.query_selector("#gF").content_frame(); g.wait_for_function("window.__ok", timeout=sec * 1000); return g
         def tap(x, y): bx = pg.query_selector("#gF").bounding_box(); pg.touchscreen.tap(bx["x"] + x, bx["y"] + y)
-        f = at("at=0.1&k=2"); f.wait_for_function("__g.TW.st", timeout=30000); pg.wait_for_timeout(900)
+        press = lambda sel: tap(*f.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", sel))
+        seen = lambda i: f.evaluate("i=>+getComputedStyle(document.getElementById(i)).opacity>.5", i)
+        # ---- 쉬움: 표시만 따라 한다
+        ok("쉬움이 기본", f.evaluate("__g.EZ.on===1&&__g.sv.opt.easy===1")); press("#page .lv"); pg.wait_for_timeout(200)
+        ok("첫 화면에서 보통으로 바꾸고 기억함", f.evaluate("__g.EZ.on===0&&JSON.parse(localStorage.getItem('yeongung')).opt.easy===0&&document.querySelector('#page .lv').textContent.includes('보통')"))
+        press("#page .lv"); pg.wait_for_timeout(200); ok("다시 쉬움으로", f.evaluate("__g.EZ.on===1"))
+        f = at("at=0.1&k=2"); f.wait_for_function("__g.TW.st", timeout=30000); pg.wait_for_timeout(1500)
+        ok("마을: 화살표·손가락·큰 단추 하나", seen("ar") and seen("h") and f.evaluate("document.querySelectorAll('#act button').length") == 1)
+        ok("마을: 조이스틱 없이", f.evaluate("getComputedStyle(document.getElementById('joy')).display") == "none")
+        press("#act .big")
+        try: f.wait_for_function("__g.TW.st.talking&&document.getElementById('dlg').className=='on'", timeout=12000); r = True
+        except Exception: r = False
+        ok("단추 한 번에 걸어가서 말까지 걺", r)
+        f = at("at=0.2&k=2"); used, most, blind, slow, res = [], 0, 0, None, ""
+        for _ in range(400):   # 첫 싸움: 가리키는 곳만 누른다
+            if f.evaluate("!!document.getElementById('card').className"): res = f.inner_text("#card h2"); break
+            if f.evaluate("!!document.getElementById('dlg').className"): tap(195, 770); pg.wait_for_timeout(120); continue
+            if not f.evaluate("!!__g.B.now()"): pg.wait_for_timeout(120); continue
+            pg.wait_for_timeout(700); n = f.evaluate("__g.B.now()")
+            if not n: continue
+            if slow is None: pg.wait_for_timeout(4600); slow = f.evaluate("document.body.classList.contains('slow')&&+document.getElementById('h').style.opacity>.8"); n = f.evaluate("__g.B.now()")
+            used.append(n["d"]); most = max(most, f.evaluate("document.querySelectorAll('#act button').length")); blind += not (seen("ar") or seen("h"))
+            press("#act .big") if n["d"] == "skill" else tap(*n["at"]); pg.wait_for_timeout(150)
+        ok(f"첫 싸움을 표시만 따라 이김 {res} {used}", "끝" in res); ok("차례: 걷기 → 치기 → 번개", used[:3] == ["move", "fight", "skill"]); ok("첫 싸움 단추는 하나까지", most == 1)
+        ok("늘 화살표나 손가락이 보임", blind == 0); ok("4초 멈추면 표시가 커지고 손가락이 나옴", slow is True)
+        # ---- 보통
+        f = at("at=0.1&k=2&easy=0"); f.wait_for_function("__g.TW.st", timeout=30000); pg.wait_for_timeout(900)
         a = f.evaluate("(()=>{const p=__g.TW.st.P.G.position;return [p.x,p.z]})()"); bx = f.query_selector("#joy").bounding_box()
         pg.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2); pg.mouse.down(); pg.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + 6); pg.wait_for_timeout(700); pg.mouse.up(); c = f.evaluate("(()=>{const p=__g.TW.st.P.G.position;return [p.x,p.z]})()")
         ok("조이스틱으로 걷기", ((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2) ** .5 > .3); ok("다음 할 일 안내", len(f.inner_text("#say").strip()) > 3)
-        f = at("at=0.4&k=3")
+        f = at("at=0.4&k=3&easy=0")
         for _ in range(60):   # 싸움 앞 이야기 넘기기
             if f.evaluate("(()=>{const s=__g.B.state();return !!s.M&&!s.busy&&!s.over&&s.turn>0})()"): break
             tap(195, 780); pg.wait_for_timeout(350)
@@ -44,8 +71,19 @@ def main():
         try: f.wait_for_function("document.querySelectorAll('#act button').length>0", timeout=6000); r = True
         except Exception: r = False
         ok("사람을 누르면 할 일이 나옴", r); pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "yeongung_test.png"))
+        # 보통에서 모두 물러나도 그 자리에서 이어서
+        f.evaluate("(()=>{for(const u of __g.B.units())if(u.side){u.atk=400;u.ai='go';u.mov=20}else u.hp=1})()"); r = False
+        for _ in range(300):
+            if f.evaluate("!!document.getElementById('card').className"): r = "이어서" in f.inner_text("#card h2"); break
+            if f.evaluate("!!document.getElementById('end')&&!__g.B.state().busy&&!!__g.B.state().sel"): press("#end")
+            pg.wait_for_timeout(300)
+        n0 = f.evaluate("__g.B.units().filter(u=>u.side&&u.hp>0).length"); ok("지면 '이어서 싸우기'가 나옴", r)
+        if r:
+            press("#card .f button:nth-child(2)"); f.wait_for_function("__g.B.now()", timeout=40000)
+            ok("쉬움으로 바꿔 그 자리에서 이어짐", f.evaluate("__g.EZ.on===1&&__g.B.units().filter(u=>!u.side&&u.hp>0).length===4") and f.evaluate("__g.B.units().filter(u=>u.side&&u.hp>0).length") == n0)
         # 하다가 끈 사람이 다시 켜도 이어지는지
-        f.evaluate("v=>localStorage.setItem('yeongung',JSON.stringify(v))", {"ch": 2, "sc": 3, "top": 2}); f = at("x=1"); pg.wait_for_timeout(1200)
+        f.evaluate("v=>localStorage.setItem('yeongung',JSON.stringify(v))", {"ch": 2, "sc": 3, "top": 2, "jade": 77, "opt": {"squad": 0}}); f = at("x=1"); pg.wait_for_timeout(1200)
+        ok("옛 기록은 그대로, 난이도만 쉬움으로", f.evaluate("__g.sv.jade===77&&__g.sv.opt.squad===0&&__g.sv.opt.easy===1&&__g.sv.sc===3"))
         ok("이어하기 단추", "이어" in f.inner_text("body")); ok("기록을 덮어쓰지 않음", f.evaluate("JSON.parse(localStorage.getItem('yeongung')).ch") == 2)
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
