@@ -1344,6 +1344,7 @@ const GMS=[
 {nm:'도시 만들기',em:'🏙️',u:'games/simcity-v3.html',th:'simcity-v3',si:'i-tower',pc:'#1D4ED8',d:'도시건설+경제+재난+옛날 이야기'},
 {nm:'우리 집 짓기',em:'🏠',u:'games/jip/index.html',th:'jip',si:'i-home',pc:'#D9572B',d:'터를 파고 벽을 올리고 지붕을 얹어 내 손으로 짓는 3D 집. 가구 놓기, 걸어 다니기, 한옥 짓기'},
 {nm:'집짓기',em:'🏠',u:'games/house-builder-v4.html',th:'house-builder-v4',si:'i-home',pc:'#B45309',d:'내 집 꾸미기 + 한옥·초가집 짓기'},
+{nm:'말 짓는 인쇄소',em:'📖',u:'games/malgeul/index.html',th:'malgeul',si:'i-book',pc:'#9C2510',d:'활자로 낱말을 짓고, 조사를 붙여 문장을 짜고, 손잡이를 당겨 한 장씩 찍어 내 책을 만들어요. 다섯 살 낱말부터 어른 글다듬기까지 마흔 판'},
 {nm:'동물 공부 모험',em:'🌿',u:'games/animal-adventure/index.html',th:'animal-adventure',si:'i-leaf',pc:'#2F6B3A',d:'풀숲에 숨은 우리나라 보호 동물 8마리 찾기 + 한 문제 퀴즈 · 도감'},
 {nm:'문명진화',em:'🪨',u:'games/munmyeong/index.html',th:'munmyeong',si:'i-society',pc:'#A16207',d:'3D 골짜기를 걸어 다니며 돌 떼고 불 피우고 움집 짓고, 청동검 붓고 고인돌 끌기 · 구석기부터 누리호까지'},
 {nm:'문명진화 옛판',em:'🏛️',u:'games/civilization-evolution/index.html',th:'civilization-evolution',si:'i-society',pc:'#A16207',d:'그림으로 보는 석기부터 현대까지 7시대'},
@@ -2881,7 +2882,7 @@ var CATEGORIES=[
 ];
 
 var GAME_CATS={};
-GAME_CATS['한글 배우기']='korean';GAME_CATS['타자 공방']='korean';GAME_CATS['타이핑 게임']='korean';GAME_CATS['단어 연결']='korean';
+GAME_CATS['한글 배우기']='korean';GAME_CATS['타자 공방']='korean';GAME_CATS['타이핑 게임']='korean';GAME_CATS['말 짓는 인쇄소']='korean';GAME_CATS['단어 연결']='korean';
 GAME_CATS['문장 만들기']='english';GAME_CATS['영어 단어 Lv.1~10']='english';GAME_CATS['세계 여행']='history';GAME_CATS['세계지도 퀴즈']='history';
 GAME_CATS['수학 퍼즐']='math';GAME_CATS['수학 모험']='math';GAME_CATS['빛줄기 스도쿠']='math';GAME_CATS['스도쿠']='math';GAME_CATS['별볼이 모험 수학 워크북']='math';
 GAME_CATS['과학 실험실 옛판']='science';GAME_CATS['주기율표']='science';GAME_CATS['우주 여행']='science';GAME_CATS['과학 실험실']='science';GAME_CATS['햇살 농장']='creative';GAME_CATS['영어 여행']='english';GAME_CATS['한글 마을']='korean';GAME_CATS['수학 마을']='math';GAME_CATS['피아노']='music';GAME_CATS['바닷가 골프']='sports';GAME_CATS['우주 탐험']='science';
@@ -3195,7 +3196,7 @@ const GAME_META={
 '타자 공방':{d:1,xp:25,min:0,hook:'글자를 치면 나무 장난감이 칠해져요. 진열장을 채워 볼까요?'},'타이핑 게임':{d:2,xp:20,min:5,hook:'몇 단어까지 버틸까?'},'색깔 공방':{d:2,xp:25,min:0,hook:'손님이 주문한 한복 한 벌, 내 손으로 물들여 볼까요?'},'색깔 맞히기':{d:1,xp:12,min:4,hook:'몇 색깔까지 맞힐까?'},
 '세계 여행':{d:2,xp:25,min:0,hook:'지구 한 바퀴, 여권에 도장 스물여섯 개를 모을 수 있어?'},'세계지도 퀴즈':{d:2,xp:20,min:5,hook:'수도 다 알 자신 있어?'},'시간 여행':{d:2,xp:25,min:0,hook:'열한 순간에 내려 도장을 다 모을 수 있어?'},'시간여행':{d:2,xp:20,min:5,hook:'역사의 순서, 알고 있어?'},
 '수학 퍼즐':{d:2,xp:20,min:5,hook:'빈칸에 뭐가 들어갈까?'},'과학 실험실 옛판':{d:2,xp:20,min:5,hook:'실험 결과가 달라질까?'},
-'리듬 한마당':{d:1,xp:25,min:0,hook:'설날 한마당을 끝까지 칠 수 있어?'},'리듬 게임':{d:2,xp:20,min:5,hook:'박자 다 맞힐 수 있어?'},'단어 연결':{d:2,xp:20,min:5,hook:'몇 단어나 이을 수 있어?'},
+'리듬 한마당':{d:1,xp:25,min:0,hook:'설날 한마당을 끝까지 칠 수 있어?'},'리듬 게임':{d:2,xp:20,min:5,hook:'박자 다 맞힐 수 있어?'},'말 짓는 인쇄소':{d:1,xp:25,min:0,hook:'네 손으로 찍은 책 한 권, 가져 볼래?'},'단어 연결':{d:2,xp:20,min:5,hook:'몇 단어나 이을 수 있어?'},
 '기억 시장':{d:2,xp:25,min:0,hook:'시장 열 자리를 차례로 떠올릴 수 있어?'},'기억력 카드':{d:1,xp:10,min:5,hook:'몇 장까지 기억할 수 있어?'},'수학 모험':{d:1,xp:25,min:0,hook:'가장 짧은 길로 산꼭대기까지, 갈 수 있어?'},'빛줄기 스도쿠':{d:1,xp:25,min:0,hook:'빛이 비켜 간 칸, 딱 하나! 찾아볼까요?'},'스도쿠':{d:3,xp:22,min:15,hook:'빈칸 다 채울 수 있어?'},
 '문장 만들기':{d:2,xp:20,min:5,hook:'이 단어들, 이을 수 있어?'},'주기율표':{d:3,xp:25,min:5,hook:'몇 개나 알고 있어?'},
 '피아노 마스터':{d:2,xp:20,min:8,hook:'오늘 몇 곡 완주할까?'},'악기 교실':{d:2,xp:25,min:0,hook:'첫 소리부터 미뉴에트까지 켤 수 있어?'},'바이올린 리듬':{d:2,xp:20,min:7,hook:'끝 단계까지 갈 수 있어?'},
@@ -4612,7 +4613,7 @@ function updateFontSizeButtons(){
 const LP_SAVE_RE=new RegExp('^(?:'+[
   'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
   'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
-  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','akgiRoom','segyeTrip','dojangGym','koding1','taja1','bitsdk1','mohum1','siganTrip','giokMarket','saekkalHouse','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
+  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','akgiRoom','segyeTrip','dojangGym','koding1','taja1','bitsdk1','mohum1','malgeul1','siganTrip','giokMarket','saekkalHouse','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
   'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
   'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
   'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
@@ -4631,10 +4632,10 @@ function lpCollectGames(){
    - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 모두 골라야 하고, 그전에는 아무것도 쓰지 않는다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'별볼이 워크북 옛판'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험'],
-  [/^koding/,'코딩 섬'],[/^taja/,'타자 공방'],[/^bitsdk/,'빛줄기 스도쿠'],[/^mohum/,'수학 모험'],[/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^akgiRoom/,'악기 교실'],[/^segyeTrip/,'세계 여행'],[/^dojangGym/,'격투 도장'],[/^siganTrip/,'시간 여행'],[/^giokMarket/,'기억 시장'],[/^saekkalHouse/,'색깔 공방'],[/^sv\d/,'노래방 옛판'],
+  [/^koding/,'코딩 섬'],[/^taja/,'타자 공방'],[/^bitsdk/,'빛줄기 스도쿠'],[/^mohum/,'수학 모험'],[/^malgeul/,'말 짓는 인쇄소'],[/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^akgiRoom/,'악기 교실'],[/^segyeTrip/,'세계 여행'],[/^dojangGym/,'격투 도장'],[/^siganTrip/,'시간 여행'],[/^giokMarket/,'기억 시장'],[/^saekkalHouse/,'색깔 공방'],[/^sv\d/,'노래방 옛판'],
   [/^boxingGym/,'복싱'],[/^boxing/,'복싱 옛판'],[/^golfIsle/,'바닷가 골프'],[/^msn_/,'게임 미션과 메달'],[/^g(t_|olf)/,'골프 옛판'],[/^ujuTrip/,'우주 여행'],[/^gwahakLab/,'과학 실험실'],[/^nongjangLife/,'햇살 농장'],[/^yeongeoTrip/,'영어 여행'],[/^hangeulVillage/,'한글 마을'],[/^suhakTown/,'수학 마을'],[/^pianoHouse/,'피아노'],[/^space/,'우주 탐험 옛판'],[/^mathb/,'매스 배틀러 옛판'],[/^history/,'한국사 영웅전 옛판'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
   [/^math_/,'수학 퍼즐'],[/^memory/,'기억력 카드 옛판'],[/^periodic/,'주기율표'],[/^rhythm/,'리듬 게임 옛판'],[/^sent/,'영어 문장'],[/^sudoku/,'스도쿠 옛판'],[/^timeline/,'시간여행 옛판'],[/^typing/,'타이핑 게임 옛판'],
-  [/^world/,'세계지도'],[/^wordcon/,'단어 연결'],[/^science/,'과학 실험']];
+  [/^world/,'세계지도'],[/^wordcon/,'단어 연결 옛판'],[/^science/,'과학 실험']];
 function lpGameName(k){const f=LP_GAME_NAMES.find(n=>n[0].test(k));return f?f[1]:'그 밖의 게임';}
 function lpReload(){location.reload();}
 function lpBackupText(){return JSON.stringify({app:'baeumquest',v:2,date:lpDay(),u:U,games:lpCollectGames()});}

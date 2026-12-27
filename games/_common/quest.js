@@ -31,3 +31,16 @@ export function Quest(o) {
   /* 예전에 해 둔 일은 축하 없이 조용히 인정 */ const grant = L => { let n = 0; for (const id of L) if (id && M[id] && !S.d[id]) { S.d[id] = today(); delete S.p[id]; n++; } if (!n) return; o.ch.forEach((c, i) => { if (full(i)) S.g[i] = 1; }); keep(); draw(); }; return { grant, hit: (id, v = 1) => step(id, (S.p[id] || 0) + v), best: step, done: id => !!S.d[id], has: i => !!S.g[i], next, get n() { return all.length; }, get k() { return cnt(); }, open, shut, strip: e => { strips.push(e); draw(); }, draw, get isOpen() { return lst.classList.contains('on') || cer.classList.contains('on'); }, at: () => { const b = cer.querySelector('.ok'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, all, get S() { return S; }, party, flush: pump };
 }
 /* 하던 자리 저장: 나가거나 화면을 끄거나 8초마다 */ export const autosave = f => { const g = () => { try { f(); } catch { } }; addEventListener('pagehide', g); document.addEventListener('visibilitychange', () => document.hidden && g()); return setInterval(g, 8000); };
+
+// 빠르게 긋고 뗀 바로 다음 누름은 크롬이 click 을 삼킨다(긋기 놀이 뒤에 단추가 한 번 안 먹음). 그때만, click 이 안 오면 대신 보낸다
+if (!window._tapFix) {
+  window._tapFix = 1; let x = 0, y = 0, t = 0, el = null, far = 0, many = 0, clean = 0, flick = 0, got = 0, sent = -1e9; const o = { capture: true, passive: true };
+  addEventListener('touchstart', e => { if (e.touches.length > 1) { many = 1; return; } const q = e.touches[0]; x = q.clientX; y = q.clientY; t = performance.now(); el = e.target; far = many = clean = got = 0; sent = -1e9; }, o);
+  addEventListener('touchstart', e => { clean = e.defaultPrevented ? 0 : 1; }, { passive: true });
+  addEventListener('touchmove', e => { const q = e.touches[0]; if (q) far = Math.max(far, Math.hypot(q.clientX - x, q.clientY - y)); }, o);
+  addEventListener('click', e => { if (!e.isTrusted) return; if (performance.now() - sent < 350) { sent = -1e9; e.stopImmediatePropagation(); e.preventDefault(); } else got = 1; }, true);
+  addEventListener('touchend', e => {
+    if (e.touches.length) return; if (far > 12) { flick = 1; return; } const f = flick; flick = 0; if (!f || !clean || many || e.defaultPrevented || performance.now() - t > 500) return; const a = el, X = x, Y = y;
+    setTimeout(() => { const g = a.isConnected ? a : document.elementFromPoint(X, Y); if (got || !g) return; sent = performance.now(); g.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: X, clientY: Y })); }, 45);
+  }, { passive: true });
+}
