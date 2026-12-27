@@ -54,14 +54,14 @@ def main():
             if not r: print("   없음", q); return False
             p.touchscreen.tap(*r); p.wait_for_timeout(ms); return True
         def start(p, i): p.evaluate("i=>K.open(i,1)", i); p.wait_for_timeout(150); p.evaluate("()=>{const b=document.querySelector('#modal.on .go');b&&b.click()}"); p.wait_for_timeout(60)
-        def play(p, i, cap=900):
+        def play(p, i, cap=900, ms=35):
             """가리키는 데만 눌러 끝까지. 막히면 도움 단추를 가리키므로 도움도 함께 시험된다"""
             start(p, i)
             for k in range(cap):
                 a = p.evaluate("()=>K.G.won?{end:1}:K.at()")
                 if not a: return "멈춤"
                 if a.get("end"): p.wait_for_function("()=>document.querySelector('#modal.on .res')", timeout=9000); return k
-                p.touchscreen.tap(a["x"], a["y"]); p.wait_for_timeout(35)
+                p.touchscreen.tap(a["x"], a["y"]); p.wait_for_timeout(ms)
             return "안 끝남"
         if "a" in part:
             c, p = page(); L = p.evaluate("""()=>K.LIST.map(l=>{const sh=K.X.shape(l.n,l.box===false?0:undefined),g=K.X.parse(l.g),r=K.X.solve(sh,g,{log:1});return {id:l.id,c:l.c,n:l.n,box:l.box!==false,g:l.g,ok:r.ok,used:r.used,lv:Math.max(...Object.keys(r.used).map(k=>K.TK[k].lv)),open:K.X.opens(sh,g),sol:r.b.v,txt:r.L.every(s=>s.t.length===3&&s.t.every(t=>t&&t.length>6&&t.length<62&&!/undefined|NaN|null/.test(t))&&s.see.length&&s.key.length&&(s.put||s.el.length))}})""")
@@ -74,7 +74,7 @@ def main():
             r = p.evaluate("""async()=>{const o=[];for(const l of K.LIST){K.open(l.id,1);document.querySelector('#modal.on .go')?.click();let n=0;while(!K.G.won&&n++<2000){K.help();const h=K.G.hint,e=document.getElementById('say').firstElementChild;if(h&&!h.lit.size||e&&e.offsetHeight>document.getElementById('say').clientHeight+1){o.push(l.id+' '+e.textContent);break}}if(!K.G.won)o.push(l.id+' 안 끝남 '+n);if(K.G.P.v.some((v,i)=>v!==K.G.sol[i]))o.push(l.id+' 틀린 답')}return o}""")
             ok(f"도움만 눌러도 예순 판이 끝나고 글이 띠 안에 든다 {r[:4]}", not r); ok(f"오류 없음 {p.errs[:3]}", not p.errs); c.close()
         if "b" in part:
-            c, p = page(); R = {i: play(p, i) for i in ["1-1", "1-5", "1-8", "2-3", "2-6", "3-1", "3-6", "4-1", "5-1", "6-1", "7-3", "8-3", "9-1", "9-2"]}; print("  누른 횟수", R); ok("가리키는 데만 눌러 열네 판 끝까지", all(isinstance(v, int) for v in R.values())); ok(f"오류 없음 {p.errs[:3]}", not p.errs); c.close()
+            c, p = page(); R = {i: play(p, i) for i in ["1-1", "1-5", "1-8", "2-3", "2-6", "3-1", "3-6", "4-1", "5-1", "6-1", "7-3", "8-3", "9-1", "9-2"]}; print("  누른 횟수", R); ok("가리키는 데만 눌러 열네 판 끝까지", all(isinstance(v, int) for v in R.values())); R = [play(p, i, 500, m) for i, m in (("7-3", 0), ("7-3", 60), ("7-3", 120), ("4-3", 60))]; ok(f"돋보기가 커지는 동안 눌러도 안 엇나간다 {R}", all(isinstance(v, int) for v in R)); ok(f"오류 없음 {p.errs[:3]}", not p.errs); c.close()
         if "c" in part:
             rnd = random.Random(4)
             for w, h, lv, need in ((390, 844, "1-1", .95), (390, 844, "2-1", .95), (360, 640, "2-1", .95), (390, 844, "4-1", .95), (360, 640, "4-1", .95), (820, 1180, "4-1", .95)):
@@ -97,7 +97,7 @@ def main():
             for raw in ("{", "null", "[]", '{"v":1,"prog":{"4-1":{"v":[1,2],"p":0}},"cur":"9-9","d":3}', '{"v":1,"mode":1,"cur":"4-1","last":"4-1","prog":{"4-1":{"v":[1],"p":[],"ban":[],"un":[1]},"p:one":7},"pr":{"one":5}}'):
                 c, p = page(q="?go=1", raw=raw); p.evaluate("()=>K.open('4-1')"); p.wait_for_timeout(200); ok(f"망가진 저장에도 열린다 {raw[:34]} {p.errs[:2]}", not p.errs and p.evaluate("()=>K.G.P.v.length===81")); c.close()
             c, p = page(); start(p, "2-1"); i = p.evaluate("()=>K.G.st.put[0]"); d = p.evaluate("()=>K.G.st.put[1]"); p.evaluate("([i,d])=>K.put(i,d)", [i, d]); p.wait_for_timeout(300); a = p.evaluate("i=>{const a=K.bv.at(i),r=cv.getBoundingClientRect();return [r.x+a.cx,r.y+a.cy]}", i); p.touchscreen.tap(*a); p.wait_for_timeout(90); p.touchscreen.tap(*a); p.wait_for_timeout(150); ok("내 패를 두 번 톡 치면 지워진다", p.evaluate("i=>K.G.P.v[i]", i) == 0)
-            start(p, "4-1"); tap(p, "#dock button"); r = p.evaluate("()=>{const i=K.G.P.v.findIndex((v,i)=>!v&&K.G.b.c[i]&1);return i}"); a = p.evaluate("i=>{const a=K.bv.at(i),r=cv.getBoundingClientRect();return [r.x+a.cx,r.y+a.cy]}", r); p.touchscreen.tap(*a); p.wait_for_timeout(250); a = p.evaluate("i=>{const a=K.mv.at(i),r=mc.getBoundingClientRect();return [r.x+a.cx,r.y+a.cy]}", r); p.mouse.move(*a); p.mouse.down(); p.wait_for_timeout(560); p.mouse.up(); p.wait_for_timeout(100); ok("돋보기에서 꾹 누르면 연필", p.evaluate("i=>[K.G.P.v[i],K.G.P.p[i]]", r) == [0, 1]); c.close()
+            start(p, "4-1"); tap(p, "#dock button"); r = p.evaluate("()=>{const i=K.G.P.v.findIndex((v,i)=>!v&&K.G.b.c[i]&1);return i}"); a = p.evaluate("i=>{const a=K.bv.at(i),r=cv.getBoundingClientRect();return [r.x+a.cx,r.y+a.cy]}", r); p.touchscreen.tap(*a); p.wait_for_timeout(250); a = p.evaluate("i=>{const a=K.mv.at(i),r=mc.getBoundingClientRect();return [r.x+a.cx,r.y+a.cy]}", r); p.mouse.move(*a); p.mouse.down(); p.wait_for_timeout(560); p.mouse.up(); p.wait_for_timeout(100); ok("돋보기에서 꾹 누르면 연필", p.evaluate("i=>[K.G.P.v[i],K.G.P.p[i]]", r) == [0, 1]); a = p.evaluate("()=>{const r=document.getElementById('bw').getBoundingClientRect(),[L,T,z]=K.G.mr,o=a=>a>K.G.g.S-z-a?a/2:(a+z+K.G.g.S)/2;return [r.x+o(L),r.y+o(T)]}"); p.touchscreen.tap(*a); p.wait_for_timeout(100); ok("돋보기 바깥을 누르면 닫힌다", p.evaluate("()=>K.G.box==null&&K.G.P.p[%d]===1" % r)); c.close()
         if "e" in part:
             c, p = page(q="?t"); tap(p, "#big", 300); tap(p, "#modal .bt", 500, 0); t = time.time(); n = 0
             while time.time() - t < 70 and not p.evaluate("()=>K.G&&K.G.won"):
