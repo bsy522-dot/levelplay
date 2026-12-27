@@ -22,6 +22,8 @@ const P = {
   sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>', mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   follow: '<path d="M3 12h4M17 12h4"/><path d="M7 9l-3 3 3 3M17 9l3 3-3 3"/><rect x="9" y="7" width="6" height="10" rx="1.5"/>', list: '<path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/>',
   book: '<path d="M4 5.5c3-1.2 5.5-1 8 .8 2.5-1.8 5-2 8-.8v13c-3-1.2-5.5-1-8 .8-2.5-1.8-5-2-8-.8z"/><path d="M12 6.3v13"/>', lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  pen: '<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 7.5l3.5 3.5"/>', del: '<path d="M9 6h10.5v12H9l-5.5-6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>', rest: '<path d="M10 3.5l4 4.5-3 3.5 3.5 4.2c-2.2-.9-4.2.2-2.8 3.3"/>',
+  up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/>', down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 14v5.5h14V14"/>',
   midi: '<rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M7 7v5M10.5 7v5M14 7v5M17.5 7v5"/>', talk: '<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5V16.5H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5z"/>'
 };
 export const ic = (n, s = '') => `<svg ${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`; // 앞에 둔 속성이 이김

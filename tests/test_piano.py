@@ -1,4 +1,4 @@
-"""피아노 — 게임 주소를 바로 열어, 손가락(터치)으로 건반을 눌러 노래·배우기·악보 놀이·마음대로 치기·들여다보기·이어 하기·망가진 저장·미션·하던 자리 저장이 되는지 (폰 390, 가로 844 외).
+"""피아노 — 게임 주소를 바로 열어, 손가락(터치)으로 건반을 눌러 노래·배우기·악보 놀이·마음대로 치기·들여다보기·이어 하기·망가진 저장·미션·하던 자리 저장·우리 노래·옛판 기록 이어받기·소리 기억 놀이가 되는지 (폰 390, 가로 844 외).
 실행: python tests/test_piano.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)"""
 import functools, http.server, io, json, math, os, random, re, socketserver, statistics, sys, threading, time
 from types import SimpleNamespace
@@ -28,7 +28,7 @@ def main():
         from PIL import Image; ok("카드 그림 640x400", Image.open(os.path.join(ROOT, "assets/thumbs/piano.jpg")).size == (640, 400))
     except ImportError: ok("카드 그림 있음", os.path.exists(os.path.join(ROOT, "assets/thumbs/piano.jpg")))
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate   # 켜 둔 시험 창 하나를 나눠 쓴다(chromium.launch 가 거기에 붙음)
-    part = os.environ.get("PART", "a b1 b2 c d1 d2 d3 e")   # a: 놀이마다 기능 시험, b: 손 그림 자리만 톡톡 눌러 끝까지, c: 미션과 하던 자리 저장, d: 손맛(손가락 원·건반 폭·미끄러지기·열 손가락·밝기), e: 합격한 새 배치(치수·칸 수·녹음·맞힌 순간·악보 구간) (각각 3분 안쪽)
+    part = os.environ.get("PART", "a b1 b2 c d1 d2 d3 e f")   # f: 우리 노래(건반·글로 넣기·고치기·저장·치기·파일)·옛판 기록 이어받기·소리 기억 놀이, a: 놀이마다 기능 시험, b: 손 그림 자리만 톡톡 눌러 끝까지, c: 미션과 하던 자리 저장, d: 손맛(손가락 원·건반 폭·미끄러지기·열 손가락·밝기), e: 합격한 새 배치(치수·칸 수·녹음·맞힌 순간·악보 구간) (각각 3분 안쪽)
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
         errs = []
@@ -171,7 +171,7 @@ def main():
             ok(f"놀이 중간: 문제마다 저장 {qz}", qz and qz["id"] == "r1" and qz["qi"] == 2 and qz["ok"] == 2)
             pg.reload(); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(700)
             m3 = pg.evaluate("[...document.querySelectorAll('#menu .m button')].map(b=>b.innerText.replace(/\\s+/g,' '))"); sp = pg.inner_text("#msn")
-            ok(f"다시 열어도 미션이 남음 ({sp.split(chr(10))[0]})", pg.evaluate("__g.Q.done('fing')") and "1 / 10" in sp)
+            ok(f"다시 열어도 미션이 남음 ({sp.split(chr(10))[0]})", pg.evaluate("__g.Q.done('fing')") and "1 / 11" in sp)
             ok(f"다시 열면 첫 화면 단추가 '이어서 하기: 어디' {m3}", "걸음부터" in m3[0] and "마디부터" in m3[1] and "문제부터" in m3[2] and pg.evaluate("document.querySelector('#menu .m button.g')") == pg.evaluate("__g.A.mb.more"))
             T.tap('#menu .m button:nth-child(1)'); pg.wait_for_timeout(400); ok("이어서 할까요? 물어봄", "이어서 할까요" in pg.inner_text("#modal"))
             T.tap("#o2"); pg.wait_for_timeout(900); s2 = pg.evaluate("__g.state().sub")
@@ -189,14 +189,14 @@ def main():
             pg.context.close()
             # 미션마다 '하러 가기'가 그 자리로 바로 감
             pg, T = page(390, 844)
-            want = {"fing": "learn:fing", "doc": "learn:do", "rh5": "learn:rh5", "two": "play:star:B", "read": "quiz:r1", "ear": "quiz:e1", "chord": "free", "real": "play:london:real", "lh": "play:brahms:L", "concert": "play:mountain:B"}
+            want = {"fing": "learn:fing", "doc": "learn:do", "rh5": "learn:rh5", "two": "play:star:B", "read": "quiz:r1", "ear": "quiz:e1", "chord": "free", "fam": "songs", "real": "play:london:real", "lh": "play:brahms:L", "concert": "play:mountain:B"}
             got = {}
             for m in pg.evaluate("__g.Q.all.map(m=>m.id)"):
                 pg.evaluate("__g.go('menu'), __g.Q.open()"); pg.wait_for_timeout(200)
                 pg.evaluate(f"document.querySelector('.qx-l [data-q=\"{m}\"]').click()"); pg.wait_for_timeout(700)
                 got[m] = pg.evaluate("(()=>{const s=__g.state(),u=s.sub||{};return s.mode=='learn'?'learn:'+u.lesson:s.mode=='quiz'?'quiz:'+u.game:s.mode=='play'?['play',__g.PL.s.id,__g.PL.mode=='real'?'real':__g.PL.hands].join(':'):s.mode})()")
             bad = {k: v for k, v in got.items() if want.get(k) != v}
-            ok(f"미션 {len(got)}개 모두 '하러 가기'가 그 자리로 감 {bad}", len(got) == 10 and not bad)
+            ok(f"미션 {len(got)}개 모두 '하러 가기'가 그 자리로 감 {bad}", len(got) == 11 and not bad)
             pg.context.close()
             # 네 화면 크기: 미션 띠·목록('하러 가기')·축하 단추가 화면 안
             IN = "(s)=>{const e=document.querySelector(s);if(!e)return 0;const r=e.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}"
@@ -206,7 +206,7 @@ def main():
                 pg.evaluate("__g.Q.open()"); pg.wait_for_timeout(400); hd = pg.inner_text(".qx-l h2"); a.append(pg.evaluate(IN, ".qx-l .r.n em")); em = pg.inner_text(".qx-l .r.n em")
                 pg.evaluate("__g.Q.shut(), __g.Q.party(0)"); pg.wait_for_timeout(2000); a.append(pg.evaluate(IN, ".qx-c .ok"))
                 hn = pg.evaluate("(()=>{const b=document.querySelector('.qx-c .ok').getBoundingClientRect(),f=document.getElementById('finger'),x=parseFloat(f.style.left),y=parseFloat(f.style.top);return f.classList.contains('on')&&b.left<=x&&x<=b.right&&b.top<=y&&y<=b.bottom})()")
-                ok(f"{w}x{h} 미션 띠·첫 화면 단추·목록 '{em}'·축하 단추가 화면 안 {a}, 목록 '{hd}', 축하 단추에 손 그림 {hn}", all(a) and hd == "미션 0 / 10" and em == "하러 가기" and hn)
+                ok(f"{w}x{h} 미션 띠·첫 화면 단추·목록 '{em}'·축하 단추가 화면 안 {a}, 목록 '{hd}', 축하 단추에 손 그림 {hn}", all(a) and hd == "미션 0 / 11" and em == "하러 가기" and hn)
                 if (w, h) == (390, 844):
                     pg.evaluate("document.querySelector('.qx-c .ok').click(), __g.Q.grant(__g.Q.all.map(m=>m.id)), __g.gifts()"); pg.wait_for_timeout(300); gs = pg.evaluate("__g.giftState()")
                     ok(f"선물 셋이 무대에 생김 {gs}", gs["white"] > "e" and gs["box"] and gs["stage"])
@@ -390,6 +390,108 @@ def main():
             pg.evaluate("__g.SC.set(2,3)"); pg.wait_for_timeout(2500); g3 = pg.evaluate("[__g.PL.loop, __g.PL.gate, +__g.PL.pos.toFixed(2), __g.LN.count]")
             ok(f"가운데 마디(3~4)를 구간으로 잡으면 그 마디 첫 음에서 기다림 {g3}", g3[0] == [8, 16] and g3[1] == 8 and g3[2] == 8 and g3[3] == "")
             pg.context.close()
+        if "f" in part.split():   # 우리 노래·옛판 기록 이어받기·소리 기억 놀이
+            t00 = time.time()
+            OLD = ("localStorage.setItem('piano-v3-family',JSON.stringify([{key:'fam_a',name:'우리 아기 노래',bpm:100,text:'도도솔솔 라라솔-',auto:true,notes:[{note:'C4',time:0,duration:1},{note:'C4',time:1,duration:1},{note:'G4',time:2,duration:1},{note:'G4',time:3,duration:1},{note:'A4',time:4,duration:1},{note:'A4',time:5,duration:1},{note:'G4',time:6,duration:2}]},"
+                   "{name:5,notes:'x'},null,{name:'두손',bpm:90,notes:[{note:'E4',time:0,duration:1,hand:'R'},{note:'C3',time:0,duration:2,hand:'L'},{note:'Db4',time:1,duration:1.5,hand:'R'},{note:'zz',time:2,duration:1}]}]));"
+                   "localStorage.setItem('piano-v3-recordings',JSON.stringify([{name:'녹음 1 (오후 3:00:00)',events:[{midi:60,time:0,type:'on'},{midi:60,time:400,type:'off'},{midi:64,time:500,type:'on'}]},{name:'깨짐',events:'x'},7]))")
+            pg, T = page(844, 390, "t=1&keep=1", OLD)
+            def tapv(sel): pg.locator(sel).first.scroll_into_view_if_needed(); pg.wait_for_timeout(150); T.tap(sel)
+            FAM = "__g.A.D.fam.map(f=>[f.t,f.q,f.src])"; REC = "__g.A.D.rec.map(r=>[r.t,r.ev])"
+            fam, rec = pg.evaluate(FAM), pg.evaluate(REC)
+            ok(f"옛판 우리집 노래 둘을 옮김(깨진 것 둘은 건너뜀, 왼손은 빼고 가락만) {fam}", fam == [["우리 아기 노래", [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2]], "old"], ["두손", [[64, 1], [61, 1.5]], "old"]])
+            ok(f"옛판 녹음 하나를 옮김(이름 그대로, 뗀 때가 없으면 0.3초, 깨진 것은 건너뜀) {rec}", rec == [["녹음 1 (오후 3:00:00)", [[0, 60, 70, 400], [500, 64, 70, 300]]]])
+            pg.reload(); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(500)
+            ok(f"옛 열쇠는 그대로 두고, 다시 열어도 두 번 옮기지 않음 {len(pg.evaluate(FAM))}곡·녹음 {len(pg.evaluate(REC))}", pg.evaluate("!!localStorage.getItem('piano-v3-family') && !!localStorage.getItem('piano-v3-recordings') && __g.A.D.mig == 1") and len(pg.evaluate(FAM)) == 2 and len(pg.evaluate(REC)) == 1)
+            pg.evaluate("__g.go('free')"); pg.wait_for_timeout(500); T.tap("#pb"); pg.wait_for_timeout(300); rl = pg.inner_text("#rl"); ok(f"옮겨 온 녹음이 자유 연주 녹음 목록에 '{rl.splitlines()[0] if rl else ''}'", "녹음 1 (오후 3:00:00)" in rl and "예전 피아노" in rl)
+            pg.evaluate("document.querySelector('#modal .x').click()"); pg.wait_for_timeout(200)
+            # 건반으로 한 음씩: 노래책 '우리 노래' 칸 → 새 노래 만들기
+            pg.evaluate("__g.go('songs',1)"); pg.wait_for_timeout(400); T.tap('#list .tabs button[data-l="5"]'); pg.wait_for_timeout(400)
+            ids = pg.evaluate("[...document.querySelectorAll('#list .sc button[data-id]')].map(b=>b.querySelector('b').textContent)"); ok(f"'우리 노래' 칸에 옮겨 온 노래 {ids}", ids == ["우리 아기 노래", "두손"])
+            T.tap("#fnew"); pg.wait_for_timeout(700); ST = "__g.A.sub.state()"
+            ok(f"새 노래 만들기 화면 {pg.evaluate('__g.state().mode')}", pg.evaluate("__g.state().mode") == "make")
+            for m in (60, 60, 67, 67, 69, 69): T.key(m)
+            T.tap('[data-d="2"]'); T.key(67); st = pg.evaluate(ST)
+            ok(f"건반 일곱 번 = 일곱 음, '두 박'을 고른 뒤 누른 음은 두 박 {st['q']}", st["q"] == [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2]])
+            T.tap('#mq .nt[data-i="2"]'); T.tap('[data-d=".5"]'); T.tap("#mdl"); T.key(65); T.tap("#mq .nt.nx"); T.tap("#mrs"); T.tap('[data-d="1"]'); st = pg.evaluate(ST)
+            ok(f"고치기: 세 번째 칸을 눌러 고르고 반 박 → 지우기 → 파, 끝에 반 박 쉼 {st['q']}", st["q"] == [[60, 1], [60, 1], [65, .5], [67, 1], [69, 1], [69, 1], [67, 2], [0, .5]] and st["ed"] == 0)
+            sz = pg.evaluate("Math.min(...[...document.querySelectorAll('#mk button')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height))}))"); ok(f"만들기 화면 누르는 것 가장 작은 변 {sz}px (폰 64 이상)", sz >= 64)
+            L = pg.evaluate("__g.lay()"); mk = pg.evaluate("(()=>{const r=document.getElementById('mk').getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})()")
+            ok(f"건반·위 띠는 합격 배치 그대로(건반 {L['kbTop']}~, {L['n']}개), 판은 그 사이 {mk}", L["kbTop"] == 190 and L["n"] == 10 and mk == [44, 190])
+            # 글로 적기: 넣은 음이 계이름 글이 되고, 글을 고치면 음이 바뀜
+            T.tap("#mtg"); pg.wait_for_timeout(300); tx = pg.evaluate("document.getElementById('mt').value"); back = pg.evaluate(f"__g.solf.parse({json.dumps(tx)},0).q")
+            ok(f"글로 적기 = 넣은 음 그대로 '{tx}'", back == st["q"])
+            pg.fill("#mt", "도도솔솔 라라솔- (도레)미/"); pg.wait_for_timeout(300); st = pg.evaluate(ST)
+            ok(f"글을 고치면 음이 바뀜(괄호는 반 박씩, /는 쉼) {st['q']}", st["q"] == [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [60, .5], [62, .5], [64, 1], [0, 1]])
+            P1 = pg.evaluate("[__g.solf.parse('도레미파솔라시도',1).q.map(x=>x[0]), __g.solf.parse('높은도 낮은솔 파# 시b',1).q.map(x=>x[0]), __g.solf.parse('도레 미-',1).q.map(x=>x[1])]")
+            ok(f"옛판 글 읽기 규칙 그대로(표시 없으면 높이를 알아서, 높은·낮은·#·b, -는 한 박 더) {P1}", P1 == [[60, 62, 64, 65, 67, 69, 71, 72], [72, 55, 66, 70], [1, 1, 2]])
+            T.tap("#mtg"); pg.wait_for_timeout(200); T.tap("#mpl"); pg.wait_for_timeout(900); pv = pg.evaluate("[__g.A.sub.state().pv, document.querySelectorAll('#mq .nt.pl').length, Object.values(__g.KS).some(k=>k.down)]"); T.tap("#mpl"); pg.wait_for_timeout(200)
+            ok(f"들어보기: 넣은 음을 소리·칸·건반 불빛으로 {pv}, 다시 누르면 그만 {pg.evaluate(ST)['pv']}", pv == [True, 1, True] and not pg.evaluate(ST)["pv"])
+            # 나갔다 다시 열어도 만들던 자리부터
+            T.tap("#home"); pg.wait_for_timeout(400); fc = pg.evaluate("[__g.state().mode, !!document.getElementById('fcont')]")
+            pg.reload(); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(600); mt = pg.inner_text("#menu .m")
+            T.tap('#menu .m button:has-text("노래")'); pg.wait_for_timeout(300); T.tap("#o2"); pg.wait_for_timeout(700); st2 = pg.evaluate(ST)
+            ok(f"나가면 노래 목록에 '이어 만들기' {fc}, 다시 열면 첫 화면에 '{[x for x in mt.splitlines() if '만들기' in x]}' → 그 자리부터 {len(st2['q'])}음", fc == ["songs", True] and "만들기" in mt and st2["q"] == st["q"])
+            # 저장 → '우리 노래' 칸 맨 위 → 기다려 주기로 끝까지 → 미션
+            T.tap("#msv"); pg.wait_for_timeout(400); bsz = pg.evaluate("Math.min(...[...document.querySelectorAll('#modal .bx, #modal .seg.bx button, #fnm')].map(b=>Math.round(b.getBoundingClientRect().height)))")
+            pg.fill("#fnm", "우리 별"); T.tap('#fbp button[data-k="70"]'); T.tap("#fsv"); pg.wait_for_timeout(600)
+            f0 = pg.evaluate("[__g.state().mode, __g.A.D.fam[0].t, __g.A.D.fam[0].bpm, __g.A.D.famDraft, document.querySelector('#list .sc button[data-id] b').textContent, document.querySelector('#list .sc button[data-id]').classList.contains('on')]")
+            ok(f"저장 창 단추 {bsz}px, 저장하면 '우리 노래' 칸 맨 위에 표시 {f0}", bsz >= 64 and f0 == ["songs", "우리 별", 70, None, "우리 별", True])
+            sid = pg.evaluate("document.querySelector('#list .sc button[data-id]').dataset.id"); T.tap(f'#list .sc button[data-id="{sid}"]'); pg.wait_for_timeout(400)
+            su = pg.evaluate("[!!document.getElementById('sh'), !!document.getElementById('fed'), !!document.getElementById('fdl'), [...document.querySelectorAll('#sm button')].map(b=>b.textContent)]")
+            ok(f"우리 노래 고른 창: 손 고르기 없음(오른손), 고치기·지우기, 빠르기 셋 {su}", su == [False, True, True, ["기다려 주기", "천천히", "제 빠르기"]])
+            T.tap("#go"); pg.wait_for_timeout(900); T.play(limit=45); st = pg.evaluate("__g.PL.st"); fin = pg.evaluate("__g.PL.fin")
+            ok(f"우리 노래를 기다려 주기로 끝까지 {st['hit']}/{st['total']} 별 {fin and fin['stars']}, 미션 '우리 노래 치기' 깸", fin and st["hit"] == st["total"] == 10 and pg.evaluate("__g.Q.done('fam')"))
+            pg.evaluate("__g.go('play',{id:'%s',hands:'R',mode:'real'})" % sid); pg.wait_for_timeout(600); rr = pg.evaluate("[__g.PL.mode, __g.PL.rate.toFixed(3), __g.PL.ns.length]"); pg.evaluate("__g.go('songs',5)"); pg.wait_for_timeout(400)
+            ok(f"제 빠르기도 그 노래 빠르기(70)로 {rr}", rr == ["real", f"{70 / 60:.3f}", 10])
+            # 고치기 → 같은 노래가 바뀜
+            T.tap(f'#list .sc button[data-id="{sid}"]'); pg.wait_for_timeout(400); T.tap("#fed"); pg.wait_for_timeout(700); e1 = pg.evaluate(ST)
+            T.key(72); T.tap("#msv"); pg.wait_for_timeout(300); T.tap("#fsv"); pg.wait_for_timeout(600)
+            e2 = pg.evaluate("[__g.A.D.fam.length, 'u_'+__g.A.D.fam[0].id, __g.A.D.fam[0].t, __g.A.D.fam[0].q.slice(-1)[0]]")
+            ok(f"고치기: 그 노래를 불러와 높은 도를 더하고 저장 = 같은 노래가 바뀜(새로 생기지 않음) {e2}", e1["id"] and e1["tab"] == "text" and e2 == [3, sid, "우리 별", [72, 1]])
+            # 파일로 내보내기·넣기
+            with pg.expect_download() as dl: tapv("#fexp")
+            fp = os.path.join(__import__("tempfile").mkdtemp(), "fam.json"); dl.value.save_as(fp); js = json.load(open(fp, encoding="utf-8")); nn = [x["name"] for x in js["songs"]]
+            ok(f"파일로 내보내기 = 옛판 곡 파일 모양 {dl.value.suggested_filename} {nn}", nn == ["우리 별", "우리 아기 노래", "두손"] and js["songs"][0]["notes"][0] == {"note": "C4", "time": 0, "duration": 1, "hand": "R"})
+            NEW = json.dumps([{"name": "가져온 노래", "bpm": 90, "notes": [{"note": "C4", "time": 0, "duration": 1}, {"note": "E4", "time": 1, "duration": 1}, {"note": "G4", "time": 2, "duration": 2}]}]).encode()
+            pg.set_input_files("#ffile", files=[{"name": "a.json", "mimeType": "application/json", "buffer": NEW}]); pg.wait_for_timeout(700)
+            i1 = pg.evaluate("[__g.A.D.fam.length, __g.A.D.fam[0].t, __g.A.D.fam[0].q, document.querySelector('#list .sc button[data-id]').classList.contains('on')]")
+            pg.set_input_files("#ffile", files=[{"name": "a.json", "mimeType": "application/json", "buffer": NEW}]); pg.wait_for_timeout(600); t1 = pg.inner_text("#fwarn")
+            pg.set_input_files("#ffile", files=[{"name": "b.json", "mimeType": "application/json", "buffer": "{망가진".encode()}]); pg.wait_for_timeout(600); t2 = pg.inner_text("#fwarn")
+            ok(f"곡 파일 넣기 {i1[:3]}, 같은 파일은 다시 안 넣음 '{t1}', 깨진 파일은 이유를 알림 '{t2[:12]}' (곡 수 {pg.evaluate('__g.A.D.fam.length')})", i1 == [4, "가져온 노래", [[60, 1], [64, 1], [67, 2]], True] and "이미" in t1 and "곡 파일이 아니" in t2 and pg.evaluate("__g.A.D.fam.length") == 4)
+            fid = pg.evaluate("'u_'+__g.A.D.fam[0].id"); T.tap(f'#list .sc button[data-id="{fid}"]'); pg.wait_for_timeout(400); T.tap("#fdl"); pg.wait_for_timeout(200); a1 = pg.evaluate("__g.A.D.fam.length"); T.tap("#fdl"); pg.wait_for_timeout(500)
+            ok(f"지우기는 두 번 눌러야 {a1} → {pg.evaluate('__g.A.D.fam.length')}", a1 == 4 and pg.evaluate("__g.A.D.fam.length") == 3)
+            pg.context.close()
+            pg, T = page(844, 390, "t=1&keep=1", "localStorage.setItem('piano-v3-family','{망가진');localStorage.setItem('piano-v3-recordings','[{\"events\":[{\"midi\":\"x\"},null]},{\"events\":[]}]')")
+            ok(f"옛 기록이 깨져 있어도 열리고 멈추지 않음 {pg.evaluate('[__g.A.D.mig, __g.A.D.fam.length, __g.A.D.rec.length]')}", pg.evaluate("__g.A.D.mig == 1 && __g.A.D.fam.length == 0 && __g.A.D.rec.length == 0"))
+            pg.context.close()
+            # 화면 크기마다 누르는 것: 폰 세로 64·태블릿 80 이상
+            for (w, h, need) in ((390, 844, 64), (1180, 820, 80)):
+                pg, T = page(w, h); pg.evaluate("__g.go('make',{new:1})"); pg.wait_for_timeout(600)
+                for m in (60, 62, 64): pg.evaluate(f"__g.down({m}),__g.up({m})")
+                pg.wait_for_timeout(200); a = pg.evaluate("Math.min(...[...document.querySelectorAll('#mk button')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height))}))")
+                T.tap("#mtg"); pg.wait_for_timeout(200); b2 = pg.evaluate("Math.min(...[...document.querySelectorAll('#mk button')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height))}))")
+                pg.evaluate("__g.A.D.fam=[{id:'z1',t:'가',bpm:100,q:[[60,1],[62,1]],x:'',auto:0,src:'key',at:0}];__g.go('songs',5)"); pg.wait_for_timeout(500)
+                c2 = pg.evaluate("Math.min(...[...document.querySelectorAll('#list .it.f, #list .fb .bt')].map(b=>Math.round(b.getBoundingClientRect().height)))")
+                L = pg.evaluate("(__g.go('make'),__g.lay())"); pg.wait_for_timeout(300)
+                ok(f"{w}x{h} 만들기 단추·칸 {a}px, 글로 적기 {b2}px, 우리 노래 목록 {c2}px (기준 {need}), 건반 자리 그대로 {L['kbTop']}", min(a, b2, c2) >= need and L["kbTop"] == (560 if w == 390 else 480))
+                pg.context.close()
+            # 소리 기억 놀이: 들려준 차례대로 누르면 한 음씩 늘어남, 틀리면 다시 들려줌
+            pg, T = page(390, 844); pg.evaluate("__g.go('quiz','e6')"); pg.wait_for_timeout(300); MS = "__g.state().sub.mem"; got = []
+            for rnd in range(3):
+                t0 = time.time()
+                while pg.evaluate(MS)["ph"] != "in" and time.time() - t0 < 12: pg.wait_for_timeout(100)
+                sq = pg.evaluate(MS)["seq"]; got.append(len(sq))
+                for m in sq: T.key(m, 120); pg.wait_for_timeout(80)
+                pg.wait_for_timeout(300)
+            t0 = time.time()
+            while pg.evaluate(MS)["ph"] != "in" and time.time() - t0 < 12: pg.wait_for_timeout(100)
+            sq = pg.evaluate(MS)["seq"]; wrong = next(m for m in (60, 62, 64, 65, 67) if m % 12 != sq[0] % 12); T.key(wrong); pg.wait_for_timeout(300)
+            m2 = pg.evaluate(MS); msg = pg.inner_text("#mmg"); qa = pg.evaluate("Math.round(document.getElementById('qa').getBoundingClientRect().height)")
+            ok(f"소리 기억 놀이: 맞힐 때마다 한 음씩 {got}, 틀리면 '{msg}' 같은 길이로 다시 {len(m2['seq'])}, 가장 길게 {m2['best']}음, 다시 듣기 {qa}px", got == [2, 3, 4] and len(m2["seq"]) == 5 and m2["ph"] == "wait" and "다시" in msg and m2["best"] == 4 and qa >= 64)
+            pg.evaluate("__g.go('quiz')"); pg.wait_for_timeout(300); T.tap('#list .tabs button[data-t="ear"]'); pg.wait_for_timeout(300); li = pg.inner_text("#list .sc")
+            ok(f"듣고 맞히기 목록에 '소리 기억 놀이'와 가장 긴 줄", "소리 기억 놀이" in li and "4음" in li)
+            pg.context.close(); print(f"f {time.time() - t00:.0f}초")
         ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 

@@ -97,10 +97,18 @@ export function check(s) {
 /* 노래 하나를 음표 목록으로: 같은 건반이 겹치면 앞 음을 뒤 음 직전에 끊는다(한 건반은 한 번에 하나) */
 const WK = [0, 2, 4, 5, 7, 9, 11], wn = m => Math.floor(m / 12) * 7 + WK.indexOf(m % 12);
 export function notes(s) {
-  const ev = []; for (const h of ['R', 'L']) for (const src of [].concat(s[h])) ev.push(...voice(src, h).ev);
+  if (s.q) return famNotes(s); const ev = []; for (const h of ['R', 'L']) for (const src of [].concat(s[h])) ev.push(...voice(src, h).ev);
   ev.sort((a, b) => a.t - b.t || a.m - b.m); const last = {};
   for (const e of ev) { const o = last[e.m]; if (o && o.t + o.d > e.t - .02) o.d = Math.max(.05, e.t - o.t - .02); last[e.m] = e; }
   if (s.pos) for (const e of ev) if (!e.f && s.pos[e.h] && WK.includes(e.m % 12)) { const k = wn(e.m) - wn(midi(s.pos[e.h])); const f = e.h == 'R' ? k + 1 : 5 - k; if (f >= 1 && f <= 5) e.f = f; }
+  ev.forEach((e, i) => e.i = i); return ev;
+}
+/* 우리 노래(가족이 넣은 노래): q = [[건반, 박], ...] 차례로(0 은 쉼), 오른손 한 줄. 흰 건반 다섯 개 안에 들면 손가락 번호도 붙임 */
+function famNotes(s) {
+  const ev = []; let t = 0; for (const [m, d] of s.q) { if (m) ev.push({ m, t, d, h: 'R', f: 0 }); t += d; }
+  const w = ev.filter(e => WK.includes(e.m % 12)).map(e => wn(e.m)), lo = Math.min(...w), hi = Math.max(...w);
+  if (w.length && hi - lo <= 4) for (const e of ev) if (WK.includes(e.m % 12)) e.f = wn(e.m) - lo + 1;
+  for (let i = 1; i < ev.length; i++) { const o = ev[i - 1], e = ev[i]; if (o.m == e.m && o.t + o.d > e.t - .02) o.d = Math.max(.05, e.t - o.t - .02); } // 같은 음을 잇달아 치면 앞 음을 살짝 끊음
   ev.forEach((e, i) => e.i = i); return ev;
 }
 export const beatLen = s => s.ts[0] * 4 / s.ts[1];

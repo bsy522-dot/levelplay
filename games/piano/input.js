@@ -44,11 +44,11 @@ export function hookMap(c) {
 /* 컴퓨터 자판: a=도, w=도#, s=레 … (z·x 로 옥타브), 띄어쓰기 = 페달 */
 const KM = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, ';': 16, "'": 17 };
 addEventListener('keydown', e => {
-  if (e.repeat || e.target.tagName == 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.key.toLowerCase();
+  if (e.repeat || e.target.tagName == 'INPUT' || e.target.tagName == 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.key.toLowerCase();
   if (c == ' ') { e.preventDefault(); IN.pedal && IN.pedal(1); return; } if (c == 'z' || c == 'x') { IN.base = clamp(IN.base + (c == 'z' ? -12 : 12), 24, 96); IN.view && IN.view('oct', IN.base); return; }
   if (c in KM && IN.keys) { const m = IN.base + KM[c]; IN.held.set(c, m); IN.down && IN.down(m, .7, 'kbd'); }
 });
-addEventListener('keyup', e => { const c = e.key.toLowerCase(); if (c == ' ') { IN.pedal && IN.pedal(0); return; } const m = IN.held.get(c); if (m != null) { IN.held.delete(c); IN.up && IN.up(m, 'kbd'); } });
+addEventListener('keyup', e => { if (e.target.tagName == 'TEXTAREA' || e.target.tagName == 'INPUT') return; const c = e.key.toLowerCase(); if (c == ' ') { IN.pedal && IN.pedal(0); return; } const m = IN.held.get(c); if (m != null) { IN.held.delete(c); IN.up && IN.up(m, 'kbd'); } });
 addEventListener('blur', () => { for (const [, m] of IN.held) IN.up && IN.up(m, 'kbd'); IN.held.clear(); for (const [, p] of ptr) if (p.m != null) IN.up && IN.up(p.m, 'touch'); ptr.clear(); });
 /* 전자 건반(MIDI): 연결 단추를 눌렀을 때만 묻는다 */
 export async function midi() {

@@ -6,7 +6,7 @@ import { press as press3, release as release3, setPedal as setPedal3, sparkle } 
 import { riseOn, riseOff, LN } from './lane.js';
 import { talk } from './ui.js';
 export const TEST = /[?&]t=1/.test(location.search), KEYN = 'pianoHouse';
-const DEF = () => ({ v: 1, opt: { vol: .9, fall: 3, tempo: 1, label: 'name', follow: 1, talk: 1, names: 0, kn: 1, staff: 1, cnt: {} }, best: {}, learn: {}, quiz: {}, rec: [], last: null, plays: 0 }); // kn: 흰 건반에 계이름, staff: 악보 한 줄, cnt: 화면 모양마다 고른 건반 수
+const DEF = () => ({ v: 1, opt: { vol: .9, fall: 3, tempo: 1, label: 'name', follow: 1, talk: 1, names: 0, kn: 1, staff: 1, cnt: {} }, best: {}, learn: {}, quiz: {}, rec: [], last: null, plays: 0, fam: [], famDraft: null, mem: 0 }); // kn: 흰 건반에 계이름, staff: 악보 한 줄, cnt: 화면 모양마다 고른 건반 수, fam: 우리 노래, famDraft: 만들던 노래, mem: 소리 기억 놀이 가장 긴 줄, mig: 옛판 기록을 옮겼음
 const read = () => { if (TEST && !/[?&]keep=1/.test(location.search)) return DEF(); try { const d = JSON.parse(localStorage.getItem(KEYN)); if (!d || typeof d != 'object' || d.v != 1) return DEF(); const b = DEF(); const o = { ...b, ...d, opt: { ...b.opt, ...(d.opt || {}) }, best: d.best && typeof d.best == 'object' ? d.best : {}, learn: d.learn && typeof d.learn == 'object' ? d.learn : {}, quiz: d.quiz && typeof d.quiz == 'object' ? d.quiz : {}, rec: Array.isArray(d.rec) ? d.rec.filter(r => r && Array.isArray(r.ev)) : [] }; if (!o.opt.cnt || typeof o.opt.cnt != 'object') o.opt.cnt = {}; return o; } catch { return DEF(); } };
 export const A = { D: read(), mode: 'menu', sub: null, held: new Map(), hand: null, V: { cx: -2, n: 10, base: 10, tcx: null, tn: null, man: 0, follow: 1 }, Hk: 200, kb: 0 };
 /* 목록 화면이 떠 있으면 위 막대·건반 조작을 숨긴다 */

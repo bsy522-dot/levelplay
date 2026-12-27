@@ -16,6 +16,7 @@ import { FREE, INSIDE } from './free.js';
 import { Q, gifts, wire } from './mission.js';
 import { tick as giftTick, state as giftState } from './gift.js';
 import { autosave } from '../_common/quest.js';
+import { MAKE, famSong, famById, famTab, famEdit, famDel, draftAt, init as famInit, migrate, parse as solfParse, gen as solfGen } from './fam.js';
 const D = A.D, O = D.opt;
 /* ---------- 손 입력 연결 ---------- */
 IN.down = (m, v, f) => { down(m, v, f); if (f == 'touch' && O.vib !== 0 && navigator.vibrate) try { navigator.vibrate(9); A.vib = (A.vib || 0) + 1; } catch { } }; // 소리를 먼저 낸 뒤 아주 짧게 떨림(안드로이드, 설정에서 끔)
@@ -24,7 +25,7 @@ IN.view = (k, a, b) => { const Vv = A.V; Vv.man = performance.now(); if (k == 'p
 /* ---------- 화면 자리: 위 띠·지도 줄·악보 한 줄·음표 칸·건반 (폰 가로 L · 폰 세로 P · 태블릿 T) ---------- */
 let land = 0; const BH = { L: 44, P: 52, T: 56 };
 const place = () => {
-  const l = lay(), md = A.mode, kbm = md == 'play' || md == 'free' || md == 'learn' || md == 'quiz', bh = BH[l], hud = $('hud'), row = $('row'), tp = $('top'), mg = $('mapg'), cn = $('cnt'), ch = $('chord');
+  const l = lay(), md = A.mode, kbm = md == 'play' || md == 'free' || md == 'learn' || md == 'quiz' || md == 'make', bh = BH[l], hud = $('hud'), row = $('row'), tp = $('top'), mg = $('mapg'), cn = $('cnt'), ch = $('chord');
   land = l == 'L'; hud.dataset.l = l; hud.dataset.m = md; document.documentElement.style.setProperty('--bh', bh + 'px');
   const rowOn = kbm && (l == 'P' || md == 'free'), rowH = rowOn ? (l == 'L' ? 40 : 44) : 0; row.classList.toggle('on', rowOn); row.classList.toggle('lq', md == 'free'); row.style.top = bh + 'px'; row.style.height = rowH + 'px';
   if (rowOn) { if (mg.parentNode != row) row.append(mg); } else if (mg.parentNode != tp) tp.insertBefore(mg, $('sp1')); // 지도: 폰 세로·자유 연주는 띠 아래 줄, 그 밖은 위 띠 안
@@ -38,6 +39,7 @@ const place = () => {
   const fl = md == 'free' && l == 'P'; if (fl) { if (ch.parentNode != hud) hud.append(ch); ch.style.top = (LN.top + (H - A.Hk - LN.top) * .42) + 'px'; } else if (ch.parentNode != tp) { tp.insertBefore(ch, $('sp2')); ch.style.top = ''; } ch.classList.toggle('fl', fl); // 화음 이름: 폰 세로는 칸 가운데, 그 밖은 위 띠
   const bp = $('bpm'); bp.style.top = (md == 'free' && l != 'P' ? bh + (rowH - 32) / 2 : LN.top + 8) + 'px';
   $('card').style.top = (LN.top + 6) + 'px'; $('toast').style.top = (LN.top + 10) + 'px'; $('rot').style.top = (LN.top + 10) + 'px'; document.documentElement.style.setProperty('--qt', (A.kb ? LN.top + 8 : 6) + 'px'); // 미션 알림은 위 띠·지도 줄을 가리지 않게
+  if (A.sub && A.sub.place) A.sub.place(LN.top, H - A.Hk); // 우리 노래 만들기: 음표 칸 자리에 판
 };
 onsize.push(() => { fitLane(); A.V.base = baseN(); A.V.n = A.V.tn = A.V.base; clampV(); place(); }); fitLane();
 /* ---------- 위 띠: 나가기 · 제목 · 지도 · 칸 수 · 손 · 빠르기 · 멈춤 · 설정 (단추마다 선 아이콘과 작은 이름) ---------- */
@@ -67,14 +69,14 @@ const topSub = s => { if (s != subL) $('ttl').querySelector('small').textContent
 /* 폰을 세워 들었으면 한 번만, 작게: 눕히면 건반이 몇 개 보이는지 */
 const rotHint = () => { if (O.rot || lay() != 'P') return; O.rot = 1; save(); const e = $('rot'); e.querySelector('span').textContent = `눕히면 건반 ${Math.round(Math.max(W, H) / 84.4)}개`; e.classList.add('on'); clearTimeout(rotHint.t); rotHint.t = setTimeout(() => e.classList.remove('on'), 4200); };
 /* ---------- 놀이 바꾸기 ---------- */
-const MODES = { play: null, learn: LEARN, quiz: QUIZ, free: FREE, inside: INSIDE };
+const MODES = { play: null, learn: LEARN, quiz: QUIZ, free: FREE, inside: INSIDE, make: MAKE };
 export function go(mode, arg) {
   close(); talk.stop(); point(); $('toast').classList.remove('on'); allUp(); pedal(0); releaseAll(); releaseAll3(); if (PL.on) plStop(); if (A.sub && A.sub.exit) A.sub.exit(); A.sub = null; A.hand = null;
   $('card').classList.remove('on'); $('chord').classList.remove('on'); $('bpm').classList.remove('on'); $('list').classList.remove('on'); LN.mode = 'none'; LN.notes = []; LN.combo = 0; LN.word = '';
   A.mode = mode; const menu = mode == 'menu' || mode == 'songs' || mode == 'more'; $('menu').classList.toggle('off', mode != 'menu'); $('hud').classList.toggle('off', menu);
   A.kb = !menu; LN.mode = menu ? 'off' : mode == 'inside' ? 'kb' : 'none'; IN.keys = !menu; A.listOn(0);
   desk.visible = mode != 'inside'; inL.intensity = mode == 'inside' ? 1.3 : 0;
-  KO.names = mode == 'learn' || mode == 'quiz' || O.kn !== 0 ? 1 : 0; place(); if (A.kb && mode != 'inside') rotHint();
+  KO.names = mode == 'learn' || mode == 'quiz' || O.kn !== 0 ? 1 : 0; place(); if (A.kb && mode != 'inside' && mode != 'make') rotHint(); // 노래 만들기는 위가 음 칸이라 '눕히면' 알림이 칸을 가림 → 다른 건반 화면에서 한 번
   if (mode == 'menu') { buildMenu(); D.last = D.last || null; }
   else if (mode == 'songs') songList(arg);
   else if (mode == 'more') moreList();
@@ -85,19 +87,20 @@ export function go(mode, arg) {
 A.go = go; A.top = top; A.place = place;
 /* ---------- 첫 화면 ---------- */
 const MORE = [['quiz', 'staff', '귀·악보 놀이', '악보 읽기와 듣고 맞히기'], ['free', 'keys', '자유 연주', '녹음하고 화음 이름 보기'], ['inside', 'look', '피아노 속 들여다보기', '해머·줄·댐퍼가 움직여요']];
-const lastSong = () => D.last && D.last.id && SONGS.find(s => s.id == D.last.id);
+const songById = id => SONGS.find(s => s.id == id) || (famById(id) && famSong(famById(id))) || null; // 노래책 20곡 + 우리 노래
+const lastSong = () => D.last && D.last.id && songById(D.last.id);
 /* 하다 만 자리: 노래는 마디, 배우기는 걸음, 놀이는 문제, 피아노 속은 장 */
 const songAt = () => { const ls = lastSong(); return ls && D.last.bar > 0 ? { k: 'songs', what: `${ls.t} ${D.last.bar + 1}마디부터`, t: '노래', go: () => go('play', { id: ls.id, hands: D.last.hands, mode: D.last.mode, from: D.last.bar, st: D.last.st }), list: () => go('songs', ls.lv) } : null; };
 const learnAt = () => { const z = D.lstep, l = z && LS[z.i]; return l && !D.learn[l.id] ? { k: 'learn', what: `${l.t} ${Math.min(z.si, l.st.length - 1) + 1}/${l.st.length}걸음부터`, t: '배우기', go: () => go('learn', z), list: () => go('learn') } : null; };
 const moreAt = () => { const z = D.qz; if (z && QUIZ.title(z.id) && (D.at == 'quiz' || !(D.ci > 0))) return { k: 'more', what: `${QUIZ.title(z.id)} ${z.qi + 1}/10문제부터`, t: '놀이', go: () => go('quiz', z.id), list: () => go('more') }; return D.ci > 0 ? { k: 'more', what: `피아노 속 ${D.ci + 1}장부터`, t: '구경', go: () => go('inside'), list: () => go('more') } : null; };
-const resumeAt = () => { const A3 = { song: songAt(), learn: learnAt(), quiz: moreAt(), inside: moreAt() }; return A3[D.at] || null; };
+const resumeAt = () => { const A3 = { song: songAt(), learn: learnAt(), quiz: moreAt(), inside: moreAt(), make: draftAt() }; return A3[D.at] || null; };
 A.resumeAt = resumeAt;
 function goOn(w) { // 이어서 할까요? 다른 것 고르기 / 이어서 하기
   const d = modal(`<h2>이어서 할까요?</h2><p>${w.what} 하면 돼요.</p><div class="bs"><button class="bt" id="o1">${ic('list')}다른 ${w.t}</button><button class="bt g" id="o2">${ic('play')}이어서 하기</button></div>`);
   $('o1').onclick = () => { close(); w.list(); }; $('o2').onclick = () => { close(); w.go(); };
 }
 function buildMenu() { // 첫 화면은 고를 것 셋: 배우기 · 노래 · 더 해 보기
-  const m = $('menu').querySelector('.m'); m.innerHTML = ''; const n = LS.filter(l => D.learn[l.id]).length, all = n == LS.length, half = n && !all, ls = lastSong(), W3 = { learn: learnAt(), songs: songAt(), more: moreAt() }, now = resumeAt();
+  const m = $('menu').querySelector('.m'); m.innerHTML = ''; const n = LS.filter(l => D.learn[l.id]).length, all = n == LS.length, half = n && !all, ls = lastSong(), W3 = { learn: learnAt(), songs: (D.at == 'make' && draftAt()) || songAt(), more: moreAt() }, now = resumeAt();
   const it = [['learn', 'hand', half || W3.learn ? '이어서 배우기' : all ? '다시 배우기' : '처음 배우기', half ? `${LS.length}과 가운데 ${n}과를 배웠어요` : '손가락 번호·도 찾기·박자'], ['songs', 'note', '노래 치기', ls ? `이어 하기 · ${ls.t}` : '전래 동요부터 클래식까지 20곡'], ['more', 'more', '더 해 보기', '귀·악보 놀이 · 자유 연주 · 피아노 속']];
   const gold = now ? now.k : all ? 'songs' : 'learn';
   A.mb = {}; it.forEach(([k, i, t, sub], j) => { const w = W3[k]; m.append(A.mb[k] = h('button', k == gold ? 'g' : j == 2 ? 'c' : '', `<b>${ic(i)}${t}</b><small>${w ? '이어서 하기: ' + w.what : sub}</small>`, () => { snd.on(); if (w) goOn(w); else go(k); })); });
@@ -113,21 +116,23 @@ const modeName = m => ({ wait: '기다려 주기', slow: '천천히', real: '제
 let lvTab = 1;
 function songList(lv) {
   if (lv) lvTab = lv; const L = $('list'); A.listOn(1); $('menu').classList.add('off');
-  L.innerHTML = `<div class="hd"><button class="ib p" id="lb">${ic('back')}</button><h2>노래 치기</h2></div><div class="tabs">${LV.slice(1).map((t, i) => `<button data-l="${i + 1}" class="${lvTab == i + 1 ? 'on' : ''}"><b>${i + 1}</b>${t}</button>`).join('')}</div><div class="sc"><p class="why">노래 한 곡을 끝까지 치면 손가락이 저절로 길을 기억해요.</p></div>`;
-  $('lb').onclick = () => go('menu'); L.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { A.sY = null; songList(+b.dataset.l); });
-  const sc = L.querySelector('.sc'); SONGS.filter(s => s.lv == lvTab).forEach((s, i) => { const b = D.best[s.id] || {}, st = Math.max(0, ...Object.values(b).map(v => v.s || 0)); const e = h('button', 'it' + (st ? ' done' : ''), `<span class="n">${SONGS.indexOf(s) + 1}</span><span><b>${s.t}</b><small>${s.by} · ${s.why}</small></span><span class="st">${[1, 2, 3].map(k => ic('star', k <= st ? 'fill="currentColor"' : 'class="e" fill="currentColor"')).join('')}</span>`, () => { A.sY = { lv: lvTab, id: s.id, off: e.getBoundingClientRect().top - sc.getBoundingClientRect().top }; setup(s); }); e.dataset.id = s.id; sc.append(e); });
+  L.innerHTML = `<div class="hd"><button class="ib p" id="lb">${ic('back')}</button><h2>노래 치기</h2></div><div class="tabs">${LV.slice(1).map((t, i) => `<button data-l="${i + 1}" class="${lvTab == i + 1 ? 'on' : ''}"><b>${i + 1}</b>${t}</button>`).join('')}<button data-l="5" class="${lvTab == 5 ? 'on' : ''}">우리 노래</button></div><div class="sc"><p class="why">노래 한 곡을 끝까지 치면 손가락이 저절로 길을 기억해요.</p></div>`;
+  $('lb').onclick = () => go('menu'); L.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { A.sY = null; songList(+b.dataset.l); }); { const tb = L.querySelector('.tabs'), on = tb.querySelector('.on'); if (on && on.offsetLeft + on.offsetWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft + on.offsetWidth - tb.clientWidth + 10; } // 폰 세로에서 '우리 노래' 칸이 오른쪽에 잘려도 고른 칸은 보이게
+  const sc = L.querySelector('.sc'); if (lvTab == 5) famTab(sc, (s, e) => { A.sY = { lv: 5, id: s.id, off: e.getBoundingClientRect().top - sc.getBoundingClientRect().top }; setup(s); }); // 우리 노래: 만들기·고르기·파일
+  SONGS.filter(s => s.lv == lvTab).forEach((s, i) => { const b = D.best[s.id] || {}, st = Math.max(0, ...Object.values(b).map(v => v.s || 0)); const e = h('button', 'it' + (st ? ' done' : ''), `<span class="n">${SONGS.indexOf(s) + 1}</span><span><b>${s.t}</b><small>${s.by} · ${s.why}</small></span><span class="st">${[1, 2, 3].map(k => ic('star', k <= st ? 'fill="currentColor"' : 'class="e" fill="currentColor"')).join('')}</span>`, () => { A.sY = { lv: lvTab, id: s.id, off: e.getBoundingClientRect().top - sc.getBoundingClientRect().top }; setup(s); }); e.dataset.id = s.id; sc.append(e); });
   const ls = lastSong(); if (ls) { const w = songAt(); const c = h('button', 'it g', `<span class="n">${ic('play')}</span><span><b>이어 하기 · ${ls.t}</b><small>${w ? (D.last.bar + 1) + '마디부터 · ' : ''}${modeName(D.last.mode)} · ${handName(D.last.hands)}</small></span><span></span>`, () => { snd.on(); if (w) w.go(); else go('play', { id: ls.id, hands: D.last.hands, mode: D.last.mode }); }); c.id = 'cont'; sc.insertBefore(c, sc.querySelector('.it')); }
   const Y = A.sY, an = Y && Y.lv == lvTab && Y.id && sc.querySelector(`button[data-id="${Y.id}"]`); if (an) sc.scrollTop += an.getBoundingClientRect().top - sc.getBoundingClientRect().top - Y.off; // 노래 하다 나오면 고른 노래가 화면 같은 자리에 그대로
 }
 /* 노래 고른 뒤: 손·빠르기·구간 */
 function setup(s, pre = {}) {
-  const land2 = innerWidth > innerHeight, o = { hands: pre.hands || (D.last && D.last.id == s.id && D.last.hands) || (s.lv == 1 ? 'R' : land2 ? 'B' : 'R'), mode: pre.mode || 'wait', loop: null };
+  const land2 = innerWidth > innerHeight, o = { hands: s.fam ? 'R' : pre.hands || (D.last && D.last.id == s.id && D.last.hands) || (s.lv == 1 ? 'R' : land2 ? 'B' : 'R'), mode: pre.mode || 'wait', loop: null }; // 우리 노래는 오른손 한 줄
   const bars = barsOf(s, Math.max(...songNotes(s).map(n => n.t + n.d))).length;
   const d = modal(`<h2>${s.t}</h2><p style="color:var(--sub);font-size:14px">${s.by} · ${s.why}</p>
-  <div class="cols"><div><div class="lab">어느 손으로 칠까요?</div><div class="seg" id="sh">${['R', 'L', 'B'].map(k => `<button data-k="${k}">${handName(k)}</button>`).join('')}</div></div>
+  <div class="cols">${s.fam ? '' : `<div><div class="lab">어느 손으로 칠까요?</div><div class="seg" id="sh">${['R', 'L', 'B'].map(k => `<button data-k="${k}">${handName(k)}</button>`).join('')}</div></div>`}
   <div><div class="lab">어떻게 칠까요?</div><div class="seg" id="sm"><button data-k="wait">기다려 주기</button><button data-k="slow">천천히</button><button data-k="real">제 빠르기</button></div><p class="mh" id="mh"></p></div></div>
   <button class="tg" id="lp">구간만 되풀이하기<span class="sw"></span></button><div class="rg lp" id="lr" style="display:none"><span class="pr"><button class="bt sm" data-a="-1" aria-label="앞으로">${ic('minus')}</button><span id="la"></span><button class="bt sm" data-a="1" aria-label="뒤로">${ic('plus')}</button></span><span class="pr"><button class="bt sm" data-b="-1" aria-label="앞으로">${ic('minus')}</button><span id="lbr"></span><button class="bt sm" data-b="1" aria-label="뒤로">${ic('plus')}</button></span></div>
-  <div class="bs st"><button class="bt" id="ls">${ic('ear')}먼저 듣기</button><button class="bt g" id="go">${ic('play')}시작</button></div>`);
+  ${s.fam ? `<div class="bs"><button class="bt bx" id="fed">${ic('pen')}고치기</button><button class="bt bx" id="fdl">${ic('x')}지우기</button></div>` : ''}<div class="bs st"><button class="bt" id="ls">${ic('ear')}먼저 듣기</button><button class="bt g" id="go">${ic('play')}시작</button></div>`);
+  if (s.fam) { $('fed').onclick = () => famEdit(s.fam); $('fdl').onclick = () => famDel(s.fam, $('fdl')); }
   let la = 0, lb = Math.min(3, bars - 1);
   const ref = () => { d.querySelectorAll('#sh button').forEach(b => b.classList.toggle('on', b.dataset.k == o.hands)); d.querySelectorAll('#sm button').forEach(b => b.classList.toggle('on', b.dataset.k == o.mode)); d.querySelector('#lp .sw').classList.toggle('on', !!o.loop); $('lr').style.display = o.loop ? 'flex' : 'none'; $('mh').textContent = { wait: '건반을 누를 때까지 음표가 금빛 줄에서 기다려요.', slow: '노래를 조금 느리게 쳐요. 음표는 멈추지 않아요.', real: '원래 빠르기로 쳐요. 박자에 맞춰 누르면 점수가 올라가요.' }[o.mode]; $('la').textContent = (la + 1) + '마디부터'; $('lbr').textContent = (lb + 1) + '마디까지'; if (o.loop) o.loop = [la, lb]; };
   d.querySelectorAll('#sh button').forEach(b => b.onclick = () => { o.hands = b.dataset.k; ref(); }); d.querySelectorAll('#sm button').forEach(b => b.onclick = () => { o.mode = b.dataset.k; ref(); });
@@ -139,7 +144,7 @@ function setup(s, pre = {}) {
 /* ---------- 노래 치기 ---------- */
 let cur = null;
 function startSong(a) {
-  const s = SONGS.find(q => q.id == a.id) || SONGS[0]; cur = { id: s.id, hands: a.hands, mode: a.mode, listen: a.listen, loop: a.loop }; // 다시·처음부터는 늘 첫 마디부터
+  const s = songById(a.id) || SONGS[0]; cur = { id: s.id, hands: a.hands, mode: a.mode, listen: a.listen, loop: a.loop }; // 다시·처음부터는 늘 첫 마디부터
   const from = !a.listen && !a.loop && a.from > 0 ? a.from | 0 : 0, st = from && a.st ? { ...a.st, offs: (a.st.offs || []).map(v => v / 1000) } : null;
   plStart(s, { hands: a.hands, mode: a.mode, tempo: O.tempo, listen: a.listen, loop: a.loop, from, st });
   if (!a.listen) { D.last = { id: s.id, hands: a.hands || 'R', mode: a.mode || 'wait', bar: from, st: from ? a.st : null }; D.at = 'song'; save(); }
@@ -265,7 +270,7 @@ function loop() {
 }
 /* ---------- 시험용 손잡이 ---------- */
 window.__g = {
-  A, PL, KV, KS, LN, SC, SONGS, V, Q, gifts, giftState, go, setup: id => setup(SONGS.find(s => s.id == id)), down, up, pedal, keyPt, hitY, snd,
+  A, PL, KV, KS, LN, SC, SONGS, V, Q, gifts, giftState, go, setup: id => setup(songById(id)), solf: { parse: solfParse, gen: solfGen }, down, up, pedal, keyPt, hitY, snd,
   pick, choose, keyRect, IN, awaited, keyOn, kv: () => ({ s: KV.s, n: KV.n, cx: KV.cx, Hk: KV.Hk, hit: hitY(), W, H, bw: KV.bw, bl: KV.bl, top: LN.top }),
   keyX, mm: m => mmPt(m) || { x: -1, y: -1 }, toScreen: v => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; },
   due: ms => plDue(ms).map(n => ({ ...n, ...keyPt(n.m) })),
@@ -279,4 +284,4 @@ const countObj = o => { let n = 0; o.traverse(() => n++); return n; };
 addEventListener('pointerdown', () => snd.on(), { capture: true, passive: true }); addEventListener('keydown', () => snd.on(), { capture: true });
 snd.setVol(O.vol); A.V.follow = O.follow; A.V.base = baseN(); A.V.n = A.V.base; clampV();
 KO.gh = LN.mine = m => (A.hand && A.hand(m)) || (m < 60 ? 'L' : 'R'); // 반짝일 건반의 손 색
-wire(go); gifts(); go('menu'); Q.strip($('msn')); autosave(() => { barSave(); save(); }); requestAnimationFrame(loop); window.__ok = 1;
+famInit(); migrate(); wire(go); gifts(); go('menu'); Q.strip($('msn')); autosave(() => { barSave(); save(); }); requestAnimationFrame(loop); window.__ok = 1;

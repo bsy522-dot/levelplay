@@ -6,6 +6,7 @@ import { press, release } from './kb.js';
 import { ham, dam, M, lid } from './stage.js';
 import { LN } from './lane.js';
 import * as snd from './snd.js';
+import { REC_MAX } from './fam.js';
 /* ---------- 화음 이름 ---------- */
 const CH = [[[0, 4, 7], '', '장화음'], [[0, 3, 7], 'm', '단화음'], [[0, 3, 6], 'dim', '감화음'], [[0, 4, 8], 'aug', '증화음'], [[0, 4, 7, 10], '7', '딸림7화음'], [[0, 4, 7, 11], 'maj7', '장7화음'], [[0, 3, 7, 10], 'm7', '단7화음'], [[0, 3, 6, 9], 'dim7', '감7화음'], [[0, 3, 6, 10], 'm7♭5', '반감7화음'], [[0, 5, 7], 'sus4', '서스4'], [[0, 2, 7], 'sus2', '서스2'], [[0, 4], '', '장3도'], [[0, 7], '5', '완전5도']];
 const IV = ['같은 음', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도', '완전5도', '단6도', '장6도', '단7도', '장7도', '옥타브'];
@@ -26,11 +27,11 @@ const tools = () => {
   const bp = $('bpm'); bp.classList.toggle('on', !!met); bp.querySelector('span').textContent = bpm; $('bm').onclick = () => { bpm = clamp(bpm - 10, 40, 200); tools(); }; $('bp').onclick = () => { bpm = clamp(bpm + 10, 40, 200); tools(); };
 };
 function startRec() { snd.on(); rec = { t0: performance.now(), ev: [], on: {} }; tools(); toast('치는 대로 녹음해요'); }
-function stopRec() { const r = rec; rec = null; if (r && r.ev.length) { const n = (A.D.rec.reduce((a, q) => Math.max(a, q.n || 0), 0)) + 1; A.D.rec.unshift({ n, at: Date.now(), ev: r.ev.slice(0, 3000) }); A.D.rec = A.D.rec.slice(0, 6); save(); toast(`녹음 ${n}을 담았어요`); } tools(); }
+function stopRec() { const r = rec; rec = null; if (r && r.ev.length) { const n = (A.D.rec.reduce((a, q) => Math.max(a, q.n || 0), 0)) + 1; A.D.rec.unshift({ n, at: Date.now(), ev: r.ev.slice(0, 3000) }); A.D.rec = A.D.rec.slice(0, REC_MAX); save(); toast(`녹음 ${n}을 담았어요`); } tools(); }
 function recList() {
   if (!A.D.rec.length) { toast('아직 녹음이 없어요. 녹음을 눌러 쳐 보세요'); return; }
   const d = modal(`<h2>녹음</h2><div id="rl"></div>`); const rl = $('rl');
-  A.D.rec.forEach((r, i) => { const row = h('div', 'tg', `<span>녹음 ${r.n} <small style="color:var(--sub)">· ${r.ev.length}음 · ${Math.round(r.ev[r.ev.length - 1][0] / 100) / 10}초</small></span>`); const p = h('button', 'bt sm g', ic('play') + '듣기', () => { close(); play(r); }); const x = h('button', 'bt sm', ic('x'), () => { A.D.rec.splice(i, 1); save(); close(); recList(); }); x.setAttribute('aria-label', '지우기'); const w = h('span', ''); w.style.cssText = 'display:flex;gap:6px'; w.append(p, x); row.append(w); rl.append(row); });
+  A.D.rec.forEach((r, i) => { const row = h('div', 'tg', `<span>${r.t ? r.t.replace(/[<>&]/g, '') : '녹음 ' + r.n} <small style="color:var(--sub)">· ${r.ev.length}음 · ${Math.round(r.ev[r.ev.length - 1][0] / 100) / 10}초${r.old ? ' · 예전 피아노' : ''}</small></span>`); const p = h('button', 'bt sm g', ic('play') + '듣기', () => { close(); play(r); }); const x = h('button', 'bt sm', ic('x'), () => { A.D.rec.splice(i, 1); save(); close(); recList(); }); x.setAttribute('aria-label', '지우기'); const w = h('span', ''); w.style.cssText = 'display:flex;gap:6px'; w.append(p, x); row.append(w); rl.append(row); });
 }
 function play(r) { snd.on(); pb = { t0: performance.now() + 200, i: 0, r, held: [] }; tools(); }
 function stopPb() { if (pb) for (const m of pb.held) { snd.up(m, 0, 'r'); release(m); } pb = null; tools(); }
