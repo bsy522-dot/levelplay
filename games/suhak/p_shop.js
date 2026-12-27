@@ -1,7 +1,8 @@
 // 과일 가게: 사과를 바구니에 세어 담고, 10칸 판을 채우고, 상자로 묶고, 돈을 내고 거슬러 준다
 import { T, V, PI, lathe, snd, rbox } from './base.js';
 import { Kit } from './world.js';
-import { TY, D, table, pile, piece, put, fill, lab, own, wipe, moneyMake, MAKE } from './desk.js';
+import { TY, D, table, pile, piece, put, fill, lab, own, wipe, moneyMake, MAKE, extra } from './desk.js';
+import WRITE from './x_write.js';
 import { won, fewest } from './gen.js';
 const DEN = [10, 50, 100, 500, 1000, 5000, 10000], top = pl => pl.items[pl.items.length - 1], at = (pl, h = .12) => [pl.x, pl.y + h, pl.z], pp = pc => [pc.o.position.x, pc.o.position.y + .1, pc.o.position.z];
 const mesh = (f, ownIt = 1) => { const k = new Kit(); f(k); const g = new T.Group(); k.done(g); return ownIt ? own(g) : g; };
@@ -49,4 +50,4 @@ const M = { r: 14.6,
   leave() { wipe(this.G.L); }
 };
 const basket = (x, z) => mesh(k => { k.p(lathe([[0, 0], [.4, 0], [.5, .22], [.53, .3], [.49, .3], [.44, .05], [0, .05]], 28), '#c98f5a', x, TY, z); k.p(new T.TorusGeometry(.5, .025, 6, 40).rotateX(PI / 2), '#a8743f', x, TY + .3, z); k.p(new T.TorusGeometry(.42, .02, 6, 40).rotateX(PI / 2), '#a8743f', x, TY + .16, z); }, 1);
-export default M;
+export default extra(M, 7, WRITE); // 7단계 = 숫자 쓰기(x_write.js)

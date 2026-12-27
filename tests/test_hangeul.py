@@ -98,7 +98,7 @@ def main():
             path([(ox + x, oy + y) for x, y in f.evaluate(f"{W}.ref[{j}].s.map(p=>{W}.screenOf(p[0],p[1]))")])
         pg.wait_for_timeout(2400); path([(ox + x, oy + y) for x, y in f.evaluate(f"{W}.ref[0].s.map(p=>{W}.screenOf(p[0],p[1]))")]); pg.wait_for_timeout(500)
         r0 = f.evaluate(f"[{W}.items[{W}.idx],{W}.si]")
-        f = enter(); ok("다시 열면 첫 단추가 '이어서 하기'와 하던 자리", "ㄷ" in f.evaluate("document.querySelector('#menu .m [data-m=go]')?.innerText||''") or "3번째" in f.evaluate("document.querySelector('#menu .m [data-m=go]')?.innerText||''"))
+        f = enter(); f.wait_for_function("document.querySelector('#menu .m [data-m=go]')?.innerText.trim()", timeout=20000); ok("다시 열면 첫 단추가 '이어서 하기'와 하던 자리", "ㄷ" in f.evaluate("document.querySelector('#menu .m [data-m=go]')?.innerText||''") or "3번째" in f.evaluate("document.querySelector('#menu .m [data-m=go]')?.innerText||''"))
         tap("#menu [data-m=go]"); pg.wait_for_timeout(1500)
         r1 = f.evaluate(f"[__g.mode&&__g.mode.name,{W}.items[{W}.idx],{W}.si,{W}.user]")
         ok(f"쓰던 글자·획이 다시 열어도 그대로 {r0} → {r1}", r0 == ['ㄷ', 1] and r1[:3] == ['쓰기', 'ㄷ', 1] and r1[3] >= 1)

@@ -58,4 +58,6 @@ export const ballMake = c => mk(k => k.ball(.13, 0, .13, 0, c));
 export const tileMake = (c, s = .2, h = .05) => mk(k => k.p(rbox(s * .94, h, s * .94, .015), c, 0, h / 2, 0));
 /* 판 그림: 그리는 함수를 다시 부르면 바로 바뀐다 */
 export const board = (w, h, px, draw) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: t, roughness: .9 })); m.receiveShadow = true; m.redraw = (...a) => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height, ...a); t.needsUpdate = true; }; m.redraw(); return m; };
+/* 한 장소에 성격이 아주 다른 단계를 더할 때: n 단계일 때만 X 의 함수를 쓴다(start·frame·bare 는 받은 단계 번호로, 나머지는 지금 단계로 고른다) */
+export const extra = (M, n, X) => { for (const k in X) { const f = M[k]; M[k] = function (...a) { const lv = k == 'start' || k == 'frame' || k == 'bare' || k == 'enter' ? a[0] : this.lv; return lv == n ? X[k].apply(this, a) : f?.apply(this, a); }; } return M; };
 export { $ };

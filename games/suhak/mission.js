@@ -1,20 +1,23 @@
-// 수학 마을 미션 열한 가지와 선물 셋(마을 위 열기구 · 분수 위 무지개 · 금빛 트로피와 불꽃)
-// 하는 일이 하나하나 다르다: 옮기고 맞추고 잇기 → 돈·분수·mm·스도쿠를 '한 번에' → 방정식·기울기·닮음·가장 어려운 스도쿠
+// 수학 마을 미션 열네 가지와 선물 셋(마을 위 열기구 · 분수 위 무지개 · 금빛 트로피와 불꽃)
+// 하는 일이 하나하나 다르다: 옮기고 맞추고 잇고 견주고 쓰기 → 구구단 한 단과 돈·분수·mm·스도쿠를 '한 번에' → 방정식·기울기·닮음·가장 어려운 스도쿠
 // '한 번에' = 그 문제에서 '다 했어요'를 틀리게 누르지 않고, 전구도 안 쓰고, 손 그림이 대신 해 준 것도 없이 맞힌 것
 import { T, PI, R, cam, tex } from './base.js';
 import { G as TOWN, Kit } from './world.js';
 import { IC } from './icons.js';
 import { Quest } from '../_common/quest.js';
-const ic = k => `<path d="${IC[k]}"/>`, I = { learn: '<path d="M8 5.5v13l10.5-6.5z"/>', x: '<path d="M4 5l7 14M11 5L4 19M15 13h5M15 17h5"/>', slope: '<path d="M4 20L20 6M4 20h16M14 20v-8.700"/>', coin: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9l2 6 1.5-4 1.5 4 2-6"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4c0 4 1.5 5 3.5 5M17 5h3c0 4-1.5 5-3.5 5M12 14v4M8 21h8"/>', balloon: '<path d="M12 3a6 6 0 0 0-6 6c0 3.500 3 6 4.500 7.500h3C15 15 18 12.500 18 9a6 6 0 0 0-6-6zM10.500 16.500l.5 3h2l.5-3"/>', bow: '<path d="M3 18a9 9 0 0 1 18 0M6.500 18a5.500 5.500 0 0 1 11 0"/>', nine: '<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>' };
+const ic = k => `<path d="${IC[k]}"/>`, I = { learn: '<path d="M8 5.5v13l10.5-6.5z"/>', x: '<path d="M4 5l7 14M11 5L4 19M15 13h5M15 17h5"/>', slope: '<path d="M4 20L20 6M4 20h16M14 20v-8.700"/>', coin: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9l2 6 1.5-4 1.5 4 2-6"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4c0 4 1.5 5 3.5 5M17 5h3c0 4-1.5 5-3.5 5M12 14v4M8 21h8"/>', balloon: '<path d="M12 3a6 6 0 0 0-6 6c0 3.500 3 6 4.500 7.500h3C15 15 18 12.500 18 9a6 6 0 0 0-6-6zM10.500 16.500l.5 3h2l.5-3"/>', bow: '<path d="M3 18a9 9 0 0 1 18 0M6.500 18a5.500 5.500 0 0 1 11 0"/>', nine: '<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>', cmp: '<path d="M10 6l-6 6 6 6M14 9h6M14 15h6"/>', pen: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/><path d="M13.500 7l3.500 3.500"/>', gugu: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>' };
 /* 예전에 해 둔 사람: 단계 별 기록으로 알 수 있는 것은 처음 한 번 조용히 인정(별 셋 = 그 단계를 틀림 없이) */
-const PRE = { learn: s => Object.keys(s.st).length > 0, scale0: s => s.st['scale.0'], tile0: s => s.st['tile.0'], shop4: s => s.st['shop.4'] == 3, bake2: s => s.st['bake.2'] == 3, wood2: s => s.st['wood.2'] == 3, sudo6c: s => s.st['sudo.2'] == 3 || s.st['sudo.3'] == 3, x: s => [3, 4, 5, 6].some(l => s.st['scale.' + l] == 3), slope: s => s.st['park.5'] == 3, tower: s => [3, 4, 5].some(l => s.st['shadow.' + l] == 3), sudo9: s => s.st['sudo.6'] == 3 };
-export const makeQuest = ({ test, SV, start, learn, town, talk, busy }) => {
+const PRE = { learn: s => Object.keys(s.st).length > 0, scale0: s => s.st['scale.0'], tile0: s => s.st['tile.0'], shop4: s => s.st['shop.4'] == 3, bake2: s => s.st['bake.2'] == 3, wood2: s => s.st['wood.2'] == 3, sudo6c: s => s.st['sudo.2'] == 3 || s.st['sudo.3'] == 3, x: s => [3, 4, 5, 6].some(l => s.st['scale.' + l] == 3), slope: s => s.st['park.5'] == 3, tower: s => [3, 4, 5].some(l => s.st['shadow.' + l] == 3), sudo9: s => s.st['sudo.6'] == 3, cmp: s => s.st['scale.7'], num: s => s.st['shop.7'], gugu: s => s.st['tile.7'] };
+export const makeQuest = ({ test, SV, start, learn, town, talk, gugu, busy }) => {
   const CH = [
     { t: '첫걸음', done: '손으로 하는 수학을 시작했어요.', gift: { t: '마을 위 열기구', b: '보러 가기', s: '광장 위로 알록달록 열기구가 떠요', ic: I.balloon, go: () => town() }, L: [
       { id: 'learn', t: '첫 판 배우기', s: '옮기고 자르고 돌려 봐요', ic: I.learn, go: () => learn(0) },
       { id: 'scale0', t: '저울 수평 맞추기', s: '양쪽 무게를 똑같이 맞춰요', ic: ic('scale'), go: () => start('scale', 0) },
-      { id: 'tile0', t: '무늬 이어 깔기', s: '타일 규칙을 찾아 다음을 깔아요', ic: ic('tile'), go: () => start('tile', 0) }] },
-    { t: '솜씨', done: '틀리지 않고 한 번에 해냈어요.', gift: { t: '분수 위 무지개', b: '보러 가기', s: '광장 분수 위에 무지개가 떠요', ic: I.bow, go: () => town() }, L: [
+      { id: 'cmp', t: '크다 작다 기호 고르기', s: '벌어진 쪽이 큰 쪽을 보게 골라요', ic: I.cmp, go: () => start('scale', 7) },
+      { id: 'tile0', t: '무늬 이어 깔기', s: '타일 규칙을 찾아 다음을 깔아요', ic: ic('tile'), go: () => start('tile', 0) },
+      { id: 'num', t: '숫자 따라 쓰기', s: '초록 점부터 순서대로 써요', ic: I.pen, go: () => start('shop', 7) }] },
+    { t: '솜씨', done: '구구단 한 단을 익히고, 틀리지 않고 한 번에 해냈어요.', gift: { t: '분수 위 무지개', b: '보러 가기', s: '광장 분수 위에 무지개가 떠요', ic: I.bow, go: () => town() }, L: [
+      { id: 'gugu', t: '구구단 한 단 다 익히기', s: '한 단을 세 판 끝까지 해요', ic: I.gugu, go: () => gugu() },
       { id: 'shop4', t: '거스름돈 한 번에', s: '낸 돈에서 값을 빼 한 번에 돌려줘요', ic: I.coin, go: () => start('shop', 4) },
       { id: 'bake2', t: '분수만큼 한 번에', s: '말한 조각만큼 한 번에 담아요', ic: ic('bake'), go: () => start('bake', 2) },
       { id: 'wood2', t: '1 mm까지 자르기', s: 'mm 눈금을 읽고 한 번에 잘라요', ic: ic('wood'), go: () => start('wood', 2) },
@@ -24,12 +27,12 @@ export const makeQuest = ({ test, SV, start, learn, town, talk, busy }) => {
       { id: 'slope', t: '미끄럼틀 기울기', s: '한 칸 갈 때 얼마나 오르는지 한 번에', ic: I.slope, go: () => start('park', 5) },
       { id: 'tower', t: '그림자로 탑 재기', s: '닮은 삼각형으로 탑 높이를 한 번에', ic: ic('shadow'), go: () => start('shadow', 3) },
       { id: 'sudo9', t: '9칸 어려움 스도쿠', s: '전구도 손 그림도 없이 가장 어려운 판을', ic: I.nine, go: () => start('sudo', 6) }] }];
-  if (!test) try { if (localStorage.getItem('msn_suhak') == null) { const d = {}, g = {}, day = new Date(), tx = `${day.getMonth() + 1}월 ${day.getDate()}일`; for (const c of CH) for (const m of c.L) if (PRE[m.id](SV)) d[m.id] = tx; CH.forEach((c, i) => { if (c.L.every(m => d[m.id])) g[i] = 1; }); const k = Object.keys(d).length; if (k) localStorage.setItem('msn_suhak', JSON.stringify({ v: 1, d, p: {}, g, n: 11, k })); } } catch (e) { }
+  if (!test) try { if (localStorage.getItem('msn_suhak') == null) { const d = {}, g = {}, day = new Date(), tx = `${day.getMonth() + 1}월 ${day.getDate()}일`; for (const c of CH) for (const m of c.L) if (PRE[m.id](SV)) d[m.id] = tx; CH.forEach((c, i) => { if (c.L.every(m => d[m.id])) g[i] = 1; }); const k = Object.keys(d).length; if (k) localStorage.setItem('msn_suhak', JSON.stringify({ v: 1, d, p: {}, g, n: CH.reduce((a, c) => a + c.L.length, 0), k })); } } catch (e) { }
   const Q = Quest({ game: 'suhak', name: '수학 마을', test, mute: () => !SV.snd, say: t => talk(t), busy, onGift: () => gifts(), css: { a: '#ffc93c', g: '#1fb38f', p: '#fffdf5', i: '#22305c', s: '#5d6a92', b: 'BB' }, ch: CH });
   /* 놀이에서 문제를 맞힐 때마다 살펴본다. clean = 틀림·전구·손 도움 없이, calm = 전구·손 도움 없이(스도쿠는 '다 했어요'를 먼저 눌러 봐도 된다) */
-  const seen = ({ id, lv, clean, calm }) => { const k = id + lv; if (k == 'scale0') Q.hit('scale0'); if (k == 'tile0') Q.hit('tile0');
+  const seen = ({ id, lv, i, clean, calm }) => { const k = id + lv; if (k == 'scale0') Q.hit('scale0'); if (k == 'tile0') Q.hit('tile0'); if (k == 'scale7') Q.hit('cmp'); if (k == 'shop7') Q.hit('num'); if (k == 'tile7' && i >= 2) Q.hit('gugu');
     if (id == 'sudo' && calm) { if (lv == 2 || lv == 3) Q.hit('sudo6c'); if (lv == 6) Q.hit('sudo9'); }
-    if (!clean) return; if (k == 'shop4') Q.hit('shop4'); if (k == 'bake2') Q.hit('bake2'); if (k == 'wood2') Q.hit('wood2'); if (id == 'scale' && lv >= 3) Q.hit('x'); if (k == 'park5') Q.hit('slope'); if (id == 'shadow' && lv >= 3) Q.hit('tower'); };
+    if (!clean) return; if (k == 'shop4') Q.hit('shop4'); if (k == 'bake2') Q.hit('bake2'); if (k == 'wood2') Q.hit('wood2'); if (id == 'scale' && lv >= 3 && lv <= 6) Q.hit('x'); if (k == 'park5') Q.hit('slope'); if (id == 'shadow' && lv >= 3) Q.hit('tower'); };
   /* ---------- 선물: 마을에 계속 남는다(첫 화면 뒤 마을에도 보인다) ---------- */
   const gold = new T.MeshStandardMaterial({ color: '#ffcf4a', roughness: .28, metalness: .7, emissive: '#c98a12', emissiveIntensity: .35 });
   const balloon = new T.Group(); { const k = new Kit(), P = [[0, 0], [.35, .1], [.9, .6], [1.5, 1.5], [1.75, 2.4], [1.65, 3.2], [1.2, 3.85], [.6, 4.15], [0, 4.25]].map(([x, y]) => new T.Vector2(x, y)), cs = ['#ff7a3d', '#ffc93c', '#1fb38f', '#4f8ff0', '#ec4d74', '#fff3e0'];

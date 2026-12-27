@@ -1,7 +1,8 @@
 // 타일 공방: 무늬를 잇고, 손잡이를 끌어 직사각형을 깔고, 칼로 쪼개고, 타일 크기를 바꾸고, x 타일로 직사각형을 맞춘다
 import { T, V, PI, snd, rbox, clamp, mix, C } from './base.js';
 import { Kit } from './world.js';
-import { TY, D, table, pile, piece, put, lab, own, wipe, tools, board, item, MAKE } from './desk.js';
+import { TY, D, table, pile, piece, put, lab, own, wipe, tools, board, item, MAKE, extra } from './desk.js';
+import GUGU from './x_gugu.js';
 import { divPairs, gcd } from './gen.js';
 import { svg } from './icons.js';
 const TC = { A: '#ef5b3b', B: '#2f9fd4', C: '#ffc93c' }, PAL = ['#ef5b3b', '#2f9fd4', '#ffc93c', '#1fa88a', '#ec6d93', '#8b6fd6'];
@@ -67,4 +68,4 @@ const M = { r: 14.6,
   frame(lv) { const p = this.port; return { pts: lv == 3 ? [[-1.45, TY, -.85], [1.45, TY, -.85], [-1.45, TY, .65], [1.45, TY, .65]] : lv == 0 ? [[-1.25, TY, -1.2], [1.25, TY, -1.2], [-1.25, TY, 1.0], [1.25, TY, 1.0]] : lv == 6 ? [[-1.1, TY, -1.45], [1.2, TY, -1.45], [-1.1, TY, 1.5], [1.2, TY, 1.5]] : lv == 5 ? [[this.S.x0 - .4, TY, this.S.z0 - .35], [-this.S.x0 + .2, TY, this.S.z0 - .35], [this.S.x0 - .4, TY, -this.S.z0 - .3], [-this.S.x0 + .2, TY, -this.S.z0 - .3]] : [[-1.35, TY, -1.5], [1.35, TY, -1.5], [-1.35, TY, 1.45], [1.35, TY, 1.45]], pitch: 70 }; },
   leave() { wipe(this.G.L); }
 };
-export default M;
+export default extra(M, 7, GUGU); // 7단계 = 구구단(x_gugu.js)

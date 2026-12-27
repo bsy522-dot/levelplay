@@ -186,5 +186,19 @@ const sudo = SUDO.map(([n, bh, bw, holes, pic]) => (r) => { const P = peers(n, b
 const sudoJ = sudo.map(() => (q, s) => { const P = peers(q.n, q.bh, q.bw), bad = []; for (let i = 0; i < q.n * q.n; i++) if (s.g[i] && P[i].some(j => s.g[j] == s.g[i])) bad.push(i); return bad.length ? no('같은 줄이나 같은 칸에 같은 것이 두 번 있어요.', { bad }) : s.g.some(v => !v) ? no('빈칸이 남았어요.') : ok(); });
 
 function ok(m = '') { return { ok: 1, m }; } function no(m, o = {}) { return { ok: 0, m, ...o }; }
+/* ---------------- 옛판에서 옮겨 온 셋(단계 번호는 맨 뒤 7, 보여 주는 차례는 levels.js 의 SEQ) ---------------- */
+/* 과일 가게 · 숫자 쓰기(유치원): 0~10 하나를 획 순서대로 따라 쓴다. 쉬운 모양부터 */
+const NUMW = [[0, 1, 4, 7], [2, 3, 5, 6, 9], [8, 10, 2, 3, 5, 6, 9]];
+shop[7] = (r, i = 0) => { const n = pk(r, NUMW[Math.min(2, i)]); return { n, say: n ? `사과 ${n}개. 숫자 ${J(n, '을', '를')} 따라 써요.` : '사과가 하나도 없어요. 숫자 0을 따라 써요.' }; };
+shopJ[7] = (q, s) => s.left == 0 ? ok(`숫자 ${J(q.n, '을', '를')} 순서대로 다 썼어요.`) : no('아직 쓸 획이 남았어요. 초록 점부터 따라 써요.');
+/* 저울 집 · 크다·작다·같다(유치원~초1): 접시 위 수를 견주어 >, <, = 를 고른다. 넷 가운데 하나는 같다 */
+scale[7] = (r, i = 0) => { const lo = i == 2 ? 10 : 1, hi = [5, 10, 20][Math.min(2, i)], a = ri(r, lo, hi); let b = a; if (r() >= .25) do b = ri(r, lo, hi); while (b == a); return { a, b, s: a > b ? '>' : a < b ? '<' : '=', num: i == 2 ? 1 : 0, say: i < 2 ? '사과를 세어 보고 알맞은 기호를 골라요.' : '두 수 사이에 알맞은 기호를 골라요.' }; };
+scaleJ[7] = (q, s) => { const big = Math.max(q.a, q.b), sm = Math.min(q.a, q.b); if (!s.pick) return no('기호 하나를 골라요.'); if (s.pick == q.s) return ok(q.s == '=' ? `${J(q.a, '과', '와')} ${J(q.b, '은', '는')} 같아요.` : `${J(big, '이', '가')} ${sm}보다 커요. 벌어진 쪽이 큰 쪽이에요.`); if (q.s == '=') return no(`양쪽이 ${J(q.a, '으로')} 같아요. 같을 때는 = 예요.`); if (s.pick == '=') return no(`${J(q.a, '과', '와')} ${J(q.b, '은', '는')} 달라요. ${J(big, '이', '가')} 더 커요.`); return no(`${J(big, '이', '가')} 더 커요. 벌어진 쪽이 ${big} 쪽을 보게 해요.`); };
+/* 타일 공방 · 구구단(초2): o = { d 몇 단, m 익힌 칸 {'3.4': 1~3} }. 0 보며 익히기(차례대로) · 1 섞어서 · 2 외워서(아직 진하지 않은 칸 먼저) */
+export const GG = ['보며 익히기', '섞어서 풀기', '외워서 풀기'];
+tile[7] = (r, i = 0, o = {}) => { const d = Number.isInteger(o.d) && o.d >= 2 && o.d <= 9 ? o.d : 2, m = o.m || {}, all = [1, 2, 3, 4, 5, 6, 7, 8, 9]; let k = i == 0 ? all : shuf(r, all); if (i == 2) { const weak = k.filter(b => (m[d + '.' + b] || 0) < 3); k = shuf(r, [...weak, ...k.filter(b => !weak.includes(b))].slice(0, Math.max(5, weak.length))); } return { d, r: i, k, sl: [], say: [`${d}단 보며 익히기. 타일이 깔리는 것을 보고 답을 골라요.`, `${d}단 섞어서. 타일을 보고 답을 골라요.`, `${d}단 외워서. 답을 먼저 고르면 타일이 보여요.`][i] }; };
+tileJ[7] = (q, s) => s.left ? no('아직 남은 문제가 있어요.') : ok(`${q.d}단 ${J(GG[q.r], '을', '를')} 마쳤어요.`);
+/* 구구단 보기 넷: 답과 자주 헷갈리는 수(한 줄 많게·적게, 1 차이, 옆 단). 자리는 매번 섞는다 */
+export const ggOpts = (r, d, b) => { const c = d * b, s = new Set([c]); for (const v of shuf(r, [d * (b - 1), d * (b + 1), c + 1, c - 1, (d + 1) * b, (d - 1) * b, c + 2, c - 2, c + 10, c + d + 1])) if (s.size < 4 && v > 0) s.add(v); return shuf(r, [...s]); };
 export const GEN = { shop, bake, tile, clock, scale, wood, shadow, park, sudo };
 export const JUDGE = { shop: shopJ, bake: bakeJ, tile: tileJ, clock: clockJ, scale: scaleJ, wood: woodJ, shadow: shadowJ, park: parkJ, sudo: sudoJ };
