@@ -26,11 +26,14 @@ def main():
         cards = pg.evaluate("()=>GMS.filter(g=>g.nm.startsWith('요리왕')).map(g=>[g.nm,g.u])"); print(cards)
         ok("카드 한 장", [c[1] for c in cards] == ["games/yoriwang/index.html"])
         go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(800)
-        pg.get_by_text("마음·건강", exact=True).first.tap(); pg.wait_for_timeout(1000); pg.get_by_text("게임", exact=True).locator("visible=true").first.tap(); pg.wait_for_timeout(1000); T = os.environ.get("TEMP", "."); pg.screenshot(path=os.path.join(T, "yoriwang_list.png"))
-        hit = pg.evaluate("""()=>{const e=[...document.querySelectorAll('[onclick*="games/yoriwang/index.html"],button,a,[role=button],[onclick]')].filter(e=>e.offsetParent&&/^\\s*요리왕(?!\\s*옛판)/.test(e.innerText||'')).filter(e=>{e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return q&&(e.contains(q)||q.contains(e))})[0];if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,e.innerText.slice(0,40)]}"""); print("카드", hit)
-        ok("마음·건강 안에서 요리왕 카드가 보임", bool(hit))
-        if hit: pg.touchscreen.tap(hit[0], hit[1])
-        else: pg.evaluate("()=>oG('games/yoriwang/index.html','요리왕')")
+        # 새 첫 화면: 체육 산 → 2층 → 요리 → 게임
+        def hit(q): return pg.evaluate("(q)=>{const e=[...document.querySelectorAll(q)].filter(e=>e.getClientRects().length)[0];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?[x,y]:null}", q)
+        way = []
+        for q in ('.lb >> 체육', '.fp[data-v="2"]', '.tc[data-v="yori"]', '.kd[data-v="game"]'):
+            h = pg.evaluate("()=>{const r=[...document.querySelectorAll('#san .lb')].find(e=>e.textContent==='체육').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2-16]}") if ">>" in q else hit(q)
+            way.append(bool(h)); h and pg.touchscreen.tap(*h); pg.wait_for_timeout(1300)
+        pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "yoriwang_home.png")); ok(f"체육 산 → 요리 → 게임으로 요리왕이 열림 {way}", all(way) and pg.evaluate("()=>{const f=document.getElementById('gF');return !!f&&f.src.includes('games/yoriwang/')}"))
+        if not pg.evaluate("()=>(document.getElementById('gF')||{src:''}).src.includes('games/yoriwang/')"): pg.evaluate("()=>oG('games/yoriwang/index.html','요리왕')")
         f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__y&&__y.ready", timeout=30000); pg.wait_for_timeout(1200)
         bx = pg.query_selector("#gF").bounding_box(); x, y = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] * .6
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(1500); ok("요리 카드를 누르면 도마로", f.evaluate("__y.s+__y.v") == "cookcut")

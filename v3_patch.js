@@ -62,7 +62,7 @@ function getV3(){
   if(!d.maxCombo)d.maxCombo=0;
   if(!d.sr)d.sr={};
   if(!d.timerTotal)d.timerTotal=0;
-  if(!d.soundOn)d.soundOn=true;
+  if(d.soundOn===undefined)d.soundOn=true;
   if(!d.totalXP)d.totalXP=0;
   if(!d.flashcardIdx)d.flashcardIdx=0;
   return d;

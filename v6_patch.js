@@ -752,7 +752,7 @@ function v6CheckBadges(){
     v6sfx('daily_done');
     if(typeof v5Confetti==='function')v5Confetti(2000);
     const t=_el('tst');
-    if(t){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
+    if(t&&!document.documentElement.classList.contains('san-on')){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
   }else{S(u);}
 }
 
@@ -856,7 +856,7 @@ function v6Init(){
     setTimeout(()=>{
       v6sfx('boost');
       const t=_el('tst');
-      if(t){t.textContent='🔥 주말 XP 2배 부스트 활성화!';t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),3000);}
+      if(t&&!document.documentElement.classList.contains('san-on')){t.textContent='🔥 주말 XP 2배 부스트 활성화!';t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),3000);}
       u._v6BoostNotified=getDailyKey();S(u);
     },2000);
   }

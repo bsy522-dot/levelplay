@@ -20,7 +20,7 @@ with sync_playwright() as p:
         g = b.new_context(viewport={"width": w, "height": 844}).new_page(); err = []; miss = []
         g.on("pageerror", lambda e: err.append(str(e))); g.on("response", lambda r: r.status >= 400 and "history-comics" in r.url and miss.append(r.url))
         shot = lambda name: OUT and g.screenshot(path=os.path.join(OUT, f"{name}_{tag}.png"))
-        g.goto(URL + "index.html"); g.wait_for_selector("#ltHistoryComics", timeout=20000); g.wait_for_timeout(1500)
+        g.goto(URL + "index.html"); g.wait_for_function("window.san", timeout=20000); g.evaluate("san.tree()"); g.wait_for_selector("#ltHistoryComics", timeout=20000); g.wait_for_timeout(1500)
         g.evaluate("document.querySelectorAll('#onboardOverlay,#mo').forEach(x=>{x.style.display='none'})")
         ok(tag + " 홈에 카드 하나", g.locator("#ltHistoryComics").count() == 1); shot("홈")
         ok(tag + " 다른 과목 카드 그대로", g.locator(".lt-subj").count() > 5, g.locator(".lt-subj").count())
@@ -51,7 +51,7 @@ with sync_playwright() as p:
         g.evaluate("document.querySelectorAll('.ep')[2].click()"); g.wait_for_selector(".cut,.pg"); g.go_back(); g.wait_for_selector(".ep")
         ok(tag + " 뒤로 = 보던 목록 자리", g.evaluate("scrollY") == y, y)
         ok(tag + " 작은 단추 0", g.evaluate("[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height<44).length") == 0)
-        g.click("text=← 배움퀘스트"); g.wait_for_selector("#ltHistoryComics", timeout=20000); ok(tag + " 앱 홈으로 돌아옴", True)
+        g.click("text=← 배움퀘스트"); g.wait_for_selector("#san .ask", timeout=20000); ok(tag + " 앱 홈으로 돌아옴", True)
         ok(tag + " 화면 오류 0", not err, err); ok(tag + " 빠진 파일 0", not miss, miss)
     b.close()
 srv.shutdown(); print(f"{n-len(bad)}/{n}", "ALL PASS" if not bad else bad); sys.exit(bool(bad))

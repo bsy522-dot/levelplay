@@ -389,7 +389,7 @@ def main():
         # ---- 6. 새 게임이 저장하는 이름이 빠지지 않았는지
         F = phone({})
         names = scan_names()
-        skip = {"lp6", "animalFarmChat", "animalFarmReports", "boxingV5_seen_build"}
+        skip = {"lp6", "animalFarmChat", "animalFarmReports", "boxingV5_seen_build", "lp_last"}   # lp_last = 이 폰에서 최근에 연 놀이 이름뿐(진행 기록 아님). 담으면 되살릴 때 물음만 하나 는다
         miss = F.evaluate("ns=>ns.filter(n=>!LP_SAVE_RE.test(n))", [n for n in names if n not in skip])
         ok(f"6. 소스에서 찾은 저장 이름 {len(names)}가지가 모두 백업 목록에 있음", miss, [])
 

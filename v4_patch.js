@@ -416,7 +416,7 @@ function v4CheckBadges(){
   if(newBadge){
     S(u);v4sfx('badge');
     const t=document.getElementById('tst');
-    if(t){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
+    if(t&&!document.documentElement.classList.contains('san-on')){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
   }else{S(u);}
 }
 

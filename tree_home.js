@@ -357,7 +357,7 @@
 
   /* ---- 모양: 앱 색 변수(--bg --c1 --c2 --tx --t2 --p) 그대로 → 밝은·어두운 화면 둘 다 ---- */
   var CSS = [
-    'html.lp-tree #p0>:not(#lpTree){display:none!important}',
+    'html.lp-tree #p0>:not(#lpTree):not(#san){display:none!important}',
     'html.lp-tree .v7-onboard{display:none!important}',   /* 옛 홈용 '관심 과목 3개' 창 — 트리 홈에선 모든 과목이 첫 화면 */
     'html.lp-tree nav button[role=tab]:nth-of-type(2),html.lp-tree nav button[role=tab]:nth-of-type(3){display:none!important}',
     '#lpTree{display:flex;flex-direction:column;gap:14px;word-break:keep-all;padding-bottom:96px}',

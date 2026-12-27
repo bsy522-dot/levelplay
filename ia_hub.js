@@ -1144,6 +1144,8 @@
      6. 이어서 시트 — 게임 끝 / 레슨 끝
      ================================================================ */
   function nextSheet(title, sub, list) {
+    /* 새 첫 화면(이어진 산)에는 '다음 할 일' 단추가 늘 있어서 창을 또 띄우지 않는다 */
+    var _p0 = document.getElementById('p0'); if (document.documentElement.classList.contains('san-on') && _p0 && _p0.classList.contains('on')) return false;
     var b = document.getElementById('moB'); if (!b || !list.length) return false;
     list = interleave(list);           /* 만화만 6장 뜨지 않도록 형식을 섞는다 (1순위는 그대로 유지) */
     b.innerHTML = '<div class="lp-nsh">' + svg('i-repeat') + ' ' + esc(title) + '</div>'

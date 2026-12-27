@@ -567,7 +567,7 @@ function v5CheckBadges(){
     v5sfx('confetti');
     v5Confetti(2000);
     const t=_el('tst');
-    if(t){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
+    if(t&&!document.documentElement.classList.contains('san-on')){t.innerHTML=newBadge.ic+' 배지 획득: '+newBadge.nm;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500);}
   }else{S(u);}
 }
 

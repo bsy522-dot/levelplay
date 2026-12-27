@@ -18,7 +18,7 @@ def rt(r):
     p=r.request.url.split('?')[0][len(U):] or 'index.html'
     if p in OV: return r.fulfill(path=OV[p],content_type='text/javascript' if p.endswith('.js') else mimetypes.guess_type(p)[0])
     r.continue_()
-ME="document.getElementById('lpIosu')"
+ME="[...document.querySelectorAll('#lpIosu,.hm .rz')].find(e=>e.getClientRects().length)"   # 옛 첫 화면·새 첫 화면(이어진 산) 둘 다
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
     for w,h in ((360,748),(820,1180)):
@@ -37,7 +37,7 @@ with sync_playwright() as p:
         g.evaluate("oG('games/yoriwang/index.html','요리왕')"); g.wait_for_timeout(1500); g.evaluate("localStorage.removeItem('yoriwang');cG()"); up(); ok(f'{w}: 열어만 본 놀이는 건너뜀',g.evaluate("lpLast().n"),'한국사 영웅전')
         g.evaluate("localStorage.setItem('yoriwang','{}')"); up(); ok(f'{w}: 새로 한 놀이가 맨 앞',g.evaluate(f"{ME}.innerText.replace(/\\n/g,'|')"),'이어서 하기|요리왕')
         ok(f'{w}: 그림이 뜸',g.evaluate(f"{ME}.querySelector('img').naturalWidth>50"))
-        if g.evaluate("!!document.querySelector('.lt-g0 button')"):
+        if g.evaluate("!!(document.querySelector('.lt-g0 button')||{getClientRects:()=>[]}).getClientRects().length"):   # 옛 첫 화면(과목 목록)일 때만
             g.evaluate("document.querySelector('.lt-g0 button').click()"); g.wait_for_timeout(700); ok(f'{w}: 과목 안에서는 안 보임',g.evaluate(f"!!{ME}"),False); g.go_back(); g.wait_for_timeout(900); ok(f'{w}: 돌아오면 다시 보임',g.evaluate(f"!!{ME}"))
         if len(sys.argv)>2: g.screenshot(path=f'{sys.argv[2]}/iosu_{w}.png')
         ok(f'{w}: 화면 오류 없음',er,[]); c.close()
