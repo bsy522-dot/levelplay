@@ -5,7 +5,8 @@ import { D, M, save, hud, title, place, KO, VERB, port } from './core.js';
 const { P } = IN; const now = () => performance.now() / 1000, svg = UI.svg;
 export const hooks = { menu: () => { }, ev: () => { } };
 /* 바이올린 '누르면 바로 소리'(칸만 눌러도 활이 알아서 켬): 설정에서 고르고, 안 골랐으면 '처음' 단계의 기본 */
-export const touchOn = () => P.inst == 'violin' && (D.set.play == null ? D.lv == 0 : D.set.play == 0);
+/* 누르면 바로 소리: 처음 단계의 기본. 바이올린은 칸을 누르면 활이 알아서, 색소폰은 음 칸을 누르면 숨이 알아서(3D 색소폰 화면은 키+불기 그대로) */
+export const touchOn = () => (P.inst == 'violin' || !D.set.s3d) && (D.set.play == null ? D.lv == 0 : D.set.play == 0);
 const timers = []; const later = (f, ms) => timers.push(setTimeout(f, ms));
 const setM = o => { for (const k of Object.keys(M)) delete M[k]; Object.assign(M, o); };
 const NM = m => TU.nm(m, D.lv), fingTxt = m => { const q = P.on && P.es != null && VN.OPEN[P.es] + P.ek == m ? { s: P.es, k: P.ek } : TU.vPlace(m), sn = D.lv < 2 ? VN.KO[q.s] + ' ' : VN.NAME[q.s]; return q.k ? `${sn}줄 ${TU.V_FING[q.k]}번 손가락` : `${sn}줄 그냥`; };
@@ -13,9 +14,15 @@ const NM = m => TU.nm(m, D.lv), fingTxt = m => { const q = P.on && P.es != null 
 export const playNote = (m, dur = .8) => { if (P.inst == 'violin') { const q = TU.vPlace(m); IN.ghost({ s: q.s, k: q.k, dur }); } else IN.ghost({ keys: TU.sFing(m) || [], dur, blow: 1 }); };
 function want(m) { if (m == null) { P.want = P.wantK = null; } else { P.want = { m }; P.wantK = P.inst == 'violin' ? TU.vPlace(m) : null; } }
 /* 놀이 시작 공통: 악기를 들고(카메라가 연주 자리로), 화면 틀을 켠다 */
-function begin(o = {}) { for (const t of timers.splice(0)) clearTimeout(t); MIC.stop(); IN.reset(); P.pz = 0; $('tools').classList.remove('fz'); P.cents = 0; P.view = 'play'; P.split = P.inst == 'violin' && o.split ? 1 : 0; P.bd = P.split; P.tp = 0; P.real = D.set.real ? 1 : 0; P.touch = touchOn() ? 1 : 0; P.cue = P.nextM = null; P.focus = ''; P.input = o.input ?? 1; P.lv = D.lv; P.alt = D.set.alt[P.inst]; P.vib = D.set.vib; P.s = 2; IN.camFor(); $('menu').classList.add('off'); UI.sheetOff(); want(null); A.on(); keysWant(); }
+function begin(o = {}) { for (const t of timers.splice(0)) clearTimeout(t); MIC.stop(); IN.reset(); P.pz = 0; $('tools').classList.remove('fz'); P.cents = 0; P.view = 'play'; P.split = P.inst == 'violin' && o.split ? 1 : 0; P.bd = o.split ? 1 : 0; P.s3d = D.set.s3d ? 1 : 0; P.peek = null; P.winMan = -9; P.tp = 0; P.real = D.set.real ? 1 : 0; P.touch = touchOn() ? 1 : 0; P.cue = P.nextM = null; P.focus = ''; P.input = o.input ?? 1; P.lv = D.lv; P.alt = D.set.alt[P.inst]; P.vib = D.set.vib; P.s = 2; IN.camFor(); $('menu').classList.add('off'); UI.sheetOff(); want(null); A.on(); keysWant(); }
 export function leave() { for (const t of timers.splice(0)) clearTimeout(t); IN.reset(); P.pz = 0; P.split = 0; P.bd = 0; $('tools').classList.remove('fz'); P.cents = 0; P.input = 0; want(null); const v = A.voice('violin'); v && v.body(1); const r = A.voice('alto'); r && r.odd(0); IN.XB.airTo(0, 0); UI.guide(); hud({}); IN.drawLanes(0); }
-const keysWant = () => { const f = P.want && P.inst == 'sax' && (P.lv < 2 || M.hint > now()) ? TU.sFing(P.want.m) || [] : []; document.querySelectorAll('#keys button').forEach(b => b.classList.toggle('want', f.includes(b.dataset.k) != !!P.keys[b.dataset.k] && (f.includes(b.dataset.k) || P.lv > 0))); };
+/* 색소폰 키 표시: 잡을 키(노란 테), 그다음 음에 더 잡을 키(점선 테). 음 칸을 눌러 운지를 보는 중이면 그 운지를 */
+const keysWant = () => { if (P.inst != 'sax') return; const t = now(), pk = P.peek && t < P.peek.until ? TU.sFing(P.peek.m) || [] : null, tm = IN.tileNow(), cur = tm != null ? Object.fromEntries((TU.sFing(tm) || []).map(x => [x, 1])) : P.keys,
+    f = pk || (P.want && (P.lv < 2 || M.hint > t) ? TU.sFing(P.want.m) || [] : []), nf = IN.sbOn() && M.m == 'play' && P.nextM != null && (P.lv < 2 || M.hint > t) ? TU.sFing(P.nextM) || [] : [];
+  document.querySelectorAll('#keys button').forEach(b => { const k = b.dataset.k; b.classList.toggle('want', pk ? pk.includes(k) : f.includes(k) != !!cur[k] && (f.includes(k) || P.lv > 0)); b.classList.toggle('nx', !f.includes(k) && nf.includes(k)); }); };
+/* 음 칸 창: 쓰는 음이 '낮은 음'·'높은 음' 한쪽에 다 들어가면 그 창, 아니면 다 들어가는 창 */
+const pickWin = ms => { ms = (ms || []).filter(m => m != null); if (!ms.length) return null; for (const s of IN.SXB.WINS) if (ms.every(m => IN.SXB.inWin(m, s))) return s; return IN.SXB.fitWin(ms); };
+const sxWin = ms => { if (P.inst == 'sax') IN.SXB.setWin(pickWin(ms)); };
 /* 판정: 그 음이 '새로 시작해서' 충분히 이어졌나(같은 음이 연달아 나오면 활을 바꾸거나 혀로 끊어야 한다) */
 const sat = (m, need = .3) => P.on && P.m == m && P.held >= need && P.onset != M.used && (P.lv < 2 || P.q == 0 || P.inst == 'sax');
 /* ---------- 다음에 손이 갈 곳 ---------- */
@@ -29,6 +36,7 @@ export function target() {
   if (P.inst == 'violin') { if (!IN.VL.on) return null;
     if (w) { const q = TU.vPlace(w.m), p = IN.laneP(q.s, q.k); return { x: p.x, y: p.y, lab: q.k ? `${TU.V_FING[q.k]}번 손가락 · ${NM(w.m)}` : null, k: 'vf' }; }   /* 열린 줄은 금빛 이름표에 이미 음 이름이 있어 손 이름표를 달지 않는다(옆 줄 이름표를 가리지 않게) */
     return bowSpot(); }
+  /* 연주판 '누르면 바로 소리': 가리킬 음의 칸 */ if (IN.sbOn() && P.touch) { const t = w && IN.SXB.tileOf(w.m); return t ? { x: t.x + t.w / 2, y: t.y + t.h / 2, lab: P.lv == 0 ? `${NM(w.m)} 꾹` : null, k: 'key' } : null; }
   const bl = $('blow').getBoundingClientRect(), blow = { x: bl.left + bl.width / 2, y: bl.top + bl.height / 2, lab: '꾹 눌러 불기', k: 'blow' };
   if (w) { const f = TU.sFing(w.m) || [], ks = SX.KEYS.map(k => k.id); const diff = ks.find(id => f.includes(id) != !!P.keys[id]); if (diff) { const r = $('keys').querySelector(`[data-k="${diff}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, lab: f.includes(diff) ? (P.lv == 0 ? `${NM(w.m)} 누르기` : '누르기') : '떼기', k: 'key' }; } }
   return blow; }
@@ -44,6 +52,8 @@ const VO = [['솔', 55, '가장 굵고 낮은 줄'], ['레', 62, '두 번째로 
   FG = [['1번', '집게손가락', 2, 0, '1번 자리는 빈 줄보다 온음 높아요.'], ['2번', '가운뎃손가락', 4, 2, '1번에서 한 칸 건너뛴 자리예요(온음).'], ['3번', '약손가락', 5, 4, '2번 바로 옆 칸(반음)이라 두 손가락을 붙여 짚어요.']];
 /* 배우기 걸음의 값이 함수면 지금 상태(누르면 소리·가로 화면)에 맞춰 꺼낸다 */
 const RS = o => { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = typeof v == 'function' && k != 'chk' && !v.length ? v() : v; return r; };
+/* 색소폰 배우기 말: 누르면 바로 소리면 칸, 키+불기면 키 */
+const HS = m => P.touch ? `"${NM(m)}" 칸을 꾹 — 그 음의 키가 같이 눌리는 걸 보세요.` : '노란 테 키를 누르고 "불기"를 꾹.';
 const LEARN = {
   violin: [
     { t: '첫 소리', fo: 'b', p: () => P.touch ? '빈 줄 단추 "라"를 꾹 누르고 있어 보세요. 누르는 동안 활이 알아서 켜요.' : `몸통에 손가락을 대고 ${DIRW()} 길게 문질러 보세요. 빠르게 문지를수록 소리가 커요. 짚은 칸이 없으면 라 줄을 켜요.`, want: () => P.touch ? 69 : null, chk: (st, dt) => (st.a = (st.a || 0) + (P.on ? dt : 0)) >= 1.2 },
@@ -58,19 +68,39 @@ const LEARN = {
     { t: 'D장조 음계 내려가기', p: '높은 레에서 낮은 레까지 거꾸로.', seq: [74, 73, 71, 69, 67, 66, 64, 62] },
     ...[['star', '작은 별', 7], ['nabi', '나비야', 7], ['joy', '환희의 송가', 8], ['arirang', '아리랑', 8]].map(([id, t, n]) => ({ t: `노래 조각: ${t}`, p: `배운 자리만으로 '${t}' 첫 부분을 켜요.`, seq: () => TU.tune(id, 'violin').ns.slice(0, n).map(x => x.m) }))],
   sax: [
-    { t: '첫 숨', p: '왼손 1번 키(시)를 누르고 "불기"를 꾹 누르고 있어 보세요. 리드가 떨려 소리가 나요.', want: 71, chk: (st, dt) => (st.a = (st.a || 0) + (P.on && P.m == 71 ? dt : 0)) >= 1.1 },
-    { t: '혀로 끊기', p: '불기를 짧게 세 번 — "투, 투, 투" 하고 혀로 끊어 부는 거예요.', want: 71, chk: st => { if (st.o == null) st.o = P.onset; return P.onset - st.o >= 3; } },
-    { t: '라(A)', p: '1번에 2번 키를 더 막으면 공기 기둥이 길어져 음이 낮아져요.', want: 69 },
-    { t: '솔(G)', p: '3번 키까지 막아요. 막은 구멍이 많을수록 낮은 소리.', want: 67 },
-    { t: '숨 세기', p: '불기를 누른 채 위로 밀면 세게, 아래로 내리면 살살. 너무 약하면 바람 소리만 나요.', p0: '숨을 세게 불면 밝고 큰 소리, 너무 약하면 바람 소리만 나요. 아래 단추로 들어 보세요.',
+    { t: '첫 숨', p: () => P.touch ? '"시" 칸을 꾹 누르고 있어 보세요. 누르는 동안 숨이 들어가 리드가 떨리며 소리가 나요.' : '왼손 1번 키(시)를 누르고 "불기"를 꾹 누르고 있어 보세요. 리드가 떨려 소리가 나요.', want: 71, chk: (st, dt) => (st.a = (st.a || 0) + (P.on && P.m == 71 ? dt : 0)) >= 1.1 },
+    { t: '혀로 끊기', p: () => P.touch ? '"시" 칸을 짧게 세 번 — "투, 투, 투" 하고 혀로 끊어 부는 거예요.' : '불기를 짧게 세 번 — "투, 투, 투" 하고 혀로 끊어 부는 거예요.', want: 71, chk: st => { if (st.o == null) st.o = P.onset; return P.onset - st.o >= 3; } },
+    { t: '라(A)', p: () => `1번에 2번 키를 더 막으면 공기 기둥이 길어져 음이 낮아져요. ${HS(69)}`, want: 69 },
+    { t: '솔(G)', p: () => `3번 키까지 막아요. 막은 구멍이 많을수록 낮은 소리. ${HS(67)}`, want: 67 },
+    { t: '시 · 라 · 솔', p: '왼손 손가락을 하나씩 더하며 내려가요.', seq: [71, 69, 67] },
+    { t: '숨 세기', p: () => P.touch ? '숨을 세게 불면 밝고 큰 소리, 너무 약하면 바람 소리만 나요. 아래 단추로 들어 보세요.' : '불기를 누른 채 위로 밀면 세게, 아래로 내리면 살살. 너무 약하면 바람 소리만 나요.', p0: '숨을 세게 불면 밝고 큰 소리, 너무 약하면 바람 소리만 나요. 아래 단추로 들어 보세요.',
       btn: [['세게 불기', () => IN.ghost({ keys: P.keys && Object.keys(P.keys).some(k => P.keys[k]) ? Object.keys(P.keys).filter(k => P.keys[k]) : ['b1', 'a2', 'g3'], b: .97, dur: .9, blow: 1 }), 'hi'], ['살살 불기', () => IN.ghost({ keys: ['b1', 'a2', 'g3'], b: .12, dur: .9, blow: 1 }), 'lo']],
       chk: (st, dt) => { if (P.on && P.eb > .85) st.hi = (st.hi || 0) + dt; if (P.blowNow && P.eb < .2) st.lo = (st.lo || 0) + dt; return st.hi > .25 && st.lo > .25; } },
-    { t: '옥타브 키', p: '왼손 엄지의 옥타브 키(8)를 더 누르면 같은 손가락으로 한 옥타브 높은 솔!', want: 79 },
-    { t: '첫 노래 조각', p: '시 · 라 · 솔 — \'세 음 노래\'의 첫 마디예요.', seq: [71, 69, 67] }]
+    { t: '높은 도(C)', p: () => `1번을 떼고 2번 키 하나만 — 관 위쪽이 열려 높은 도가 나요. ${HS(72)}`, want: 72 },
+    { t: '도#(C#)', p: () => P.touch ? '키를 하나도 막지 않으면 가장 짧은 관 — 도#. "도#" 칸을 눌러요.' : '키를 하나도 막지 않으면 가장 짧은 관 — 도#. 키를 다 떼고 불기만 꾹.', want: 73 },
+    { t: '왼손 노래', p: '솔 · 라 · 시 · 높은 도 · 시 · 라 · 솔 — 왼손만으로.', seq: [67, 69, 71, 72, 71, 69, 67] },
+    { t: '오른손 1 — 파(F)', p: () => `왼손 셋을 막은 채 오른손 1번 키를 더해요. ${HS(65)}`, want: 65 },
+    { t: '미(E)', p: () => `오른손 2번 키까지. ${HS(64)}`, want: 64 },
+    { t: '레(D)', p: () => `오른손 3번 키까지 — 여섯 구멍을 다 막아요. ${HS(62)}`, want: 62 },
+    { t: '낮은 도(C)', p: () => `여섯을 막고 오른손 새끼손가락으로 C 키까지 — 가장 긴 관, 가장 낮은 소리. ${HS(60)}`, want: 60 },
+    { t: '오른손 내려가기', p: '파 · 미 · 레 · 도 — 오른손 손가락을 하나씩 더해요.', seq: [65, 64, 62, 60] },
+    { t: 'C장조 음계 올라가기', p: '낮은 도에서 높은 도까지 여덟 음. 아래 손가락부터 하나씩 떼요.', seq: [60, 62, 64, 65, 67, 69, 71, 72] },
+    { t: 'C장조 음계 내려가기', p: '높은 도에서 낮은 도까지 거꾸로. 손가락을 하나씩 더해요.', seq: [72, 71, 69, 67, 65, 64, 62, 60] },
+    { t: '옥타브 키', p: () => P.touch ? '"높은 솔" 칸을 눌러요. 솔과 같은 손가락에 왼손 엄지의 옥타브 키(8)가 더해져요.' : '솔 운지에 왼손 엄지의 옥타브 키(8)를 더 누르면 같은 손가락으로 한 옥타브 높은 솔!', want: 79 },
+    { t: '높은 레', p: () => `레 운지(여섯 구멍)에 옥타브 키를 더해요. ${HS(74)}`, want: 74 },
+    { t: '높은 미', p: () => `미 운지에 옥타브 키. ${HS(76)}`, want: 76 },
+    { t: '옥타브 넘나들기', p: '솔 → 높은 솔, 라 → 높은 라. 엄지 하나로 한 옥타브를 오르내려요.', seq: [67, 79, 69, 81] },
+    { t: '파#(F#)', p: () => `파 대신 오른손 2번 키를 막아요(갈래 운지). ${HS(66)}`, want: 66 },
+    { t: '시♭(B♭)', p: () => `왼손 1·2에 오른손 옆 B♭ 키를 더해요. ${HS(70)}`, want: 70 },
+    { t: '솔#(G#)', p: () => `솔 운지에 왼손 새끼손가락 G♯ 키. ${HS(68)}`, want: 68 },
+    { t: '미♭(E♭)', p: () => `레 운지에 오른손 새끼손가락 E♭ 키. ${HS(63)}`, want: 63 },
+    { t: 'G장조 음계', p: '솔에서 높은 솔까지 — 파 대신 파#.', seq: [67, 69, 71, 72, 74, 76, 78, 79] },
+    { t: 'F장조 음계', p: '파에서 높은 파까지 — 시 대신 시♭.', seq: [65, 67, 69, 70, 72, 74, 76, 77] },
+    ...[['star', '작은 별', 7], ['nabi', '나비야', 7], ['joy', '환희의 송가', 8], ['arirang', '아리랑', 8]].map(([id, t, n]) => ({ t: `노래 조각: ${t}`, p: `배운 운지만으로 '${t}' 첫 부분을 불어요.`, seq: () => TU.tune(id, 'sax').ns.slice(0, n).map(x => x.m) }))]
 };
 export const nLearn = inst => LEARN[inst].length;
 export function learn(i = 0) { D.first = 0; begin({ split: 1 }); const L = LEARN[P.inst]; i = clamp(i, 0, L.length - 1); setM({ m: 'learn', i, st: {}, k: 0, t0: now(), used: -1 }); hud({ on: 1, card: 1, meter: P.inst == 'violin' && D.lv > 0, keys: P.inst == 'sax', blow: P.inst == 'sax' }); lcard(); }
-function lcard() { const L = LEARN[P.inst], s = RS(L[M.i]), c = $('card'); P.focus = s.fo || ''; const seq = s.seq || (s.want ? [s.want] : null); M.seq = seq; M.k = 0; M.st = {}; M.used = P.onset; want(seq ? seq[0] : null); if (P.inst == 'violin' && !seq) P.s = 2;
+function lcard() { const L = LEARN[P.inst], s = RS(L[M.i]), c = $('card'); P.focus = s.fo || ''; const seq = s.seq || (s.want ? [s.want] : null); M.seq = seq; if (seq) sxWin(seq); M.k = 0; M.st = {}; M.used = P.onset; want(seq ? seq[0] : null); if (P.inst == 'violin' && !seq) P.s = 2;
   title(`${KO[P.inst]} 첫 소리 내기`, `${M.i + 1} / ${L.length}  ${s.t}`, M.i / L.length); D.at = { m: 'learn', inst: P.inst, i: M.i }; D.learn[P.inst] = Math.max(D.learn[P.inst] || 0, M.i); save();
   const btns = (s.btn || []).map((b, j) => `<button class="bt sm" data-j="${j}">${b[0]}</button>`).join('');
   c.innerHTML = `<h3>${s.t}</h3><p>${D.lv == 0 && s.p0 ? s.p0 : s.p}</p>${seq && seq.length > 1 ? `<p class="ad">${seq.map((m, j) => `<b style="color:${j < M.k ? '#4d7a52' : j == M.k ? '#8c3a1d' : '#7a6450'}">${NM(m)}</b>`).join(' · ')}</p>` : ''}<div class="row">${btns}<span class="dots">${L.length > 10 ? `<b>${M.i + 1}</b> / ${L.length}` : L.map((_, j) => `<i class="${j <= M.i ? 'y' : ''}"></i>`).join('')}</span></div>`;
@@ -83,19 +113,19 @@ function learnTick(dt) { const L = LEARN[P.inst], s = L[M.i]; if (M.wait) return
   if (done) { M.wait = 1; A.fx.ok(); const r = $('card').getBoundingClientRect(); UI.pop('좋아요!', W / 2, r.top - 24, 'g2'); flyNote(2); want(null); hooks.ev('sound2'); later(() => { M.wait = 0; if (M.i + 1 < L.length) { M.i++; lcard(); } else learnEnd(); }, 1000); } }
 const lcard2 = () => { const ad = $('card').querySelector('.ad'); if (ad) ad.innerHTML = M.seq.map((m, j) => `<b style="color:${j < M.k ? '#4d7a52' : j == M.k ? '#8c3a1d' : '#7a6450'}">${NM(m)}</b>`).join(' · '); };
 function learnEnd() { const inst = P.inst; P.nextM = null; D.learn[inst] = LEARN[inst].length; D.at = null; save(); hooks.ev('lesson', inst); want(null);
-  const d = UI.modal(`<h2>${KO[inst]} 첫 소리 내기 끝!</h2><p>${inst == 'violin' ? '빈 줄 넷, 손가락 셋, 음계 둘, 노래 조각 넷까지 — 첫 자리를 다 배웠어요.' : '숨으로 소리를 내고, 혀로 끊고, 키를 막아 음을 바꾸고, 옥타브 키까지 썼어요.'}</p><div class="bs"><button class="bt v" id="lgo">${svg('song', 20)}첫 노래 ${VERB[inst]}</button><button class="bt" id="lmenu">처음 화면</button></div>`, { shut: () => hooks.menu() });
+  const d = UI.modal(`<h2>${KO[inst]} 첫 소리 내기 끝!</h2><p>${inst == 'violin' ? '빈 줄 넷, 손가락 셋, 음계 둘, 노래 조각 넷까지 — 첫 자리를 다 배웠어요.' : '숨과 혀, 왼손·오른손 운지, 옥타브 키, 반음 넷, 음계 넷, 노래 조각 넷까지 — 색소폰의 첫 음역을 다 배웠어요.'}</p><div class="bs"><button class="bt v" id="lgo">${svg('song', 20)}첫 노래 ${VERB[inst]}</button><button class="bt" id="lmenu">처음 화면</button></div>`, { shut: () => hooks.menu() });
   d.querySelector('#lgo').onclick = () => { UI.shut(); song('three', 'wait'); }; d.querySelector('#lmenu').onclick = () => UI.shut(); }
 /* ---------- 노래 ---------- */
 export function song(id, mode = 'wait', from = 0) { const tn = TU.tune(id, P.inst); if (!tn) return; begin({ input: mode == 'listen' ? 0 : 1, split: 1 }); const rate = mode == 'wait' ? 1 : D.set.srate || 1, spb = 60 / (tn.bpm * rate), ns = tn.ns.map(n => ({ ...n, res: 0, hit: 0, err: null })), bar = tn.ts[0] * (tn.ts[1] == 8 ? .5 : 1);
   from = clamp(from | 0, 0, ns.length - 1); let st = 0; if (mode == 'beat' && from > 0) { const b0 = Math.floor(ns[from].t / bar) * bar; from = ns.findIndex(n => n.t >= b0 - 1e-6); st = ns[from].t; } else if (from > 0) st = ns[from].t; for (let i = 0; i < from; i++) ns[i].res = 2;
   setM({ m: 'play', id, mode, tn, ns, i: from, from, vt: st, spb, bar, combo: 0, best: 0, wrong: 0, gh0: P.gh, helped: 0, used: P.onset, start: now(), t0: now() + (mode == 'wait' ? 0 : bar * spb + .3), st, ticks: 0, lastWrong: -1, rate, loop: null, ch: TU.chords(tn), accP: null });
-  hud({ on: 1, staff: 1, meter: P.inst == 'violin' && D.lv > 0 && mode != 'listen', keys: P.inst == 'sax', blow: P.inst == 'sax', tools: mode == 'listen' || IN.boardOn() }); songTools(); place();
+  sxWin(ns.map(n => n.m)); hud({ on: 1, staff: 1, meter: P.inst == 'violin' && D.lv > 0 && mode != 'listen', keys: P.inst == 'sax', blow: P.inst == 'sax', tools: mode == 'listen' || IN.boardOn() || IN.sbOn() }); songTools(); place();
   title(tn.t, mode == 'wait' ? '기다려 주기' : mode == 'beat' ? '박자대로' : '들어 보기', from / ns.length); want(ns[from].m); P.tapDur = mode == 'wait' ? Math.min(.65, ns[from].d * spb * .95) : ns[from].d * spb * .9;
   if (mode != 'listen') { D.at = { m: 'play', inst: P.inst, id, mode, i: from }; save(); }
   if (mode != 'wait') { const nb = tn.ts[0] * (tn.ts[1] == 8 ? .5 : 1); for (let b = 0; b < nb; b++) later(() => { A.fx.tick(b == 0); const c = $('cnt'); c.textContent = nb - b; c.className = ''; void c.offsetWidth; c.className = 'on'; }, 300 + b * spb * 1000); }
   if (mode == 'listen') ns.forEach((n, i) => { if (i >= from) later(() => { playNote(n.m, n.d * spb * .93); }, (M.t0 - now() + (n.t - st) * spb) * 1000); }); }
 /* 노래 도구(연주판일 때 위 오른쪽): 느리게(박자대로) · 두 마디 반복 · 반주. 들어 보기는 '그만 듣기' */
-function songTools() { const T = $('tools'), bd = IN.boardOn(), lis = M.mode == 'listen'; T.classList.remove('fz'); if (!bd && !lis) return;
+function songTools() { const T = $('tools'), bd = IN.boardOn() || IN.sbOn(), lis = M.mode == 'listen'; T.classList.remove('fz'); if (!bd && !lis) return;
   T.innerHTML = (lis ? `<button class="bt" id="lstop">${svg('back', 18)}그만 듣기</button>` : '') + (!bd ? '' : (M.mode == 'beat' ? `<button class="bt sm rt" data-f="rate" aria-label="빠르기"><b>${Math.round(M.rate * 100)}%</b></button>` : '')
     + (lis ? '' : `<button class="bt sm ${M.loop ? 'on' : ''}" data-f="loop" aria-label="두 마디 반복">${svg('loop', 18)}두 마디</button>`) + `<button class="bt sm ${D.set.acc === 0 ? '' : 'on'}" data-f="acc" aria-label="반주">${svg('acc', 18)}반주</button>`);
   const ls = $('lstop'); if (ls) ls.onclick = () => hooks.back();
@@ -236,7 +266,7 @@ function diagram(cv, t) { const r = devicePixelRatio || 1, w = cv.clientWidth, h
 function bars(g, w, h, L, cap) { const n = L.length, bw = Math.min(26, (w - 40) / n - 6), x0 = (w - n * (bw + 6)) / 2; L.forEach((v, i) => { const bh = v * (h - 40); g.fillStyle = i % 2 ? '#8c3a1d' : '#4d7a52'; g.fillRect(x0 + i * (bw + 6), h - 18 - bh, bw, bh); g.fillStyle = '#7a6450'; g.fillText(i + 1, x0 + i * (bw + 6) + bw / 2, h - 5); }); g.fillStyle = '#2b1d14'; g.fillText(cap, w / 2, 14); }
 /* ---------- 매 장면 ---------- */
 let lastSt = 0; export function tick(dt) { if (M.m == 'free') freeTick(dt); else if (M.m == 'learn') learnTick(dt); else if (M.m == 'play') playTick(dt); else if (M.m == 'ear') earTick(dt); else if (M.m == 'peek') peekTick(dt);
-  if (M.m != 'menu') { M.idle = P.on ? 0 : (M.idle || 0) + dt; keysWant(); const lanes = P.inst == 'violin' && (M.m == 'learn' || M.m == 'play' || M.m == 'free' || (M.m == 'peek' && M.topic != 'len')) && IN.settled(); IN.drawLanes(lanes, { names: D.lv < 2 });
+  if (M.m != 'menu') { M.idle = P.on ? 0 : (M.idle || 0) + dt; keysWant(); const lanes = P.inst == 'violin' && (M.m == 'learn' || M.m == 'play' || M.m == 'free' || (M.m == 'peek' && M.topic != 'len')) && IN.settled(); IN.drawLanes(lanes, { names: D.lv < 2 }); IN.sxDraw(P.inst == 'sax' && (M.m == 'learn' || M.m == 'play' || M.m == 'free'), { want: P.want && (P.lv < 2 || M.hint > now()) ? P.want.m : null });
     if (M.m == 'play') { const t = performance.now(); if (t - lastSt > 30) { lastSt = t; UI.staff($('staff').querySelector('canvas'), { ns: M.ns, t: M.vt, i: M.i, ppb: M.mode == 'wait' ? 62 : Math.max(50, 72 * 60 / M.tn.bpm * 1.2), lab: D.lv < 2 ? (n => TU.nm(n.m, D.lv)) : null, combo: M.combo }); } }
     if (M.m == 'learn') { $('staff').classList.remove('on'); }
     const mt = $('meter'); if (mt.classList.contains('on')) { const G = IN.G, vn = clamp(P.v / 50), lo = .2 + .18 * vn, hi = .62 + .3 * vn, map = p => clamp((p - .08) / .9) * 100; mt.querySelector('.gz').style.top = map(lo) + '%'; mt.querySelector('.gz').style.height = (map(hi) - map(lo)) + '%'; mt.querySelector('.pk').style.top = `calc(${map(P.p)}% - 2px)`; }
@@ -244,9 +274,9 @@ let lastSt = 0; export function tick(dt) { if (M.m == 'free') freeTick(dt); else
   guideTick(); }
 export const at = () => target();
 /* ---------- 혼자 연주: 노래 없이 마음대로. 바이올린은 활로 켜기 / 손가락으로 뜯기, 메트로놈 켜고 끄기와 빠르기 ---------- */
-const FREE_T = () => P.inst == 'sax' ? '키를 누르고 불기를 꾹' : P.pz ? '줄을 톡 — 손가락으로 뜯어요' : IN.boardOn() ? '칸 짚고 문지르기' : '손가락 자리를 누르고 활을 좌우로';
+const FREE_T = () => P.inst == 'sax' ? IN.sbOn() && P.touch ? '음 칸을 누르면 바로 소리' : '키를 누르고 불기를 꾹' : P.pz ? '줄을 톡 — 손가락으로 뜯어요' : IN.boardOn() ? '칸 짚고 문지르기' : '손가락 자리를 누르고 활을 좌우로';
 export function free(o = {}) { const sax = P.inst == 'sax', f = D.set.free ||= { pz: 0, bpm: 80 }; begin({ input: 1, split: 1 }); P.tp = 1; /* 혼자 연주에서만 몸통 톡 = 줄 뜯기(배우기·노래에선 톡 = 활이 알아서) */ P.pz = sax ? 0 : f.pz ? 1 : 0;
-  setM({ m: 'free', met: !!o.met, bpm: clamp(f.bpm | 0 || 80, 40, 208), nb: 0, beat: 0, ticks: 0, lastM: -1 }); freeHud(); title('혼자 연주', FREE_T()); D.at = { m: 'free', inst: P.inst }; save(); }
+  if (sax) IN.SXB.setWin(f.sw || 60); setM({ m: 'free', met: !!o.met, bpm: clamp(f.bpm | 0 || 80, 40, 208), nb: 0, beat: 0, ticks: 0, lastM: -1 }); freeHud(); title('혼자 연주', FREE_T()); D.at = { m: 'free', inst: P.inst }; save(); }
 function freeHud() { const sax = P.inst == 'sax'; hud({ on: 1, tools: 1, keys: sax, blow: sax, meter: !sax && D.lv > 0 && !P.pz }); freeTools(); place(); }
 function freeTools() { const sax = P.inst == 'sax', T = $('tools'), f = D.set.free;
   T.innerHTML = (sax ? '' : `<button class="bt sm ${P.pz ? '' : 'on'}" data-f="bow">${svg('bow', 18)}활로 켜기</button><button class="bt sm ${P.pz ? 'on' : ''}" data-f="pz">${svg('pluck', 18)}손가락 뜯기</button>`)
@@ -257,6 +287,7 @@ function freeTools() { const sax = P.inst == 'sax', T = $('tools'), f = D.set.fr
     else { M.bpm = f.bpm = clamp(M.bpm + (k == 'up' ? 4 : -4), 40, 208); $('fbpm').firstChild.textContent = M.bpm; }
     save(); }); }
 function freeTick(dt) {
+  if (P.inst == 'sax' && IN.sbOn() && D.set.free.sw != IN.SXB.SB.win) { D.set.free.sw = IN.SXB.SB.win; save(); }   /* 고른 창(낮은 음·높은 음)은 다음에도 */
   if (P.on && P.m != M.lastM) { M.lastM = P.m; title('혼자 연주', `지금 ${TU.nm(P.m, Math.max(1, D.lv))}${P.inst == 'violin' ? ' · ' + fingTxt(P.m) : ''}`); }
   /* 메트로놈: 소리 시계로 조금 앞서 예약해 박이 흔들리지 않게. 첫 박은 높은 소리 */
   if (M.met && A.ready()) { const t = A.now(); if (!M.nb || M.nb < t - .25) M.nb = t + .06; while (M.nb < t + .12) { const hi = M.beat % 4 == 0; A.fx.tick(hi, M.nb - t); later(() => { const b = $('fmet'); if (!b) return; b.classList.add('tk'); b.classList.toggle('hi', hi); setTimeout(() => b.classList.remove('tk', 'hi'), 120); }, Math.max(0, (M.nb - t) * 1000)); M.beat++; M.ticks++; M.nb += 60 / M.bpm; } } }

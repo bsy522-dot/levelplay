@@ -3,7 +3,7 @@
 // 바이올린 연주 화면은 둘: 왼손 창(지판을 '반음 한 칸·줄 한 칸 = 손가락보다 넓게' 펴서 본 모습)과 오른손 창(연주자 눈으로 본 브리지와 활)
 // P.m 은 '악기 기준 음' — 바이올린은 바이올린 줄로 낸 음, 색소폰은 적힌 음. 실제 소리(P.snd)는 비올라·테너·알토 이조를 거친 값
 import { T, S, cam, ren, V, PI, W, H, $, clamp, mix, damp, fit, toScreen } from './base.js';
-import * as VN from './violin.js'; import * as SX from './sax.js'; import * as A from './snd.js'; import * as TU from './tunes.js'; import * as BD from './board.js';
+import * as VN from './violin.js'; import * as SX from './sax.js'; import * as A from './snd.js'; import * as TU from './tunes.js'; import * as BD from './board.js'; import * as SXB from './sxbd.js';
 export const VB = VN.build(); S.add(VB.g); for (let s = 0; s < 4; s++) VN.lay(VB, s, 0);
 export const XB = SX.build(); S.add(XB.g);
 export const P = { inst: 'violin', view: 'menu', lv: 1, alt: 0, input: 0, on: 0, m: 0, snd: 0, q: 0, held: 0, onset: 0, gh: 0, s: 2, k: 0, v: 0, p: .45, dir: 1, c: 20, b: 0, keys: {}, blowing: 0, want: null, wantK: null, tapDur: .6, warn: '', cents: 0, vib: 1, split: 0 };
@@ -43,6 +43,8 @@ const LAM = [-1.5, -.5, .5, 1.5], GN = .5333, GB = 1.15;
 /* 화면 방향만 먼저: 가로 화면이면 왼손 창 오른쪽 끝(xb) — 악보·카드는 그 오른쪽 기둥에 놓인다 */
 /* 연주판(옛 '나' 배치)이 기본. 설정의 '진짜 지판'을 켜면 예전 긴 지판 화면 */
 export const boardOn = () => !!(P.bd && !P.real && P.inst == 'violin');
+/* 색소폰 연주판(2D): 배우기·노래·혼자 연주에서. 설정 '3D 색소폰'이면 예전 3D 화면 */
+export const sbOn = () => !!(P.bd && P.inst == 'sax' && !P.s3d && P.view != 'menu'); export { SXB };
 export function vBase() { const pt = H > W * 1.05; VL.o = boardOn() ? 'n' : pt ? 'v' : 'h'; if (VL.o == 'n') { VL.xb = 0; return VL; } if (!pt) { VL.S = clamp((W * .7 - 16) / 8, 44, 96); VL.xb = Math.round(8 + 8 * VL.S + 6); } else VL.xb = 0; return VL; }
 /* up: 세로 화면이면 위쪽 글(악보·카드) 바닥, 가로 화면이면 오른쪽 기둥의 악보·카드 바닥 */
 /* 폰 세로 화면의 배우기는 한 손씩: focus 'b' = 활 창만 크게, 'f' = 왼손 창을 크게(활 창은 작게). 태블릿·가로는 늘 두 창 */
@@ -79,13 +81,13 @@ const pv = V(); const projB = p => { pv.copy(p).project(camB); return { x: VL.B.
 function camFset() { const c = lw(0, 0, VN.ZN + 6); camF.position.copy(lw(0, 60, VN.ZN + 6)); camF.up.copy(lw(0, 0, -1).sub(lw(0, 0, 0))); camF.lookAt(c); camF.aspect = VL.F.w / VL.F.h; camF.updateProjectionMatrix(); camF.updateMatrixWorld(); }
 let lit = 0; const vp = R => { const y = H - R.y - R.h; ren.setViewport(R.x, y, R.w, R.h); ren.setScissor(R.x, y, R.w, R.h); };
 /* 그리기: 연주 화면이면 두 창, 아니면 방 전체 한 번 */
-export function render() { if (!VL.on) { ren.render(S, cam); return; } if (VL.o == 'n') return; /* 연주판은 2D 그림(drawLanes)이 화면 전체를 덮는다 */ if (!lit) { S.traverse(o => { if (o.isLight) o.layers.enable(1); }); lit = 1; }
+export function render() { if (sbOn()) return; if (!VL.on) { ren.render(S, cam); return; } if (VL.o == 'n') return; /* 연주판은 2D 그림(drawLanes)이 화면 전체를 덮는다 */ if (!lit) { S.traverse(o => { if (o.isLight) o.layers.enable(1); }); lit = 1; }
   ren.setScissorTest(true); camBset(); vp(VL.B); bgB.visible = true; ren.render(S, camB); bgB.visible = false;
   if (VL.noF) { ren.setScissorTest(false); ren.setViewport(0, 0, W, H); return; }
   ren.shadowMap.autoUpdate = false; vp(VL.F); camFset(); const bw = VB.bow.visible; VB.bow.visible = false; VB.vg.updateMatrixWorld(); WU.uVgInv.value.copy(VB.vg.matrixWorld).invert(); WU.uWa.value.set(VL.LW, VL.S, VL.o == 'v' ? VL.cx - VL.F.x : VL.x0 - VL.F.x, VL.o == 'v' ? VL.y0 - VL.F.y : VL.cy - VL.F.y); WU.uWb.value.set(VL.o == 'v' ? 0 : 1, VL.F.w, VL.F.h, 0);
   WU.uWarp.value = 1; bgF.visible = true; ren.render(S, camF); bgF.visible = false; WU.uWarp.value = 0; VB.bow.visible = bw; ren.shadowMap.autoUpdate = true; ren.setScissorTest(false); ren.setViewport(0, 0, W, H); }
 /* 소리가 나오는 자리(바이올린 브리지, 색소폰 나팔 입구): 음표가 여기서 날아오른다 */
-export const soundPt = () => P.inst == 'violin' ? (VL.on && VL.o == 'n' ? BD.scr(BD.BL.cx, BD.BL.yb) : VL.on ? projB(lw(0, 5, 0)) : toScreen(VB.vg.localToWorld(VN.brP(1).lerp(VN.brP(2), .5)))) : toScreen(XB.BM.bell.localToWorld(V(0, 7.5, 0)));
+export const soundPt = () => sbOn() ? { x: SXB.SB.bell.x, y: SXB.SB.bell.y } : P.inst == 'violin' ? (VL.on && VL.o == 'n' ? BD.scr(BD.BL.cx, BD.BL.yb) : VL.on ? projB(lw(0, 5, 0)) : toScreen(VB.vg.localToWorld(VN.brP(1).lerp(VN.brP(2), .5)))) : toScreen(XB.BM.bell.localToWorld(V(0, 7.5, 0)));
 /* 활을 그을 곳(손 그림 자리) */
 export const bowSpot = () => { if (VL.o == 'n') { const B = BD.BL; return BD.scr(B.cx, Math.round((B.yE + B.yb) / 2)); } const z = VL.bz; return { x: z.x + z.w * .5, y: z.y + z.h * .55 }; };
 /* ---------- 바이올린 손 입력: 여러 손가락 ---------- */
@@ -128,7 +130,14 @@ export function keysUI() { $('blow').innerHTML = `<svg viewBox="0 0 24 24" fill=
   for (const t of ['왼손', '오른손']) { const l = document.createElement('i'); l.className = 'lb'; l.textContent = t; box.append(l); } }
 export const setKeys = L => { P.keys = Object.fromEntries((L || []).map(x => [x, 1])); };
 /* 키 자리: up = 위쪽 글(악보·카드) 바닥. 세로 화면은 왼손 기둥이 위, 오른손 기둥이 조금 아래(실제 색소폰처럼) */
-export function keysLayout(up = 60) { const pt = H > W * 1.05, box = $('keys'), pos = {};
+export function keysLayout(up = 60, strip = 0, foot = true) { const pt = H > W * 1.05, box = $('keys'), pos = {}, bl0 = $('blow');
+  if (sbOn()) { const B = SXB.layout({ real: !P.touch, strip, foot }); box.style.left = box.style.top = '0px';
+    for (const k of KEYS) { const [x, y, s] = B.keys[k.id], b = KB[k.id]; if (!b) continue; KP[k.id] = [x, y, s]; Object.assign(b.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', fontSize: Math.round(s * (s < B.ks ? .3 : .36)) + 'px' }); b.className = s < B.ks ? 'sm' : ''; }
+    for (const l of box.querySelectorAll('.lb')) l.style.display = 'none';
+    if (B.blow) { const [bx, by, bs] = B.blow; KP.blow = B.blow; Object.assign(bl0.style, { display: '', width: bs + 'px', height: bs + 'px', left: bx - bs / 2 + 'px', top: by - bs / 2 + 'px', bottom: 'auto' }); } else { delete KP.blow; bl0.style.display = 'none'; }
+    let kb = 0, kl = W, kr = 0; for (const k of KEYS) { const [x, y, s] = KP[k.id]; kb = Math.max(kb, y + s / 2); kl = Math.min(kl, x - s / 2); kr = Math.max(kr, x + s / 2); }
+    Object.assign(KBOX, { bottom: kb, left: kl, xl: kl, xr: kr, ks: B.ks, cx: (kl + kr) / 2, y0: B.y0, y1: B.y1, sw: 0 }); return; }
+  bl0.style.display = '';
   let ks = Math.round(pt ? clamp(Math.min(W * .205, H * .1), 64, 112) : clamp(Math.min(H * .22, W * .11), 64, 112)), ss = Math.round(clamp(ks * .8, 64, 92)), st = ks + (pt ? 9 : 6), bs = Math.round(pt ? clamp(W * .28, 96, 150) : clamp(H * .25, 88, 140));
   /* 세로 화면에 다 안 들어가면(작은 폰에서 카드가 길 때) 불기 → 키 사이 → 곁키 → 큰 키 순서로 조금씩 줄인다 */
   if (pt) for (let i = 0; i < 24; i++) { const ly0 = Math.max(up, 56) + .55 * st + ss / 2 + 8; if (H - 16 - bs - 8 - (ly0 + 2.8 * st + ss / 2) >= 0) break; if (bs > 86) bs -= 4; else if (st > ks + 4) st -= 1; else if (ss > 54) ss -= 2; else if (ks > 58) { ks -= 2; st = ks + 4; } else break; }
@@ -152,15 +161,24 @@ function keyDown(id) { const wf = P.want && P.inst == 'sax' ? TU.sFing(P.want.m)
   if (wf && P.lv == 0 && wf.includes(id) && !TU.same(Object.keys(P.keys).filter(x => P.keys[x]), wf)) { P.keys = Object.fromEntries(wf.map(x => [x, 1])); P.gh++; P.autoF = 1; P.keyTaps = (P.keyTaps || 0) + 1; return { id, was, auto: 1 }; }
   P.keys[id] = 1; P.keyTaps = (P.keyTaps || 0) + 1; return { id, was }; }
 { const kz = $('kz');
-  kz.addEventListener('pointerdown', e => { if (!P.input || P.inst != 'sax') return; e.preventDefault(); const id = kTarget(e.clientX, e.clientY); if (!id) return; A.on(); try { kz.setPointerCapture(e.pointerId); } catch { }
+  kz.addEventListener('pointerdown', e => { if (!P.input || P.inst != 'sax') return; e.preventDefault();
+    /* 연주판: 음 칸·창 단추가 먼저(칸은 키보다 크고 키와 떨어져 있다) */ const q = sbOn() ? SXB.pick(e.clientX, e.clientY) : null;
+    if (q) { A.on(); try { kz.setPointerCapture(e.pointerId); } catch { } if (q.t == 'tog') { SXB.setWin(SXB.WINS[q.i]); P.winMan = now(); return; } tileDown(e.pointerId, q.m); return; }
+    const id = kTarget(e.clientX, e.clientY); if (!id) return; A.on(); try { kz.setPointerCapture(e.pointerId); } catch { }
     if (id == 'blow') { if (blowId != null) return; blowId = e.pointerId; blowY0 = e.clientY; blowT0 = now(); P.blowing = 1; P.b = .62; return; }
     SPT.set(e.pointerId, { ...keyDown(id), t0: now() }); });
-  kz.addEventListener('pointermove', e => { if (e.pointerId == blowId) P.b = clamp(.62 + (blowY0 - e.clientY) / 170, .08, 1); });
-  const end = e => { if (e.pointerId == blowId) { blowId = null; P.blowing = 0; if (now() - blowT0 < .22) ghost({ b: .62, dur: P.tapDur, blow: 1, self: 1 }); return; }
+  kz.addEventListener('pointermove', e => { if (e.pointerId == blowId) P.b = clamp(.62 + (blowY0 - e.clientY) / 170, .08, 1);
+    /* 칸을 누른 채 옆 칸으로 미끄러지면 그 음으로 이어 분다 */ const tt = TT.get(e.pointerId); if (tt) { const q = SXB.pick(e.clientX, e.clientY); if (q && q.t == 'tile' && q.m != tt.m) { tt.m = q.m; P.tileTaps = (P.tileTaps || 0) + 1; } } });
+  const end = e => { const tt = TT.get(e.pointerId); if (tt) { TT.delete(e.pointerId); if (now() - tt.t0 < .22 && !TT.size) ghost({ keys: TU.sFing(tt.m) || [], b: .62, dur: P.tapDur, blow: 1, self: 1 }); return; }
+    if (e.pointerId == blowId) { blowId = null; P.blowing = 0; if (now() - blowT0 < .22) ghost({ b: .62, dur: P.tapDur, blow: 1, self: 1 }); return; }
     const t = SPT.get(e.pointerId); if (!t) return; SPT.delete(e.pointerId); const quick = now() - t.t0 < .3, still = [...SPT.values()].some(o => o.id == t.id);
     if (P.lv < 2 && quick) { if (t.was && !still) P.keys[t.id] = 0; } else if (!t.auto && !still) P.keys[t.id] = 0; };
   kz.addEventListener('pointerup', end); kz.addEventListener('pointercancel', end); }
-const effKeys = () => GH && now() < GH.until && GH.keys ? Object.fromEntries(GH.keys.map(x => [x, 1])) : P.keys;
+/* 음 칸: 누르면 바로 소리(쉬움)면 누르는 동안 그 운지로 불고, 키+불기면 잡을 키만 잠깐 보여 준다 */
+const TT = new Map(); export const tileNow = () => { let m = null; for (const t of TT.values()) m = t.m; return m; };
+function tileDown(id, m) { if (P.touch) { TT.set(id, { m, t0: now() }); GH = null; flipNow = 1; P.tileTaps = (P.tileTaps || 0) + 1; } else P.peek = { m, until: now() + 2.6 }; }
+const fingObj = m => Object.fromEntries((TU.sFing(m) || []).map(x => [x, 1]));
+const effKeys = () => { const tm = tileNow(); return tm != null ? fingObj(tm) : GH && now() < GH.until && GH.keys ? Object.fromEntries(GH.keys.map(x => [x, 1])) : P.keys; };
 /* ---------- 매 장면: 소리 내기와 3D ---------- */
 let flipT = -1, lastM = 0, wasOn = 0, flipNow = 0, laid = [-1, -1, -1, -1], bowTilt = 0, blurA = 0, zcS = -3;
 const voice = (n = '') => A.voice(P.inst == 'violin' ? (P.alt ? 'viola' : 'violin') + n : (P.alt ? 'tenor' : 'alto'));
@@ -191,7 +209,8 @@ export function tick(dt) {
       for (let i = 0; i < 4; i++) G.sx[i] = projB(lw(VN.XB[i] * (1 - 3 / VN.L) + VN.XN[i] * 3 / VN.L, 4.4, -3)).x; }
     blurA = damp(blurA, on ? (P.pz ? clamp(1 - (t - PZ.t) * 2, .2, 1) : clamp(bv / 40, .3, 1)) : 0, 10, dt); const bl = VB.blur; bl.visible = blurA > .03; if (bl.visible) { const pa = k > 0 ? VN.fbTop(VB, s, k) : VN.nutP(s), pb = VN.brP(s), d = pb.clone().sub(pa), len = d.length(); bl.position.copy(pa).addScaledVector(d, .5); bl.position.y += .01; bl.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); bl.rotateY(PI / 2); bl.scale.set(.06 + blurA * .2 * (.85 + .15 * Math.sin(t * 90)), len, 1); bl.material.opacity = .25 + blurA * .5; }
   } else {
-    VL.on = 0; const K = effKeys(), blowing = gOn ? !!GH.blow || !!GH.keys : P.blowing, b = gOn ? (GH.b ?? .62) : P.b, w = TU.sNote(K), vc = voice();
+    /* 누르면 바로 소리: 음 칸을 누르는 동안, 또는 키를 누르고 있는 동안 알아서 분다(불기 단추 없이) */
+    VL.on = 0; const tm = tileNow(), K = effKeys(), auto = tm != null || (P.touch && sbOn() && SPT.size > 0 && !P.blowing), blowing = auto ? 1 : gOn ? !!GH.blow || !!GH.keys : P.blowing, b = auto ? .62 : gOn ? (GH.b ?? .62) : P.b, w = TU.sNote(K), vc = voice();
     if (vc) { vc.vib(P.vib && P.lv > 0); if (blowing) { vc.note(sndOf(w) + P.cents / 100); vc.drive(b, A.now()); } else vc.drive(0, A.now()); }
     on = blowing && b > .2; m = w; P.eb = b; P.blowNow = blowing; for (const k of KEYS) XB.press(k.id, K[k.id] ? 1 : 0); XB.tick(dt); if (XB.BM.reed) XB.BM.reed.position.z = -.82 + (on ? Math.sin(t * 160) * .025 : 0);
     const bl = $('blow'); bl.style.setProperty('--b', P.blowing ? P.b : 0); bl.classList.toggle('dn', !!P.blowing || (gOn && !!GH.blow)); keyLabel();
@@ -205,6 +224,12 @@ let nowTxt = ''; function nowChip() { const e = $('now'); if (!e) return; const 
 /* ---------- 왼손 창 위 그림(2D 겹침): 손가락 자리 점, 열린 줄 이름, 눌러야 할 곳, 누른 곳은 손가락 바깥(위)에 크게 ---------- */
 const lane = $('lane'); let lctx = null;
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+/* 색소폰 연주판 그리기(바이올린 판과 같은 캔버스). o.want = 노란 칸으로 보일 음 */
+export function sxDraw(show, o = {}) { if (!lane || !show || !sbOn()) return; lane.classList.add('on'); const r = devicePixelRatio || 1; if (lane.width != Math.round(W * r) || lane.height != Math.round(H * r)) { lane.width = Math.round(W * r); lane.height = Math.round(H * r); }
+  const g = lctx ||= lane.getContext('2d'), t = now(); g.setTransform(r, 0, 0, r, 0, 0);
+  /* 칸 창: 노래·배우기가 정한 창을 쓰되, 가리킬 음이 창 밖이면 그 음이 들어가는 창으로(창 단추를 막 눌렀으면 잠깐 기다림) */
+  if (P.want && !SXB.inWin(P.want.m) && t - (P.winMan || -9) > 1.5) SXB.setWin(SXB.fitWin([P.want.m, ...(o.ctx || [])]));
+  SXB.draw(g, r, { snd: P.on ? P.m : null, held: tileNow(), want: o.want ?? null, next: P.nextM, cue: P.cue, peek: P.peek && t < P.peek.until ? P.peek.m : null, amp: P.on ? clamp(P.eb, 0, 1) : 0, t }); }
 export function drawLanes(show, o = {}) { if (!lane) return; show = show && VL.on; lane.classList.toggle('on', !!show); if (!show) return; const r = devicePixelRatio || 1; if (lane.width != Math.round(W * r) || lane.height != Math.round(H * r)) { lane.width = Math.round(W * r); lane.height = Math.round(H * r); } const g = lctx ||= lane.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
   if (VL.o == 'n') { boardDraw(g, r, o); return; }
   const LW = VL.LW, Sx = VL.S, mn = Math.min(LW, Sx), vert = VL.o == 'v', want = P.wantK, f = fingerNow(), t = now();
@@ -242,4 +267,4 @@ let BW = { y: 0, c: 30, a: 0, str: [2] }; function boardDraw(g, r, o) { const t 
   BW.c = P.c; const bow = BW.a > 0 ? { y: BW.y, c: BW.c, v: P.v, dir: P.dir, str: BW.str, alpha: BW.a } : null;
   const pl = m => m == null ? null : TU.vPlace(m), nx = P.nextM != null && !(P.want && P.want.m == P.nextM) ? pl(P.nextM) : null, cu = P.cue && P.cue.lead > -.05 && P.cue.lead < 1.6 ? { ...pl(P.cue.m), lead: P.cue.lead } : null;
   BD.draw(g, r, { press, act, bow, want: P.wantK, next: nx, cue: cu, names: { en: o.names === false, hot: null }, t }); }
-export const reset = () => { PZ = null; GH = null; bid = null; ptr.clear(); FP.clear(); SPT.clear(); blowId = null; P.keys = {}; P.blowing = 0; P.k = 0; bv = 0; P.v = 0; A.hushAll(); };
+export const reset = () => { PZ = null; GH = null; bid = null; ptr.clear(); FP.clear(); SPT.clear(); TT.clear(); P.peek = null; blowId = null; P.keys = {}; P.blowing = 0; P.k = 0; bv = 0; P.v = 0; A.hushAll(); };

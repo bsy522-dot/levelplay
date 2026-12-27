@@ -23,7 +23,7 @@ def main():
         threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
     fails = []
     def ok(name, v): print("통과" if v else "FAIL", name, flush=True); v or fails.append(name)
-    part = os.environ.get("PART", "a b c d e f g").split()
+    part = os.environ.get("PART", "a b c d e f g h").split()
     # 파일만 보고 하는 검사
     if "a" in part:
         d = os.path.join(ROOT, G); src = "".join(open(os.path.join(d, f), encoding="utf-8").read() for f in os.listdir(d) if f.endswith((".js", ".html")))
@@ -247,7 +247,7 @@ def main():
               const U=s=>{const L=[...document.querySelectorAll(s)].filter(vis);if(!L.length)return null;const a={left:1e9,top:1e9,right:-1e9,bottom:-1e9};for(const e of L){const r=e.getBoundingClientRect();a.left=Math.min(a.left,r.left);a.top=Math.min(a.top,r.top);a.right=Math.max(a.right,r.right);a.bottom=Math.max(a.bottom,r.bottom)}return a};
               const R={};for(const s of ['#top','#card','#staff','#tools .bt','#ear','#meter','#blow','#now']){const r=U(s);if(r)R[s]=r}
               if(document.getElementById('keys').classList.contains('on'))for(const e of document.querySelectorAll('#keys button'))if(vis(e)){const q=e.getBoundingClientRect();R['키 '+e.dataset.k]={left:q.left,top:q.top,right:q.right,bottom:q.bottom}}
-              {const bx=document.querySelector('.qx');if(bx&&document.getElementById('menu').classList.contains('off')){const m=document.createElement('div');m.className='qx-mini on s';m.style.transition='none';m.innerHTML='<span><small>두 악기 모두 소리 내기</small><b>1 / 2</b></span>';bx.append(m);const q=m.getBoundingClientRect();m.remove();if(document.documentElement.classList.contains('bd')){const n=document.getElementById('nm').getBoundingClientRect();if(q.top<n.top-2||q.bottom>n.bottom+2||q.left<n.left-2||q.right>n.right+2)R['미션 알림이 제목 칸']={left:-9,top:-9,right:-5,bottom:-5}}else R['미션 알림']={left:q.left,top:q.top,right:q.right,bottom:q.bottom}}}
+              {const bx=document.querySelector('.qx');if(bx&&document.getElementById('menu').classList.contains('off')){const m=document.createElement('div');m.className='qx-mini on s';m.style.transition='none';m.innerHTML='<span><small>두 악기 모두 소리 내기</small><b>1 / 2</b></span>';bx.append(m);const q=m.getBoundingClientRect();m.remove();if(document.documentElement.classList.contains('bd')){const n=document.getElementById('nm').getBoundingClientRect();if(q.top<n.top-2||q.bottom>n.bottom+2||q.left<n.left-2||q.right>innerWidth-6)R['미션 알림이 제목 칸']={left:-9,top:-9,right:-5,bottom:-5}}else R['미션 알림']={left:q.left,top:q.top,right:q.right,bottom:q.bottom}}}
               const out=[],k=Object.keys(R);for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++){if(k[i].startsWith('키 ')&&k[j].startsWith('키 '))continue;const a=R[k[i]],b=R[k[j]];if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)out.push(k[i]+'/'+k[j])}
               for(const s of k){const r=R[s];if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)out.push(s+' 밖')}
               const kb=[...document.querySelectorAll('#keys.on button')].filter(vis).map(e=>e.getBoundingClientRect());for(let i=0;i<kb.length;i++)for(let j=i+1;j<kb.length;j++){const a=kb[i],b=kb[j];if(Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)<(a.width+b.width)/2-1)out.push('키 겹침')}
@@ -265,6 +265,64 @@ def main():
                     o and bad.append(f"{name}: {o}")
                 ok(f"{w}x{h} 열두 장면(손 이름표·미션 띠 자리 포함)에서 겹침·잘림 없음 {bad[:3]}", not bad)
                 pg.context.close()
+        if "h" in part:   # 색소폰 연주판: 음 칸을 누르면 바로 소리·미끄러지기·창 바꾸기·키+불기의 운지 보기·처음 단계 배우기와 첫 노래
+            import math, random
+            rnd = random.Random(1228)
+            pg, T = page(390, 844, "t=1&i=sax")
+            for nm_, js in (("배우기", "__g.MO.learn(0)"), ("노래", "__g.MO.song('star','wait')"), ("혼자 연주", "__g.MO.free()")):
+                pg.evaluate(js); pg.wait_for_timeout(700); r = pg.evaluate("[__g.IN.sbOn(), document.getElementById('lane').classList.contains('on'), document.documentElement.classList.contains('sbd'), __g.IN.SXB.SB.tiles.length]")
+                ok(f"색소폰 {nm_}: 연주판이 뜸(3D 대신 2D 판·음 칸 {r[3]}개) {r}", r[0] and r[1] and r[2] and r[3] >= 12)
+            pg.evaluate("__g.D.set.play = 0, __g.MO.free()"); pg.wait_for_timeout(900)
+            TL = "(m=>{const t=__g.IN.SXB.tileOf(m);return t?[t.x+t.w/2,t.y+t.h/2,t.w,t.h]:null})"
+            q = pg.evaluate(TL + "(69)"); T.tch("touchStart", q[0], q[1]); pg.wait_for_timeout(450)
+            r = pg.evaluate("[__g.P.on, __g.P.m, __g.IN.tileNow(), [...document.querySelectorAll('#keys button.dn')].map(b=>b.dataset.k).sort().join('+'), !!document.getElementById('blow').offsetParent]")
+            q2 = pg.evaluate(TL + "(71)")
+            for i in range(1, 9): T.tch("touchMove", q[0] + (q2[0] - q[0]) * i / 8, q[1] + (q2[1] - q[1]) * i / 8); pg.wait_for_timeout(30)
+            pg.wait_for_timeout(250); r2 = pg.evaluate("[__g.P.on, __g.P.m, __g.P.onset]"); T.tch("touchEnd"); pg.wait_for_timeout(150); r3 = pg.evaluate("__g.P.on")
+            ok(f"누르면 바로 소리: '라' 칸을 누르는 동안 라(키 1·2 눌림, 불기 단추 없음) {r}, 미끄러져 '시' {r2[:2]}, 떼면 멎음 {r3}", r[0] and r[1] == 69 and r[3] == "a2+b1" and not r[4] and r2[0] and r2[1] == 71 and not r3)
+            q = pg.evaluate(TL + "(67)"); T.tch("touchStart", q[0], q[1]); pg.wait_for_timeout(60); T.tch("touchEnd"); pg.wait_for_timeout(250); r = pg.evaluate("[__g.P.on, __g.P.m]"); pg.wait_for_timeout(700); r2 = pg.evaluate("__g.P.on")
+            ok(f"칸을 톡 치면 한 음 길이만큼 이어 붊 {r} → 끝 {r2}", r[0] and r[1] == 67 and not r2)
+            o0 = pg.evaluate("__g.P.onset")
+            for _ in range(3): q = pg.evaluate(TL + "(71)"); T.tch("touchStart", q[0], q[1]); pg.wait_for_timeout(80); T.tch("touchEnd"); pg.wait_for_timeout(110)
+            ok(f"같은 칸을 세 번 톡 = 소리 시작 세 번(혀로 끊기) {pg.evaluate('__g.P.onset') - o0}", pg.evaluate("__g.P.onset") - o0 >= 3)
+            tg = pg.evaluate("(()=>{const t=__g.IN.SXB.SB.tog[1];return [t.x+t.w/2,t.y+t.h/2]})()"); T.tapxy(*tg); pg.wait_for_timeout(300)
+            r = pg.evaluate("[__g.IN.SXB.SB.win, __g.IN.SXB.SB.tiles.map(t=>t.m)]"); q = pg.evaluate(TL + "(79)"); T.tch("touchStart", q[0], q[1]); pg.wait_for_timeout(400); r2 = pg.evaluate("[__g.P.m, document.querySelector('#keys [data-k=o]').classList.contains('dn')]"); T.tch("touchEnd"); pg.wait_for_timeout(700)
+            ok(f"'높은 음'을 누르면 높은 도~더 높은 도 칸 {r[1][:8]}, '높은 솔' = 옥타브 키까지 {r2}", r[0] == 72 and 84 in r[1] and r2 == [79, True])
+            pg.context.close()
+            for (w, h) in ((390, 844), (844, 390), (820, 1180), (360, 640)):
+                pg, T = page(w, h, "t=1&i=sax"); pg.evaluate("__g.D.set.play = 0, __g.MO.free()"); pg.wait_for_timeout(900); good = n = 0; bad = []
+                for win in (60, 72):
+                    pg.evaluate(f"__g.IN.SXB.setWin({win})"); pg.wait_for_timeout(200); TS = pg.evaluate("__g.IN.SXB.SB.tiles.map(t=>[t.m,t.x,t.y,t.w,t.h])")
+                    for trial in range(18):
+                        m, x, y, tw, th = TS[rnd.randrange(len(TS))]; rr_ = min(24, min(tw, th) / 2 - 4); a = rnd.random() * 2 * math.pi; d = rr_ * math.sqrt(rnd.random())
+                        T.tch("touchStart", x + tw / 2 + d * math.cos(a), y + th / 2 + d * math.sin(a)); pg.wait_for_timeout(260); got = pg.evaluate("[__g.P.on, __g.P.m]"); T.tch("touchEnd"); pg.wait_for_timeout(700); n += 1
+                        if got[0] and got[1] == m: good += 1
+                        else: bad.append(f"{m}→{got}")
+                sz = pg.evaluate("(()=>{const T=__g.IN.SXB.SB.tiles;return [Math.min(...T.filter(t=>!t.acc).map(t=>Math.min(t.w,t.h))),Math.min(...T.filter(t=>t.acc).map(t=>Math.min(t.w,t.h)))]})()")
+                ok(f"색소폰 음 칸 {w}x{h}: 바른 음 칸 {sz[0]}px·반음 칸 {sz[1]}px, 손가락(가운데에서 24px 안)으로 눌러 {good}/{n} 맞음 {bad[:3]}", good * 100 / n >= 95)
+                pg.context.close()
+            pg, T = page(390, 844, "t=1&i=sax"); pg.evaluate("__g.D.set.play = 1, __g.D.lv = 1, __g.MO.free()"); pg.wait_for_timeout(900)
+            q = pg.evaluate(TL + "(65)"); T.tapxy(q[0], q[1]); pg.wait_for_timeout(200)
+            r = pg.evaluate("[__g.P.on, [...document.querySelectorAll('#keys button.want')].map(b=>b.dataset.k).sort().join('+'), !!document.getElementById('blow').offsetParent]")
+            ok(f"키+불기: 음 칸을 누르면 소리 없이 잡을 키만 보여 줌(파 = 1·2·3·오른손 1) {r}", not r[0] and r[1] == "a2+b1+f4+g3" and r[2])
+            pg.context.close()
+            pg, T = page(390, 844, "t=1&i=sax"); pg.evaluate("__g.D.lv = 0, __g.D.set.play = null"); t0 = time.time(); nl = pg.evaluate("__g.MO.nLearn('sax')")
+            pg.evaluate("__g.MO.learn(0)"); n = T.follow(f"__g.D.learn.sax >= {nl} || document.getElementById('modal').classList.contains('on')", limit=60 + 8 * nl, gap=500)
+            st = pg.evaluate("[__g.D.learn.sax, __g.P.touch]")
+            ok(f"처음 단계(누르면 바로 소리) 색소폰 배우기 {nl}걸음을 손 그림 자리만 {n}번 톡으로 끝 {st}, {time.time() - t0:.0f}초", n > 0 and st[0] == nl and st[1] == 1)
+            pg.evaluate("document.getElementById('modal').classList.remove('on'), __g.MO.song('star','beat')"); pg.wait_for_timeout(300); t0 = time.time()
+            while time.time() - t0 < 60 and not pg.evaluate(MODAL):
+                st_ = pg.evaluate("(()=>{const M=__g.M,n=M.ns&&M.ns[M.i];return n?{c:M.vt,t:n.t,i:M.i}:null})()")
+                if st_ and st_["c"] >= st_["t"] - .1:
+                    t = pg.evaluate("__g.at()")
+                    if t: T.tapxy(t["x"], t["y"], hold=120)
+                pg.wait_for_timeout(25)
+            bs = pg.evaluate("__g.D.best['sax:star:beat']") or 0; ok(f"색소폰 '작은 별' 박자대로: 다가오는 고리에 맞춰 음 칸을 눌러 끝까지, 별 {bs}", bs >= 1)
+            pg.context.close()
+            pg, T = page(390, 844, "t=1&i=sax"); pg.evaluate("__g.D.set.s3d = 1, __g.MO.free()"); pg.wait_for_timeout(900)
+            r = pg.evaluate("[__g.IN.sbOn(), document.getElementById('lane').classList.contains('on'), __g.P.touch, !!document.getElementById('blow').offsetParent]")
+            ok(f"설정 '3D 색소폰 화면'이면 예전 3D 방·키+불기 {r}", r == [False, False, 0, True])
+            pg.context.close()
         if "g" in part:   # 마이크로 줄 맞추기: 마이크 대신 톱니파(배음이 많은 줄 소리 비슷)를 넣어 높이·센트·맞춤을 본다
             FK = """navigator.mediaDevices.getUserMedia = async () => { if (window.__deny) { const e = new Error('no'); e.name = 'NotAllowedError'; throw e; }
               const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination(); o.type = 'sawtooth'; o.frequency.value = window.__hz || 446; g.gain.value = .3; o.connect(g).connect(d); o.start(); window.__fk = o; return d.stream; };"""
