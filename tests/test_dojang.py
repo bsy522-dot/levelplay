@@ -123,6 +123,7 @@ def main():
                 for _ in range(n): stroke(p); p.wait_for_timeout(300)
                 p.wait_for_function("document.querySelector('#cap').innerText.includes('상대가 지금')||__D.st.on", timeout=40000)
                 for _ in range(6):
+                    p.wait_for_function("document.querySelector('#cap').innerText.includes('상대가 지금')||(__D.st.on&&__D.st.p<.4)", timeout=60000)
                     if "상대가 지금" in T(p, "#cap"): break
                     for i in range(n): stroke(p, i == 0, i == n - 1, 12)
                     p.wait_for_timeout(2600)
