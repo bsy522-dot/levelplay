@@ -1,0 +1,143 @@
+"""시간 여행 — 게임 주소를 바로 열어, 손 그림 자리만 눌러서 첫 여행(배우기)·11 순간·놀이 셋(줄 세우기·이웃 나라·엉뚱한 물건)이 끝까지 되는지,
+미션 '하러 가기'가 실제로 깨지는지(박자 미션은 박자에 맞춰 누름), 선물 셋이 보이는지, 새로 고침 뒤 같은 자리에서 이어지는지,
+망가진 저장·뒤로 단추(한 화면씩)·다섯 화면 크기(겹침·잘림)를 본다.
+실행: python tests/test_sigan.py [주소]   주소를 주면 공개판을 본다 (playwright 필요). PART="a b c d e f" 로 나눠 돌릴 수 있다(각각 3분 안쪽)"""
+import functools, http.server, json, os, re, socketserver, sys, threading, time, random, math
+FT = [0, 0]   # 빗나간 톡: 누른 수, 뜻대로 된 수
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GATE = r"D:\AI\03_신사업\levelplay\docs\reports\게임재제작_20261225\00_공통"   # 시험 브라우저 자리표(있을 때만)
+FACTS = r"D:\AI\03_신사업\levelplay\docs\reports\게임재제작_20261225\15_시간여행\자료\facts.json"
+G = "games/sigan"
+IDS = ["pyramid", "cheom", "bell", "sundial", "rain", "turtle", "hwaseong", "daedong", "wright", "penicillin", "moontv"]   # 12/27 그림이 덜 된 첫 전화·X선·DNA·갈릴레오·서울 올림픽은 뺌
+OVER = """(()=>{const sel=['#top','#line','#board','#picks','#bar','#pad','#dial','#ttl','#lvc','#mb','#done>div','#play .rail','#play .tray','#play .why','#play .tw'];const R=[];
+for(const s of sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;let p=e,hid=0;while(p&&p!=document.body){const q=getComputedStyle(p);if(q.display=='none'||q.visibility=='hidden'||+q.opacity<.05||p.classList.contains('off')){hid=1;break}p=p.parentElement}if(!hid)R.push([s,r])}
+const out=[];for(const[s,r]of R)if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)out.push('잘림 '+s);
+for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const[a,x]=R[i],[b,y]=R[j];if(x.left<y.right-2&&y.left<x.right-2&&x.top<y.bottom-2&&y.top<x.bottom-2)out.push('겹침 '+a+'/'+b)}return out})()"""
+BEATBOT = """(()=>{window.__bb=1;let last=-1;const f=()=>{requestAnimationFrame(f);const s=__g.K.st;if(!s||s.k!='beat'){last=-1;return}const ph=s.t/s.per,r=Math.round(ph);if(r>0&&r!=last&&Math.abs(ph-r)*s.per<.04){last=r;const q=__g.toScreen(s.at()),a=Math.random()*6.283,cv=__g.ren.domElement,o={bubbles:true,pointerId:7,clientX:q.x+Math.cos(a)*24,clientY:q.y+Math.sin(a)*24};cv.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>cv.dispatchEvent(new PointerEvent('pointerup',o)),60)}};f()})()"""   # 북·당목을 직접, 가운데에서 24px 빗나가게
+
+def main():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
+        def log_message(self, *a): pass
+        def handle(self):
+            try: super().handle()
+            except (ConnectionError, OSError): pass
+    base = sys.argv[1] if len(sys.argv) > 1 else None
+    if not base:
+        srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); srv.daemon_threads = True
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
+    fails = []
+    def ok(name, v): print("통과" if v else "FAIL", name, flush=True); v or fails.append(name)
+    part = os.environ.get("PART", "a b c d e f").split()
+    if "a" in part:   # 파일만 보고 하는 검사
+        d = os.path.join(ROOT, G); src = "".join(open(os.path.join(d, f), encoding="utf-8").read() for f in os.listdir(d) if f.endswith((".js", ".html")))
+        ok("게임 안에 바깥 주소 없음", not re.search(r"https?://(?!www\.w3\.org)", src))
+        ok("이모지 없음", not re.search("[\U0001F300-\U0001FAFF\u2600-\u27BF]", src))
+        ok("소리·그림 파일 없이 코드로 만듦", not re.search(r"\.(mp3|wav|ogg|m4a|png|gif|glb|gltf)\b", src))
+        ok("옛 게임 화면·코드를 가져오지 않음", "timeline-game" not in src)
+        try:
+            from PIL import Image; ok("카드 그림 640x400", Image.open(os.path.join(ROOT, "assets/thumbs/sigan.jpg")).size == (640, 400))
+        except ImportError: ok("카드 그림 있음", os.path.exists(os.path.join(ROOT, "assets/thumbs/sigan.jpg")))
+        if os.path.exists(FACTS):
+            F = json.load(open(FACTS, encoding="utf-8")); data = open(os.path.join(d, "data.js"), encoding="utf-8").read()
+            AL = {"cheomseongdae": "cheom", "raingauge": "rain", "turtleship": "turtle", "telephone": "phone", "bicycle": "bike", "sweetpotato": "sweet", "ballpen": "pen", "telescope": "scope"}   # 자료 쪽 이름 → 게임 쪽 이름
+            has = lambda k: {(AL.get(x["id"], x["id"]) if k != "items" or x["id"] != "phone" else "phone") for x in F[k] if any(c.get("src") for c in x["claims"])}
+            ok(f"{len(IDS)} 순간마다 출처 (빠진 것 {set(IDS) - has('moments')})", set(IDS) <= has("moments"))
+            ev = set(re.findall(r"\{ id: '(\w+)', y: -?\d+[^}]*?ic:", data)); it = set(re.findall(r"\{ id: '(\w+)', y: \d+, t:", data))
+            ok(f"이웃 나라 일마다 출처 (빠진 것 {ev - has('pairs')})", ev and ev <= has("pairs"))
+            ok(f"엉뚱한 물건마다 출처 (빠진 것 {it - has('items')})", it and it <= has("items"))
+    if not set(part) & set("bcdef"): return done(fails)
+    if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate; gate.take()
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]); errs = []
+        def page(w=390, h=844, q="", ctx=None):
+            c = ctx or b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=1); pg = c.new_page()
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" and "404" not in m.text else None)
+            pg.goto(base + G + "/index.html?t=1" + (("&" + q) if q else ""), wait_until="load"); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(900); return pg
+        def kit(pg):
+            R = lambda js: pg.evaluate("()=>(" + js + ")"); E = lambda js: pg.evaluate("()=>{" + js + "}")
+            vw = pg.viewport_size
+            def follow(cond, n=140, dt=420):   # 손 그림 자리만 톡톡(박자 단계는 박자 봇이 누름)
+                for i in range(n):
+                    if R(cond): return i + 1
+                    if not R("!!(window.__bb&&__g.K.st&&__g.K.st.k=='beat')"):
+                        c = R("__g.hint()")
+                        if c:   # 손가락은 가운데에서 24px 쯤 빗나간다
+                            a = random.random() * 6.283; k0 = R("[__g.K.tn||0,__g.K.tok||0]")
+                            pg.touchscreen.tap(min(vw["width"] - 2, max(1, c["x"] + math.cos(a) * 24)), min(vw["height"] - 2, max(1, c["y"] + math.sin(a) * 24)))
+                            pg.wait_for_timeout(60); k1 = R("[__g.K.tn||0,__g.K.tok||0]")
+                            if k1[0] > k0[0]:
+                                FT[0] += 1; FT[1] += k1[1] > k0[1]
+                                if k1[1] == k0[1]: print("   빗나간 톡이 안 먹힘", R("JSON.stringify([__g.MO_id||'',__g.K.i,__g.K.st&&__g.K.st.k,__g.K.st&&__g.K.st.at&&(q=>[q.x|0,q.y|0])(__g.toScreen(__g.K.st.at()))])"), "손", int(c["x"]), int(c["y"]), "누른 곳", int(c["x"] + math.cos(a) * 24), int(c["y"] + math.sin(a) * 24))
+                    pg.wait_for_timeout(dt)
+                print("   멈춘 곳", R("__g.scr"), R("JSON.stringify(__g.step())")); return 0
+            return R, E, follow
+        if "b" in part:   # 첫 화면·첫 여행(배우기)
+            pg = page(); R, E, follow = kit(pg)
+            ok("첫 화면: 큰 단추 하나 + 놀이 셋 + 미션 띠", R("document.querySelectorAll('#mb .big').length==1&&document.querySelectorAll('#mb [data-m]').length==3&&!!document.querySelector('#qs .qx-s,#qs button')"))
+            ok("첫 화면 글꼴", R("document.fonts.check('900 20px BB','시간 여행')"))
+            ok("처음엔 '첫 여행 배우기'에 손 그림", "첫 여행" in R("document.querySelector('#go').innerText") and R("!!__g.hint()"))
+            ok("손만 따라 다이얼 → 출발", follow("__g.scr=='trip'") > 0)
+            ok("1441년 측우기에 내림", follow("__g.scr=='mo'&&__g.G.mo=='rain'&&!!__g.K.st") > 0)
+            ok("측우기 끝까지", follow("__g.scr=='done'") > 0); ok("도장 카드에 '다음 시대로'", "다음 시대로" in R("document.querySelector('#done').innerText"))
+            ok("라이트 형제로 이어짐", follow("__g.scr=='mo'&&__g.G.mo=='wright'&&!!__g.K.st") > 0)
+            ok("비행기 12초 버티기(손 그림만)", follow("__g.scr=='done'", 220) > 0)
+            ok("첫 여행 끝 → 정거장", follow("__g.scr=='menu'") > 0 and R("__g.SV.tut==1"))
+            ok("미션: 측우기·비행기", R("!!__g.Q.S.d.rain&&!!__g.Q.S.d.fly"))
+            pg.context.close()
+        for k, L, lv in (("c", IDS[:6], 2), ("d", IDS[6:], 0)):
+            if k not in part: continue
+            pg = page(q=f"lv={lv}"); R, E, follow = kit(pg)
+            for id in L:
+                E(f"__g.arrive('{id}',0)"); pg.wait_for_timeout(500); n = follow("__g.scr=='done'", 160)
+                ok(f"{id} (수준 {lv}) 손 그림만으로 끝 · 별 {R(f'__g.SV.st[{json.dumps(id)}]')}", n > 0)
+            pg.context.close()
+        if FT[0]: ok(f"가운데에서 24px 빗나간 톡도 뜻대로 ({FT[1]}/{FT[0]})", FT[1] >= .95 * FT[0])
+        if "e" in part:   # 놀이 셋 + 미션 '하러 가기'
+            pg = page(); R, E, follow = kit(pg); E(BEATBOT)
+            for m, lv in (("order", 0), ("pair", 0), ("odd", 0), ("order", 2), ("pair", 2), ("odd", 2)):
+                E(f"__g.startMode('{m}',{lv})"); pg.wait_for_timeout(800); n = follow("__g.PL.result!=null", 60)
+                ok(f"놀이 {m} (수준 {lv}) 손 그림만으로 끝 {R('JSON.stringify(__g.PL.result)')}", n > 0)
+            ok("놀이 끝 단추에도 손 그림", R("!!__g.hint()"))
+            for id in ("bell", "row", "year"):
+                E("__g.menu()"); pg.wait_for_timeout(300); E("__g.Q.open()"); pg.wait_for_timeout(400)
+                pg.locator(f'[data-q="{id}"]').first.click(); pg.wait_for_timeout(1000)
+                ok(f"미션 '{id}' 하러 가기 → 손 그림만 따라 깸", follow(f"!!__g.Q.S.d['{id}']", 200) > 0)
+            ok("놀이 미션 셋(줄·짝·엉뚱)", R("['order','pair','odd','order6'].every(k=>__g.Q.S.d[k])"))
+            pg.context.close()
+        if "f" in part:   # 저장·이어 하기·뒤로·선물·화면 크기
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
+            pg = page(q="save", ctx=ctx); R, E, follow = kit(pg)
+            E("__g.SV.tut=1;__g.save()"); E("__g.arrive('bell',0)"); follow("__g.K.st&&__g.K.i>=1")
+            pg.reload(wait_until="load"); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(900)
+            ok("새로 고침 뒤 큰 단추 '이어서 하기'", "이어서" in R("document.querySelector('#go').innerText"))
+            pg.locator("#go").click(); pg.wait_for_timeout(1500); ok("같은 순간·같은 단계에서 이어짐", R("__g.G.mo=='bell'&&__g.K.i==1"))
+            E("__g.SV.st={};" + "".join(f"__g.SV.st['{i}']=2;" for i in IDS[:-1]) + "__g.save()"); E(f"__g.arrive('{IDS[-1]}',0)"); follow("__g.scr=='done'")
+            ok(f"도장 {len(IDS)}개 미션", R("!!__g.Q.S.d.ticket"))
+            pg.evaluate("()=>localStorage.setItem('siganTrip','{망가진')"); pg.reload(wait_until="load"); pg.wait_for_function("window.__ok", timeout=60000)
+            ok("망가진 저장이어도 첫 화면이 뜸", R("__g.scr=='menu'"))
+            # 뒤로: 한 화면씩
+            E("__g.openDial({})"); pg.wait_for_timeout(500); E("__g.arrive('sundial',0)"); pg.wait_for_timeout(600)
+            pg.locator("#set").click(); pg.wait_for_timeout(300); pg.go_back(); pg.wait_for_timeout(500)
+            ok("뒤로: 설정 창만 닫힘", R("__g.scr=='mo'&&!document.querySelector('#modal.on')"))
+            pg.go_back(); pg.wait_for_timeout(600); ok("뒤로: 순간 → 정거장(앱은 그대로)", R("__g.scr=='menu'") and "games/sigan" in pg.url)
+            # 선물 셋
+            E("__g.Q.grant(__g.Q.all.map(m=>m.id));__g.menu()"); pg.wait_for_timeout(500)
+            ok("선물 셋: 기관사 모자·전망 객차·금빛 열차", R("__g.Q.has(0)&&__g.tram.c2.visible&&__g.tram.gold==1"))
+            pg.evaluate("()=>{localStorage.removeItem('siganTrip');localStorage.removeItem('msn_sigan')}"); ctx.close()
+            for w, h in ((390, 844), (360, 640), (844, 390), (820, 1180), (1366, 768)):
+                pg = page(w, h, "lv=1"); R, E, follow = kit(pg); bad = []
+                for js, wt in (("0", 300), ("__g.openDial({target:'bell'})", 1300), ("__g.arrive('sundial',0)", 3600), ("__g.arrive('sundial',2)", 1500), ("__g.K.run.done(3)", 1000), ("__g.startMode('order',2)", 1500), ("__g.startMode('pair',1)", 1500)):
+                    E(js); pg.wait_for_timeout(wt); bad += [x for x in R(OVER) if "#ttl/#lvc" not in x]
+                ok(f"{w}x{h} 겹침·잘림 없음 {bad[:4]}", not bad); pg.context.close()
+        b.close()
+    ok(f"오류 0 {errs[:3]}", not errs)
+    return done(fails)
+
+def done(fails):
+    print("ALL PASS" if not fails else f"FAIL {len(fails)}: {fails}"); return 0 if not fails else 1
+
+if __name__ == "__main__":
+    sys.exit(main())

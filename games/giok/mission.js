@@ -1,0 +1,10 @@
+// 기억 시장 미션 열한 가지. 한 장을 깰 때마다 시장이 달라진다: 강아지 → 저녁 등불 → 시장 잔치
+import { Quest } from '../_common/quest.js?v=3'; import { SV, NOSAVE } from './base.js'; import { ic, say, isOpen } from './ui.js';
+const I = n => ic(n).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+export const missions = A => Quest({ game: 'giok', name: '기억 시장', test: NOSAVE, mute: () => SV.mute, say, busy: () => isOpen() || A.busy(), onGift: () => A.gifts(), css: { a: '#ef8a2b', g: '#3f7036', p: '#fdf9ef', i: '#2a2f28', s: '#6b705f' }, ch: [
+  { t: '믿음직한 심부름꾼', done: '들은 것도, 본 자리도, 바뀐 것도 놓치지 않았어요.', gift: { t: '시장 강아지', b: '만나러 가기', s: '이제 어디를 가든 졸졸 따라다녀요', ic: I('dog'), go: () => A.gift('dog') }, L: [
+    { id: 'err', t: '할머니 심부름 다녀오기', s: '살 것을 듣고 기억해서 담아요', ic: I('bask'), go: () => A.ready('err') }, { id: 'pair', t: '보자기 짝 모두 찾기', s: '어디에 무엇이 있었는지 떠올려요', ic: I('bun'), go: () => A.ready('pair') }, { id: 'miss', t: '바뀐 것 네 번 찾아내기', s: '가리개가 올라가면 무엇이 달라졌을까요', ic: I('eye'), go: () => A.ready('miss') }] },
+  { t: '시장 사람이 다 됐네', done: '차례와 이름과 번호, 그리고 옛날 기억법까지 배웠어요.', gift: { t: '저녁 등불 시장', b: '보러 가기', s: '골목 등불이 모두 켜져요. 설정에서 낮으로 바꿀 수 있어요', ic: I('lamp'), go: () => A.gift('eve') }, L: [
+    { id: 'lamp', t: '등불 차례 기억하기', s: '켜진 차례대로 눌러요', ic: I('lamp'), go: () => A.ready('lamp') }, { id: 'face', t: '시장 사람 이름 부르기', s: '이름 첫 글자를 물건과 엮어요', ic: I('face'), go: () => A.ready('face') }, { id: 'num', t: '번호 외워 창고 열기', s: '긴 번호도 묶으면 외워져요', ic: I('num'), go: () => A.ready('num') }, { id: 'path', t: '기억의 길 걷기', s: '늘 다니는 길에 물건을 놓아 두는 기억법', ic: I('path'), go: () => A.ready('path') }] },
+  { t: '기억의 달인', done: '시간이 지나도 떠올리고, 큰 심부름까지 혼자 해냈어요.', gift: { t: '온 시장 잔치', b: '잔치 열기', s: '시장 사람들이 모두 나와 첫 화면에서 반겨요', ic: I('fest'), go: () => A.gift('fest') }, L: [
+    { id: 'again', t: '외운 길 다시 떠올리기', s: '다른 놀이를 하고 나서도 생각날까요', ic: I('clk'), go: () => A.ready('again') }, { id: 'norm', t: '말로만 듣고 심부름하기', s: '보통 단계, 네 가지부터', ic: I('bask'), go: () => A.ready('err', 2) }, { id: 'long', t: '여섯 자리 넘는 기억의 길', s: '보통 단계나 내가 적은 목록으로', ic: I('memo'), go: () => A.ready('path', 2) }, { id: 'final', t: '장날 큰 심부름', s: '물건과 사람과 번호를 한꺼번에', ic: I('yard'), go: () => A.ready('final') }] }] });

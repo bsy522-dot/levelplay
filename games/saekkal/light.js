@@ -1,0 +1,29 @@
+// 빛 섞기: 어두운 광에서 빨강·초록·파랑 손전등을 겹쳐 비춘다. 빛은 더할수록 밝아지고, 셋을 다 켜면 흰빛. 물체 색은 비추는 빛에 따라 달라 보인다
+import { lightHex, hexOfLin, nearName } from './color.js';
+import * as Y from './yard.js'; import { V, T as TH, shot, cam as C3, W, H } from './base.js'; import { ic } from './ui.js';
+let K, T, st; const $a = s => K.area.querySelector(s);
+const TN = ['빨강', '초록', '파랑'], TC = ['#ff0000', '#00ff00', '#0000ff'], REF = { apple: [.5, .035, .03], melon: [.78, .5, .02], bowl: [.86, .86, .83] }, ON = { apple: '빨간 사과', melon: '노란 참외', bowl: '하얀 사발' };
+const LN = { '110': '노란빛', '011': '청록빛', '101': '자홍빛', '111': '흰빛', '100': '빨간빛', '010': '초록빛', '001': '파란빛' };
+export const cam = () => shot(V(0, 1.78, Y.ROOM.z + 2.9), V(0, 1.42, Y.ROOM.z - 3.6));
+export const open = (k, t, s) => { K = k; T = t; st = { L: s && Array.isArray(s.L) && s.L.length == 3 ? s.L.map(v => Math.max(0, Math.min(1, Math.round(+v * 4) / 4 || 0))) : (T.from || [0, 0, 0]).slice() }; draw(); show(); K.how(T.k == 'obj' || T.k == 'comp' ? T.say : `손전등을 켜서 ${T.t}을 만들어요`, 0, T.more || ''); if (ok()) judge(); };
+export const snap = () => ({ L: st.L.slice() }), close = () => { Y.lamps([0, 0, 0], 0); };
+const appear = o => hexOfLin(REF[o].map((r, i) => r * st.L[i]));
+const draw = () => { const tgt = T.k == 'obj' ? '' : `<div>${K.sw(lightHex(...T.want))}<small>만들 빛</small></div><div class="mid"></div>`; K.area.innerHTML = `<div class="bar"><div class="cmp">${tgt}<div><i class="sw" id="sM"></i><small>${T.k == 'obj' ? ON[T.o] + '이 보이는 색' : '지금 빛'}</small></div></div></div><div class="torch">${TN.map((n, i) => `<button data-a="t" data-i="${i}"><i class="lens" id="ln${i}"></i><span>${n} 손전등</span>${K.lv == 3 ? `<i class="lvb"><i id="lb${i}"></i></i>` : `<small id="lo${i}"></small>`}</button>`).join('')}</div>`;
+  K.area.onclick = e => { const b = e.target.closest('[data-a="t"]'); if (!b || K.busy() || st.won) return; flip(+b.dataset.i); }; };
+/* 손전등 켜고 끄기(단추로도, 광 안의 손전등을 직접 눌러도). 어른 수준은 누를 때마다 밝기가 한 칸씩 */
+const flip = i => { K.touch(); st.L[i] = K.lv == 3 ? (st.L[i] >= 1 ? 0 : st.L[i] + .25) : st.L[i] ? 0 : 1; K.sfx.lamp(st.L[i] > 0); const g = Y.torches[i].g; g.position.y -= .025; setTimeout(() => { g.position.y += .025; }, 110); show(); K.save(); judge(); };
+const ray = new TH.Raycaster();
+export const tap3d = (x, y) => { if (st.won) return 0; ray.setFromCamera(new TH.Vector2(x / W * 2 - 1, -y / H * 2 + 1), C3); let best = -1, bd = 1e9; Y.torches.forEach((t, i) => { const h = ray.intersectObject(t.g, true)[0]; if (h && h.distance < bd) { bd = h.distance; best = i; } });
+  if (best < 0) { const p = V(); Y.torches.forEach((t, i) => { t.g.getWorldPosition(p); const d = ray.ray.distanceToPoint(p); if (d < .2 && d < bd) { bd = d; best = i; } }); } if (best >= 0) flip(best); return best >= 0; };
+const show = () => { Y.venn(st.L); Y.lamps(st.L, 1); K.setSw($a('#sM'), T.k == 'obj' ? appear(T.o) : lightHex(...st.L)); st.L.forEach((v, i) => { const l = $a('#ln' + i); l.style.background = v ? hexOfLin([0, 1, 2].map(k => k == i ? v : 0)) : '#2b2724'; const o = $a('#lo' + i); if (o) o.textContent = v ? '켜짐' : '꺼짐'; const b = $a('#lb' + i); if (b) b.style.width = v * 100 + '%'; }); };
+const ok = () => { const L = st.L; if (T.k == 'comp') return L.every(v => v >= 1); if (T.k == 'obj') return T.o == 'apple' ? !L[0] && (L[1] || L[2]) : T.o == 'bowl' ? L[0] && L[1] && !L[2] : L[0] && !L[1] && !L[2]; return L.every((v, i) => Math.abs(v - T.want[i]) < .01); };
+const judge = () => { if (!ok()) { if (T.k == 'mix' && st.L.some(v => v)) { const key = st.L.map(v => v ? 1 : 0).join(''); if (K.lv < 3 && LN[key]) K.how(`지금은 ${LN[key]}이에요`); } return; } st.won = 1; K.sfx.ok(); const key = st.L.map(v => v ? 1 : 0).join('');
+  if (T.k == 'obj') { K.word(T.o == 'apple' ? '까매졌어요!' : '바뀌었어요!', 1000, 'w'); K.how(T.o == 'apple' ? '빨간빛이 없으면 까맣게 보여요' : T.o == 'bowl' ? '사발은 비추는 빛 색 그대로' : '빨간빛만 받으면 빨갛게 보여요', 1, T.o == 'apple' ? '빨간 사과는 빨간빛만 되돌려 보내고 다른 빛은 먹어요. 그래서 빨간빛이 없으면 되돌려 보낼 빛이 없어 까맣게 보여요.' : T.o == 'bowl' ? '하얀 사발은 모든 빛을 되돌려 보내서, 비추는 빛 색 그대로 보여요.' : '노란 참외는 빨간빛과 초록빛을 되돌려 보내요. 빨간빛만 받으면 빨간빛만 돌아와 빨갛게 보여요.'); if (T.o == 'apple') K.Q.hit('light2'); }
+  else if (T.k == 'comp') { K.word('흰빛!', 900, 'w'); K.how(`${LN[T.from.join('')]} + ${TN[T.from.indexOf(0)]}빛 = 흰빛`, 1, '서로 보색인 빛 둘을 더하면 흰빛이 돼요. 빛은 더할수록 밝아져요(더하는 섞기).'); K.Q.hit('light1'); }
+  else { K.word(T.t + '!', 900, 'w'); K.how(key == '111' ? '빛 셋을 다 더하면 흰빛' : key == '110' ? '빨간빛 + 초록빛 = 노란빛' : `빛을 겹치면 ${T.t}이 돼요`, 1, key == '111' ? '빨강·초록·파랑 빛을 다 더하면 흰빛이 돼요. 화면(모니터·폰)도 이 세 빛으로 모든 색을 만들어요.' : '빛은 더할수록 밝아져요(더하는 섞기). 물감은 섞을수록 어두워지는 것과 반대예요.'); if (key == '111') K.Q.hit('light1'); }
+  K.finish({ s: 3 }, 2300); };
+export const want = () => { const w = T.k == 'comp' ? [1, 1, 1] : T.k == 'obj' ? { apple: [0, 1, 1], bowl: [1, 1, 0], melon: [1, 0, 0] }[T.o] : T.want; if (st.won) return null; for (let i = 0; i < 3; i++) if (Math.abs(st.L[i] - w[i]) > .01) return $a(`[data-a="t"][data-i="${i}"]`); return null; };
+export const tick = () => { };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+export const task = (lv, o = {}) => { if (o.comp) { const f = o.comp; return { e: 'light', k: 'comp', from: f.slice(), want: [1, 1, 1], t: '흰빛', say: '하나 더 켜서 흰빛을 만들어요', more: `${LN[f.join('')]}이 비치고 있어요. 손전등 하나를 더 켜서 흰빛을 만들어요.` }; } if (o.o) return { e: 'light', k: 'obj', o: o.o, from: o.o == 'apple' ? [1, 1, 1] : [0, 0, 0], say: o.o == 'apple' ? '빨간 사과를 까맣게 보이게 해요' : o.o == 'bowl' ? '하얀 사발을 노랗게 보이게 해요' : '노란 참외를 빨갛게 보이게 해요' };
+  let w = o.w; if (!w) w = lv == 3 ? [0, 1, 2].map(() => pick([0, .25, .5, .75, 1])) : pick([[1, 1, 0], [0, 1, 1], [1, 0, 1]]); if (lv == 3 && !w.some(v => v)) w = [1, .5, 0]; const key = w.map(v => v ? 1 : 0).join(''); const t = lv == 3 && w.some(v => v % 1) ? nearName(lightHex(...w)).t + ' 빛' : LN[key] || '이 빛'; return { e: 'light', k: 'mix', want: w, t }; };
