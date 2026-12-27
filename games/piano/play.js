@@ -1,7 +1,7 @@
 // 노래 치기 엔진: 노래 시계(박), 기다려 주기·천천히·제 빠르기, 오른손·왼손·두 손, 다른 손은 자동 연주, 구간 반복, 판정, 시간 재기
 import * as snd from './snd.js';
 import { notes as songNotes, beatLen } from './songs.js';
-import { press, release, guide, setPedal } from './stage.js';
+import { press, release, guide, setPedal } from './kb.js';
 import { LN, burst } from './lane.js';
 export const PL = { on: 0, s: null, ns: [], mine: [], auto: [], hands: 'R', mode: 'wait', tempo: 1, rate: 1, pos: 0, aB: 0, aT: 0, lastT: 0, srcK: '', ai: 0, gate: null, blocked: 0, end: 0, paused: 0, done: 0, listen: 0, loop: null, st: null, vis: [], meter: [], fin: null, ticks: [], tk: 0, metro: 0 };
 const SPD = { wait: 1, slow: .6, real: 1 };
@@ -19,7 +19,7 @@ export function start(s, o = {}) {
   PL.loop = o.loop ? [bars[o.loop[0]] ?? 0, o.loop[1] + 1 < bars.length ? bars[o.loop[1] + 1] : PL.end] : null;
   PL.st = { hit: 0, wrong: 0, per: 0, good: 0, ok: 0, miss: 0, combo: 0, best: 0, offs: [], total: PL.mine.length };
   const st0 = PL.loop ? PL.loop[0] : o.from ? bars[Math.min(o.from, bars.length - 1)] ?? 0 : 0; PL.from = o.from || 0;
-  if (!PL.loop && st0 > 0) { for (const n of PL.mine) if (n.t < st0 - 1e-6) n.st = 1; if (o.st) Object.assign(PL.st, o.st, { offs: (o.st.offs || []).slice(), combo: 0, total: PL.mine.length }); } // 이어서: 앞 마디는 친 것으로, 기록은 그때 그대로
+  if (st0 > 0) { for (const n of PL.mine) if (n.t < st0 - 1e-6) n.st = 1; if (!PL.loop && o.st) Object.assign(PL.st, o.st, { offs: (o.st.offs || []).slice(), combo: 0, total: PL.mine.length }); } // 이어서·구간: 앞 마디는 친 것으로(기다려 주기가 첫 음에서 멈추지 않게), 이어서는 기록도 그때 그대로
   restartAt(st0);
   LN.mode = 'song'; LN.notes = PL.ns; LN.bars = bars; LN.blk = null;
   LN.cross = n => { if (!n.my || PL.listen) PL.meter.push({ m: n.m, t: n.t, vis: PL.lastT, snd: n.at ?? null }); if (PL.meter.length > 600) PL.meter.shift(); };
@@ -36,7 +36,7 @@ const posAt = T => PL.aB + (T - PL.aT) * PL.rate, tAt = b => PL.aT + (b - PL.aB)
 export const pause = v => { if (!PL.on || PL.done) return; if (v && !PL.paused) { PL.pos = Math.min(posAt(PL.lastT), PL.gate ?? 1e9); PL.paused = 1; snd.stopAll(); for (const q of PL.vis) release(q.m); PL.vis = []; for (const n of PL.auto) if (n.sch && n.t > PL.pos) { n.sch = 0; n.at = null; } PL.ai = PL.auto.findIndex(n => !n.sch && n.t >= PL.pos - 1e-6); if (PL.ai < 0) PL.ai = PL.auto.length; } else if (!v && PL.paused) { PL.paused = 0; const T = snd.heard(); PL.lastT = T; PL.aB = PL.pos - .5 * PL.rate; PL.aT = T; } };
 export const stop = () => { if (PL.s && PL.s.ped) { snd.pedal(0); setPedal(0); } PL.pk = null; PL.on = 0; LN.mode = 'none'; guide.clear(); for (const q of PL.vis) release(q.m); PL.vis = []; LN.count = ''; };
 /* 다른 손(또는 듣기)의 음: 소리를 미리 예약하고, 들리는 순간 건반을 누른다 */
-function sched(n, at) { const now = snd.ctxNow(); n.sch = 1; const a = Math.max(at, now); n.at = a; snd.hit(n.m, n.h == 'L' ? .55 : .62, a, 'p'); const dur = Math.max(.08, n.d / PL.rate - .03); snd.up(n.m, a + dur, 'p'); PL.vis.push({ m: n.m, on: a, off: a + dur, h: n.my ? n.h : 'A', d: 0 }); }
+function sched(n, at) { const now = snd.ctxNow(); n.sch = 1; const a = Math.max(at, now); n.at = a; snd.hit(n.m, n.h == 'L' ? .55 : .62, a, 'p'); const dur = Math.max(.08, n.d / PL.rate - .03); snd.up(n.m, a + dur, 'p'); PL.vis.push({ m: n.m, on: a, off: a + dur, h: n.h || 'A', d: 0 }); }
 export function frame(dt) {
   if (!PL.on || PL.paused || PL.done) return;
   let T = snd.heard(); if (snd.src() != PL.srcK) { PL.aB = posAt(PL.lastT); PL.aT = T; PL.srcK = snd.src(); } T = Math.max(T, PL.lastT); PL.lastT = T;
@@ -68,11 +68,12 @@ export function onPress(m) {
   if (PL.mode == 'wait') {
     const g = PL.gate; if (g == null) return 0; const early = (g - Math.min(b, g)) / PL.rate;
     const n = PL.mine.find(n => n.st == 0 && Math.abs(n.t - g) < 1e-6 && n.m == m);
-    if (n && early < .45) { n.st = 1; st.hit++; st.combo++; st.best = Math.max(st.best, st.combo); burst(m, n.h, st.combo % 10 == 0 ? st.combo + '번 연속' : ''); if (!PL.mine.some(q => q.st == 0 && Math.abs(q.t - g) < 1e-6)) resolve(g, T, b); return 1; }
+    if (n && early < .45) { n.st = 1; n.hitT = performance.now(); st.hit++; st.combo++; st.best = Math.max(st.best, st.combo); burst(m, n.h, ''); if (!PL.mine.some(q => q.st == 0 && Math.abs(q.t - g) < 1e-6)) resolve(g, T, b); return 1; }
     const near = PL.mine.find(n => n.st == 0 && n.m == m && n.t - g < 2); if (!near) { st.wrong++; st.combo = 0; } return 0;
   }
   let best = null, bd = 1e9; for (const n of PL.mine) { if (n.t > b + 1) break; if (n.st || n.m != m) continue; const d = Math.abs(n.t - b); if (d < bd) { bd = d; best = n; } }
-  if (best && bd / PL.rate < .3) { const off = (b - best.t) / PL.rate, a = Math.abs(off); best.st = 1; st.hit++; st.offs.push(off); st.combo++; st.best = Math.max(st.best, st.combo); const w = a <= .07 ? (st.per++, '딱 맞아요') : a <= .15 ? (st.good++, '좋아요') : (st.ok++, off < 0 ? '조금 빨라요' : '조금 늦어요'); burst(m, best.h, w, a <= .15); return 1; }
+  if (best && bd / PL.rate < .3) { const off = (b - best.t) / PL.rate, a = Math.abs(off); best.st = 1; best.hitT = performance.now(); st.hit++; st.offs.push(off); st.combo++; st.best = Math.max(st.best, st.combo); const w = a <= .07 ? (st.per++, '딱 맞아요') : a <= .15 ? (st.good++, '좋아요') : (st.ok++, off < 0 ? '조금 빨라요' : '조금 늦어요'); burst(m, best.h, w); return 1; }
+  st.combo = 0;
   st.wrong++; return 0;
 }
 /* 기다리던 화음을 다 누르면: 멈춰 있었다면 지금부터 다시 흐르고, 같은 박의 다른 손 음을 함께 울린다 */
@@ -87,5 +88,7 @@ function finish() {
   const stars = PL.listen ? 0 : sc >= .85 ? 3 : sc >= .6 ? 2 : 1, offs = st.offs, avg = offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : 0;
   PL.fin = { stars, sc, avg, n: offs.length }; if (PL.onEnd) PL.onEnd(PL.fin);
 }
+/* 지금 받아 주는 음(손가락 원이 붙잡을 후보): 기다려 주기는 멈춰 선 음, 다른 빠르기는 판정 창(0.3초) 안의 음 */
+export const awaited = () => { if (!PL.on || PL.done || PL.paused || PL.listen) return []; const T = Math.max(snd.heard(), PL.lastT), b = posAt(T), out = []; if (PL.mode == 'wait') { const g = PL.gate; if (g == null || (g - Math.min(b, g)) / PL.rate > .45) return out; for (const n of PL.mine) { if (n.t > g + 1e-6) break; if (!n.st && Math.abs(n.t - g) < 1e-6) out.push(n.m); } return out; } for (const n of PL.mine) { if (n.t > b + .3 * PL.rate) break; if (!n.st && Math.abs(n.t - b) / PL.rate < .3) out.push(n.m); } return out; };
 /* 시험용: 지금부터 ms 안에 눌러야 할 음 */
 export const due = (ms = 200) => { if (!PL.on || PL.done || PL.paused) return []; const T = Math.max(snd.heard(), PL.lastT), b = posAt(T), out = []; for (const n of PL.mine) { if (n.st) continue; const w = (n.t - b) / PL.rate * 1000; if (PL.mode == 'wait' && PL.gate != null && n.t > PL.gate + 1e-6) break; if (w > ms) break; out.push({ i: n.i, m: n.m, ms: Math.round(w), h: n.h }); } return out; };

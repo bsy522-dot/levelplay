@@ -13,7 +13,10 @@ const P = {
   more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
   look: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 9.5c.4-1.2 1.3-1.9 2.6-2"/>',
   star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
-  rec: '<circle cx="12" cy="12" r="6.5" fill="currentColor"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
+  rec: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="#c25443" stroke="none"/>',
+  lt: '<path d="M14 7l-5 5 5 5"/>', rt: '<path d="M10 7l5 5-5 5"/>', lt2: '<path d="M12 7l-5 5 5 5M18 7l-5 5 5 5"/>', rt2: '<path d="M6 7l5 5-5 5M12 7l5 5-5 5"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>', speed: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>',
+  palm: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.3-5.3-3.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L8 15"/>', rot: '<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 4h4M16 20h-4"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
   metro: '<path d="M9 3.5h6l3.5 17h-13z"/><path d="M12 15l5-9"/><path d="M7.5 15.5h9"/>', pedal: '<path d="M5 15.5c2.5-1.8 8-2.5 14-1v3.5c-6-1-11.5-.6-14 1.2z"/><path d="M12 13.6V5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', loop: '<path d="M17 7H8a4 4 0 0 0 0 8"/><path d="M14.5 4.5 17 7l-2.5 2.5"/><path d="M7 17h9a4 4 0 0 0 0-8"/>',
   sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>', mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
@@ -60,10 +63,10 @@ export function aim(a) { // a = { el, lab } 단추 · { x, y, lab } 건반 자�
     const cx = x; C.push(['dn', cx - cw / 2, T.top - ch - 2, cw, ch], ['lf', T.right + 2, y - rh / 2, rw, rh], ['rt', T.left - rw - 2, y - rh / 2, rw, rh]);
     for (let k = 0; k < 10; k++) { const l = T.right - 10 - lw - k * 24; if (l < T.left + 6) break; C.push(['in', l, y - lh / 2, lw, lh]); }
     C.push(['up', cx - cw / 2, T.bottom + 2, cw, ch]);
-  } else C.push(['k', x - lw / 2, y - lh - 14, lw, lh], ['k', x + 40, y + 10 - lh / 2, lw, lh], ['k', x - 22 - lw, y + 10 - lh / 2, lw, lh]);
+  } else { if (a.top != null) C.push(['dn', x - cw / 2, a.top - ch + 4, cw, ch], ['k', x - lw / 2, a.top - lh - 8, lw, lh]); C.push(['k', x - lw / 2, y - lh - 14, lw, lh], ['k', x + 40, y + 10 - lh / 2, lw, lh], ['k', x - 22 - lw, y + 10 - lh / 2, lw, lh]); } // 건반이면 이름표는 건반 위(손가락 바깥)에서 아래로 가리킴
   let pick = null; const why = [];
   for (const [d, l0, t, w, h] of C) {
-    const l = d == 'dn' || d == 'up' || d == 'k' && C[0][1] == l0 ? clamp(l0, 4, W - 4 - w) : l0, box = { left: l, top: t, right: l + w, bottom: t + h };
+    const l = d == 'dn' || d == 'up' || d == 'k' && (C[0][1] == l0 || C[1] && C[1][1] == l0) ? clamp(l0, 4, W - 4 - w) : l0, box = { left: l, top: t, right: l + w, bottom: t + h };
     if (l < 4 || t < 4 || l + w > W - 4 || t + h > H - 4) { why.push(d + ':밖'); continue; }
     const hit = obs.find(o => !(o.t == 0 && o.el == a.el) && cut(box, o.r)); if (hit) { why.push(d + ':' + (hit.el ? hit.el.tagName + (hit.el.id ? '#' + hit.el.id : '') : '손')); continue; } // 가리키는 단추 테두리 자체는 붙어도 됨
     pick = [d, l, t]; break;
@@ -73,7 +76,7 @@ export function aim(a) { // a = { el, lab } 단추 · { x, y, lab } 건반 자�
   e.className = cl; e.style.left = Math.round(pick[1]) + 'px'; e.style.top = Math.round(pick[2]) + 'px';
 }
 /* 손 그림(손가락 번호): 오른손·왼손, 켜진 손가락은 색 */
-export function handSvg(side, on = 0, col = '#ff8a5c') {
+export function handSvg(side, on = 0, col = '#e3a04a') {
   const R = side == 'R', fx = [0, 22, 40, 56, 72, 87], fy = [0, 70, 30, 22, 30, 46], fl = [0, 34, 52, 58, 52, 40];
   let s = `<svg viewBox="0 0 110 150" class="hs"><g transform="${R ? '' : 'translate(110 0) scale(-1 1)'}"><path d="M24 150c-4-24-10-36-10-58 0-10 8-16 18-14l70 0c8 0 12 8 10 16-2 12-8 20-8 56" fill="#f8e1cc" stroke="#7a5a44" stroke-width="2.5"/>`;
   for (let i = 1; i <= 5; i++) { const x = fx[i] + (i == 1 ? 0 : 6), y = fy[i], w = i == 1 ? 15 : 13, c = on == i ? col : '#f8e1cc'; s += i == 1 ? `<rect x="${x - 2}" y="${y}" width="${w}" height="${fl[i]}" rx="7.5" transform="rotate(-38 ${x + 6} ${y + fl[i]})" fill="${c}" stroke="#7a5a44" stroke-width="2.5"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${fl[i] + 40}" rx="6.5" fill="${c}" stroke="#7a5a44" stroke-width="2.5"/>`; }

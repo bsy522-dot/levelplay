@@ -2,7 +2,7 @@
 import { $, nm, shuffle, keyX, isB } from './base.js';
 import { A, save, showKeys } from './app.js';
 import { ic, h, toast, modal, close, talk } from './ui.js';
-import { guide, press, release } from './stage.js';
+import { guide, press, release } from './kb.js';
 import { burst } from './lane.js';
 import * as snd from './snd.js';
 const WH = [0, 2, 4, 5, 7, 9, 11], dn = m => Math.floor(m / 12) * 7 + WH.indexOf(m % 12), range = (a, b) => { const r = []; for (let m = a; m <= b; m++) if (!isB(m)) r.push(m); return r; };
@@ -38,6 +38,7 @@ export const QUIZ = {
   enter(arg) { if (arg) open(arg); else list(); },
   exit() { guide.clear(); G = null; },
   back() { if (G) { G = null; A.go('quiz'); } else A.go('more'); },
+  want: sn => sn || !Q ? [] : Q.keys || [], snapR: () => 0, // 놀이는 답을 붙잡아 주지 않는다(정확히). 반짝이는 후보 건반만 보이게 옮김
   down(m) { if (!G || busy) return; if (Q.m != null && !Q.two) answer(m == Q.m, m); else if (Q.seq) { if (m == Q.seq[seqI]) { seqI++; if (seqI == Q.seq.length) answer(1, m); } else { answer(0, m); seqI = 0; } } },
   aim() { // 목록: 처음 몇 판은 안 해 본 놀이를 가리킴. 문제: 한 번 틀리거나 6초 동안 못 고르면 답 자리를 가리킴(그 문제는 첫 번에 맞힌 것으로 세지 않음)
     if (!G) { if (Object.keys(A.D.quiz).length >= 3) return null; const gs = tab == 'read' ? READ : EAR, b = [...$('list').querySelectorAll('.sc button')].find((e, i) => gs[i] && !A.D.quiz[gs[i].id]); return b ? { el: b, lab: '해 봐요' } : null; }

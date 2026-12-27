@@ -26,7 +26,7 @@ const I = {
 const play = (id, hands, mode = 'wait', o = {}) => go('play', { id, hands, mode, ...o });
 export const Q = Quest({
   game: 'piano', name: '피아노', test: TEST && !KEEP, mute: () => snd.isMute(), say: t => talk.say(t), busy: () => (PL.on && !PL.done) || isOpen(),
-  onGift: i => { if (i == 1) { D.opt.voice = 'cel'; snd.setVoice('cel'); save(); } gifts(); }, css: { a: '#e9c46a', g: '#5b3fa8', i: '#1b1430', s: '#5b5470', p: '#fbf7ee' }, ch: [
+  onGift: i => { if (i == 1) { D.opt.voice = 'cel'; snd.setVoice('cel'); save(); } gifts(); }, css: { a: '#e9c46a', g: '#7a5a22', i: '#26231f', s: '#6f685d', p: '#f7f4ee' }, ch: [
     { t: '첫걸음', done: '피아노 앞에 앉는 법을 알았어요.', gift: { t: '하얀 그랜드 피아노', s: '무대의 피아노가 하얗게 바뀌어요. 설정에서 검은색으로 돌릴 수 있어요', ic: I.piano }, L: [
       { id: 'fing', t: '손가락에 번호 붙이기', s: '엄지 1부터 새끼손가락 5까지', ic: I.fing, go: () => go('learn', 0) },
       { id: 'doc', t: '가운데 도 찾기', s: '검은 건반 두 개 바로 왼쪽이 도예요', ic: I.doc, go: () => go('learn', 1) },
@@ -35,7 +35,7 @@ export const Q = Quest({
       { id: 'two', t: '두 손으로 한 곡', s: '오른손과 왼손을 함께 끝까지 쳐요', ic: I.two, go: () => play('star', 'B') },
       { id: 'read', t: '악보 보고 맞히기', s: '악보 읽기 놀이 10문제 가운데 8개를 한 번에', ic: I.read, go: () => go('quiz', 'r1') },
       { id: 'ear', t: '귀로 듣고 맞히기', s: '듣고 맞히기 놀이 10문제 가운데 8개를 한 번에', ic: I.ear, go: () => go('quiz', 'e1') },
-      { id: 'chord', t: '화음 세 가지 짚기', s: '마음대로 치기에서 C · F · G 화음을 하나씩', n: 3, ic: I.chord, go: () => go('free') }] },
+      { id: 'chord', t: '화음 세 가지 짚기', s: '자유 연주에서 C · F · G 화음을 하나씩', n: 3, ic: I.chord, go: () => go('free') }] },
     { t: '큰 도전', done: '이제 무대에 서는 연주자예요.', gift: { t: '연주회 무대', s: '피아노 아래 붉은 무대 깔개와 발치 조명이 생기고, 잘 치면 박수가 나와요', ic: I.rug }, L: [
       { id: 'real', t: '제 빠르기로 별 셋', s: '음표가 멈추지 않는 빠르기로 별 세 개', ic: I.real, go: () => play('london', 'R', 'real') },
       { id: 'lh', t: '왼손 반주 얹기', s: '두 손 노래의 왼손을 맡아 별 둘 이상', ic: I.lh, go: () => play('brahms', 'L') },

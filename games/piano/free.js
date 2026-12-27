@@ -1,8 +1,9 @@
-// 마음대로 치기(녹음·다시 듣기·똑딱이·페달·화음 이름)와 피아노 속 들여다보기(해머·댐퍼·줄·향판·페달·역사)
+// 자유 연주(녹음·다시 듣기·똑딱이·페달·화음 이름)와 피아노 속 들여다보기(해머·댐퍼·줄·향판·페달·역사)
 import { $, V, nm, EN, clamp } from './base.js';
 import { A, save, pedal, showKeys } from './app.js';
 import { ic, h, toast, modal, close, talk } from './ui.js';
-import { press, release, ham, dam, M, lid } from './stage.js';
+import { press, release } from './kb.js';
+import { ham, dam, M, lid } from './stage.js';
 import { LN } from './lane.js';
 import * as snd from './snd.js';
 /* ---------- 화음 이름 ---------- */
@@ -15,16 +16,14 @@ export function chordName(ms) {
   if (s.length == 2) { const d = s[1] - s[0]; return { b: IV[d > 12 ? (d % 12 || 12) : d], s: names }; }
   return { b: '', s: names };
 }
-/* ---------- 마음대로 치기 ---------- */
+/* ---------- 자유 연주 ---------- */
 let rec = null, pb = null, met = 0, bpm = 90, metT = 0;
+/* 위 띠 단추: 녹음(누르면 멈춤)·듣기·똑딱이(켜면 빠르기 −/+)·페달 */
+const lab = (id, i, t, on) => { const b = $(id); if (!b) return; b.innerHTML = ic(i) + `<i>${t}</i>`; b.classList.toggle('on', !!on); };
 const tools = () => {
-  const t = $('tools'); t.classList.add('on'); t.innerHTML = '';
-  const add = (id, i, lab, f, cls = '') => { const b = h('button', 'bt ' + cls, ic(i) + lab, f); b.id = id; t.append(b); return b; };
-  add('rec', rec ? 'stop' : 'rec', rec ? '멈춤' : '녹음', () => rec ? stopRec() : startRec(), 'rec' + (rec ? ' on' : ''));
-  add('pb', pb ? 'stop' : 'play', pb ? '그만' : '다시 듣기', () => pb ? stopPb() : recList());
-  add('met', 'metro', met ? bpm : '똑딱이', () => { met = met ? 0 : 1; metT = 0; tools(); }, met ? 'on' : '');
-  if (met) { add('bm', 'minus', '', () => { bpm = clamp(bpm - 10, 40, 200); tools(); }); add('bp', 'plus', '', () => { bpm = clamp(bpm + 10, 40, 200); tools(); }); }
-  add('ped', 'pedal', '페달', () => pedal(A.ped ? 0 : 1), A.ped ? 'on' : ''); A.place && A.place();
+  lab('rec', rec ? 'stop' : 'rec', rec ? '멈춤' : '녹음', rec); lab('pb', pb ? 'stop' : 'play', pb ? '그만' : '듣기', pb); lab('met', 'metro', met ? bpm : '똑딱이', met); lab('ped', 'pedal', '페달', A.ped);
+  $('rec').onclick = () => rec ? stopRec() : startRec(); $('pb').onclick = () => pb ? stopPb() : recList(); $('met').onclick = () => { met = met ? 0 : 1; metT = 0; tools(); }; $('ped').onclick = () => { pedal(A.ped ? 0 : 1); tools(); };
+  const bp = $('bpm'); bp.classList.toggle('on', !!met); bp.querySelector('span').textContent = bpm; $('bm').onclick = () => { bpm = clamp(bpm - 10, 40, 200); tools(); }; $('bp').onclick = () => { bpm = clamp(bpm + 10, 40, 200); tools(); };
 };
 function startRec() { snd.on(); rec = { t0: performance.now(), ev: [], on: {} }; tools(); toast('치는 대로 녹음해요'); }
 function stopRec() { const r = rec; rec = null; if (r && r.ev.length) { const n = (A.D.rec.reduce((a, q) => Math.max(a, q.n || 0), 0)) + 1; A.D.rec.unshift({ n, at: Date.now(), ev: r.ev.slice(0, 3000) }); A.D.rec = A.D.rec.slice(0, 6); save(); toast(`녹음 ${n}을 담았어요`); } tools(); }
@@ -39,12 +38,12 @@ let fn = 0, lastC = '';
 export const FREE = {
   back: () => A.go('more'),
   aim: () => fn < 3 ? A.keyAim(60, '눌러 보세요') : null, // 처음 세 번은 가운데 도를 가리킴
-  enter() { fn = 0; A.top('마음대로 치기', '녹음 · 화음 이름 · 똑딱이'); LN.mode = 'free'; tools(); $('chord').classList.add('on'); showKeys(48, 76); },
-  exit() { if (rec) stopRec(); stopPb(); met = 0; $('chord').classList.remove('on'); $('tools').classList.remove('on'); },
+  enter() { fn = 0; A.top('자유 연주', '녹음 · 화음 이름 · 똑딱이'); LN.mode = 'free'; tools(); $('chord').classList.add('on'); showKeys(60, 67); }, // 가운데 도부터 솔까지(오른손 자리)가 크게 보이게, 나머지는 밀어서
+  exit() { if (rec) stopRec(); stopPb(); met = 0; $('chord').classList.remove('on'); $('bpm').classList.remove('on'); },
   down(m, v) { fn++; if (rec) rec.ev.push([Math.round(performance.now() - rec.t0), m, Math.round(v * 100), 0]); },
   up(m) { if (rec) for (let i = rec.ev.length - 1; i >= 0; i--) if (rec.ev[i][1] == m && !rec.ev[i][3]) { rec.ev[i][3] = Math.max(30, Math.round(performance.now() - rec.t0) - rec.ev[i][0]); break; } },
   frame(dt) {
-    const c = chordName([...A.held.keys()]), el = $('chord'); el.querySelector('b').textContent = c ? c.b : ''; const cb = c ? c.b : ''; if (cb != lastC) { lastC = cb; if (cb && A.ev) A.ev('chord', cb); } el.querySelector('small').textContent = c ? c.s : '건반을 여러 개 함께 누르면 화음 이름이 나와요. 화음을 알면 노래 반주를 직접 만들 수 있어요';
+    const c = chordName([...A.held.keys()]), el = $('chord'); el.querySelector('b').textContent = c ? c.b : ''; const cb = c ? c.b : ''; if (cb != lastC) { lastC = cb; if (cb && A.ev) A.ev('chord', cb); } el.querySelector('small').textContent = c ? c.s : '여러 건반을 함께 누르면 화음 이름이 나와요';
     if (met) { metT -= dt; if (metT <= 0) { metT += 60 / bpm; snd.on(); snd.fx.tick((met = met % 4 + 1) == 1); } }
     if (pb) { const t = performance.now() - pb.t0, ev = pb.r.ev; while (pb.i < ev.length && ev[pb.i][0] <= t) { const [, m, v, d] = ev[pb.i++]; snd.hit(m, v / 100, 0, 'r'); press(m, 'A'); pb.held.push(m); setTimeout(() => { snd.up(m, 0, 'r'); release(m); }, d || 200); } if (pb.i >= ev.length && t > ev[ev.length - 1][0] + 1500) stopPb(); }
   },

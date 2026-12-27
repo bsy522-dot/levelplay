@@ -2,8 +2,8 @@
 import { $, keyX, nm, isB, shuffle } from './base.js';
 import { A, save, showKeys, keyOn } from './app.js';
 import { ic, h, toast, modal, close, talk, handSvg, point } from './ui.js';
-import { guide, keyPt } from './stage.js';
-import { PL, start as plStart, stop as plStop, onPress } from './play.js';
+import { guide, keyPt } from './kb.js';
+import { PL, start as plStart, stop as plStop, onPress, awaited } from './play.js';
 import { LN } from './lane.js';
 import * as snd from './snd.js';
 const C = m => m % 12 == 0, F = m => m % 12 == 5;
@@ -61,6 +61,13 @@ export const LEARN = {
     if (s.song && songOn) { LN.top = Math.max(LN.top, card().getBoundingClientRect().bottom + 4); if (PL.done && songOn == 1) { songOn = 2; setTimeout(() => { if (L && L.st[si] === s) next(); }, 900); } }
     if (s.hl) { guide.clear(); for (let m = 21; m <= 108; m++) if (s.hl(m)) guide.add(m); }
   },
+  want(sn) { // 지금 누를 건반(손가락 원이 붙잡을 것·건반을 그쪽으로 옮길 것). 끝 건반 찾기(free)는 손으로 찾아가게 옮기지 않음
+    const s = L && L.st[si]; if (!s || wait) return []; if (s.song) return songOn == 1 ? awaited() : [];
+    if (s.k) return s.free && !sn ? [] : got.length < s.k.length ? [s.k[got.length]] : [];
+    if (s.any) { const c = Array.from({ length: 88 }, (_, i) => i + 21).filter(m => s.any(m) && !got.includes(m)), v = c.filter(keyOn); return v.length ? v : c.sort((a, b) => Math.abs(keyX(a) - A.V.cx) - Math.abs(keyX(b) - A.V.cx)).slice(0, 1); }
+    return [];
+  },
+  snapR: () => 30, // 배우기는 너그럽게
   state: () => { const s = L && L.st[si]; return { lesson: L && L.id, step: si, got: got.length, need: s && s.k, cand: s && s.any ? Array.from({ length: 88 }, (_, i) => i + 21).filter(m => s.any(m) && !got.includes(m) && keyOn(m)) : null, song: !!(s && s.song), pick: !!(s && s.pick) }; },
   info() { if (L) talk.say(L.st[si].s || L.st[si].say || L.st[si].pick || ''); },
   aim() { // 배우기는 늘 다음 누를 곳을 가리킨다
@@ -86,8 +93,8 @@ function step() {
   A.D.lstep = { i: L.i, si }; A.D.at = 'learn'; save(); // 걸음마다 저장: 나갔다 와도 이 걸음부터
   A.top(`${L.i + 1}. ${L.t}`, `${si + 1} / ${L.st.length}`, si / L.st.length); A.hand = () => s.hd || null;
   const c = card(); c.classList.add('on'); const txt = s.s || s.say || s.pick;
-  let fig = s.fig == 'both' ? `<div class="hands">${handSvg('L', 0, '#4fc0ff')}${handSvg('R', 0)}</div>` : s.fig == 'R' || s.fig == 'L' ? `<div class="hands">${handSvg(s.fig, 1, s.fig == 'L' ? '#4fc0ff' : '#ff8a5c')}</div>` : s.fig ? `<div class="fig">${s.fig}</div>` : '';
-  if (s.k && s.f) fig = `<div class="hands">${handSvg(s.hd, s.f, s.hd == 'L' ? '#4fc0ff' : '#ff8a5c')}</div>`;
+  let fig = s.fig == 'both' ? `<div class="hands">${handSvg('L', 0, '#8eaac3')}${handSvg('R', 0)}</div>` : s.fig == 'R' || s.fig == 'L' ? `<div class="hands">${handSvg(s.fig, 1, s.fig == 'L' ? '#8eaac3' : '#e3a04a')}</div>` : s.fig ? `<div class="fig">${s.fig}</div>` : '';
+  if (s.k && s.f) fig = `<div class="hands">${handSvg(s.hd, s.f, s.hd == 'L' ? '#8eaac3' : '#e3a04a')}</div>`;
   const dots = `<span class="dots">${L.st.map((_, j) => `<i class="${j <= si ? 'y' : ''}"></i>`).join('')}</span>`;
   if (s.song) { c.innerHTML = `<p style="margin:0"><b style="color:var(--gold2)">${L.t}</b> · ${txt}</p>`; } else c.innerHTML = `<h3>${L.t}</h3><p>${txt}</p>${fig}<div class="row">${s.say ? `<button class="bt g" id="nx">${ic('ok')}${s.go ? '노래 치러 가기' : '알겠어요'}</button>` : ''}${s.any ? '<b class="cnt" style="font-size:18px;color:var(--gold2)">0 / ' + s.n + '</b>' : ''}${s.pick ? '<div class="ch" style="width:100%"></div>' : ''}${dots}</div>`;
   c.classList.toggle('side', !!(s.k && s.f && s.fig !== 0)); // 손가락 번호 그림은 글 오른쪽 칸에(상자 안에 다 들어오게)
