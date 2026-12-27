@@ -2,7 +2,7 @@
    요즘 연 놀이를 lp_last 에 적고, 어디까지 했는지는 그 놀이가 적어 둔 저장에서 읽는다. 저장이 없으면 띄우지 않는다. */
 (function () {
   'use strict';
-  var KEY = 'lp_last', S = { hangeul: 'hangeulVillage', yeongeo: 'yeongeoTrip', saekkal: 'saekkalHouse', segye: 'segyeTrip', sigan: 'siganTrip', suhak: 'suhakTown', gwahak: 'gwahakLab', giok: 'giokMarket', piano: 'pianoHouse', akgi: 'akgiRoom', norae: 'noraeHall', rideum: 'rideumYard', koding: 'koding1', taja: 'taja1', bitsudoku: 'bitsdk1', mohum: 'mohum1', malgeul: 'malgeul1', dojang: 'dojangGym', boxing: 'boxingGym', golf: 'golfIsle', yeongung: 'yeongung', dosi: 'dosiCity', jip: 'jipHouse', munmyeong: 'munmyeong', uju: 'ujuTrip', yoriwang: 'yoriwang', nongjang: 'nongjangLife' };
+  var KEY = 'lp_last', S = { hangeul: 'hangeulVillage', yeongeo: 'yeongeoTrip', saekkal: 'saekkalHouse', segye: 'segyeTrip', sigan: 'siganTrip', suhak: 'suhakTown', gwahak: 'gwahakLab', giok: 'giokMarket', piano: 'pianoHouse', akgi: 'akgiRoom', norae: 'noraeHall', rideum: 'rideumYard', koding: 'koding1', taja: 'taja1', bitsudoku: 'bitsdk1', mohum: 'mohum1', tamsa: 'tamsa1', malgeul: 'malgeul1', dojang: 'dojangGym', boxing: 'boxingGym', golf: 'golfIsle', yeongung: 'yeongung', dosi: 'dosiCity', jip: 'jipHouse', munmyeong: 'munmyeong', uju: 'ujuTrip', yoriwang: 'yoriwang', nongjang: 'nongjangLife' };
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function obj(k) { try { return JSON.parse(get(k) || 'null'); } catch (e) { return null; } }
   function dir(u) { var m = /games\/([a-z]+)\/index\.html/.exec(u || ''); return m && S[m[1]] ? m[1] : ''; }
