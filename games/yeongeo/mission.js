@@ -1,11 +1,11 @@
-// 영어 여행 미션 열한 가지와 선물 셋(항구 깃발 줄 · 열기구 · 유람선). 판정은 놀이에서 실제로 한 일(hub.js emit)로 한다
+// 영어 여행 미션 열두 가지와 선물 셋(항구 깃발 줄 · 열기구 · 유람선). 판정은 놀이에서 실제로 한 일(hub.js emit)로 한다
 import { Quest, autosave } from '../_common/quest.js?v=2';
 export { autosave };
 import { SV, save, snd, sayKo, clamp, Q as URLQ, TEST } from './base.js';
 import { HB, ON } from './hub.js';
 import { showGifts } from './gifts.js';
 let A = {}; export const wire = api => { A = api; };
-const I = { trip: '<path d="M4 7h16v10H4z"/><path d="M9 7V5h6v2M4 12h16"/>', hello: '<path d="M4 9h16l-2 10H6z"/><path d="M8 9l4-5 4 5"/>', act: '<path d="M4 5h16v4c0 5-4 9-8 9s-8-4-8-9z"/><path d="M9 10h.1M15 10h.1M9 14c2 1.5 4 1.5 6 0"/>', pic: '<rect x="4" y="5" width="16" height="13" rx="2"/><path d="M4 5l16 13"/>', prep: '<path d="M5 15h14v4H5z"/><circle cx="12" cy="9" r="3"/><path d="M12 12v3"/>', swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', spell: '<path d="M5 18L10 5l5 13M7 13h6"/><path d="M17 18h3"/>', chg: '<path d="M12 4a8 8 0 1 0 8 8"/><path d="M20 4v5h-5"/><path d="M12 8v4l3 2"/>', next: '<rect x="3" y="9" width="7" height="9" rx="1.5"/><rect x="14" y="9" width="7" height="9" rx="1.5"/><path d="M10 13.5h4"/>', uni: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>', day: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M9 9l6 6"/>',
+const I = { trip: '<path d="M4 7h16v10H4z"/><path d="M9 7V5h6v2M4 12h16"/>', hello: '<path d="M4 9h16l-2 10H6z"/><path d="M8 9l4-5 4 5"/>', act: '<path d="M4 5h16v4c0 5-4 9-8 9s-8-4-8-9z"/><path d="M9 10h.1M15 10h.1M9 14c2 1.5 4 1.5 6 0"/>', life: '<circle cx="8" cy="8" r="3"/><path d="M2.5 20c0-3.500 2.500-6 5.500-6s5.500 2.500 5.500 6"/><path d="M14 4h7v5h-3l-2 2V9h-2z"/>', pic: '<rect x="4" y="5" width="16" height="13" rx="2"/><path d="M4 5l16 13"/>', prep: '<path d="M5 15h14v4H5z"/><circle cx="12" cy="9" r="3"/><path d="M12 12v3"/>', swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', spell: '<path d="M5 18L10 5l5 13M7 13h6"/><path d="M17 18h3"/>', chg: '<path d="M12 4a8 8 0 1 0 8 8"/><path d="M20 4v5h-5"/><path d="M12 8v4l3 2"/>', next: '<rect x="3" y="9" width="7" height="9" rx="1.5"/><rect x="14" y="9" width="7" height="9" rx="1.5"/><path d="M10 13.5h4"/>', uni: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>', day: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M9 9l6 6"/>',
   flag: '<path d="M3 6c6 4 12 4 18 0"/><path d="M6 7.5l1.5 5 1.5-4.5M11 9l1 5 1-5M16 8.5l1.5 4.5L19 7.5"/>', bal: '<path d="M12 3a6 6 0 0 1 6 6c0 4-4 6.500-6 8-2-1.500-6-4-6-8a6 6 0 0 1 6-6z"/><path d="M10 20h4v2h-4zM9.5 16.5L10 20M14.5 16.5L14 20"/>', ship: '<path d="M3 15h18l-2 5H5z"/><path d="M6 15v-4h12v4M9 11V8h5v3M12 8V5"/>' };
 const PR = ['under', 'behind', 'in front of'], PO = ['shop', 'put', 'sent', 'beat'];
 const ms = () => { if (!SV.ms || typeof SV.ms != 'object') SV.ms = {}; for (const k of ['prep', 'day']) if (!SV.ms[k] || typeof SV.ms[k] != 'object') SV.ms[k] = {}; return SV.ms; };
@@ -17,7 +17,8 @@ export const Q = Quest({ game: 'yeongeo', name: '영어 여행', test: TEST && !
   { t: '첫걸음', done: '항구 마을의 첫 손님이 되었어요.', gift: { t: '항구 깃발 줄', b: '보러 가기', s: '광장 위에 알록달록 깃발이 걸려요', ic: I.flag, go: home }, L: [
     { id: 'trip', t: '첫 판 배우기', s: '네 가지 손놀림을 한 번씩 해 봐요', ic: I.trip, go: () => A.learn() },
     { id: 'hello', t: '첫 손님 맞이', s: '손님 부탁을 듣고 물건을 건네요', ic: I.hello, go: () => A.go('shop', SV.lv) },
-    { id: 'act', t: '배우를 움직이는 말', s: '낱말을 차례로 이어 연극을 해요', ic: I.act, go: () => A.go('sent', SV.lv) }] },
+    { id: 'act', t: '배우를 움직이는 말', s: '낱말을 차례로 이어 연극을 해요', ic: I.act, go: () => A.go('sent', SV.lv) },
+    { id: 'life', t: '사람이 하는 말', s: '나 · 그녀 · 우리가 하는 말 세 문장을 이어요', n: 3, ic: I.life, go: () => A.go('sent', SV.lv, { focus: 'life' }) }] },
   { t: '솜씨', done: '듣고, 놓고, 바꿔 보고, 글자까지 찾았어요.', gift: { t: '열기구', b: '보러 가기', s: '마을 하늘에 열기구가 떠다녀요', ic: I.bal, go: home }, L: [
     { id: 'pic0', t: '그림 없이 심부름', s: '수준 2부터, 그림을 안 보고 한 번에 건네요', ic: I.pic, go: () => A.go('shop', lvl(2, 10)) },
     { id: 'prep', t: '숨은 자리 세 가지', s: 'under · behind · in front of 에 한 번에 놓아요', n: 3, ic: I.prep, go: () => A.go('put', lvl(3, 5), { focus: PR.filter(p => !ms().prep[p]) }) },
@@ -35,7 +36,7 @@ ON.push((k, d) => {
   if (k == 'learn') return Q.hit('trip');
   if (d.tut) return; const clean = !d.mis && !d.hints;
   if (k == 'win') { if (d.id == 'shop') { Q.hit('hello'); if (d.lv >= 2 && clean) Q.hit('pic0'); if (d.kind == 'chg' && clean) Q.hit('chg'); if (d.kind == 'rel' && clean) Q.hit('next'); }
-    if (d.id == 'sent') Q.hit('act'); if (d.lv == 10 && clean) Q.hit('uni'); if (d.lv >= 5 && clean) day(d.id); }
+    if (d.id == 'sent') { Q.hit('act'); if (d.life) Q.hit('life'); } if (d.lv == 10 && clean) Q.hit('uni'); if (d.lv >= 5 && clean) day(d.id); }
   if (k == 'place' && PR.includes(d.p) && !d.mis) { const p = ms().prep; if (!p[d.p]) { p[d.p] = 1; save(); } Q.best('prep', Object.keys(p).length); }
   if (k == 'alt') Q.hit('swap');
   if (k == 'note' && d.first && !d.help) { if (d.md == 'spell') Q.hit('spell'); if (d.lv == 10) Q.hit('uni'); if (d.lv >= 5) day('beat'); } });

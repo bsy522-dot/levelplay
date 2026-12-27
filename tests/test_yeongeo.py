@@ -1,14 +1,15 @@
 """영어 여행 — 첫 화면(수준 고르기·표 단추), 시장 심부름·어디에 둘까·문장 무대·소리 박자를 손가락으로 끝까지, 정답 자리 섞임, 10개 뒤 다음 수준 고르기,
 손 그림 자리만 톡톡 눌러도 첫 판 배우기·네 놀이가 끝까지 가는지(두 번 틀리면 손이 정답을 가리킴), 이어 하기·깨진 저장, 단어 수첩 (폰 390).
 실행: python tests/test_yeongeo.py [주소]   주소를 주면 공개판을 본다 (playwright 필요)
-미션 열한 가지·선물 셋·하던 자리 저장(새로 고침해도 그 문제부터)까지.
-시험 자리를 오래 쥐지 않게 아홉 토막(a~i)으로 나눠 따로따로 돌린다. 한 토막만: python tests/test_yeongeo.py [주소] --part c"""
+미션 열두 가지·선물 셋·하던 자리 저장(새로 고침해도 그 문제부터)까지.
+문장 무대의 사람 일상 문장: 모든 문장을 훑어 조각을 이으면 원문인지·맞는 차례가 하나뿐인지, 틀린 문장이 다시 나오는지, 소리 끔, 조각 크기(폰 64·태블릿 80px).
+시험 자리를 오래 쥐지 않게 열 토막(a~j)으로 나눠 따로따로 돌린다. 한 토막만: python tests/test_yeongeo.py [주소] --part c"""
 import functools, http.server, os, socketserver, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GATE = "D:/AI/03_신사업/levelplay/docs/reports/게임재제작_20261225/00_공통"
-PARTS = {"a": "첫 화면 셋·심부름·도장", "b": "놓기·무대·박자", "c": "손만 따라 첫 판 배우기", "d": "손만 따라 네 놀이·다음 수준", "e": "아무 데나·수첩·이어 하기", "f": "박자 기다림·문장 낱말 소리·얼굴 비키기", "g": "미션 목록·하러 가기·실제 결과로 깨기·선물", "h": "하던 자리 저장(새로 고침·뒤로)", "i": "네 크기에서 미션 띠·목록·축하 단추"}
+PARTS = {"a": "첫 화면 셋·심부름·도장", "b": "놓기·무대·박자", "c": "손만 따라 첫 판 배우기", "d": "손만 따라 네 놀이·다음 수준", "e": "아무 데나·수첩·이어 하기", "f": "박자 기다림·문장 낱말 소리·얼굴 비키기", "g": "미션 목록·하러 가기·실제 결과로 깨기·선물", "h": "하던 자리 저장(새로 고침·뒤로)", "i": "네 크기에서 미션 띠·목록·축하 단추", "j": "사람 문장: 전부 훑기·순서 하나뿐·한 판·다시 나옴·소리 끔·조각 크기·이어 하기"}
 
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -251,8 +252,8 @@ def part(name, base):
             ok("'빠진 글자 찾기': 소리 박자 빠진 글자 문제를 한 번에 맞히면 깸", got and R("__g.MQ.done('spell')"))
             R("(__g.stopPlay(),__g.menu())"); wait(300)
             ok("아직 장을 다 못 깼으면 선물은 마을에 없음", not R("__g.giftOn(0)||__g.giftOn(1)||__g.giftOn(2)"))
-            R("__g.MQ.grant(['trip'])"); wait(900)
-            ok("첫걸음 세 미션을 다 하면 첫 선물(항구 깃발 줄)이 마을에 생김", R("__g.MQ.has(0)") and R("__g.giftOn(0)"))
+            R("__g.MQ.grant(['trip','life'])"); wait(900)
+            ok("첫걸음 네 미션을 다 하면 첫 선물(항구 깃발 줄)이 마을에 생김", R("__g.MQ.has(0)") and R("__g.giftOn(0)"))
             R("__g.MQ.grant(__g.MQ.all.map(m=>m.id))"); wait(800)
             sc = R("__g.giftPts().map(p=>(q=>[q.x,q.y])(__g.toScreen(p)))")
             ok(f"선물 셋(깃발 줄·열기구·유람선)이 다 생기고 첫 화면에 보임 {[[int(a), int(b)] for a, b in sc]}", R("__g.giftOn(0)&&__g.giftOn(1)&&__g.giftOn(2)") and all(0 <= x <= 390 and 0 <= y <= 844 for x, y in sc))
@@ -323,6 +324,109 @@ def part(name, base):
                 ok(f"{w}x{h}: 축하 창 단추가 화면 안이고 손이 그 단추를 가리킴", inside(".qx-c .ok") and a and R("(a=>{const r=document.querySelector('.qx-c .ok').getBoundingClientRect();return !!a&&a.x>r.left&&a.x<r.right&&a.y>r.top&&a.y<r.bottom})(__g.gd.G.at)"))
                 pg.locator(".qx-c .ok").click(force=True); wait(600)
                 ok(f"{w}x{h}: 축하 창 단추(써 보기)를 누르면 첫 화면으로 돌아와 선물을 봄", R("__g.M.mode") == "menu" and not R("__g.MQ.isOpen"))
+        elif name == "j":
+            import re, itertools
+            open_("t=1")
+            D = R("__g.PL.sent.LIFE.map(s=>({en:s.en,c:s.c,post:s.post,p:s.p,lv:s.lv,ko:s.ko,w:s.w,ex:s.ex,src:s.src,why:s.why,oks:s.oks}))")
+            EXW = R("Object.fromEntries(Object.values(__g.WD).filter(w=>w.ex).map(w=>[w.ex,[w.en,w.exk,w.lv]]))"); LV = R("Object.fromEntries(Object.values(__g.WD).map(w=>[w.en.toLowerCase(),w.lv]))")
+            bad = [s["en"] for s in D if (lambda j: j[0].upper() + j[1:] + s["p"])(" ".join(s["c"]) + (" " + s["post"] if s["post"] else "")) != s["en"]]
+            ok(f"사람 문장 {len(D)}개: 조각을 차례대로 이으면 모두 원문 그대로 {bad[:2]}", not bad and len(D) >= 110)
+            exs = [s for s in D if s["ex"]]; badx = [s["en"] for s in exs if s["src"] or s["en"] not in EXW or EXW[s["en"]][1] != s["ko"]]
+            ok(f"낱말장 예문에서 온 {len(exs)}개는 예문·뜻과 글자까지 같음(새로 지은 문장 {len(D) - len(exs)}개) {badx[:2]}", not badx and len(exs) >= 35)
+            GR = {1: r"^(I|We|They|She|He|Mom|My \w+) ", 2: r"\b(am|is|are|was)\b", 3: r"\bcan\b", 4: r"\b(am|is|are)\b.*\b\w+ing\b", 5: r"\bgoing to\b", 6: r"\bthan\b", 7: r"\b(should|must)\b", 8: r"\b(have|has)\b", 9: r"\bthat\b", 10: r"\b(who|that)\b"}
+            cnt = {l: sum(1 for s in D if s["lv"] == l) for l in range(1, 11)}; badg = [s["en"] for s in D if not re.search(GR[s["lv"]], s["en"], re.I)]
+            uni = lambda e: any(LV.get(w) == 10 or LV.get(w[:-1]) == 10 for w in re.findall(r"[a-z]+", e.lower()))
+            ok(f"수준마다 문법 하나, 10개 이상씩 {cnt}, 수준 10은 대학 낱말 {badg[:2]}", min(cnt.values()) >= 10 and not badg and all(uni(s["en"]) for s in D if s["lv"] == 10))
+            ok("맞힌 뒤 보여 줄 '왜 이 순서' 한 줄이 모든 문장에 있음(짧게 60자 안쪽)", all(s["why"] and len(s["why"]) <= 60 for s in D))
+            # 관계절: 'He gave a reply that surprised everyone' 의 조각으로 'A reply that he gave surprised everyone' 도 맞는 영어다(같은 사실).
+            # 수준 10 문장마다 이 꼴을 기계로 만들어, 정답 목록에 있거나 영어로 안 되는 이유가 적혀 있어야 한다
+            NOALT = {"She has a penchant for books that make her laugh.": "a penchant 는 하나라 make 와 안 맞음", "I read an abstruse book that nobody understood.": "nobody understood 뒤에 목적어 자리가 없음"}
+            gap = []
+            for s in D:
+                if s["lv"] != 10: continue
+                c = s["c"]; o = " ".join([c[2], c[3], c[0], c[1], *c[4:]])
+                if (o in s["oks"]) == (s["en"] in NOALT): gap.append(s["en"])
+            badalt = [s["en"] for s in D if any(len(o.split(" ")) < len(s["c"]) or sorted(o.split(" ")) != sorted(" ".join(s["c"]).split(" ")) or "?" in o.replace(s["p"], "") for o in s["oks"])]
+            n2 = sum(1 for s in D if len(s["oks"]) > 1)
+            ok(f"관계절을 뒤집은 꼴('…가 ~한 X는 ~했다')도 같은 사실이면 정답: 수준 10 문장 {n2}개는 두 차례 다 정답, 나머지 {len(NOALT)}개는 영어로 안 되는 이유가 있음 {gap[:2]}{badalt[:2]}", not gap and not badalt and n2 == 10)
+            ADV = {"today", "yesterday", "tomorrow", "now", "here", "there", "always", "often", "sometimes", "usually", "never", "already", "also", "too", "first", "early", "late", "together", "again", "soon", "then", "later", "quickly", "slowly", "really", "still", "just", "finally", "recently", "twice", "once"}
+            PRE = ("at ", "in ", "on ", "after ", "before ", "during ", "with ", "for ", "from ", "by ", "near ", "under ", "to ")
+            TIMEW = r"^(this|last|next|every) (morning|afternoon|evening|night|day|week|weekend|month|year|summer|winter|spring|fall|time)$"   # 'this puzzle' 은 목적어라 괜찮고, 'this morning' 은 옮길 수 있는 때 말
+            COMP = {("looking", "for my key"), ("waiting", "for the bus"), ("listening", "to music")}   # 동사가 꼭 데려가는 말이라 앞으로 못 뺌
+            amb = []
+            for s in D:
+                c = [x.lower() for x in s["c"]]
+                if any(x in ADV for x in c): amb.append(s["en"] + " 부사")
+                if (c[-1].startswith(PRE) or re.match(TIMEW, c[-1])) and (c[-2], c[-1]) not in COMP: amb.append(s["en"] + " 맨 뒤 꾸밈말")
+                if any(re.match(TIMEW, x) for x in c): amb.append(s["en"] + " 때 말 조각")
+                if any(x in ("and", "or") for x in c): amb.append(s["en"] + " and·or")
+                if any(x in ("up", "down", "out", "off", "away", "back") for x in c): amb.append(s["en"] + " 짝 낱말")
+                if len(c) < 3: amb.append(s["en"] + " 조각 둘")
+            ok(f"순서를 바꿔도 맞는 자리 없음(옮길 수 있는 부사·맨 뒤 꾸밈말·and 앞뒤·짝 낱말은 조각이 아니라 고정 꼬리) {amb[:2]}", not amb)
+            pm = R("""(()=>{const S=__g.PL.sent,out=[];const perm=a=>{const r=[],f=(p,rest)=>{if(!rest.length){r.push(p);return}const sn=new Set();rest.forEach((x,i)=>{if(sn.has(x))return;sn.add(x);f([...p,x],rest.filter((_,j)=>j!=i))})};f([],a);return r};let n=0;
+              for(const s of S.LIFE){const q={tk:s.c.map(t=>({t})),p:s.p,oks:s.oks};let ok=0,soft=0;for(const w of perm(s.c)){n++;const j=S.judge(q,w);if(j=='ok')ok++;else if(j=='soft')soft++;}if(ok!=s.oks.length||soft>(s.p=='?'?1:0))out.push([s.en,ok,soft]);}return [n,out];})()""")
+            ok(f"모든 문장의 모든 차례 {pm[0]}가지를 놀이 판정에 넣어 봄: 정답은 적어 둔 차례뿐(대부분 하나, 관계절 10개만 둘), 묻는 말만 '말로는 되는 꼴' 하나 {pm[1][:2]}", not pm[1])
+            # 한 판: 수준 3(can) 사람 문장
+            def life_go(lv, js="{focus:'life'}"):
+                R(f"(__g.stopPlay(),__g.go('sent',{lv},{js}))"); pg.wait_for_function("__g.PL.sent.q()&&!__g.PL.sent.busy", timeout=20000); wait(500); return R("__g.PL.sent.q()")
+            def taps(seq):
+                for t in seq: i = R(f"__g.PL.sent.tray.findIndex(x=>!x.used&&x.t=={t!r})"); pg.locator(f'#tray [data-t="{i}"]').tap(); wait(160)
+            q0 = life_go(3); tk = [x["t"] for x in q0["tk"]]; tr = R("__g.PL.sent.tray.map(x=>x.t)"); crew = R("__g.PL.sent.crew")
+            ok(f"사람 문장 한 판: 수준 3 문법(can) 문장 '{q0['id']}', 주어인 사람 {crew}이 무대에 섬", q0.get("life") == 1 and "can" in q0["id"].lower() and crew and R(f"__g.PPL['{crew[0]}'].G.visible"))
+            ok(f"조각 자리가 섞여 나옴 {tr}", tr != tk)
+            if q0["p"] == "?":
+                taps([tk[1], tk[0]] + tk[2:]); wait(500)
+                ok("묻는 말을 '누가'부터 이으면 틀림으로 세지 않고 바른 꼴(Can I …)을 알려 줌", "말로는" in R("document.getElementById('toast').textContent") and R("__g.PL.sent.snap().mis") == 0); wait(700)
+            taps(tk[::-1]); wait(1400)
+            ok("틀린 차례면 같은 문장이 그대로 남고 다시 고르게 함", R("__g.PL.sent.q().id") == q0["id"] and R("__g.PL.sent.snap().mis") == 1 and R("__g.HB.n") == 0)
+            pg.wait_for_function("!__g.PL.sent.busy", timeout=20000); R("window.__said=[]"); taps(tk); wait(300)
+            said = R("window.__said"); pg.wait_for_function("__g.HB.n==1", timeout=20000); wait(1400); tt = R("document.getElementById('toast').textContent")
+            ok(f"맞히면 문장을 읽어 주고 '왜 이 순서' 한 줄 ({tt[:44]})", q0["id"] in said and "왜 이 순서" in tt and q0["why"] in tt)
+            ok("틀렸던 문장은 다시 볼 목록에 들어감", R(f"__g.SV.rs[{q0['id']!r}]") is not None)
+            back = None; ids = []
+            for r in range(5):
+                pg.wait_for_function("__g.PL.sent.q()&&!__g.PL.sent.busy&&!__g.PL.sent.snap()?.put?.length", timeout=20000); wait(300)
+                q = R("__g.PL.sent.q()"); ids.append(q["id"])
+                if q["id"] == q0["id"]: back = (r, q.get("re"))
+                n0 = R("__g.HB.n"); taps([x["t"] for x in q["tk"]]); pg.wait_for_function(f"__g.HB.n>{n0}", timeout=20000); wait(500)
+                if back: break
+            ok(f"틀린 문장이 두 판 뒤에 '다시 나온 문장'으로 돌아옴 {back}", back is not None and back[0] <= 2 and back[1])
+            pg.wait_for_function("__g.PL.sent.q()&&!__g.PL.sent.busy", timeout=20000)
+            ok("다시 나온 문장을 틀리지 않고 맞히면 목록에서 빠짐", R(f"__g.SV.rs[{q0['id']!r}]") is None)
+            ok("미션 '사람이 하는 말'(사람 문장 셋)을 실제로 깸", R("__g.MQ.done('life')"))
+            # 관계절 문장을 뒤집은 차례로 놓아도 맞고, 다른 차례도 알려 줌
+            for _ in range(14):
+                q = life_go(10)
+                if len(q.get("oks") or []) > 1: break
+            seq = q["ords"][1]
+            n0 = R("__g.HB.n"); taps(seq); pg.wait_for_function(f"__g.HB.n>{n0}", timeout=20000); wait(1200); tt = R("document.getElementById('toast').textContent")
+            ok(f"관계절을 뒤집은 차례로 놓아도 정답 ('{q['oks'][1]}'), 맞힌 뒤 원래 차례도 '이렇게도 맞아요'로 보여 줌, 틀림으로 세지 않음", "이렇게도 맞아요" in tt and q["id"].rstrip(".")[:12] in tt and R(f"__g.SV.rs[{q['id']!r}]") is None)
+            pg.wait_for_function("__g.PL.sent.q()&&!__g.PL.sent.busy", timeout=20000)
+            # 동물 무대와 번갈아
+            R("(__g.SV.prog.sent={lv:2,n:0},0)"); ok("미션 없이 고르면 짝수째는 동물 무대", not life_go(2, "{}").get("life"))
+            R("(__g.SV.prog.sent={lv:2,n:1},0)"); ok("…다음 판은 사람 문장(수준 2: am·is·are)", life_go(2, "{}").get("life") == 1)
+            # 소리 끔: 읽지 않고 글로
+            pg.locator("#snd").tap(); wait(200); q = life_go(1); R("window.__said=[]"); taps([x["t"] for x in q["tk"]]); wait(250)
+            ok(f"소리를 끄면 문장을 억지로 소리 내지 않고 글로 보여 줌", R("!speechSynthesis.speaking&&document.querySelectorAll('audio').length==0") and q["id"].rstrip(".?") in R("document.getElementById('toast').textContent"))
+            pg.locator("#snd").tap(); pg.wait_for_function("__g.HB.n>=1", timeout=20000); wait(600)
+            # 조각 크기와 손가락(지름 60px, 가운데에서 24px 빗나가도 그 조각)
+            def sizes(mn):
+                life_go(10); wait(700)
+                hw = R("[...document.querySelectorAll('#tray .wd,.sr .bt')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),Math.round(r.width)]})")
+                hitp = R("""(()=>{let n=0,k=0;for(const b of document.querySelectorAll('#tray .wd')){const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(let a=0;a<8;a++){const e=document.elementFromPoint(cx+Math.cos(a*Math.PI/4)*24,cy+Math.sin(a*Math.PI/4)*24);n++;if(e&&e.closest('.wd')==b)k++;}}return k/n})()""")
+                return min(h for h, w in hw) >= mn and min(w for h, w in hw) >= mn, hw, hitp
+            g1, hw, hp = sizes(64); ok(f"폰 390: 낱말 조각·단추가 64px 이상 (가장 작은 {min(min(x) for x in hw)}px), 24px 빗나가도 그 조각 {hp:.0%}", g1 and hp >= .95)
+            pg.set_viewport_size({"width": 1180, "height": 820}); wait(600)
+            g2, hw, hp = sizes(80); ok(f"태블릿 1180: 낱말 조각·단추가 80px 이상 (가장 작은 {min(min(x) for x in hw)}px), 24px 빗나가도 그 조각 {hp:.0%}", g2 and hp >= .95)
+            pg.set_viewport_size({"width": 390, "height": 844}); wait(400)
+            # 하던 자리: 사람 문장 하나를 놓고 새로 고침
+            open_("t=1&save=1"); R("(localStorage.removeItem('yeongeoTrip'),localStorage.removeItem('msn_yeongeo'))"); open_("t=1&save=1")
+            R("(__g.SV.learn=1,__g.SV.lv=4,__g.SV.prog.sent={lv:4,n:1})"); q = life_go(4, "{}"); t0 = q["tk"][0]["t"]
+            i = R(f"__g.PL.sent.tray.findIndex(x=>!x.used&&x.t=={t0!r})"); pg.locator(f'#tray [data-t="{i}"]').tap(); wait(800)
+            pg.reload(); pg.wait_for_function("window.__ok", timeout=60000); wait(900)
+            pg.locator("#tix .tk").first.tap(); pg.wait_for_function("__g.PL.sent.q()", timeout=20000); wait(600)
+            ok(f"새로 고침 뒤 '이어서 하기'를 누르면 같은 사람 문장, 놓아 둔 조각 그대로 ({q['id']})", R("__g.PL.sent.q().id") == q["id"] and R("__g.PL.sent.q().life") == 1 and R("__g.PL.sent.put.map(x=>x.t)") == [t0] and len(R("__g.PL.sent.crew")) >= 1)
+            R("(localStorage.removeItem('yeongeoTrip'),localStorage.removeItem('msn_yeongeo'))")
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print(f"(토막 {name} {time.time() - t_start:.0f}초)")
     return 1 if fails else 0

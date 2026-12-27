@@ -32,6 +32,8 @@ export const snd = { on: s0.on, nz, tone, set mute(v) { mute = v; }, get mute() 
   coin: () => { tone(1568, .09, .08, 'square'); tone(2093, .08, .3, 'square', 2093, .07); }, swish: () => nz(1800, .5, .12, .2, 'bandpass'), stamp: () => { nz(260, .7, .5, .12, 'lowpass'); tone(110, .4, .18, 'sine', 60); }, boing: () => tone(180, .22, .35, 'sine', 520), honk: () => { tone(330, .14, .18, 'sawtooth', 300); },
   kick: (at = 0) => { tone(150, .5, .16, 'sine', 45, at); }, hat: (at = 0) => nz(7000, .8, .06, .04, 'highpass', at), snare: (at = 0) => { nz(1800, .7, .2, .1, 'bandpass', at); tone(220, .08, .06, 'triangle', 180, at); }, note: (f, at = 0, v = .1, d = .25) => tone(f, v, d, 'triangle', f, at), gull: () => { for (let i = 0; i < 3; i++) tone(1500 - i * 60, .03, .14, 'sine', 900, i * .17); } };
 
+/* 폰이 무음(벨소리 끔)이면 그대로 조용히: 소리 갈래를 '주변 소리'로 둔다(무음을 뚫는 재생 갈래는 쓰지 않는다) */
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { }
 /* ---------- 목소리: 영어(en-US)와 한국어. 목소리가 없으면 글자만 ---------- */
 export const VO = { on: 1, en: null, ko: null, ready: 0 };
 const pickV = () => { try { const L = speechSynthesis.getVoices(); if (!L.length) return; VO.en = L.find(v => /en[-_]US/i.test(v.lang) && /Google|Samantha|Aria|Jenny|Zira/i.test(v.name)) || L.find(v => /en[-_]US/i.test(v.lang)) || L.find(v => /^en/i.test(v.lang)) || null; VO.ko = L.find(v => /ko/i.test(v.lang)) || null; VO.ready = 1; } catch { } };
@@ -42,8 +44,8 @@ export const say = (t, slow = 0, end) => { if (window.__said) window.__said.push
 export const sayKo = t => { if (!VO.on || mute || !VO.ko) return; try { hush(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ')); u.voice = VO.ko; u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u); } catch { } };
 
 /* ---------- 저장: 열쇠 하나(JSON). 깨진 저장이 있어도 처음부터 열린다 ---------- */
-const KEY = 'yeongeoTrip'; export const SV = { v: 1, lv: 1, learn: 0, last: '', prog: {}, stamp: {}, srs: {}, sk: {}, snd: 1, seen: 0, ms: {}, cur: null };
+const KEY = 'yeongeoTrip'; export const SV = { v: 1, lv: 1, learn: 0, last: '', prog: {}, stamp: {}, srs: {}, sk: {}, snd: 1, seen: 0, ms: {}, cur: null, rs: {}, rn: 0 };
 try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o == 'object' && !Array.isArray(o)) for (const k in SV) if (o[k] != null && (typeof o[k] == typeof SV[k] || k == 'cur' && typeof o[k] == 'object')) SV[k] = o[k]; } catch { }
-SV.lv = clamp(Math.round(+SV.lv) || 1, 1, 10); for (const k of ['prog', 'stamp', 'srs', 'sk', 'ms']) if (!SV[k] || typeof SV[k] != 'object' || Array.isArray(SV[k])) SV[k] = {}; if (SV.cur && (typeof SV.cur != 'object' || Array.isArray(SV.cur) || typeof SV.cur.id != 'string')) SV.cur = null;
+SV.lv = clamp(Math.round(+SV.lv) || 1, 1, 10); for (const k of ['prog', 'stamp', 'srs', 'sk', 'ms', 'rs']) if (!SV[k] || typeof SV[k] != 'object' || Array.isArray(SV[k])) SV[k] = {}; if (SV.cur && (typeof SV.cur != 'object' || Array.isArray(SV.cur) || typeof SV.cur.id != 'string')) SV.cur = null;
 let st = 0; export const saveNow = () => { if (NOSAVE) return; clearTimeout(st); try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch { } }; export const save = () => { if (NOSAVE) return; clearTimeout(st); st = setTimeout(saveNow, 200); };
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
