@@ -15,7 +15,7 @@ ren.shadowMap.enabled = true; ren.setPixelRatio(Math.min(devicePixelRatio, 2)); 
 const KEY = 'nongjangLife', SAVE_V = 1, KEEP = /[?&]save/.test(location.search); // ?t=1&save: 시험에서도 저장해 새로고침 시험을 한다
 /* ---------- 농부 ---------- */
 const me = person({ skin: '#ffcfa5', hair: '#3b2417', wear: 'now', girl: 0, seed: 4, style: 'mop' }); me.G.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); me.x = 1.5; me.z = -9; me.ry = PI; me.G.position.set(me.x, 0, me.z);
-const hat = new T.Mesh(new T.CylinderGeometry(.2, .32, .12, 20).translate(0, 0, 0), new T.MeshLambertMaterial({ color: '#f2d38a' })); hat.position.set(0, .23, 0); const hatTop = new T.Mesh(new T.CylinderGeometry(.13, .15, .12, 16), new T.MeshLambertMaterial({ color: '#e9c46a' })); hatTop.position.y = .07; hat.add(hatTop); me.head.add(hat); hat.castShadow = true;
+const hat = new T.Mesh(new T.CylinderGeometry(.2, .32, .12, 20).translate(0, 0, 0), new T.MeshLambertMaterial({ color: '#f2d38a' })); hat.position.set(0, .30, 0); const hatTop = new T.Mesh(new T.CylinderGeometry(.13, .15, .12, 16), new T.MeshLambertMaterial({ color: '#e9c46a' })); hatTop.position.y = .07; hat.add(hatTop); me.hd.add(hat); me.hatAt(.31); hat.castShadow = true;
 X.me = me; setFollow(me); X.toScreenV = toScreen;
 /* ---------- 누를 수 있는 것들(보이지 않는 상자) ---------- */
 const HIT = [], hitM = new T.MeshBasicMaterial({ visible: false });

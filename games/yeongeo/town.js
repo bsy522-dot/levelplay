@@ -55,7 +55,7 @@ const gullG = M([P(new T.ConeGeometry(.08, .45, 6).rotateX(PI / 2), '#fff'), P(n
 const gulls = [...Array(5)].map((_, i) => { const m = new T.Mesh(gullG, VC); m.userData = { r: 6 + i * 2.5, h: 6 + i * .9, s: .25 + i * .05, a: i * 1.3, x: (i - 2) * 3, z: 6 + i }; S.add(m); return m; });
 
 /* ---------- 사람: 셋을 만들어 자리를 옮겨 가며 쓴다 ---------- */
-WEAR.lab = { m: wr({ top: '#fbfbf7', low: '#fbfbf7', split: .2, collar: '#dfe6ea', band: '#cfd8dc' }), sl: () => WEAR.lab.m(), trim: '#cfd8dc', cuff: '#fbfbf7', pants: '#4a5568', belt: null };
+WEAR.lab = { cut: ['robe', 'pants', 'sneak'], m: wr({ top: '#fbfbf7', low: '#fbfbf7', split: .2, collar: '#dfe6ea', band: '#cfd8dc' }), sl: () => WEAR.lab.m(), trim: '#cfd8dc', cuff: '#fbfbf7', pants: '#4a5568', belt: null };
 export function people() { if (PPL.mom) return PPL; PPL.mom = person({ wear: 'nowW', k: 1.22, girl: 1, style: 'back', hair: '#4a2a1a', seed: 5, skin: '#f7c2a0' }); PPL.boy = person({ wear: 'now', k: .98, seed: 3, hair: '#2a1a12', style: 'mop', skin: '#e9b48e', iris: 'dark' }); PPL.girl = person({ wear: 'nowG', k: .96, girl: 1, style: 'braid', hair: '#8a4a22', seed: 7, iris: 'green' }); for (const k in PPL) { PPL[k].G.traverse(o => { if (o.isMesh) o.castShadow = true; }); PPL[k].G.visible = false; } return PPL; }
 export const place = (P, x, z, ry, y = 0) => { P.G.position.set(x, y, z); P.ry = ry; P.G.visible = true; P.sp = 0; P.sit = 0; P.hands = null; P.look = null; P.mood = 'calm'; };
 

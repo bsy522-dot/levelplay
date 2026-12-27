@@ -44,7 +44,7 @@ def main():
         f = enter(); tap("[data-m=round]"); W(400); tap("[data-a=go]"); f.wait_for_function("__g.G.st=='aim'", timeout=20000); q1 = f.evaluate("[__g.MD.Round.pl[0].n_,__g.G.b.x,__g.G.b.z]"); ok(f"홀 중간에 나가도 그 공부터 이어짐 {q0[0]}타째", q0[0] >= 1 and all(abs(a - b_) < .01 for a, b_ in zip(q0, q1))); tap("#home"); W(1200)
         tap("[data-m=prac]"); W(400); tap("[data-a=range]"); W(1800); tap("#club"); W(400); ok("채 열네 개", f.evaluate("document.querySelectorAll('#modal [data-a]:not([data-a=x])').length") == 14); tap("[data-a=i5]"); W(500); ok("고른 채로 바뀜", "5번 아이언" in T("#club")); tap("#home"); W(1200)
         tap("[data-m=prac]"); W(400); tap("[data-a=putt]"); W(1800); ok("퍼팅 연습", "퍼팅" in T("#nm") and "퍼터" in T("#club") if f.locator("#club").is_visible() else "퍼팅" in T("#nm")); tap("#home"); W(1200)
-        tap("[data-m=prac]"); W(400); tap("[data-a=school]"); W(1600); ok("스윙 교실", "준비" in T("#slid")); f.evaluate("(e=>{e.value=2;e.oninput();e.onchange()})(document.querySelector('#slid input'))"); W(300); ok("밀면 자세가 바뀜", "꼭대기" in T("#slid")); tap("#home"); W(1200)
+        tap("[data-m=prac]"); W(400); tap("[data-a=school]"); W(1600); ok("스윙 교실", "준비" in T("#slid")); f.evaluate("(e=>{e.value=3;e.oninput();e.onchange()})(document.querySelector('#slid input'))"); W(300); ok("밀면 자세가 바뀜", "꼭대기" in T("#slid")); tap("#home"); W(1200)
         pos = set()
         for _ in range(3):
             f.evaluate("__g.rules()"); W(200)

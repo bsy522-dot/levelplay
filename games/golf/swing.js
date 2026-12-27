@@ -1,29 +1,84 @@
-// 스윙: 엉덩이 → 가슴 → 팔 → 채 순서로 풀리는 두 마디 흔들이. 공을 맞히는 순간 채 머리는 정확히 공 자리에 온다
+// 스윙: 자료(11_골프/자료/스윙자세.json)의 P1~P10 자리를 열쇠 자세로 두고 이어 붙인다.
+// 몸 각도 → 손 자리(어깨 둘레 원) → 채 각도(채가 지나가는 비스듬한 면) 순서로 정하고, 팔이 닿지 않으면 맞는 순간 근처에선 몸을, 그 밖에선 손을 당긴다
 import { T, V, PI, clamp, mix, sm, D2R } from './base.js';
-import { B } from './golfer.js';
-const X = V(1, 0, 0), Y = V(0, 1, 0), d2 = D2R, oc = x => 1 - (1 - x) ** 2, q0 = new T.Quaternion(), qa = new T.Quaternion(), E = new T.Euler();
-/* 채마다 서는 법: 발 너비, 공 자리(왼쪽 +), 숙임 */
-export const ST = { wood: { w: .185, bx: .125, t: 27, hy: .575, hz: .185 }, hy: { w: .165, bx: .075, t: 29, hy: .565, hz: .185 }, iron: { w: .150, bx: .030, t: 31, hy: .555, hz: .180 }, wedge: { w: .125, bx: .005, t: 33, hy: .545, hz: .178 }, pt: { w: .115, bx: .045, t: 39, hy: .515, hz: .205 } };
-const base = (s) => ({ px: 0, pH: .618, pz: -.075, py: 0, pt: s.t * d2 * .62, pr: 0, cy: 0, ct: s.t * d2 * 1.18, cr: -.045, hx: 0, hy: 0, hr: 0, H: V(), D: V(), F: V(1, 0, 0), f: [{ x: s.w, z: 0, yaw: .32, heel: 0 }, { x: -s.w, z: 0, yaw: -.10, heel: 0 }], kn: null, el: null, su: [0, 0] });
+import { HOLE, PALM, GL, handQ, fore } from './golfer.js';
+const d2 = D2R, X = V(1, 0, 0), Y = V(0, 1, 0), Zv = V(0, 0, 1), oc = x => 1 - (1 - x) ** 2;
+/* 채 종류마다 서는 법: w 발 너비(어깨 너비의 배), bx 공 자리(왼쪽 +), t 가슴 숙임(도), rl 오른쪽으로 기운 척추(도), hk 팔을 내린 길이(팔 길이의 배), hz 손이 앞으로 나간 정도 */
+export const ST = { wood: { w: 1.42, bx: .120, t: 37, rl: 11, hk: .965, hz: .16 }, hy: { w: 1.30, bx: .070, t: 39, rl: 9, hk: .965, hz: .14 }, iron: { w: 1.22, bx: .030, t: 41, rl: 7, hk: .965, hz: .13 }, wedge: { w: 1.06, bx: .012, t: 43, rl: 5, hk: .96, hz: .12 }, pt: { w: 1.0, bx: .045, t: 47, rl: 2, hk: .86, hz: .08 } };
+/* 열쇠 자세. 몸은 어드레스에서 더하거나 뺀 값(도·칸), ph 손이 어깨 둘레를 돈 각, th 채가 돈 각(0 = 어드레스, -90 = 땅과 나란히), dx·dy·dz 손을 더 옮김,
+   kl·kr 무릎이 보는 쪽(x), rh 오른발 뒤꿈치 들기(라디안), ry 오른발 돌기, e0·e1 왼·오른 팔꿈치가 향하는 쪽(땅 기준), lk 고개가 공 → 날아가는 쪽, fd 피니시에서 채가 목 뒤로 넘어감 */
+const K0 = { py: 0, cy: 0, pt: 0, ct: 0, pr: 0, cr: 0, px: 0, pz: 0, pH: 0, ph: 0, th: 0, dx: 0, dy: 0, dz: 0, kl: .14, kr: -.14, rh: 0, ry: 0, e0: [.30, -.45, -1], e1: [-.30, -.45, -1], lk: 0, fd: 0 };
+const kf = o => ({ ...K0, ...o });
+/* 백스윙: P1 어드레스 · P2 테이크어웨이(채가 땅과 나란히) · P3 하프(왼팔이 땅과 나란히, 채는 위로) · P4 톱 */
+const BT = [0, .28, .58, 1], BK = [kf({}), kf({ py: -13, cy: -44, ct: -1, cr: -1, px: -.006, pH: .002, ph: -36, th: -91, dz: -.012, kl: .02, kr: -.12 }),
+  kf({ py: -28, cy: -71, ct: -2, cr: -2, px: -.010, pH: .002, ph: -79, th: -180, dz: -.035, kl: -.22, kr: -.12, e1: [-.15, -1, -.35] }),
+  kf({ py: -44, cy: -92, ct: -3, cr: -3, pr: 2, px: -.012, pH: .001, ph: -118, th: -240, dz: -.045, kl: -.48, kr: -.10, e0: [.35, -.3, -1], e1: [-.05, -1, -.25] })];
+/* 맞는 순간(P7): 엉덩이는 이미 과녁 쪽으로 열리고(약 40도) 손은 공보다 앞, 몸무게는 왼발에 */
+const IMP = kf({ py: 38, cy: 11, pt: -3, ct: -4, pr: 3, cr: 11, px: .046, pz: .006, pH: -.006, ph: 6, th: -8, kl: .30, kr: .48, rh: .16, ry: .04, e0: [.25, -.6, -1], e1: [-.25, -1, -.55] });
+/* 폴로스루: P7 → P8 릴리스(채가 다시 땅과 나란히) → P9(오른팔이 땅과 나란히) → P10 피니시(배꼽이 과녁, 오른발은 발끝으로) */
+const FT = [0, .27, .52, 1], FK = [IMP, kf({ py: 56, cy: 50, pt: -8, ct: -12, pr: 3, cr: 8, px: .066, pz: .010, pH: .004, ph: 45, th: 92, kl: .36, kr: .85, rh: .55, ry: .36, e0: [.45, -1, -.15], e1: [-.2, -.5, -1], lk: .28 }),
+  kf({ py: 73, cy: 82, pt: -14, ct: -25, pr: 2, cr: 2, px: .082, pz: .018, pH: .016, ph: 90, th: 172, dx: -.05, dz: -.04, kl: .42, kr: 1.05, rh: .95, ry: .78, e0: [.25, -1, .25], e1: [-.5, -.6, .45], lk: .75, fd: .15 }),
+  kf({ py: 90, cy: 106, pt: -20, ct: -38, pr: 0, cr: -6, px: .095, pz: .030, pH: .030, ph: 140, th: 255, dx: -.06, dy: .05, dz: -.03, kl: .48, kr: 1.25, rh: 1.12, ry: 1.05, e0: [.15, -1, .1], e1: [-.3, -.5, .6], lk: 1, fd: 1 })];
+/* 다운스윙의 순서: 엉덩이가 먼저, 다음 가슴, 다음 팔, 채는 마지막에 풀린다(늦게 풀리는 손목) */
+const SEQ = { py: u => sm(0, .70, u), pt: u => sm(0, .8, u), pr: u => sm(0, .7, u), px: u => sm(0, .62, u), pz: u => sm(0, .8, u), pH: u => sm(0, .8, u), kl: u => sm(0, .6, u), kr: u => sm(.1, .9, u), cy: u => sm(.04, .92, u), ct: u => sm(.1, 1, u), cr: u => sm(.05, .9, u), ph: u => sm(0, 1, u) ** 1.08, th: u => sm(.06, 1, u) ** 1.45, rh: u => sm(.5, 1, u), ry: u => sm(.5, 1, u), lk: () => 0, fd: () => 0 };
+const NUM = Object.keys(K0).filter(k => typeof K0[k] == 'number'), VEC = ['e0', 'e1'];
+/* 열쇠 자세 사이를 매끄럽게(에르미트 곡선) */
+const curve = (K, ts, x) => { let i = 0; while (i < ts.length - 2 && x > ts[i + 1]) i++; const t0 = ts[i], t1 = ts[i + 1], f = clamp((x - t0) / (t1 - t0)), a = K[i - 1] || K[i], b = K[i], c = K[i + 1], d = K[i + 2] || K[i + 1], ta = ts[i - 1] ?? t0, td = ts[i + 2] ?? t1, h = t1 - t0, f2 = f * f, f3 = f2 * f;
+  const H = (pa, p0, p1, pd) => { const m0 = (p1 - pa) / Math.max(1e-6, t1 - ta) * h, m1 = (pd - p0) / Math.max(1e-6, td - t0) * h; return (2 * f3 - 3 * f2 + 1) * p0 + (f3 - 2 * f2 + f) * m0 + (-2 * f3 + 3 * f2) * p1 + (f3 - f2) * m1; }, o = {};
+  for (const n of NUM) o[n] = H(a[n], b[n], c[n], d[n]); for (const n of VEC) o[n] = [0, 1, 2].map(j => H(a[n][j], b[n][j], c[n][j], d[n][j])); return o; };
+const blend = (A, B, s) => { const o = {}; for (const n of NUM) o[n] = mix(A[n], B[n], s(n)); for (const n of VEC) o[n] = [0, 1, 2].map(j => mix(A[n][j], B[n][j], s(n))); return o; };
+const tq = new T.Quaternion(), hy_ = V(), t1 = V(), qi = new T.Quaternion(), m4 = new T.Matrix4(), qa = new T.Quaternion();
+/* 손 자리에서 손목 자리: 골퍼(golfer.js)가 손을 놓는 방법과 똑같이 */
+const fv = V(); let P0_ = null; const wrist = (s, H, D, F, out) => { handQ(s, D, F, tq, hy_, P0_ ? fore(P0_, s > 0 ? 0 : 1, fv) : null); return out.copy(H).addScaledVector(D, GL[s > 0 ? 0 : 1]).sub(t1.copy(HOLE).applyQuaternion(tq)).addScaledVector(hy_, PALM); };
 export function swinger(P) {
-  const Z = { P }; let s, B0, H0, D0, D1, H1, c1, L;
-  Z.setup = c => { P.setClub(c); s = ST[c.ty]; L = P.L; const H = V(s.bx * .45 + .012, s.hy, s.hz), dx = s.bx - H.x - .012, z = Math.sqrt(Math.max(.01, L * L - H.y * H.y - dx * dx)); B0 = V(s.bx - .012, 0, H.z + z); Z.ball = V(s.bx, 0, H.z + z + (c.ty == 'pt' ? .012 : c.ty == 'wood' || c.ty == 'hy' ? .030 : .034)); H0 = H; D0 = V().subVectors(B0, H).normalize(); const h = V(H.x + (c.ty == 'wood' ? .035 : .055), H.y + .012, H.z - .004); D1 = V().subVectors(B0, h).normalize(); H1 = B0.clone().addScaledVector(D1, -L); c1 = V(0, D0.y, D0.z).normalize(); P.hd.g.rotation.x = Math.acos(-c1.y); P.hd.g.rotation.y = 0; Z.c = c; return Z.ball; };
-  const sh = (p, i) => { const q = q0.setFromEuler(E.set(p.ct, 0, p.cr, 'ZXY')).multiply(qa.setFromAxisAngle(Y, p.cy)).clone(), h = new T.Quaternion().setFromEuler(E.set(p.pt, 0, p.pr, 'ZXY')).multiply(qa.setFromAxisAngle(Y, p.py)); return V(p.px, p.pH, p.pz).add(V(0, B.shy * .42, 0).applyQuaternion(h)).add(V(0, B.shy * .58, 0).applyQuaternion(q)).add(V((i ? -1 : 1) * B.shx, 0, 0).applyQuaternion(q)); };
-  const dirA = (a, n1) => n1.clone().multiplyScalar(Math.cos(a)).addScaledVector(X, Math.sin(a));
-  const HfE = V(.15, 1.09, -.20), DfE = V(-.84, -.16, .42).normalize();
-  /* 몸통 각도와 흔들이 각도 */
-  const body = (p, o) => { if (o.q != null) { const q = o.q; p.py = -42 * d2 * q ** 1.15; p.cy = -90 * d2 * Math.sin(q * PI / 2 * .98) ** 1.05; p.px = -.030 * q; p.cr = mix(-.045, .03, q); p.kn = [V(.28 - .52 * q, 0, 1), V(-.28, 0, 1)]; p.su = [.6 * q, .5 * q]; p.a = -142 * d2 * q; p.b = -104 * d2 * sm(.10, .92, q); p.w = 0; }
-    if (o.u != null) { const u = o.u, t = o.top, m = clamp(.35 + t); p.py = mix(-42 * d2 * t ** 1.15, 40 * d2 * m, sm(0, 1, u * 1.08)); p.cy = mix(-90 * d2 * Math.sin(t * PI / 2 * .98) ** 1.05, 20 * d2 * m, u ** 1.55); p.px = mix(-.030 * t, .050 * m, sm(0, .8, u)); p.cr = mix(mix(-.045, .03, t), -.13 * m, u); p.pr = mix(0, .06 * m, u); p.kn = [V(mix(.28 - .52 * t, .30, u), 0, 1), V(mix(-.28, .28 * m, u), 0, 1)]; p.f[1].heel = .16 * m * sm(.5, 1, u); p.su = [.6 * t * (1 - u) + .25 * u, .5 * t * (1 - u)]; p.a = mix(-142 * d2 * t, 0, u ** 1.7); p.b = mix(-104 * d2 * sm(.10, .92, t), 0, sm(.46, 1.0, u)); p.b -= 8 * d2 * t * Math.sin(clamp(u / .5) * PI) * (u < .5); p.w = 0; }
-    if (o.v != null) { const v = o.v, t = o.top, m = clamp(.35 + t), e = clamp(o.end ?? 1), k = v * e, full = sm(.55, .85, e); p.py = mix(40 * m, 94, oc(k)) * d2; p.cy = mix(20 * m, 112, oc(k)) * d2; p.px = mix(.050 * m, .115, sm(0, .7, k)); p.pz = mix(-.075, -.035, sm(.2, 1, k)); p.pH = mix(.618, .652, sm(.1, .8, k)); p.cr = mix(-.13 * m, .02, sm(.1, .8, k)); p.pr = mix(.06 * m, 0, k); p.pt = mix(p.pt, .02, sm(.15, .95, k)); p.ct = mix(p.ct, -.02, sm(.12, .95, k)); p.kn = [V(.30, 0, 1), V(mix(.28 * m, .9, k), 0, 1)]; p.f[1].heel = mix(.16 * m, 1.12, sm(0, .85, k)); p.f[1].yaw = mix(-.10, 1.05, sm(.1, .9, k)); p.f[0].yaw = mix(.32, .52, k); p.su = [.2 * (1 - k), .5 * k]; p.a = 150 * d2 * oc(k); p.b = 96 * d2 * sm(.16, .85, k); p.w = sm(.04, .42, k); p.full = full * sm(.42, 1, v); } };
-  const arms = (p, back) => { const n = c1.clone(), LS = sh(p, 0), RS = sh(p, 1), rA = B.ua + B.fa - .012; /* 손(왼손)에서 채 끝까지 */ const hand0 = H0.clone().addScaledVector(D0, .05), base0 = base(s), S0 = sh(base0, 0), S1 = sh(base0, 1), v0 = V().subVectors(hand0, S0), v1 = V().subVectors(hand0, S1), r0 = v0.length(), r1 = v1.length(), a0 = Math.asin(clamp(v0.x / r0, -1, 1)), a1 = Math.asin(clamp(v1.x / r1, -1, 1)), n0 = V(0, v0.y, v0.z).normalize(), n1 = V(0, v1.y, v1.z).normalize(), f = sm(0, 1.4, Math.abs(p.a)); const pa = LS.addScaledVector(dirA(a0 + p.a, n0.lerp(n, f).normalize()), mix(r0, rA, clamp(Math.abs(p.a) / 1.2))), pb = RS.addScaledVector(dirA(a1 + p.a, n1.lerp(n, f).normalize()), mix(r1, rA - .04, clamp(Math.abs(p.a) / 1.0))); const D = dirA(Math.asin(clamp(D0.x, -1, 1)) + p.a + p.b, n).normalize(), H = pa.lerp(pb, p.w).addScaledVector(D, -.05); return { H, D }; };
-  const fix = (r, to, at, w) => { r.H.addScaledVector(V().subVectors(to[0], at.H), w); r.D.addScaledVector(V().subVectors(to[1], at.D), w).normalize(); return r; };
-  /* o: {q} 올리기 / {u,top} 내리기 / {v,top,end} 지나가기 */
-  Z.pose = o => { const p = base(s), c = Z.c; if (c.ty == 'pt') { const A = o.q != null ? -o.q * .62 : o.u != null ? -o.top * .62 * (1 - o.u ** 1.6) : o.top * .70 * oc(o.v), O = V(0, .90, .14), rz = v => V(v.x * Math.cos(A) - v.y * Math.sin(A), v.x * Math.sin(A) + v.y * Math.cos(A), v.z); p.H.copy(rz(V().subVectors(H0, O)).add(O)); p.D.copy(rz(D0)); p.F.set(Math.cos(A), Math.sin(A), 0); p.cr = -.045 - A * .28; p.gl = -.1; p.gr = .1; p.pH = .628; p.el = [V(.8, -1, -.5), V(-.8, -1, -.5)]; head(p, o); return p; }
-    body(p, o); let r = arms(p); if (o.q != null) { const z = base(s); body(z, { q: 0 }); fix(r, [H0, D0], arms(z), 1 - sm(0, .5, o.q)); } if (o.u != null) { const z = base(s); body(z, { u: 1, top: o.top }); fix(r, [H1, D1], arms(z), sm(.25, 1, o.u)); } if (o.v != null) { const z = base(s); body(z, { v: 0, top: o.top, end: o.end }); fix(r, [H1, D1], arms(z), 1 - sm(0, .42, o.v * (o.end ?? 1))); const f = p.full; if (f > 0) { r.H.lerp(HfE, f); r.D.lerp(DfE, f); if (r.D.lengthSq() < .05) r.D.set(-.2, .6, -.6); r.D.normalize(); } }
-    p.H.copy(r.H); p.D.copy(r.D); /* 채 얼굴: 스윙 면을 따라 돈다 */ const th = (p.a || 0) + (p.b || 0); p.F.copy(dirA(Math.asin(clamp(D0.x, -1, 1)) + th + PI / 2, c1)); if (p.full) p.F.lerp(V(-.2, .8, .5), p.full); p.el = [V(mix(.35, .5, p.w), -1, mix(-.35, .1, p.w)), V(-.35, -1, -.25)]; head(p, o); return p; };
-  const head = (p, o) => { /* 공을 끝까지 본다 → 치고 나서 공을 따라 고개를 든다 */ let up = 0; if (o.v != null) up = sm(.22, .7, o.v); const nx = mix(s.t * d2 * 1.55, -.10, up), ny = mix(o.q != null ? -.10 * o.q : -.05, 1.42, up); p.hx = nx; p.hy = ny; p.hr = mix(-.03, .0, up); if (o.look) { p.hy = mix(p.hy, 1.35, o.look); p.hx = mix(p.hx, .05, o.look); } };
-  /* 서 있기: 채를 지팡이처럼 짚는다 */
-  Z.stand = (t = 0, m = '') => { const p = base({ ...s, t: 3, w: .085 }); p.pH = .655 + Math.sin(t * 1.9) * .003; p.pz = -.01; p.cr = 0; p.f[0].yaw = .28; p.f[1].yaw = -.28; p.f[0].x = .085; p.f[1].x = -.085; p.H.set(-.20, L + .008, .17); p.D.set(-.03, -1, .02).normalize(); p.fh = [{ p: V(.215, .56 + Math.sin(t * 1.9) * .004, .055), d: V(-.12, 1, .25) }, null]; p.gr = -1.1; p.hx = Math.sin(t * .7) * .03; p.hy = Math.sin(t * .43) * .16; p.el = [V(.8, -.6, -.7), V(-.8, -.5, -.6)];
-    if (m == 'yay') { const j = Math.abs(Math.sin(t * 5.2)); p.pH = .64 + j * .035; p.fh[0] = { p: V(.23, 1.17 + j * .06, .10), d: V(-.1, 1, -.1) }; p.el[0] = V(.9, -.2, -.3); p.H.set(-.25, 1.15 + j * .06, .08); p.D.set(-.25, .9, .1).normalize(); p.gr = 0; p.hx = -.16; p.f[0].up = p.f[1].up = j * .05; p.pH += j * .05; } if (m == 'aww') { p.hx = .38; p.ct = .20; p.pt = .06; p.fh[0] = { p: V(.13, .60, .16), d: V(-.2, 1, .4) }; p.pH = .645; } if (m == 'wave') { p.fh[0] = { p: V(.30 + Math.sin(t * 7) * .05, 1.10, .10), d: V(Math.sin(t * 7) * .35, 1, 0) }; p.el[0] = V(.9, -.5, -.3); } return p; };
+  const Z = { P }, J = P.J, sd = P.side; P0_ = P.P0; let s, L, A0, B0, D0, c1, th0, C0, h1, r0, hx0, sand = 0;
+  const reach = [sd[0].la + sd[0].lb, sd[1].la + sd[1].lb];
+  const dirA = (a, n) => n.clone().multiplyScalar(Math.cos(a)).addScaledVector(X, Math.sin(a));
+  /* 어드레스 몸(발·무릎·숙임) */
+  const base = (o = {}) => { const st = s, w = Math.abs(sd[0].S.x) * st.w + (sand ? .02 : 0), t = st.t * d2; return { px: 0, pH: J.pel.y - (st === ST.pt ? .030 : .046) - (sand ? .012 : 0), pz: J.pel.z - .080, py: 0, pt: t * .52, pr: 0, cy: 0, ct: t, cr: st.rl * d2, hx: 0, hy: 0, hr: 0, H: V(), D: V(0, -1, 0), F: V(1, 0, 0),
+    f: [{ x: w, z: sand ? -.025 : 0, yaw: .34 + (sand ? .18 : 0), heel: 0, up: sand ? -.012 : 0 }, { x: -w, z: 0, yaw: -.08 + (sand ? .1 : 0), heel: 0, up: sand ? -.012 : 0 }], kn: [V(.14, 0, 1), V(-.14, 0, 1)], el: null, grip: [1, 1], ...o }; };
+  /* 채를 쥐고 공 앞에 선다: 왼 손목은 왼 어깨에서 거의 곧게 떨어지고, 채 머리는 땅에, 공은 채 얼굴 가운데 */
+  Z.setup = (c, lie) => { P.setClub(c); sand = lie == 'sand' && c.ty != 'pt' ? 1 : 0; s = ST[c.ty]; L = P.L; const b = base(); A0 = b; const sh = P.probe(b), hang = V(-.30, -1, s.hz).normalize();
+    const WL = sh.LS.clone().addScaledVector(hang, reach[0] * s.hk), bx = s.bx + (sand ? .03 : 0); let D = V(0, -.8, .6).normalize(), H = V();
+    for (let i = 0; i < 5; i++) { const F = V(1, 0, 0).addScaledVector(D, -D.x).normalize(); handQ(1, D, F, tq, hy_); H.copy(WL).addScaledVector(D, -GL[0]).add(t1.copy(HOLE).applyQuaternion(tq)).addScaledVector(hy_, -PALM); const dx = (bx - .012 - H.x) / L, dy = -H.y / L; D.set(dx, dy, Math.sqrt(Math.max(.02, 1 - dx * dx - dy * dy))); }
+    D0 = D.clone(); B0 = H.clone().addScaledVector(D0, L); B0.y = 0; c1 = V(0, D0.y, D0.z).normalize(); th0 = Math.asin(clamp(D0.x, -1, 1)); P.hd.g.rotation.x = Math.acos(-c1.y); P.hd.g.rotation.y = 0;
+    Z.ball = V(B0.x + .012, 0, B0.z + (c.ty == 'pt' ? .012 : c.ty == 'wood' || c.ty == 'hy' ? .030 : .034)); Z.c = c; Z.H0 = H.clone(); Z.D0 = D0.clone();
+    /* 손이 도는 원: 두 어깨 가운데를 중심으로, 과녁 줄과 어드레스 손을 품은 면 */
+    C0 = sh.LS.clone().add(sh.RS).multiplyScalar(.5); C0.z -= .02; const v = H.clone().sub(C0); hx0 = v.x; v.x = 0; r0 = v.length(); h1 = v.normalize(); Z.Pp = null; return Z.ball; };
+  const look = (p, hed, Qc, lk) => { /* 공을 끝까지 보고, 친 뒤에는 날아가는 공을 따라 고개를 든다. 목은 가슴에서 80도까지만 돈다 */ const tg = B0.clone().lerp(V(B0.x + 7, 2.4, B0.z), lk), z = tg.sub(hed).normalize(), x = V().crossVectors(Y, z).normalize(), y = V().crossVectors(z, x); m4.makeBasis(x, y, z); const qh = new T.Quaternion().setFromRotationMatrix(m4); qh.multiply(qa.setFromAxisAngle(Zv, -p.cr * .35 * (1 - lk)));
+    qi.copy(Qc).invert().multiply(qh); const ang = 2 * Math.acos(clamp(Math.abs(qi.w), 0, 1)), lim = 80 * d2; if (ang > lim) qh.copy(Qc).slerp(qh, lim / ang); const e = new T.Euler().setFromQuaternion(qh, 'YXZ'); p.hx = e.x; p.hy = e.y; p.hr = e.z; };
+  /* 열쇠 값 → 자세. w = 채 머리를 공에 붙이는 정도 */
+  const build = (k, w, o) => { const p = base(); p.py = k.py * d2; p.cy = k.cy * d2; p.pt += k.pt * d2; p.ct += k.ct * d2; p.pr = k.pr * d2; p.cr += k.cr * d2; p.px += k.px; p.pz += k.pz; p.pH += k.pH;
+    p.f[1].heel = k.rh; p.f[1].yaw0 = p.f[1].yaw; p.f[1].yaw += k.ry; p.kn = [V(k.kl, 0, 1), V(k.kr, 0, 1)];
+    const th = th0 + k.th * d2; let D = dirA(th, c1), F = dirA(th + PI / 2, c1); if (k.fd > 0) { D.lerp(V(-.72, -.30, .62).normalize(), k.fd).normalize(); F.lerp(V(-.2, .55, -.4), k.fd); }
+    if (sand) F.applyAxisAngle(D, -.32 * (1 - sm(0, .5, Math.abs(k.th) / 90) * 0)).normalize(); F.addScaledVector(D, -F.dot(D)).normalize();
+    const ph = k.ph * d2, H = C0.clone().addScaledVector(X, hx0).addScaledVector(h1, r0 * Math.cos(ph)).addScaledVector(X, r0 * Math.sin(ph)); H.x += k.dx; H.y += k.dy; H.z += k.dz;
+    if (w > 0) H.lerp(B0.clone().addScaledVector(D, -L), w);
+    /* 팔이 닿게: 공 근처면 몸이 다가가고, 아니면 손이 어깨 쪽으로 온다 */
+    const sh = P.probe(p), LS = sh.LS, RS = sh.RS, W = [V(), V()], mv = V(), bs = V();
+    for (let it = 0; it < 3; it++) { wrist(1, H, D, F, W[0]); wrist(-1, H, D, F, W[1]); mv.set(0, 0, 0); let n = 0; [[W[0], LS, reach[0]], [W[1], RS, reach[1]]].forEach(([w_, S, r]) => { const v = w_.clone().sub(S), e = v.length() - r * .972; if (e > 0) { mv.addScaledVector(v.normalize(), -e); n++; } }); if (!n) break;
+      H.addScaledVector(mv, 1 - w); bs.addScaledVector(mv, -w); LS.addScaledVector(mv, -w); RS.addScaledVector(mv, -w); }
+    p.px += bs.x; p.pH += bs.y; p.pz += bs.z; sh.hed.add(bs);
+    qi.copy(sh.Qc).invert(); p.el = [V(...k.e0).normalize().applyQuaternion(qi), V(...k.e1).normalize().applyQuaternion(qi)]; p.cq = null;
+    look(p, sh.hed, sh.Qc, Math.max(k.lk, o.look || 0)); p.H.copy(H); p.D.copy(D); p.F.copy(F); p.grip = [1, 1]; return p; };
+  /* o: {q} 올리기(0 어드레스 → 1 톱) / {u,top} 내리기(1 = 맞는 순간) / {v,top,end} 친 뒤(1 = 피니시) */
+  Z.pose = o => { if (!Z.c) return null; if (Z.c.ty == 'pt') return putt(o); let k, w;
+    if (o.q != null) { const q = clamp(o.q); k = curve(BK, BT, q); w = 1 - sm(0, .2, q); }
+    else if (o.u != null) { const u = clamp(o.u), A = curve(BK, BT, clamp(o.top)); k = blend(A, IMP, n => SEQ[n] ? SEQ[n](u) : sm(0, 1, u)); w = sm(.80, 1, u); }
+    else { const v = clamp(o.v) * clamp(o.end ?? 1); k = curve(FK, FT, v); w = 1 - sm(0, .16, v); }
+    return build(k, w, o); };
+  /* 퍼팅: 어깨가 시소처럼. 가슴과 두 팔·퍼터가 한 덩어리로 가슴 둘레를 돈다 */
+  const putt = o => { const A = o.q != null ? -clamp(o.q) * .40 : o.u != null ? -o.top * .40 * (1 - clamp(o.u) ** 1.6) : o.top * .46 * oc(clamp(o.v)), p = build(K0, 1, o);
+    if (!Z.Pp) { const q = P.probe(p); Z.Pp = { O: q.che.clone(), Qc: q.Qc.clone() }; } const { O, Qc } = Z.Pp, R = new T.Quaternion().setFromAxisAngle(Zv, A);
+    p.cq = R.clone().multiply(Qc); p.H.sub(O).applyQuaternion(R).add(O); p.D.applyQuaternion(R); p.F.applyQuaternion(R); p.el = [V(.55, -.5, -1).normalize(), V(-.55, -.5, -1).normalize()]; const e = new T.Euler(p.hx, p.hy, p.hr, 'YXZ'); p.hx = e.x; return p; };
+  /* 서 있기: 오른손으로 채를 짚고 선다. yay 만세 · aww 아쉬움 · wave 손 흔들기 */
+  Z.stand = (t = 0, m = '') => { const p = base({ pH: J.pel.y - .006 + Math.sin(t * 1.9) * .002, pz: J.pel.z, pt: .02, ct: .03, cr: 0, py: 0, cy: 0 }); const w = Math.abs(sd[0].S.x) * .62; p.f = [{ x: w, z: 0, yaw: .22, heel: 0 }, { x: -w, z: 0, yaw: -.22, heel: 0 }]; p.kn = [V(.15, 0, 1), V(-.15, 0, 1)];
+    const S0 = sd[0].S, g = V(-Math.abs(S0.x) - .07, J.pel.y - .07, .12), a = V(-.30, 0, .52).normalize(), dl = L - GL[1], dy = -g.y / dl, hz = Math.sqrt(Math.max(0, 1 - dy * dy)); let D = V(a.x * hz, dy, a.z * hz);
+    p.D.copy(D); p.H.copy(g).addScaledVector(D, -GL[1]); p.F.set(0, 0, 1); p.fh = [{ p: V(Math.abs(S0.x) + .05, J.pel.y - .085 + Math.sin(t * 1.9) * .003, .04), d: V(-.10, 1, .15) }, null]; p.grip = [.25, 1];
+    p.hx = .10 + Math.sin(t * .7) * .03; p.hy = Math.sin(t * .43) * .18; p.hr = 0; p.el = [V(.6, -.6, -.5), V(-.6, -.6, -.5)];
+    if (m == 'yay') { const j = Math.abs(Math.sin(t * 5.2)); p.f[0].up = p.f[1].up = j * .045; p.pH += j * .045; p.fh[0] = { p: V(.20, J.nek.y + .27 + j * .045, .07), d: V(.05, -1, 0) }; p.grip = [.1, 1]; const hg = V(-.20, J.nek.y + .25 + j * .045, .08); D = V(-.15, 1, .05).normalize(); p.D.copy(D); p.H.copy(hg).addScaledVector(D, -GL[1]); p.F.set(0, 0, 1); p.el = [V(.9, -.3, -.2), V(-.9, -.3, -.2)]; p.hx = -.22; p.hy = 0; }
+    if (m == 'aww') { p.hx = .42; p.ct = .18; p.pt = .05; p.fh[0] = { p: V(.10, J.pel.y + .02, .14), d: V(-.3, 1, .3) }; }
+    if (m == 'wave') { p.fh[0] = { p: V(.30 + Math.sin(t * 7) * .05, J.nek.y + .12, .10), d: V(Math.sin(t * 7) * .35, -1, 0) }; p.el[0] = V(.9, -.5, -.3); p.grip = [0, 1]; }
+    return p; };
   return Z;
 }
