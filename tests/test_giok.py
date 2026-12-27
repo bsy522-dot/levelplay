@@ -53,11 +53,11 @@ def main():
         if "b" in part:
             g = page(init=SAVE % json.dumps({**S0, "learn": 0})); g.wait_for_timeout(400); ok("첫 화면 할 일은 '처음 해 보기'부터 셋", g.locator("#items button").count() == 3 and "처음 해 보기" in g.inner_text("#items"))
             g.click("#items .w"); g.evaluate(HANDBOT, 5)
-            for i, (id, t) in enumerate([("err", "할머니 심부름"), ("pair", "보자기 짝"), ("miss", "바뀐 것"), ("lamp", "등불"), ("face", "얼굴과 이름"), ("num", "창고 번호"), ("path", "기억의 길"), ("final", "장날")]):
+            for i, (id, t) in enumerate([("err", "할머니 심부름"), ("pair", "보자기 짝"), ("miss", "바뀐 것"), ("lamp", "등불"), ("face", "얼굴과 이름"), ("num", "창고 번호"), ("path", "기억의 길"), ("en", "영어 이름표 짝"), ("final", "장날")]):
                 if i: g.evaluate("([a])=>{__g.begin(a,1)}", [id])
                 try: end(g, 150); ok(f"손 그림만 눌러 '{t}' 끝까지 ({g.evaluate('window.__n')}번 누름, 별 {g.evaluate(STARS)})", True)
                 except Exception: ok(f"손 그림만 눌러 '{t}' 끝까지: 멈춘 곳 {g.inner_text('#how')!r} {g.evaluate('window.__err')}", False)
-            g.wait_for_timeout(300); r = g.evaluate("[Object.keys(JSON.parse(localStorage.msn_giok).d),__g.SV.path&&__g.SV.path.L.length,__g.SV.cur]"); ok(f"미션 여덟 깨짐 {r[0]}", len(r[0]) == 8); ok("외운 길이 저장되고 하던 놀이는 비워짐", r[1] == 4 and r[2] is None)
+            g.wait_for_timeout(300); r = g.evaluate("[Object.keys(JSON.parse(localStorage.msn_giok).d),__g.SV.path&&__g.SV.path.L.length,__g.SV.cur]"); ok(f"미션 아홉 깨짐 {r[0]}", len(r[0]) == 9); ok("외운 길이 저장되고 하던 놀이는 비워짐", r[1] == 4 and r[2] is None)
             g.reload(); g.wait_for_function("window.__ok===1"); g.wait_for_timeout(300); ok("다른 놀이를 한 뒤에는 '외운 길 떠올리기'가 맨 앞", "외운 길 떠올리기" in g.inner_text("#items .w")); g.evaluate(HANDBOT, 5); g.click("#items .w")
             try: end(g); ok("외운 길 다시 떠올리기 끝까지, 다음 때가 멀어짐", g.evaluate("__g.SV.due-Date.now()>5e5&&JSON.parse(localStorage.msn_giok).d.again!=null"))
             except Exception: ok(f"외운 길 다시: 멈춘 곳 {g.inner_text('#how')!r}", False)
@@ -65,15 +65,15 @@ def main():
 
         if "c" in part:
             pos = []
-            for id, lv, bad in [("err", 2, 3), ("pair", 2, 0), ("miss", 2, 3), ("lamp", 2, 2), ("face", 3, 4), ("num", 2, 2), ("path", 2, 3), ("final", 3, 4)]:
+            for id, lv, bad in [("err", 2, 3), ("pair", 2, 0), ("en", 3, 0), ("miss", 2, 3), ("lamp", 2, 2), ("face", 3, 4), ("num", 2, 2), ("path", 2, 3), ("final", 3, 4)]:
                 g = page(init=SAVE % json.dumps(S0)); g.evaluate("([a,l])=>{__g.begin(a,l)}", [id, lv]); g.evaluate(BOT, [6, bad])
                 try: end(g, 200); s = g.evaluate(STARS); w = g.evaluate("[__g.P.w,window.__bad,window.__pos]"); pos += w[2]; ok(f"{id} {lv}단계: {bad}번 틀려도 끝까지, 별 {s}, 틀린 수 {w[0]}", (s < 3 and w[0] >= (bad if id not in ('err', 'final') else 1) and w[1] == 0) if bad else s >= 1)
                 except Exception: ok(f"{id} {lv}단계 끝까지: 멈춘 곳 {g.inner_text('#how')!r} {g.evaluate('window.__err')}", False)
                 g.context.close()
             q = [i / max(1, n - 1) for i, n in pos if n > 2]; ok(f"맞는 답 칸이 골고루 ({len(q)}번 가운데 앞칸 {sum(x == 0 for x in q)}번, 평균 {sum(q) / max(1, len(q)):.2f})", len(q) > 12 and .25 < sum(q) / len(q) < .75)
-            for id, lv in [("err", 1), ("pair", 2), ("miss", 1), ("lamp", 1), ("face", 1), ("num", 1), ("path", 1), ("final", 1)]:
+            for id, lv in [("err", 1), ("pair", 2), ("en", 2), ("miss", 1), ("lamp", 1), ("face", 1), ("num", 1), ("path", 1), ("final", 1)]:
                 g = page(init=SAVE % json.dumps(S0)); g.evaluate("([a,l])=>{__g.begin(a,l)}", [id, lv]); g.evaluate(BOT, [6, 0])
-                try: g.wait_for_function({"err": "__g.SV.cur&&__g.SV.cur.rd>0", "pair": "__g.SV.cur&&__g.SV.cur.m.length>2", "miss": "__g.SV.cur&&__g.SV.cur.rd>1", "lamp": "__g.SV.cur&&__g.SV.cur.rd>1", "face": "__g.SV.cur&&__g.SV.cur.i>0", "num": "__g.SV.cur&&__g.SV.cur.rd>0", "path": "__g.SV.cur&&__g.SV.cur.ph&&__g.SV.cur.i>1", "final": "__g.SV.cur&&__g.SV.cur.ph>1"}[id], timeout=90000)
+                try: g.wait_for_function({"err": "__g.SV.cur&&__g.SV.cur.rd>0", "pair": "__g.SV.cur&&__g.SV.cur.m.length>2", "en": "__g.SV.cur&&__g.SV.cur.m.length>2", "miss": "__g.SV.cur&&__g.SV.cur.rd>1", "lamp": "__g.SV.cur&&__g.SV.cur.rd>1", "face": "__g.SV.cur&&__g.SV.cur.i>0", "num": "__g.SV.cur&&__g.SV.cur.rd>0", "path": "__g.SV.cur&&__g.SV.cur.ph&&__g.SV.cur.i>1", "final": "__g.SV.cur&&__g.SV.cur.ph>1"}[id], timeout=90000)
                 except Exception: ok(f"{id}: 저장될 때까지 못 감", False); g.context.close(); continue
                 g.evaluate("clearInterval(window.__b)"); g.wait_for_timeout(1500); a = g.evaluate("JSON.parse(localStorage.giokMarket).cur"); g.reload(); g.wait_for_function("window.__ok===1"); g.wait_for_timeout(250); t = g.inner_text("#items .w"); g.click("#items .w"); g.wait_for_timeout(700); c = g.evaluate("__g.SV.cur"); same = c and all(c.get(k) == a.get(k) for k in ("id", "lv", "rd", "i", "m", "L", "ph", "ok")); g.evaluate(BOT, [6, 0])
                 try: end(g); e = True
@@ -92,7 +92,7 @@ def main():
                 g = page(w, h, init=SAVE % json.dumps(S0)); bad = []
                 over = "(()=>{const o=[];document.querySelectorAll('#items b,#items small,#nm b,#how,#ch span,#ch b,#modal h2,#modal p,#modal b').forEach(e=>{if(e.offsetParent&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow!='hidden'&&e.clientWidth)o.push(e.textContent.slice(0,20))});document.querySelectorAll('#items button,#ch button,.ib,#modal button').forEach(e=>{const r=e.getBoundingClientRect();if(e.offsetParent&&r.width&&(r.height<34||r.left<-1||r.right>innerWidth+1))o.push('btn '+e.textContent.slice(0,14)+(r.height|0))});return o})()"
                 bad += g.evaluate(over); g.evaluate("__g.list()"); g.wait_for_timeout(150); bad += g.evaluate(over); g.evaluate("__g.ready('path',2)"); g.wait_for_timeout(150); bad += g.evaluate(over); r = g.evaluate("(()=>{const d=document.querySelector('#modal>div').getBoundingClientRect();return [d.top,d.bottom]})()"); bad += [] if r[0] >= -1 and r[1] <= h + 1 else [f"준비 창 {r}"]
-                for id, lv in [("err", 2), ("pair", 3), ("miss", 3), ("lamp", 2), ("face", 3), ("num", 3), ("path", 2)]:
+                for id, lv in [("err", 2), ("pair", 3), ("en", 3), ("miss", 3), ("lamp", 2), ("face", 3), ("num", 3), ("path", 2)]:
                     g.evaluate("([a,l])=>{__g.begin(a,l);__g.P.fast=5}", [id, lv]); seen = 0; t0 = time.time()
                     while seen < 3 and time.time() - t0 < 25:
                         try: g.wait_for_function("(()=>{const a=__g.asking();return a&&a.right&&!a.__s})()", timeout=9000)
@@ -104,7 +104,7 @@ def main():
                         g.evaluate("""()=>{__g.P.fast=5;const a=__g.asking(),t=a&&a.at();if(!t)return;if(t.getBoundingClientRect)t.click();else __g.ren.domElement.dispatchEvent(new PointerEvent('pointerdown',{clientX:t.x-4,clientY:t.y-4,bubbles:true}))}""")
                     if not seen: bad.append(f"{id}: 물음이 안 나옴")
                 ok(f"{w}x{h}: 누를 것이 가려지거나 넘치지 않음 {sorted(set(bad))[:6]}", not bad); g.context.close()
-            g = page(init=(SAVE % json.dumps({**S0, "best": {"err1": 3}})) + ";" + MSN % (",".join(f"{k}:'12-27'" for k in ("err", "pair", "miss", "lamp", "face", "num", "path", "again", "norm", "long", "final")), "0:1,1:1,2:1")); g.wait_for_timeout(300)
+            g = page(init=(SAVE % json.dumps({**S0, "best": {"err1": 3}})) + ";" + MSN % (",".join(f"{k}:'12-27'" for k in ("err", "pair", "miss", "lamp", "face", "num", "path", "en", "again", "norm", "long", "final")), "0:1,1:1,2:1")); g.wait_for_timeout(300)
             for k in ("dog", "eve", "fest"): g.evaluate("k=>__g.gift(k)", k); g.wait_for_timeout(400)
             ok("선물 셋(강아지·저녁 등불·잔치)이 켜지고 저장됨", g.evaluate("(()=>{const s=JSON.parse(localStorage.giokMarket);return s.dog&&s.eve&&s.fest&&__g.M.DOG.visible&&__g.M.WHO.every(w=>w.p.G.visible)})()"))
             g.evaluate("__g.settings()"); g.wait_for_timeout(100); g.click('#modal [data-k="eve"]'); ok("설정에서 낮으로 바꿈", g.evaluate("__g.SV.eve==0&&__g.X.EV.to==0")); g.click('#modal .x'); g.evaluate("void __g.begin('num',1)"); g.wait_for_timeout(500); g.click("#set"); a = g.evaluate("__g.P.paused"); g.click('#modal [data-a="on"]'); ok("놀이 중 설정은 멈춤, 이어 하기로 풀림", a == 1 and g.evaluate("__g.P.paused") == 0); g.context.close()

@@ -9,16 +9,17 @@ const LV = [
   { n: '획 더하기', why: 'ㄴ에 획을 더하면 ㄷ, ㄱ에 더하면 ㅋ', k: GAHOEK.map(q => 'g:' + q[1]) },
   { n: '하늘·땅·사람', why: '점(·)을 ㅡ, ㅣ 옆에 붙여 모음 만들기', k: [...'ㅏㅓㅗㅜㅑㅕㅛㅠ'].map(c => 's2:' + c) },
   { n: '소리 나는 대로', why: '옷이는 [오시]. 받침을 옮겨 보며 표준 발음 익히기', k: SAY.map(q => 's3:' + q.w) },
-  { n: '첫소리·받침 찾기', why: '마을 물건 이름의 처음 소리와 받침 고르기', k: [] }
+  { n: '첫소리·받침 찾기', why: '마을 물건 이름의 처음 소리와 받침 고르기', k: [] },
+  { n: '글자 이름', why: 'ㄴ은 니은. 글자를 두 칸에 넣어 이름 짓기', k: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'].map(c => 's5:' + c) }
 ];
 const M = { name: '소리', why: '한글은 소리 내는 입의 모양을 본떠 만든 글자예요. 모양을 알면 왜 그렇게 생겼는지 저절로 외워져요.', view: 'nuri', init: a => A = a };
-M.levels = () => { M.stop(); A.W.view('nuri'); A.levels(M, LV, i => M.start(A, i), A.hot('sori', 5)); };
+M.levels = () => { M.stop(); A.W.view('nuri'); A.levels(M, LV, i => M.start(A, i), A.hot('sori', 6)); };
 M.lvName = l => LV[l]?.n;
 M.start = (a, l, i = 0) => {
   A = a; M.stop(); lv = l; idx = i || 0; A.top('소리', LV[l].n);
   if (l == 1) { sub = write; write.start(A, 5, idx); return; }
   A.W.view(l == 4 ? 'make' : 'nuri'); const rs = A.take(); // 이어 하기: 그 판의 문제 목록
-  [mouth, vowel, say, first][l == 0 ? 0 : l - 1](rs?.it || null);
+  [mouth, vowel, say, first, names][l == 0 ? 0 : l - 1](rs?.it || null);
 };
 M.tick = dt => { T += dt; if (sub) return sub.tick(dt); st.tick?.(dt); };
 M.resize = () => sub ? sub.resize?.() : st.resize?.();
@@ -28,7 +29,7 @@ M.snap = () => sub ? sub.snap?.() : null;
 // 고르기 문제: 가만히 있으면 답 단추를, '다음'이 나오면 그 단추를 가리킨다
 const pick = (box, ok, g) => { const n = box?.querySelector('[data-n]'); if (n) return { el: n, lab: '다음', k: 'next' }; const b = [...(box?.querySelectorAll('button') || [])].find(x => ok(x) && !x.disabled); return b ? { el: b, lab: '이것', wait: A.tut ? 1.2 : 4, g } : null; };
 const next = (n, fin) => { busy = 0; idx++; if (idx >= n) fin(); else st.load(); };
-const endLv = msg => { const s = Math.max(1, Math.round(LV[lv].k.reduce((a, k) => a + A.stars(k), 0) / Math.max(1, LV[lv].k.length)) || 3); A.finish(s, msg, lv < 4 ? () => M.start(A, lv + 1) : null, () => M.start(A, lv)); };
+const endLv = msg => { const s = Math.max(1, Math.round(LV[lv].k.reduce((a, k) => a + A.stars(k), 0) / Math.max(1, LV[lv].k.length)) || 3); A.finish(s, msg, lv < LV.length - 1 ? () => M.start(A, lv + 1) : null, () => M.start(A, lv)); };
 
 /* ---------- 1. 입 옆모습: 혀·입술을 끌어 소리 자리 만들기 ---------- */
 const NOSE = [[212, 262], [212, 150], [208, 104], [190, 92], [120, 90], [72, 104], [50, 116], [22, 124]], ORAL = [[212, 262], [212, 180], [200, 142], [140, 126], [92, 134], [60, 140], [20, 140]];
@@ -162,6 +163,30 @@ function first(it) {
     $('sopt').innerHTML = mixAns(ans, other).map(c => `<button data-c="${c}">${c}</button>`).join(''); A.say(`${q.w}. ${q.k == 'c' ? '처음 소리를' : '받침을'} 골라요.`, q.w); }
   const ansOf = q => q.k == 'c' ? split(q.w[0])[0] : split(q.w.at(-1))[2];
   st = { load, next: () => pick($('sopt'), b => b.dataset.c == ansOf(list[idx]), 'sf' + idx) }; load();
+}
+/* ---------- 6. 글자 이름: 글자 하나를 두 자리(첫소리·받침)에 넣으면 이름이 된다. 그다음 이름과 글자를 짝지어 묻는다 ---------- */
+const NL = [...'ㄴㄹㅁㅂㅇㅈㅊㅋㅌㅍㅎㄱㄷㅅ'], LIKE = { ㄱ: 'ㅋㄴ', ㅋ: 'ㄱㅌ', ㄴ: 'ㄷㄹ', ㄷ: 'ㅌㄴ', ㅌ: 'ㄷㅍ', ㄹ: 'ㄷㅌ', ㅁ: 'ㅂㅇ', ㅂ: 'ㅍㅁ', ㅍ: 'ㅂㅌ', ㅅ: 'ㅈㅊ', ㅈ: 'ㅊㅅ', ㅊ: 'ㅈㅎ', ㅇ: 'ㅎㅁ', ㅎ: 'ㅇㅊ' };
+function names(it) {
+  const good = q => typeof q == 'string' && NL.includes(q.at(-1)) && /^[?=]?.$/.test(q), nw = [...NL].sort((a, b) => (A.stars('s5:' + a) > 0) - (A.stars('s5:' + b) > 0)).slice(0, 7);
+  list = it || [...nw, ...shuffle(nw).slice(0, 5).map((c, i) => '?='[i % 2] + c)]; if (!list.length || !list.every(good)) throw Error('없는 문제'); idx = Math.min(idx, list.length - 1); let got = [], wrong = 0;
+  A.panel(`<div class="ask"><div class="q" id="sq"></div><button class="ib" id="ssay" aria-label="듣기">${IC.ear}</button></div><div id="sw" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px"></div><div class="tray" id="nt" style="min-height:72px"></div><div class="opt" id="sopt" style="grid-template-columns:1fr 1fr 1fr"></div>`, .56);
+  const cur = () => list[idx].at(-1), quiz = () => list[idx].length > 1 ? list[idx][0] : '', odd = c => 'ㄱㄷㅅ'.includes(c);
+  $('ssay').onclick = () => { if (quiz() == '?' && !busy) A.voice.say('이 글자의 이름은?'); else A.voice.say(nameOf(cur())); };
+  /* 이름 두 글자: 빈 자리는 점선. 왼쪽은 □ㅣ, 오른쪽은 으+□ (기역·디귿·시옷만 여·그·오) */
+  const box = (on, s, z) => on ? `<span class="nc on">${on}</span>` : `<span class="nc" data-z="${z}" style="${s}"></span>`;
+  const frame = () => { const c = cur(), [a, b] = [...nameOf(c)], [bc, bv] = split(b), up = join(bc, bv); $('sw').innerHTML = got[0] && got[1] ? [a, b].map(t => `<div class="nb full"><b>${t}</b></div>`).join('') : `<div class="nb"${got[0] ? '' : ' data-z="0"'}>${got[0] ? `<b>${a}</b>` : '<span class="nc" style="left:9%;top:24%;width:44%;height:50%"></span><b class="v">ㅣ</b>'}</div><div class="nb"${got[1] ? '' : ' data-z="1"'}>${got[1] ? `<b>${b}</b>` : `<b class="u">${up}</b><span class="nc" style="left:24%;top:55%;width:52%;height:38%"></span>`}</div>`; };
+  const zone = i => { const e = $('sw').querySelector(`[data-z="${i}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  const drop = (x, y) => { if (busy) return false; let k = -1; for (const i of [0, 1]) { const z = zone(i); if (z && Math.hypot(x - z[0], y - z[1]) < z[2] * .85) k = i; } if (k < 0) { A.say('점선 칸에 놓아요.'); return false; } put(k); return true; };
+  function put(k) { const c = cur(), nm = nameOf(c); got[k] = 1; A.snd.put(); frame(); if (got[0] && got[1]) { busy = 1; got.done = 1; frame(); A.good($('sw')); A.snd.done(); A.W.cheer(); A.done('s5:' + c, 3); A.ev('names', { n: NL.filter(q => A.stars('s5:' + q)).length }); if (idx + 1 < list.length) A.cur('sori', 5, idx + 1, list); A.say(odd(c) ? `${jo(c, '은/는')} ${nm}! ${{ ㄱ: '기윽이 아니라 기역', ㄷ: '디읃이 아니라 디귿', ㅅ: '시읏이 아니라 시옷' }[c]}이에요.` : `${jo(c, '은/는')} ${nm}! 이름 처음과 끝에 ${jo(c, '이/가')} 들어 있어요.`, nm); later(go, 2300); } else A.voice.say([...nm][k]); }
+  const go = () => next(list.length, () => endLv('글자마다 이름이 있어요. 잘 불러 주었어요!'));
+  $('sopt').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || busy) return; const c = cur(); if (b.dataset.c == c) { busy = 1; b.className = 'y'; A.good(b, wrong ? 1 : 2); A.snd.done(); A.W.cheer(); $('sw').innerHTML = `<div class="nb full"><b>${c}</b></div><div class="nn">${nameOf(c)}</div>`; if (idx + 1 < list.length) A.cur('sori', 5, idx + 1, list); A.say(`맞아요! ${jo(c, '은/는')} ${nameOf(c)}.`, nameOf(c)); later(go, 1700); } else { wrong++; b.className = 'n'; b.disabled = true; A.miss(); A.snd.bad(); A.say(`${jo(b.dataset.c, '은/는')} ${nameOf(b.dataset.c)}. 다시 골라 봐요.`, nameOf(b.dataset.c)); } };
+  function load() {
+    const c = cur(), z = quiz(); got = []; wrong = 0; busy = 0; A.cur('sori', 5, idx, list); $('nt').style.display = z ? 'none' : ''; $('sopt').style.display = z ? '' : 'none';
+    if (z) { const o = mixAns(c, [...LIKE[c]]); $('sopt').innerHTML = o.map(q => `<button data-c="${q}" style="min-height:72px;font-size:${z == '?' ? 22 : 36}px">${z == '?' ? nameOf(q) : q}</button>`).join(''); $('sw').innerHTML = z == '?' ? `<div class="nb full"><b>${c}</b></div>` : `<div class="nn">${nameOf(c)}</div>`; $('sq').innerHTML = z == '?' ? '이 글자의 이름은?' : `<b>${nameOf(c)}</b>은 어느 글자?`; A.say(z == '?' ? '이 글자의 이름은 무엇일까요?' : `${jo(nameOf(c), '은/는')} 어느 글자일까요?`); return; }
+    $('sq').innerHTML = `<b>${c}</b>의 이름 만들기`; frame(); $('nt').innerHTML = `<div class="tile c nt">${c}</div>`.repeat(2); [...$('nt').children].forEach(t => dragger(t, { drop, tap: () => { if (busy) return; const k = got[0] ? 1 : 0, p = zone(k); if (p) fly(t, p[0], p[1], () => { if (!got[k] && !busy) put(k); return true; }); } }));
+    A.say(idx ? `${jo(c, '을/를')} 두 칸에 넣어 이름을 만들어요.` : `글자에도 이름이 있어요. ${jo(c, '을/를')} 두 칸에 넣어 보세요.`, soundOf(c));
+  }
+  st = { load, next: () => { if (busy) return null; if (quiz()) return pick($('sopt'), b => b.dataset.c == cur(), 'sn' + idx); const t = [...$('nt').children].find(e => !e.classList.contains('gone')); return t ? { el: t, lab: '끌거나 톡', k: 'name' } : null; } }; load();
 }
 M.g = { MO, REST, get sub() { return !!sub; }, get list() { return list; }, get idx() { return idx; }, get lv() { return lv; }, get busy() { return busy; } };
 export default M;

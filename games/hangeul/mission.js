@@ -19,6 +19,7 @@ const I = {
   book: '<path d="M4 5c4-1.500 6-1 8 1 2-2 4-2.500 8-1v13c-4-1.500-6-1-8 1-2-2-4-2.500-8-1z"/><path d="M12 6v13"/>',
   gyeop: '<rect x="4" y="3" width="16" height="9" rx="2"/><rect x="4" y="14" width="7" height="7" rx="1.500"/><rect x="13" y="14" width="7" height="7" rx="1.500"/>',
   dict: '<path d="M5 19l1.500-5.500L15 5l3.500 3.500-8.500 8.500z"/><path d="M13 7l3.500 3.500"/>',
+  names: '<rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><path d="M5.500 9v5h3.500M15.500 14v2.500h3.500M15.500 9.500h3.500"/>',
   spell: '<circle cx="12" cy="12" r="8.500"/><path d="M8 12.500l3 3 5-6.500"/>',
   letter: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>',
   coat: '<path d="M8 3L3 7l2 5 2-1v10h10V11l2 1 2-5-5-4-4 5z"/><path d="M3.800 9l2.200 1M4.600 11l1.800.8M20.200 9L18 10M19.400 11l-1.800.8"/>',
@@ -32,6 +33,7 @@ export const Q = Quest({ game: 'hangeul', name: '한글 마을', test: TEST, mut
     { id: 'first', t: '첫소리 한 번에', s: '물건 이름의 첫소리를 한 번에 맞혀요', ic: I.ear, go: () => go('sori', 4) }] },
   { t: '솜씨', done: '소리의 모양부터 띄어쓰기까지 솜씨가 쑥 늘었어요.', gift: { t: '한글 방패연', b: '보러 가기', s: '마을 하늘에 내 글자 연이 날아요', ic: I.kite, go: () => go('home') }, L: [
     { id: 'mouth', t: '입 모양 다섯 자', s: 'ㄱ ㄴ ㅁ ㅅ ㅇ을 입 모양으로 모두 만들어요', n: 5, ic: I.mouth, go: () => go('sori', 0) },
+    { id: 'names', t: '글자 이름 일곱', s: 'ㄴ은 니은! 글자를 두 칸에 넣어 이름을 지어요', n: 7, u: '개', ic: I.names, go: () => go('sori', 5) },
     { id: 'name', t: '내 이름 쓰기', s: '내 이름을 한 글자씩 붓으로 끝까지 써요', ic: I.name, go: () => go('write', 3) },
     { id: 'space', t: '띄어쓰기 한 번에', s: '띄어 쓸 곳을 한 번에 모두 바르게 짚어요', ic: I.space, go: () => go('mal', 2) },
     { id: 'story', t: '훈민정음 세 문제', s: '한글 이야기를 듣고 세 문제를 한 번에 맞혀요', ic: I.book, go: () => go('story', 0) }] },
@@ -47,6 +49,7 @@ export const seen = (t, d = {}) => {
   if (t == 'jitgi') { Q.hit('build'); if (d.gyeop) Q.hit('gyeop'); }
   if (t == 'first' && d.once) Q.hit('first');
   if (t == 'mouth') Q.best('mouth', d.n);
+  if (t == 'names') Q.best('names', d.n);
   if (t == 'space' && d.once) Q.hit('space');
   if (t == 'story' && !d.miss) Q.hit('story');
   if (t == 'spell' && d.ok >= 7) Q.hit('spell');

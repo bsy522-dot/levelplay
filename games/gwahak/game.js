@@ -4,7 +4,7 @@ await Promise.all([document.fonts.load('900 40px BB', '가'), document.fonts.loa
 const ui = await import('./ui.js'), { ICO, toast, talk, hush, modal, shut, isOpen, V0, sheetOn, close: shClose } = ui, GD = await import('./guide.js'), L = await import('./lab.js'), { A, LV } = L, E = await import('./elems.js'), { EL, USE, FAM, famOf, cell } = E;
 const XS = await Promise.all(['ex_cab', 'ex_ice', 'ex_gas', 'ex_elec', 'ex_float', 'ex_pend', 'ex_flame', 'ex_mag', 'ex_light', 'ex_fall', 'ex_chain'].map(f => import(`./${f}.js?v=2`)));
 const AT = await import('./atom.js?v=2'), EX = XS.map(m => m.default), TUT = XS[0].TUT, EXA = [AT.MAKE, AT.SCAN];
-const show = await import('./show.js?v=2'), M = await import('./mission.js?v=1'), G3 = await import('./gift.js?v=1'), { autosave } = await import('../_common/quest.js?v=2');
+const show = await import('./show.js?v=2'), M = await import('./mission.js?v=2'), ME = await import('./memo.js?v=1'), G3 = await import('./gift.js?v=1'), { autosave } = await import('../_common/quest.js?v=2');
 const qs = new URLSearchParams(location.search), TEST = qs.has('t'), KEY = 'gwahakLab';
 /* ---------- 저장: 깨져 있어도 열린다 ---------- */
 const S0 = () => ({ v: 1, lv: 1, tut: 0, ex: {}, el: {}, sk: {}, gok: {}, voice: 1, snd: 1, cur: null });
@@ -17,7 +17,7 @@ const drawPoster = () => { const c = poster.cv, g = c.getContext('2d'), w = c.wi
 A.found = (z, how = '') => { if (SV.el[z]) return 0; SV.el[z] = how || 1; save(); drawPoster(); return 1; }; A.has = z => !!SV.el[z]; A.mark = ph => { SV.cur = { id: A.ex.id, ph, d: A.kd }; save(); }; A.SV = SV; A.EL = EL;
 /* ---------- 미션 ---------- */
 const Q = M.mkQ({ test: !SAVE, mute: () => !SV.snd, say: t => talk(t), busy: () => (mode == 'lab' && A.alive && !A.over) || isOpen() || L.helping(), onGift: () => G3.set(Q.has), run: id => runM(id), see: i => see(i) });
-const runM = id => { if (id == 'juice' && !SV.tut) return go(TUT); if (id == 'guess') { const k = M.GUESS.find(q => !SV.gok[q]) || 'ice'; return go(exOf(k)); } const x = exOf(M.WHERE[id]); go(x, x.at ? x.at(id, SV.lv) : 0, { gf: { [id]: 1 } }); };
+const runM = id => { if (id == 'juice' && !SV.tut) return go(TUT); if (id == 'memo') return ME.open(); if (id == 'guess') { const k = M.GUESS.find(q => !SV.gok[q]) || 'ice'; return go(exOf(k)); } const x = exOf(M.WHERE[id]); go(x, x.at ? x.at(id, SV.lv) : 0, { gf: { [id]: 1 } }); };
 const see = i => { home(); show.focus(G3.SPOT[i]); toast(['번개 공이 생겼어요', '무지개 프리즘이 생겼어요', '금빛 원자 트로피가 생겼어요'][i]); };
 /* 예전에 해 둔 일은 들어올 때 조용히 인정 */ Q.grant([SV.tut && 'juice', SV.ex.elec && 'bulb', SV.ex.mag && 'iron', SV.ex.light && 'white', SV.ex.flame && 'fire3', SV.ex.fall && 'vac', SV.ex.chain && 'chain']); G3.set(Q.has); autosave(save);
 /* ---------- 화면 넘기기 ---------- */
@@ -26,7 +26,7 @@ L.setHooks({ show: () => { mode = 'lab'; hud(1); show.hide(); }, done: id => { c
   win: (id, v) => v != null ? Q.best(id, v) : Q.hit(id), guess: (k, ok) => { if (ok && !SV.gok[k]) { SV.gok[k] = 1; save(); } Q.best('guess', Object.keys(SV.gok).length); }, strip: e => Q.strip(e) });
 /* 실험 열기: res 면 저장한 걸음과 그때 값(맞혀 보기 답·수준)으로 이어 한다. gf 는 미션이 데려온 자리 표시 */
 const go = (x, from = 0, o = {}) => { shut(); shClose(); hush(); Q.shut(); const res = o.res && SV.cur && SV.cur.id == x.id, kd = res ? SV.cur.d || {} : {}; A.lv = kd.lv ?? SV.lv; if (!res) { SV.cur = { id: x.id, ph: from, d: {} }; save(); } L.start(x, from, kd, o.gf); };
-function home(k) { L.stop(); mode = 'menu'; hud(0); show.show(); menu(); if (k == 'pick') pick(); }
+function home(k) { L.stop(); ME.stop(); mode = 'menu'; hud(0); show.show(); menu(); if (k == 'pick') pick(); }
 /* ---------- 첫 화면 ---------- */
 /* 첫 화면은 셋만: ① 첫 판 배우기(다 배우면 '이어서 하기': 하던 실험의 하던 걸음, 없으면 다음 미션) ② 실험 고르기 ③ 원소. 그 아래 미션 띠. 설정·수준은 오른쪽 위 톱니 안 */
 const nextUp = () => { const c0 = SV.cur && exOf(SV.cur.id); if (c0 && c0.id != 'tut') return { x: c0, ph: SV.cur.ph || 0, sub: `${c0.nm} · 하던 곳부터` }; const m = Q.next(); return m ? { m, sub: `다음 미션: ${m.t}` } : { sub: '미션을 모두 깼어요! 실험 고르기' }; };
@@ -47,7 +47,9 @@ const doneH = `<em><svg viewBox="0 0 24 24" width="14" height="14" fill="none" s
 function gallery(list, h, on) { const el = modal(h + `<div class="gal">${list.map((x, i) => `<button data-a="${x.id}" class="${i == list.findIndex(q => !SV.ex[q.id]) ? 'hot' : ''}"><canvas class="pic" width="360" height="240"></canvas>${SV.ex[x.id] ? doneH : ''}<b>${x.nm}</b><small>${x.sub}</small></button>`).join('')}</div>`, on, 1); el.querySelectorAll('.gal button').forEach(b => { const x = list.find(q => q.id == b.dataset.a); const c = b.querySelector('canvas'), s = picOf(x); c.getContext('2d').drawImage(s, 0, 0); }); }
 function pick() { gallery(EX, `<h2>실험 고르기</h2><p>해 보고 싶은 실험을 눌러요. 처음부터 아무거나 골라도 돼요.</p>`, k => go(exOf(k))); }
 const TBL = { id: 'table', nm: '주기율표', get sub() { return `찾은 원소 ${Object.keys(SV.el).length} / 118개`; }, fresh: 1, pic: (g, w, h) => { g.fillStyle = '#e9f1ef'; g.fillRect(0, 0, w, h); const cw = (w - 24) / 18, ch = (h - 30) / 10; for (const e of EL) { const [r, k] = cell(e); g.fillStyle = SV.el[e.z] ? FAM[famOf(e)][1] : '#c9d3d1'; ui.rr(g, 12 + (k - 1) * cw + 1, 12 + (r - 1) * ch + (r > 7 ? 6 : 0) + 1, cw - 2, ch - 2, 3); g.fill(); } } };
-function atoms() { gallery([...EXA, TBL], `<h2>원소</h2><p>세상 모든 것은 원소로 되어 있어요. 원자를 만들고, 방에서 찾고, 표를 채워요.</p>`, k => k == 'table' ? table() : go(exOf(k))); }
+const MEM = { id: 'memo', nm: '기호 외우기', get sub() { return `외운 원소 ${ME.learned()} / 36개`; }, fresh: 1, pic: (g, w, h) => { g.fillStyle = '#e9f1ef'; g.fillRect(0, 0, w, h); [[26, 'Fe', '철', -.09], [11, 'Na', '나트륨', .04], [2, 'He', '헬륨', .13]].forEach(([z, s, n, a], i) => { g.save(); g.translate(w * (.24 + i * .26), h * (.54 - (i == 1) * .05)); g.rotate(a); g.fillStyle = FAM[famOf(EL[z - 1])][1]; ui.rr(g, -50, -62, 100, 124, 16); g.fill(); ui.label(g, s, 0, -4, 50, '#fff', 1); ui.label(g, n, 0, 38, 20, '#fff', 0); g.restore(); }); } };
+function atoms() { gallery([...EXA, TBL, MEM], `<h2>원소</h2><p>세상 모든 것은 원소로 되어 있어요. 원자를 만들고, 방에서 찾고, 표를 채워요.</p>`, k => k == 'table' ? table() : k == 'memo' ? ME.open() : go(exOf(k))); }
+ME.init({ SV, save, Q: (id, v) => Q.best(id, v), back: atoms });
 /* 주기율표 */
 function table(z) {
   const n = Object.keys(SV.el).length, el = modal(`<h2>주기율표</h2><p>찾은 원소 <b>${n}</b>개 / 118개 · 칸을 누르면 원소 카드가 나와요.${port() ? ' 표를 옆으로 밀면 나머지 칸이 보여요.' : ''}</p><div class="ptw"><div class="pt">${(() => { const g = []; for (let r = 1; r <= 10; r++) for (let k = 1; k <= 18; k++) { if (r == 8) { g.push('<i class="gap"></i>'); continue; } const e = EL.find(q => { const c = cell(q); return c[0] == r && c[1] == k; }); g.push(e ? `<button data-a="${e.z}" class="${SV.el[e.z] ? 'y' : ''}" style="${SV.el[e.z] ? `background:${FAM[famOf(e)][1]}` : ''}"><small>${e.z}</small><b>${e.s}</b></button>` : '<i class="gap"></i>'); } return g.join(''); })()}</div></div><div class="pg">${FAM.map(f => `<span><i style="background:${f[1]}"></i>${f[0]}</span>`).join('')}</div><div id="ecard"></div>`, k => card(+k), 1);
@@ -67,5 +69,5 @@ drawPoster(); menu(); show.show(); requestAnimationFrame(loop);
 addEventListener('visibilitychange', () => { if (document.hidden) { hush(); snd.quiet(); } });
 addEventListener('contextmenu', e => e.preventDefault());
 /* 시험용 */
-window.__g = { V, toScreen, A, L, SV, EX, EXA, TUT, Q, G3, runM, see, go: (id, from = 0, o) => go(exOf(id), from, o), home, pick, table, atoms, S, cam, GD, ui, show, save, get mode() { return mode; }, get fr() { return fr; }, calls: () => ren.info.render.calls, geos: () => ren.info.memory.geometries, texs: () => ren.info.memory.textures, objs: () => { let n = 0; S.traverse(() => n++); return n; } };
+window.__g = { ME,  V, toScreen, A, L, SV, EX, EXA, TUT, Q, G3, runM, see, go: (id, from = 0, o) => go(exOf(id), from, o), home, pick, table, atoms, S, cam, GD, ui, show, save, get mode() { return mode; }, get fr() { return fr; }, calls: () => ren.info.render.calls, geos: () => ren.info.memory.geometries, texs: () => ren.info.memory.textures, objs: () => { let n = 0; S.traverse(() => n++); return n; } };
 window.__ok = 1;

@@ -1,4 +1,4 @@
-// 과학 실험실 미션 열한 가지와 선물 셋(번개 공 · 무지개 프리즘 · 금빛 원자 트로피). 판정은 실험 안에서 실제로 해낸 순간(A.win)
+// 과학 실험실 미션 열두 가지와 선물 셋(번개 공 · 무지개 프리즘 · 금빛 원자 트로피). 판정은 실험 안에서 실제로 해낸 순간(A.win)
 import { Quest } from '../_common/quest.js?v=2';
 const I = {
   juice: '<path d="M8 3h8M9 3v6l-4.5 9.5A2 2 0 0 0 6.300 21h11.400a2 2 0 0 0 1.800-2.500L15 9V3"/><path d="M6.500 15h11"/>',
@@ -10,6 +10,7 @@ const I = {
   vac: '<path d="M19 4C11 4 6 9 6 17"/><path d="M6 17c6 0 10-4 12-11"/><path d="M4 20l2.500-3"/><circle cx="18" cy="18.500" r="2.300"/>',
   guess: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.3-1 .9-1 1.600v.6"/><path d="M12 17h.01"/>',
   atom: '<circle cx="12" cy="12" r="1.800" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.600"/><ellipse cx="12" cy="12" rx="9" ry="3.600" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.600" transform="rotate(120 12 12)"/>',
+  memo: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.500h16M9.500 9.500V20"/><path d="M12.500 15l1.800 1.800 3.200-3.600"/>',
   pend: '<path d="M4 3h16M12 3l-4 12"/><circle cx="7.300" cy="17.300" r="2.600"/><path d="M12 3l3 6"/>',
   chain: '<circle cx="7.500" cy="15.500" r="4"/><circle cx="7.500" cy="15.500" r="1.200"/><circle cx="16.500" cy="7.500" r="3.200"/><circle cx="16.500" cy="7.500" r="1"/><path d="M10.500 12.800l3.400-3"/>',
   ball: '<circle cx="12" cy="10" r="7"/><path d="M12 10l-3.500-4M12 10l4-3M12 10l1 5"/><path d="M8 21h8l-1.500-4h-5z"/>',
@@ -32,6 +33,7 @@ export const mkQ = o => Quest({ game: 'gwahak', name: '과학 실험실', test: 
     { t: '큰 도전', done: '진짜 과학자처럼 생각하고 만들었어요.', gift: { t: '금빛 원자 트로피', s: '실험대 위에 금빛 트로피가 서요', ic: I.cup, go: () => o.see(2), b: '보러 가기' }, L: [
       { id: 'guess', t: '예상 세 번 맞히기', s: '서로 다른 실험 셋에서 맞혀 보기를 한 번에', n: 3, u: '번', ic: I.guess, go: () => o.run('guess') },
       { id: 'pickz', t: '표에서 골라 원자 만들기', s: '주기율표에서 원소를 골라 직접 만들어요', ic: I.atom, go: () => o.run('pickz') },
+      { id: 'memo', t: '원소 기호 열 개 외우기', s: '네 개씩 보고 맞혀 표를 물들여요', n: 10, u: '개', ic: I.memo, go: () => o.run('memo') },
       { id: 'half', t: '추 시간 절반으로', s: '실을 4분의 1로 줄여 왔다 갔다 시간을 재요', ic: I.pend, go: () => o.run('half') },
       { id: 'chain', t: '큰 연쇄 장치 움직이기', s: '배운 원리를 이어 장치를 끝까지 움직여요', ic: I.chain, go: () => o.run('chain') }] }] });
 /* 미션 → 그 일을 바로 할 수 있는 실험(과 걸음 열쇠) */

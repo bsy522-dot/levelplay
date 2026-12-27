@@ -1,4 +1,4 @@
-// 놀이마다 치는 자리(줄 단위)와 가락. 가락은 모두 이 게임에서 새로 지은 오음음계(근거: 자료\사실확인_장단.md)
+// 놀이마다 치는 자리(줄 단위)와 가락. 가락은 세마치의 아리랑(민요) 말고는 모두 이 게임에서 새로 지은 오음음계(근거: 자료\사실확인_장단.md)
 // 치는 자리: K 왼손(쿵) · T 오른손(덕) · D 두 손(덩) · 작은 글자는 함께 치는 이가 먼저 들려줌 · _ 쉼 · . 이어짐. 한 글자 = 한 칸
 // 가락: 한 토막 = 한 칸, '-' 앞 음을 이어 감, '.' 쉼
 const T4 = { // 4박, 한 박 두 칸 (사장조 오음)
@@ -9,7 +9,8 @@ const T4 = { // 4박, 한 박 두 칸 (사장조 오음)
   hwi: ['A4 - A4 C5 D5 - C5 A4', 'G4 - A4 - G4 E4 D4 -', 'A4 - C5 D5 E5 - D5 C5', 'A4 C5 A4 G4 A4 - - .'],
   dda: ['A3 - - - E4 - - -', 'A3 - - - D4 - - -'], buk: ['A4 - - - G4 - - -', 'E4 - G4 - A4 - - .', 'C5 - - - A4 - - -', 'G4 - E4 - D4 - - .', 'A4 - - - C5 - - -', 'D5 - C5 - A4 - - .']
 }, T3 = {
-  sema: ['D4 - - G4 - A4 B4 - A4', 'G4 - - E4 - D4 E4 - -', 'G4 - A4 B4 - D5 B4 A4 G4', 'A4 - - A4 - - - - .', 'D5 - - D5 - E5 D5 - B4', 'A4 - B4 A4 - G4 E4 - D4', 'E4 - G4 A4 - B4 A4 G4 E4', 'G4 - - G4 - - - - .'],
+  sema: ['D4 - - - - E4 D4 - E4', 'G4 - - - - A4 G4 - A4', 'B4 - - A4 B4 A4 G4 - E4', 'D4 - - - - E4 D4 E4 .', 'G4 - - - - A4 G4 - A4', 'B4 - A4 G4 - E4 D4 - E4', 'G4 - - - - A4 G4 - -', 'G4 - - - - - . . .'], // 아리랑 후렴(우리 민요, 노래방 songs.js 의 가락을 사장조로)
+  sema2: ['D5 - - - - - D5 - -', 'D5 - - B4 - - A4 - -', 'B4 - - A4 - B4 G4 - E4', 'D4 - - - - E4 D4 E4 .', 'G4 - - - - A4 G4 - A4', 'B4 - A4 G4 - E4 D4 - E4', 'G4 - - - - A4 G4 - -', 'G4 - - - - - . . .'], // 나를 버리고 가시는 님은 …
   jajin: ['A4 - - A4 - C5 D5 - C5 A4 - .', 'G4 - A4 G4 - E4 D4 - E4 G4 - .', 'A4 - C5 D5 - E5 D5 - C5 A4 - G4', 'A4 - - A4 - - A4 - - - - .'],
   gut: ['E4 - - A4 - B4 A4 - G4 E4 - -', 'D4 - E4 G4 - A4 G4 - E4 D4 - .', 'A4 - B4 D5 - E5 D5 - B4 A4 - G4', 'E4 - G4 A4 - - A4 - - - - .'],
   eot: ['A4 - - C5 - D5 - C5 A4 -', 'G4 - A4 G4 - E4 - D4 E4 -', 'A4 - C5 D5 - E5 - D5 C5 A4', 'G4 - E4 A4 - A4 - - - .']
@@ -37,7 +38,7 @@ export const PLAYS = [
     ['k...k...k...k...', 'K...K...K...K...', 'k...k...k...____', 'K...K...K...____', 'k...k...k.k.k...', 'K...K...K.K.K...', 'k.k.k...k.k.k...', 'K.K.K...K.K.K...'],
     ['k...k...k.k.k...', 'K...K...K.K.K...', 'k.k.k...k.k.k...', 'K.K.K...K.K.K...', 'k.k.k.k.k.k.k...', 'K.K.K.K.K.K.K...', 'k...k.k...k.k...', 'K...K.K...K.K...', 'k.kkk...k.kkk...', 'K.KKK...K.KKK...', 'k.k.kkkkk.k.k...', 'K.K.KKKKK.K.K...'],
     ['k.kkk...k.kkk...', 'K.KKK...K.KKK...', 'k.k.kkkkk.k.k...', 'K.K.KKKKK.K.K...', 'k..k..k.k..k..k.', 'K..K..K.K..K..K.', 'kkk.kkk.kkkkk...', 'KKK.KKK.KKKKK...', 'k..kk..kk.k.k...', 'K..KK..KK.K.K...', 'k.kkk.kkk.kkkkk.', 'K.KKK.KKK.KKKKK.']] },
-  { id: 'sema', t: '세마치 장단', pl: 'jang', s: '셋씩 세 박 · 아리랑의 장단', how: '왼쪽은 쿵, 오른쪽은 덕, 함께 치면 덩', two: 1, jd: 1, bt: 3, dv: 3, bpm: 72, tune: T3.sema, key: 0, nm: { K: '쿵', T: '덕', D: '덩' }, ic: 'jang', end: '아리랑을 부를 때 치는 장단이에요', L: [
+  { id: 'sema', t: '세마치 장단', pl: 'jang', s: '셋씩 세 박 · 아리랑에 맞춰', how: '왼쪽은 쿵, 오른쪽은 덕, 함께 치면 덩. 아리랑이 흘러요', two: 1, jd: 1, bt: 3, dv: 3, bpm: 72, tune: T3.sema, tl: [...T3.sema.slice(4), ...T3.sema2], key: 0, nm: { K: '쿵', T: '덕', D: '덩' }, ic: 'jang', end: '아리랑 한 자락을 장구로 받쳐 냈어요', L: [
     ['d..d..k..', 'D..D..K..', 'D..D..K..', 'd..d.tkt.', 'D..D.TK..', 'D..D.TK..', 'D..D.TKT.', 'D..D.TKT.'],
     ['d..d.tkt.', 'D..D.TKT.', 'D..D.TKT.', 'D..D.TKT.', 'D..D.TKT.', 'D..D.TKT.', 'D..D.TKTT', 'D..D.TKT.', 'D..D.TKT.', 'D..D.TKTT', 'D..D.TKT.', 'D..D..D..'],
     ['D..D.TKT.', 'D..D.TKTT', 'D.TD.TKT.', 'D..D.TKTT', 'D.TD.TKT.', 'D.TD.TKTT', 'D..KTTKT.', 'D.TD.TKTT', 'D..KTTKT.', 'D.TD.TKTT', 'D.TKTTKT.', 'D..D..D..']] },
@@ -76,7 +77,7 @@ export const chart = (p, lv) => { const L = p.L[Math.min(lv, p.L.length) - 1], N
   lines.forEach((a, i) => { if (a.mv) a.nx = lines[i + 1]; }); const all = [...N, ...G, ...Rr].sort((a, c) => a.b - c.b); all.forEach((n, i) => { n.d = (all[i + 1]?.b ?? b) - n.b; }); N.forEach((n, i) => { n.gap = Math.min(n.b - (N[i - 1]?.b ?? -9), (N[i + 1]?.b ?? 1e9) - n.b); }); return { p, lv, lines, N, G, all, len: b, bpm: p.bpm * (p.keep ? 1 : tp) }; };
 const NT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, mid = s => NT[s[0]] + 12 * (+s[1] + 1);
 /* 가락과 뒷받침을 박 자리로 */
-export const music = (c, e) => { const p = c.p, dv = p.tdv || p.dv, T = p.tune; c.lines.forEach((ln, i) => { if (ln.mute) return; const L = T[i % T.length].split(' '), sf = p.soft || p.jd ? .7 : 1; let cur = null; const fl = () => { if (cur) { e(ln.b + cur.i / dv, 'flu', cur.m + p.key, .15 * sf, (cur.n / dv) * .92); e(ln.b + cur.i / dv, 'gay', cur.m + p.key - (cur.m > 74 ? 12 : 0), .3 * sf, 0); } cur = null; };
+export const music = (c, e) => { const p = c.p, dv = p.tdv || p.dv, T = c.lines.length > 8 && p.tl || p.tune; c.lines.forEach((ln, i) => { if (ln.mute) return; const L = T[i % T.length].split(' '), sf = p.soft || p.jd ? .7 : 1; let cur = null; const fl = () => { if (cur) { e(ln.b + cur.i / dv, 'flu', cur.m + p.key, .15 * sf, (cur.n / dv) * .92); e(ln.b + cur.i / dv, 'gay', cur.m + p.key - (cur.m > 74 ? 12 : 0), .3 * sf, 0); } cur = null; };
     L.forEach((q, j) => { if (q == '-') { if (cur) cur.n++; } else { fl(); if (q != '.') cur = { i: j, n: 1, m: mid(q) }; } }); fl(); const r0 = mid(L.find(q => q.length == 2 && q != '-') || 'G4') % 12, root = [7, 2, 9, 4, 0].includes(r0) ? r0 : 7, lo = 36 + root + p.key - (root > 7 ? 12 : 0);
     if (p.odd) { let k = 0; p.odd.forEach((w, j) => { e(ln.b + k, 'bas', lo + (j % 2 ? 7 : 0), .55, .9); k += w; }); } else for (let k = 0; k < p.bt; k++) { if (p.bt == 3 || k % 2 == 0) e(ln.b + k, 'bas', lo + (k ? 7 : 0), .55, .9); if (!p.jd && !p.soft) { e(ln.b + k, 'shk', null, .13); if (p.dv % 2 == 0) e(ln.b + k + .5, 'shk', null, .08); } }
     if (ln.mv) for (let k = 0; k < p.bt; k++) e(ln.b + k, k < p.bt - 2 ? 'buk' : 'rim', null, .42); if (p.keep) for (let k = 0; k < p.bt; k++) e(ln.b + k, 'clap', null, .6, 0, { cl: 1 }); }); };

@@ -68,10 +68,10 @@ def main():
             pg.wait_for_timeout(400)
         ok(f"축하 창도 손 그림만 {n}번 눌러 닫힘 → 첫걸음 3개 깸·누리가 색동 저고리를 입음", f.evaluate("!__g.Q.isOpen&&['brush','build','first'].every(i=>__g.Q.done(i))&&__g.Q.k==3&&__g.gift().wear=='saekdong'"))
         ok("다 배운 뒤에는 첫 자리가 '이어서 하기'", f.evaluate("document.querySelector('#menu .m [data-m]').dataset.m") == "go")
-        ok("첫 화면 미션 띠에 '미션 3 / 11'", "미션 3 / 11" in f.evaluate("document.querySelector('#menu .qx-s').innerText"))
+        ok("첫 화면 미션 띠에 '미션 3 / 12'", "미션 3 / 12" in f.evaluate("document.querySelector('#menu .qx-s').innerText"))
         tap("#menu .qx-s"); pg.wait_for_timeout(400)
         L = f.evaluate("(()=>{const n=document.querySelectorAll('.qx-l .r.n'),e=document.querySelector('.qx-l .r.n em'),p=__g.gd(),r=e&&e.getBoundingClientRect();return [document.querySelectorAll('.qx-l .r').length,document.querySelectorAll('.qx-l em').length,n[0]&&n[0].dataset.q,!!(e&&p&&p[0]>=r.left&&p[0]<=r.right&&p[1]>=r.top&&p[1]<=r.bottom)]})()")
-        ok(f"미션 목록 11개, '하러 가기'는 다음 미션(입 모양) 하나에만, 손이 거기를 가리킴 {L}", L == [11, 1, 'mouth', True])
+        ok(f"미션 목록 12개, '하러 가기'는 다음 미션(입 모양) 하나에만, 손이 거기를 가리킴 {L}", L == [12, 1, 'mouth', True])
         tap(".qx-l .r.n em"); pg.wait_for_timeout(900)
         ok("'하러 가기' → 입 모양 판으로 바로", f.evaluate("!!__g.mode&&__g.mode.name=='소리'&&__g.P.cur.m=='sori'&&__g.P.cur.lv==0&&!__g.Q.isOpen"))
         tap("#back"); bad = []
@@ -79,7 +79,7 @@ def main():
             n0 = len(errs); f.evaluate(f"__g.Q.all.find(m=>m.id=='{mid}').go()"); pg.wait_for_timeout(900)
             if len(errs) > n0 or not f.evaluate("!!__g.mode||document.getElementById('sheet').classList.contains('on')"): bad.append(mid)
             f.evaluate("document.getElementById('sheet').classList.remove('on');__g.home()"); pg.wait_for_timeout(200)
-        ok(f"미션 11개마다 '하러 가기'가 오류 없이 그 판을 엶 {bad}", not bad)
+        ok(f"미션 12개마다 '하러 가기'가 오류 없이 그 판을 엶 {bad}", not bad)
         ok("맞춤법·띄어쓰기 문제는 국립국어원으로 확인된 것만", f.evaluate("import('./data.js').then(d=>d.SPELL.length==8&&d.SPELL.every(q=>!['왠지','웬','안','않았어요','금세','어떡해','오랜만','맞혔어요','역할'].includes(q[1]))&&!d.SPACE.some(q=>q.a.includes('아버지')))"))
         # 쓰기: 손가락으로 ㄱ 바르게, ㄴ 은 낙서
         play("write"); ok("수준을 처음부터 고름", f.evaluate("document.querySelectorAll('#sheet [data-a]').length") >= 5)
@@ -102,14 +102,28 @@ def main():
         tap("#menu [data-m=go]"); pg.wait_for_timeout(1500)
         r1 = f.evaluate(f"[__g.mode&&__g.mode.name,{W}.items[{W}.idx],{W}.si,{W}.user]")
         ok(f"쓰던 글자·획이 다시 열어도 그대로 {r0} → {r1}", r0 == ['ㄷ', 1] and r1[:3] == ['쓰기', 'ㄷ', 1] and r1[3] >= 1)
-        ok("깬 미션·선물도 다시 열어도 그대로", f.evaluate("__g.Q.k>=3&&__g.Q.done('brush')&&__g.gift().wear=='saekdong'&&/미션 [3-9] \\/ 11/.test(document.querySelector('#menu .qx-s').innerText)"))
+        ok("깬 미션·선물도 다시 열어도 그대로", f.evaluate("__g.Q.k>=3&&__g.Q.done('brush')&&__g.gift().wear=='saekdong'&&/미션 [3-9] \\/ 12/.test(document.querySelector('#menu .qx-s').innerText)"))
         # 소리: ㄱ 혀 뒤쪽을 끌어 올리기
         tap("#back"); play("sori"); pick(0); pg.wait_for_timeout(900); S = "__g.MODES.sori.g"
         a, t = f.evaluate(f"(()=>{{const m={S}.MO[{S}.list[{S}.idx]],M=document.getElementById('sv').getScreenCTM(),q=(x,y)=>{{const p=new DOMPoint(x,y).matrixTransform(M);return [p.x,p.y]}};return [q(...{S}.REST[m.p]),q(...m.to)]}})()")
         drag((ox + a[0], oy + a[1]), (ox + t[0], oy + t[1]), 14); pg.wait_for_timeout(300)
         ok(f"입 모양 끌기 ({bub()[:22]})", "본떴어요" in bub())
+        # 글자 이름: 글자를 두 칸에 끌거나 톡 → 이름, 그다음 이름 맞히기(보기 셋, 자리 섞임)
+        tap("#back"); play("sori"); pick(5); pg.wait_for_timeout(900); L = f.evaluate(S + ".list"); nm, at = [], set()
+        ok(f"글자 이름 판: 이름 짓기 일곱 + 맞히기 다섯 {L}", len(L) == 12 and [len(x) for x in L] == [1] * 7 + [2] * 5)
+        for i, q in enumerate(L):
+            for _ in range(40):
+                if f.evaluate(f"{S}.idx") == i and not f.evaluate(f"{S}.busy"): break
+                pg.wait_for_timeout(150)
+            if len(q) == 1:
+                if i == 1: drag(cen("#nt .tile:not(.gone)"), cen("#sw [data-z='1']"), 8)
+                else: tap("#nt .tile:not(.gone)")
+                pg.wait_for_timeout(650); tap("#nt .tile:not(.gone)"); pg.wait_for_timeout(700); nm.append(f.evaluate("document.getElementById('sw').innerText.replace(/\\s/g,'')"))
+            else: o = f.evaluate("[...document.querySelectorAll('#sopt button')].map(b=>b.dataset.c)"); at.add(o.index(q[-1])); assert len(set(o)) == 3, o; tap(f"#sopt [data-c='{q[-1]}']")
+        ok(f"두 칸에 넣으면 이름이 됨 {nm}", nm == ["니은", "리을", "미음", "비읍", "이응", "지읒", "치읓"]); ok(f"맞히기 정답 자리가 섞임 {sorted(at)}", len(at) > 1); pg.wait_for_timeout(2300); ok("미션 '글자 이름 일곱' 깸", f.evaluate("__g.Q.done('names')"))
+        f.wait_for_selector("#sheet.on", timeout=9000); f.evaluate("__g.home()"); pg.wait_for_timeout(500)
         # 글자 짓기: 조각을 끌어 '오이' 짓기 → 평상 위에 오이
-        tap("#back"); play("jitgi"); pick(0); pg.wait_for_timeout(1000); J = "__g.MODES.jitgi.g"; w = f.evaluate(J + ".word")
+        play("jitgi"); pick(0); pg.wait_for_timeout(1000); J = "__g.MODES.jitgi.g"; w = f.evaluate(J + ".word")
         for _ in range(10):
             if f.evaluate(J + ".si") >= len(w): break
             if f.evaluate(J + ".busy"): pg.wait_for_timeout(400); continue
