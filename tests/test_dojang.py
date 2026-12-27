@@ -18,7 +18,7 @@ def main():
     if not base:
         srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
-    fails, part = [], os.environ.get("PART") or "a b c d e f g"
+    fails, part = [], os.environ.get("PART") or "a b c d e f g h"
     def ok(name, v): print("통과" if v else "FAIL", name, flush=True); v or fails.append(name)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -50,7 +50,7 @@ def main():
                 p = page(); L = p.evaluate("__D.TECH().map(x=>({n:x.n,w:x.w,b:x.b,s:x.s,h:!!x.hold,ph:__D.clip(x.k).ph,len:__D.clip(x.k).len}))"); ok(f"기술 {len(L)}가지가 모두 열림", len(L) >= 4)
                 ok("기술마다 이름·한 줄·때", all(x["n"] and x["s"] and (x["h"] or x["w"] in ("push", "pull", "side", "step")) for x in L)); ok("마디가 차례대로", all(all(a < b_ for a, b_ in zip(x["ph"], x["ph"][1:])) and x["ph"][-1] <= x["len"] + .01 for x in L))
                 bad = p.evaluate("""(()=>{const o=new Set();__D.quit();for(const x of [...__D.TECH(),...__D.JIU(),...__D.HON()]){const m=__D.clip(x.k);__D.set(m,0);for(let i=0;i<=20;i++){__D.pose(m.len*i/20);__D.S.updateMatrixWorld();__D.S.traverse(q=>{if(q.isBone||q.isMesh)for(const e of q.matrixWorld.elements)if(!isFinite(e))o.add(x.n)})}}return [...o]})()"""); ok("모든 자세의 자리가 숫자", not bad)
-                p.wait_for_selector("#qs button", timeout=20000); ok("첫 화면 할 일 셋과 미션", "첫 수업" in T(p, "#gm") and p.locator("#it button").count() == 3 and "미션 0 / 16" in T(p, "#qs")); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
+                p.wait_for_selector("#qs button", timeout=20000); ok("첫 화면 할 일 셋과 미션", "첫 수업" in T(p, "#gm") and p.locator("#it button").count() == 3 and "미션 0 / 20" in T(p, "#qs")); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
                 p = page(raw="{망가진 저장"); ok("망가진 저장이어도 열림", "첫 수업" in T(p, "#gm")); p.context.close()
             if t == "b":
                 p = page(); p.locator("#gm").click(); p.wait_for_selector("#acts .bt", timeout=30000); ok("보기부터 시작", "손으로 해 보기" in T(p, "#acts")); p.wait_for_timeout(700); p.locator("#acts .bt").first.click(); grips(p); ok("잡기 두 번", True)
@@ -68,11 +68,11 @@ def main():
                     p.wait_for_function("document.querySelector('.btns')||document.querySelector('#gd').classList.contains('on')||document.querySelector('#acts .tq')", timeout=60000)
                     if p.locator(".btns").count(): break
                     if p.evaluate("document.querySelector('#gd').classList.contains('on')"): p.locator("#gd").dispatch_event("pointerdown"); held += 1; p.wait_for_timeout(1200); continue
-                    p.wait_for_timeout(200); i = p.evaluate("__D.ans"); i = 1 - i if k == 0 and p.locator("#acts .tq").count() > 1 else i; p.locator("#acts .tq").nth(i).click()
+                    p.wait_for_timeout(200); i = p.evaluate("__D.ans"); i = (i + 1) % p.locator("#acts .tq").count() if k == 0 else i; k or p.evaluate("()=>{window.__say='';new MutationObserver(()=>{const s=document.querySelector('#cap').innerText;if(/이럴 땐|늦/.test(s))window.__say=s}).observe(document.querySelector('#cap'),{childList:true,subtree:true,characterData:true})}"); p.locator("#acts .tq").nth(i).click()
                     try: once(p)
                     except Exception as e: print("  긋기", str(e)[:80])
                     p.mouse.up(); p.wait_for_timeout(500)
-                    if k == 0: p.wait_for_timeout(800); ok("때가 틀리면 버티고 까닭을 말함: " + T(p, "#cap").replace("\n", " / "), "이럴 땐" in T(p, "#cap") or "늦" in T(p, "#cap"))
+                    if k == 0: p.wait_for_timeout(1500); s = p.evaluate("window.__say"); ok("때가 틀리면 버티고 까닭을 말함: " + s.replace("\n", " / "), bool(s))
                 p.wait_for_selector(".btns", timeout=90000); ok("맞는 때에 걸어 이김: " + T(p, "#modal h2"), "이겼" in T(p, "#modal h2")); ok("상대 띠가 올라감", "노란 띠" in T(p, "#modal")); p.locator(".btns button").nth(1).click(); p.wait_for_timeout(900); ok("첫 화면으로", not p.evaluate("document.querySelector('#menu').classList.contains('off')")); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
             if t == "d":
                 p = page(); n = p.evaluate("__D.HON().length"); ok(f"혼자 하는 동작 {n}가지", n >= 6)
@@ -115,6 +115,35 @@ def main():
                 p = page(sv={"art": 1, "lvl": 1}); p.evaluate("(()=>{const X=__D.JIU().find(x=>x.k=='rnc');__D.SV.now={id:X.n,s:1};__D.run(__D.goTech(X))})()")
                 for _ in range(3): stroke(p); p.wait_for_timeout(300)
                 hold(p); p.wait_for_timeout(600); hold(p); when(p); p.wait_for_selector(".btns", timeout=40000); ok("조르기: 두드리면 바로 놓기", p.evaluate("__D.SV.done['뒤 목조르기']") == 1); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
+            if t == "h":   # 종합격투기: 배우기 → 단서 고르기 → 라운드 끝까지
+                p = page(sv={"art": 2, "lvl": 1}); L = p.evaluate("__D.MMA().map(x=>({k:x.k,n:x.n,w:x.w,ph:__D.clip(x.k).ph,len:__D.clip(x.k).len,fist:!!__D.clip(x.k).fist}))"); ok(f"종합격투기 기술 {len(L)}가지", len(L) == 15)
+                ok("기술마다 순서와 길이가 맞음", all(x["ph"] and all(0 < a <= x["len"] + .01 for a in x["ph"]) and x["fist"] for x in L)); ok("때마다 맞는 기술이 있음", p.evaluate("Object.keys(__D.CUE).every(w=>__D.MMA().some(x=>x.w==w)&&__D.clip(w).loop)"))
+                ok("장갑을 낌", p.evaluate("__D.F.every(f=>!!f.P.parts.mitt)")); p.locator("[data-g=mlist]").click(); p.wait_for_selector("#modal .tl", timeout=20000); ok("기술 목록 열다섯", p.locator("#modal .tl button").count() == 15); p.locator("#modal .tl button").filter(has_text="앞차기 밀어내기").click()
+                p.wait_for_selector("#acts .bt", timeout=40000); p.wait_for_timeout(800); p.locator("#acts .bt").first.click(); n = len(next(x for x in L if x["k"] == "teep")["ph"])
+                for _ in range(n): stroke(p); p.wait_for_timeout(300)
+                p.wait_for_function("document.querySelector('#cap').innerText.includes('상대가 지금')||__D.st.on", timeout=40000)
+                for _ in range(6):
+                    if "상대가 지금" in T(p, "#cap"): break
+                    for i in range(n): stroke(p, i == 0, i == n - 1, 12)
+                    p.wait_for_timeout(2600)
+                p.wait_for_function("document.querySelector('#cap').innerText.includes('상대가 지금')", timeout=40000); ok("상대 움직임 보고 고르기", True); when(p); p.wait_for_selector(".btns", timeout=60000); ok("끝까지 배움", p.evaluate("__D.SV.done['앞차기 밀어내기']") == 1); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
+                p = page(sv={"art": 2, "lvl": 1, "seen": {"mma": 1}}); p.evaluate("()=>{__D.goRound()}"); seen, wrong = [], ""
+                for k in range(60):
+                    p.wait_for_function("document.querySelector('.btns')||document.querySelector('#acts .tq')||(__D.st.on&&__D.st.p<.1)", timeout=90000)
+                    if p.locator(".btns").count(): break
+                    if not p.locator("#acts .tq").count():
+                        try: stroke(p, True, True, 10)
+                        except Exception: p.mouse.up()
+                        p.wait_for_timeout(300); continue
+                    i, n = p.evaluate("__D.ans"), p.locator("#acts .tq").count(); seen.append(p.evaluate("[...document.querySelectorAll('#acts .tq')].map(b=>b.innerText.trim()).join('|')"))
+                    try:
+                        if len(seen) == 2: p.locator("#acts .tq").nth((i + 1) % n).click(timeout=1500); p.wait_for_timeout(600); wrong = T(p, "#cap"); continue
+                        p.locator("#acts .tq").nth(i).click(timeout=1500); once(p)
+                    except Exception as e: print("  늦음", str(e)[:60])
+                    p.mouse.up(); p.wait_for_timeout(300)
+                p.wait_for_selector(".btns", timeout=120000); print("  고른 것", len(seen), seen[:3], T(p, "#modal").replace("\n", " ")[:160]); ok("틀리면 까닭을 말함: " + wrong.replace("\n", " / "), "이럴 땐" in wrong); ok("보기 셋이 서로 다름", all(len(set(s.split("|"))) == 3 for s in seen)); ok("판정까지 감: " + T(p, "#modal h2"), "판정" in T(p, "#modal h2") or "비겼" in T(p, "#modal h2")); ok("10점제 표", p.locator(".jd tr").count() == 4); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
+                p = page(sv={"art": 2, "lvl": 0}); p.locator("[data-g=mlist]").click(); p.wait_for_selector("#modal .lk", timeout=20000); ok("어린이는 무릎 치기가 잠김", p.locator("#modal .lk").count() == 1); p.context.close()
+                p = page(sv={"art": 2}); p.locator("#art button").nth(0).click(); p.wait_for_function("__D.SV.art==0&&!document.getElementById('fade').classList.contains('on')", timeout=60000); ok("유도로 바꾸면 도복으로", p.evaluate("!__D.F[0].P.parts.mitt||!__D.F[0].P.parts.mitt.visible")); p.locator("#art button").nth(2).click(); p.wait_for_function("__D.SV.art==2&&!document.getElementById('fade').classList.contains('on')", timeout=60000); ok("다시 경기복으로", p.evaluate("!!__D.F[0].P.parts.mitt")); ok("오류 없음 " + str(p.errs[:2]), not p.errs); p.context.close()
             if t == "e":
                 for w, h in ((390, 844), (360, 640), (844, 390), (820, 1180), (1180, 820)):
                     p = page(w, h); r = p.evaluate("""(()=>[...document.querySelectorAll('#menu button')].map(b=>b.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left,r.top,r.right,r.bottom,Math.min(r.width,r.height)]))()"""); ok(f"{w}x{h} 단추가 화면 안·손가락 크기 {min(x[4] for x in r):.0f}px", all(x[0] >= -1 and x[1] >= -1 and x[2] <= w + 1 and x[3] <= h + 1 and x[4] >= 48 for x in r))
