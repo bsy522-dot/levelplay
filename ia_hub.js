@@ -1517,7 +1517,7 @@
         lastGame = null;
         if (!it) return;
         var rel = related(it, { kinds: ['comic', 'story', 'video', 'lesson', 'quiz'], max: 6 });
-        if (rel.length) setTimeout(function () { nextSheet('이어서', vt(it) + ' 다음엔 이런 것', rel); }, 320);
+        if (rel.length) setTimeout(function () { nextSheet('더 알아보기', vt(it) + ' 다음엔 이런 것', rel); }, 320);
       };
       wc._lpWrap = 1; window.cG = wc;
     }
@@ -1528,7 +1528,7 @@
       var it = lastGame ? itemByGameName(lastGame) : null; lastGame = null;
       if (!it) return;
       var rel = related(it, { kinds: ['comic', 'story', 'video', 'lesson', 'quiz'], max: 6 });
-      if (rel.length) setTimeout(function () { nextSheet('이어서', vt(it) + ' 다음엔 이런 것', rel); }, 600);
+      if (rel.length) setTimeout(function () { nextSheet('더 알아보기', vt(it) + ' 다음엔 이런 것', rel); }, 600);
     });
   }
 
