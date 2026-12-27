@@ -83,7 +83,7 @@ def main():
             ok("쉬움으로 바꿔 그 자리에서 이어짐", f.evaluate("__g.EZ.on===1&&__g.B.units().filter(u=>!u.side&&u.hp>0).length===4") and f.evaluate("__g.B.units().filter(u=>u.side&&u.hp>0).length") == n0)
         # 하다가 끈 사람이 다시 켜도 이어지는지
         f.evaluate("v=>{window.__hold=1;localStorage.setItem('yeongung',JSON.stringify(v))}", {"ch": 2, "sc": 3, "top": 2, "jade": 77, "opt": {"squad": 0}}); f = at("x=1"); pg.wait_for_timeout(1200)
-        ok("옛 기록은 그대로, 난이도만 쉬움으로", f.evaluate("__g.sv.jade===77&&__g.sv.opt.squad===0&&__g.sv.opt.easy===1&&__g.sv.sc===3"))
+        ok("옛 기록은 그대로, 난이도만 쉬움으로", f.evaluate("__g.sv.jade===77&&__g.sv.opt.squad===0&&__g.sv.opt.easy===1"))
         ok("이어하기 단추", "이어" in f.inner_text("body")); ok("기록을 덮어쓰지 않음", f.evaluate("JSON.parse(localStorage.getItem('yeongung')).ch") == 2)
         # 싸우다·걷다·굴에서 나가도 그 자리부터, 미션은 깬 채로 (회장님 2026-12-26 "중간 저장도 되고 미션을 깨는것도")
         g = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page(); g.on("pageerror", lambda e: errs.append(str(e)[:160])); U = base + "games/yeongung/index.html"
@@ -100,7 +100,7 @@ def main():
             return False
         ST = "JSON.stringify((s=>[s.turn,s.us.filter(u=>u.hp>0).map(u=>[u.k,u.c.i,u.c.j,u.hp,u.mp,u.done|0,u.moved|0])])(__g.B.state()))"
         go(); ok("첫 화면에 다음 미션", "환인의 시험" in g.inner_text("#page .b .qx"))
-        go({"ch": 1, "sc": 3, "top": 1}); start("!!__g.B.now()")
+        go({"v": 2, "ch": 1, "sc": 4, "top": 1}); start("!!__g.B.now()")
         for _ in range(5): till("!!__g.B.now()"); g.evaluate("void __g.inp.key()"); g.wait_for_timeout(300)
         till("!!__g.B.now()"); g.wait_for_timeout(300); a = g.evaluate(ST); go(); start("!!__g.B.now()"); c = g.evaluate(ST); ok("싸우다 나가도 그 차례·그 자리·그 힘", a == c and len(a) > 60)
         go({"ch": 0, "sc": 8, "top": 0, "now": {"id": "0.8", "cv": 2}}); start("!!document.querySelector('#act button')"); ok("굴에서도 하던 날부터", "10일째" in g.inner_text("#say"))
@@ -110,6 +110,36 @@ def main():
             if g.evaluate("__g.Q.done('greet')"): break
             till("__g.TW.st&&!__g.TW.st.talking&&!__g.TW.st.path"); g.evaluate("__g.TW.st&&__g.TW.st.head()"); g.wait_for_timeout(700)
         ok("모두와 인사하면 미션 성공", g.evaluate("__g.Q.done('greet')")); till("!__g.TW.st||!__g.TW.st.talking"); g.evaluate("__g.TW.st&&__g.TW.st.head()"); ok("나들이가 끝나면 첫 화면, 이야기 자리는 그대로", till("document.getElementById('page').className=='on'") and g.evaluate("__g.sv.sc===5&&__g.sv.side===null")); go(); ok("깬 미션이 남음", g.evaluate("__g.Q.k") == 2)
+        # 싸움 사이 마을 열세 곳과 오가는 이야기 (회장님 2026-12-27 "마을로 가는것이나 왔다갔다 얘기 하는거 없이 그냥 전투야?")
+        g.evaluate("window.__hold=1"); TOWN = ((1, 3), (1, 5), (2, 1), (2, 3), (2, 5), (2, 7), (3, 1), (3, 6), (4, 1), (4, 4), (4, 7), (4, 10), (4, 12))
+        def auto(stop, n=700):   # 큰 단추·대화 창·카드만 누른다
+            for _ in range(n):
+                if g.evaluate(stop): return True
+                g.evaluate("""()=>{const e=document.querySelector('#card.on .go')||(__g.TW.pick&&document.querySelector('#act button'));if(e)return e.click();if(document.getElementById('dlg').className)return document.getElementById('dlg').click();const t=__g.TW.st;if(t&&!t.path&&!t.talking){const b=document.querySelector('#act .big');b&&b.click()}}""")
+                if g.evaluate("!!document.getElementById('dlg').className"): g.touchscreen.tap(195, 770)
+                g.wait_for_timeout(90)
+            return False
+        bad = []
+        for c, i in TOWN:
+            g.goto(f"{U}?at={c}.{i}&k=4&easy=1"); g.wait_for_function("window.__ok&&__g.TW.st", timeout=60000); nm = g.evaluate("__g.TW.st.steps.length")
+            if not auto(f"__g.sv.ch!={c}||__g.sv.sc!={i}") or nm < 4: bad.append(f"{c}.{i}")
+        ok("새 마을 열세 곳 모두 큰 단추만 눌러 끝까지", not bad); bad and print("   ", bad)
+        ok("장마다 싸움 앞뒤로 마을이 있음", g.evaluate("__g.CH.every(c=>c.sc.filter(s=>s.town).length>=3)"))
+        # 마을이 생기기 전의 저장: 하던 싸움은 그 싸움 그 자리로
+        go({"v": 2, "ch": 4, "sc": 11, "top": 4}); start("!!__g.B.now()")
+        for _ in range(3): till("!!__g.B.now()"); g.evaluate("void __g.inp.key()"); g.wait_for_timeout(300)
+        till("!!__g.B.now()"); g.wait_for_timeout(300); a = g.evaluate(ST); old = g.evaluate("JSON.parse(localStorage.yeongung)"); old.pop("v"); old["sc"] = 7; old["now"]["id"] = "4.7"
+        go(old); ok("새 마을 알림은 '이어서 하기'가 큰 단추", g.evaluate("document.getElementById('card').className=='on'&&document.querySelector('#card .go').textContent.trim()") == "이어서 하기")
+        ok("옛 저장의 자리가 새 번호로", g.evaluate("[__g.sv.v,__g.sv.sc,__g.sv.now.id]") == [2, 11, "4.11"]); g.tap("#card .go", force=True); till("!!__g.B.now()"); g.wait_for_timeout(300); c = g.evaluate(ST); ok("옛 저장도 싸우던 그 차례·자리·힘 그대로", a == c and len(a) > 60)
+        # 첫 화면의 '이어서 하기'로 들어오면(?go=1) 한 번에 싸움으로
+        g.goto(U + "?go=1"); g.wait_for_function("window.__ok", timeout=60000); ok("첫 화면에서 한 번에 하던 싸움으로", till("!!__g.B.now()", 150) and g.evaluate("document.getElementById('page').className") == "")
+        # 심부름 물건을 든 채 나가도 이어짐
+        go({"v": 2, "ch": 2, "sc": 5, "top": 2}); start("__g.TW.st&&!__g.TW.st.talking"); auto("__g.TW.st&&__g.TW.st.item&&!__g.TW.st.talking"); k = g.evaluate("[__g.TW.st.step,__g.TW.st.item]"); go(); start("__g.TW.st&&!__g.TW.st.talking"); ok("심부름 물건을 든 채 나가도 이어짐", g.evaluate("[__g.TW.st.step,__g.TW.st.item]") == k and k[1])
+        # 지나온 마을 골라 가 보기: 끝나면 첫 화면, 하던 이야기 자리는 그대로
+        go({"v": 2, "ch": 4, "sc": 11, "top": 4}); g.tap("#page button[data-a=ch]", force=True); g.wait_for_timeout(500); g.evaluate("document.querySelectorAll('#card .g button')[2].click()"); g.wait_for_timeout(500)
+        n = g.evaluate("[...document.querySelectorAll('#card button')].map(b=>b.textContent.trim())"); k = [x for x in n if "골라" in x]; ok("'마을·싸움 골라 가기'가 있음", len(k) == 1)
+        g.evaluate("[...document.querySelectorAll('#card button')].find(b=>b.textContent.includes('골라')).click()"); g.wait_for_timeout(500); ok("지나온 곳이 다 나옴", all(w in g.inner_text("#card") for w in ("왕검성", "남쪽 바닷가 한 땅", "패수")))
+        g.evaluate("[...document.querySelectorAll('#card button')].find(b=>b.textContent.includes('남쪽 바닷가')).click()"); g.evaluate("__g.clock.base=4;__g.clock.set()"); ok("골라 간 마을에 들어감", till("!!__g.TW.st")); auto("document.getElementById('page').className=='on'&&!__g.TW.st"); ok("다녀와도 하던 이야기 자리는 그대로", g.evaluate("[__g.sv.ch,__g.sv.sc,__g.sv.side]") == [4, 11, None])
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 
