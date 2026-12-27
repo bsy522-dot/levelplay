@@ -2,8 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8"><title>배움 복싱</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-@font-face{font-family:'BB';src:url(./black.woff2?v=7) format('woff2');font-weight:900}
-@font-face{font-family:'BB';src:url(./semi.woff2?v=7) format('woff2');font-weight:600}
+@font-face{font-family:'BB';src:url(./black.woff2?v=8) format('woff2');font-weight:900}
+@font-face{font-family:'BB';src:url(./semi.woff2?v=8) format('woff2');font-weight:600}
 :root{--ink:#1c2230;--paper:#fffdf8;--L:#2f6fe0;--R:#e0392f;--D:#1f9d63;--Y:#ffc93a;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--c:84px;--p:54px;--w:178px}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfc8bb;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'BB','Malgun Gothic',sans-serif;font-weight:600;color:var(--ink);word-break:keep-all}
 b,h1,h2{font-weight:900}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;padding:0}.off{opacity:0!important;pointer-events:none!important}
@@ -71,6 +71,9 @@ b,h1,h2{font-weight:900}canvas{position:fixed;inset:0;width:100%;height:100%;dis
 #msn .qx-s,.qx .qx-s{border-radius:10px;border:1px solid var(--ln);box-shadow:none!important}.qx-l .r{background:none!important;border-bottom:1px solid #ffffff14;border-radius:0!important}.qx-l .r.n{box-shadow:inset 2px 0 0 #e4b64f!important}.qx-l .r em,.qx-c .ok,.qx-c .gf i{color:#12151b}.qx-l>div,.qx-mini,.qx-c .gf{border-radius:14px!important;border:1px solid var(--ln)}.qx-l .bar,.qx-s .bar{background:#ffffff24!important}.qx-l .x{background:#ffffff14!important}.qx-c{background:#07090df5!important}.qx-c .ray{opacity:.35}#fade{background:#07090d}body,html{background:#07090d}
 @media (orientation:landscape){#menu{background:linear-gradient(90deg,#06080ce0,#06080c00 62%)}#menu.on h1{font-size:clamp(38px,5vw,72px)}}
 @media (orientation:landscape) and (max-height:559px){#menu.on h1{font-size:32px;-webkit-text-stroke:0}#menu h1 small{font-size:13px}#menu .m button,#menu .m button.a{min-height:54px;font-size:15px}#menu .m button[data-m=learn],#menu .m .go{min-height:56px;font-size:18px}#bd .w{font-size:38px}}
+/* 내 주먹 세기 */
+#cm{position:fixed;inset:0;z-index:3;background:#0c0f14}#cm canvas{position:absolute;inset:auto;left:0;width:100%;top:calc(232px + var(--st));height:calc(100% - 330px - var(--st) - var(--sb));object-fit:contain;touch-action:auto}#bd.cam .sp,#bd.cam .vw{display:none}body:has(#cm) #vw{visibility:hidden}#bd.cam .bb{grid-template-columns:1fr 1fr;max-width:520px}
+@media (orientation:landscape){#cm canvas{width:52vw;top:calc(8px + var(--st));height:calc(100% - 16px - var(--st))}#bd.cam .hd{left:auto;right:2vw;width:44vw}#bd.cam .t{left:auto;right:2vw;transform:none;width:44vw}#bd.cam .bb{left:auto;right:2vw;width:44vw}}
 </style></head><body>
 <div id="top"><div><button class="bt sm" id="home" aria-label="뒤로 가기">나가기</button></div><div class="x"><button class="bt sm" id="vw" aria-label="보는 쪽 바꾸기">시점</button><button class="bt sm" id="set" aria-label="설정">설정</button></div></div>
 <div id="chips" class="off"></div><div id="bars" class="off"></div><div id="say" class="off"></div><div id="rep">다시 보기</div><div id="spot"><i></i></div><div id="warn"><i></i><b></b></div><div id="pop"></div><div id="kb"></div>
@@ -79,4 +82,4 @@ b,h1,h2{font-weight:900}canvas{position:fixed;inset:0;width:100%;height:100%;dis
 <div class="pad" id="pr"><button class="q u" data-m="upR">어퍼</button><button class="q l" data-m="hookR">훅</button><button class="c" data-m="cross"><b>2</b>스트레이트</button><button class="q r s" data-m="slipR">슬립</button><button class="q d" data-m="bodyR">몸통</button></div></div>
 <div id="xs" class="off"></div><div id="pk" class="off"></div><div id="bd" class="off"><div class="hd"><div class="st"></div><div class="w"></div><div class="c"></div><div class="sq"></div></div><div class="t"></div><div class="bb"><button class="pz">잠깐 쉬기</button><button class="sp"></button><button class="vw"></button><button class="nx">다음</button></div></div>
 <div id="hand"><svg viewBox="0 0 24 24"><path d="M8.500 13V4.200a1.700 1.700 0 0 1 3.400 0V10l5.300 1.100c1.500.300 2.300 1.300 2.100 2.900l-.7 4.200c-.4 2.300-1.700 3.600-4.200 3.600h-2.500c-1.700 0-2.900-.7-3.900-2.100l-3.300-4.800c-.9-1.400.8-2.900 2.100-1.900z" fill="#fff" stroke="#3a2a1f" stroke-width="1.200" stroke-linejoin="round"/></svg></div><div id="menu"></div><div id="card"></div><div id="fade"><div>배움 복싱<small>체육관 문을 여는 중</small></div></div>
-<script type="module" src="./game.js?v=5"></script></body></html>
+<script type="module" src="./game.js?v=6"></script></body></html>

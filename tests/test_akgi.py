@@ -325,7 +325,7 @@ def main():
             pg.context.close()
         if "g" in part:   # 마이크로 줄 맞추기: 마이크 대신 톱니파(배음이 많은 줄 소리 비슷)를 넣어 높이·센트·맞춤을 본다
             FK = """navigator.mediaDevices.getUserMedia = async () => { if (window.__deny) { const e = new Error('no'); e.name = 'NotAllowedError'; throw e; }
-              const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination(); o.type = 'sawtooth'; o.frequency.value = window.__hz || 446; g.gain.value = .3; o.connect(g).connect(d); o.start(); window.__fk = o; return d.stream; };"""
+              const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination(); o.type = 'sawtooth'; o.frequency.value = window.__hz || 446; g.gain.value = .3; o.connect(g).connect(d); o.start(); window.__fk = o; return window.__ms = d.stream; };"""
             pg, T = page(390, 844, "t=1&i=violin", init=FK)
             pg.evaluate("__g.MO.ear('mic')"); pg.wait_for_timeout(1800)
             r = pg.evaluate("[document.getElementById('mnm').textContent, __g.P.cents, document.getElementById('mc').textContent]")
@@ -347,6 +347,17 @@ def main():
             pg.evaluate("__g.MO.ear('mic')"); pg.wait_for_timeout(2600)
             r = pg.evaluate("[document.getElementById('mnm').textContent, Math.round(__g.P.cents), Object.keys(__g.M.done||{}).join(',')]")
             ok(f"색소폰 마이크: 실제 라(440Hz) → 알토 악보 이름·0센트·맞춤 {r}", r[1] == 0 and r[2] == "69" and r[0] != "—")
+            pg.evaluate("__g.back()"); pg.wait_for_timeout(300); ok("처음 화면으로 나오면 마이크가 꺼짐", pg.evaluate("__ms.getTracks().every(t=>t.readyState=='ended')"))
+            pg.evaluate("__g.MO.ear('mic')"); pg.wait_for_timeout(900); pg.evaluate("__g.MO.sleep(true)"); z = pg.evaluate("__ms.getTracks().every(t=>t.readyState=='ended')"); pg.evaluate("__g.MO.sleep(false)"); pg.wait_for_timeout(1500)
+            ok("화면이 가려지면 마이크가 꺼지고, 돌아오면 다시 켜짐", z and pg.evaluate("__ms.getTracks().every(t=>t.readyState=='live')"))
+            # 운지 퀴즈: 키를 모두 잡으면 맞음, 막히면 노란 테
+            pg.evaluate("__g.D.lv=1;__g.menu();__g.MO.ear('fing')"); pg.wait_for_timeout(700)
+            for q in range(10):
+                if q == 3: pg.evaluate("document.getElementById('fsee').click()"); pg.wait_for_timeout(200); hint = pg.evaluate("document.querySelectorAll('#keys button.want').length")
+                pg.evaluate("(async()=>{const T=__g.TU;__g.P.keys=Object.fromEntries(T.sFing(__g.M.cur).map(x=>[x,1]))})()"); pg.wait_for_function("__g.M.lock==1", timeout=9000) if q != 5 else None
+                if q == 5: pg.evaluate("__g.P.keys={d6:1}"); pg.wait_for_timeout(700); bad = pg.evaluate("__g.M.lock"); pg.evaluate("__g.P.keys=Object.fromEntries(__g.TU.sFing(__g.M.cur).map(x=>[x,1]))"); pg.wait_for_function("__g.M.lock==1", timeout=9000)
+                pg.wait_for_function("__g.M.lock!=1||document.querySelector('#modal.on')", timeout=9000)
+            t = pg.inner_text("#modal"); ok(f"운지 퀴즈 열 문제: 도움 받은 하나를 빼고 아홉 ({t[:40]!r}), 노란 테 {hint}개", "9개는" in t and hint > 0 and not bad)
             pg.context.close()
         if "f" in part:   # 손가락 두께: 지름 60px 손가락이 자리 가운데에서 24px 안 아무 데나 닿아도 맞는 음이 나는가(어른 단계, 자동 맞춤 없음)
             import math, random

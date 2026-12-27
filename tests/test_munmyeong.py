@@ -83,6 +83,13 @@ def main():
         try: g.wait_for_function("__g.Q.done('deer')", timeout=60000); r = True
         except Exception: r = False
         ok("하러 가기를 누르면 사슴에게 다가가 쓰다듬음", r); k = g.evaluate("__g.Q.k"); g.goto(U); g.wait_for_function("window.__ok", timeout=60000); ok("깬 미션이 남음", g.evaluate("__g.Q.k") == k >= 3)
+        # 만든 것 책: 이어지는 것을 만들었으면 옷감·강철·유리·플라스틱이 들어와 있고, 소리 끄기가 저장됨
+        h = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page(); h.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        h.add_init_script("if(!localStorage.getItem('munmyeong'))localStorage.setItem('munmyeong',JSON.stringify({s:60,inv:{},done:['knap','steam','rail','tower'],wear:'hide',t:.3,on:{}}))"); h.goto(U); h.wait_for_function("window.__ok", timeout=60000); h.wait_for_timeout(1500)
+        h.evaluate("()=>{document.querySelector('#card.on button')?.click();document.getElementById('book').click()}"); h.wait_for_timeout(500); ks = h.evaluate("[...document.querySelectorAll('#card [data-k]')].map(e=>e.dataset.k)")
+        ok(f"책에 재료 이야기 셋(칩을 안 만들었으니 플라스틱은 없음) {ks}", all(k in ks for k in ("loom", "steel", "glass")) and "plastic" not in ks)
+        h.locator('#card [data-k=glass]').tap(); h.wait_for_timeout(400); ok("유리 카드", "모래" in h.inner_text("#card")); h.locator("#card button", has_text="좋아요").tap(); h.wait_for_timeout(300)
+        h.locator("#card .mu").tap(); h.wait_for_timeout(300); ok("소리 끄기가 저장됨", h.inner_text("#card .mu") == "소리 켜기" and h.evaluate("JSON.parse(localStorage.munmyeong).mute") == 1)
         ok("빠진 파일 없음 " + str(miss[:3]), not miss); ok("스크립트 오류 없음 " + "; ".join(errs[:3]), not errs); b.close()
     print("ALL PASS" if not fails else f"{len(fails)} FAIL"); return 1 if fails else 0
 

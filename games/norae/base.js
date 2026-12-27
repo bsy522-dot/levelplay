@@ -29,7 +29,7 @@ const dS = C('#fff0d6'), nS = C('#ffd9a8'), dH = C('#d8ecff'), nH = C('#5a6aa8')
 export const night = n => { NI.value = n; sun.color.copy(dS).lerp(nS, n); sun.intensity = mix(3.3, 1.35, n); hemi.color.copy(dH).lerp(nH, n); hemi.groundColor.copy(dG).lerp(nG, n); hemi.intensity = mix(1.35, .75, n); S.fog.color.copy(fD).lerp(fN, n); S.environmentIntensity = mix(1, .3, n); }; night(0);
 
 /* ---------- 저장: 열쇠 하나(JSON). 깨진 저장이 있어도 처음부터 열린다 ---------- */
-const KEY = 'noraeHall'; export const SV = { v: 1, who: 0, wear: 0, lv: 1, guide: 1, key: 0, mic: -1, learn: 0, best: {}, cur: null, lo: 0, hi: 0, night: 0, fin: null, bal: 0, long: 0, echo: 0, mute: 0, talk: 1, lang: 'ko' };
+const KEY = 'noraeHall'; export const SV = { v: 1, who: 0, wear: 0, lv: 1, guide: 1, key: 0, mic: -1, learn: 0, best: {}, cur: null, lo: 0, hi: 0, night: 0, fin: null, bal: 0, long: 0, echo: 0, mute: 0, talk: 1, lang: 'ko', nm: 0, lat: 0 };
 if (!NOSAVE) try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o == 'object' && !Array.isArray(o)) for (const k in SV) if (o[k] != null && (typeof o[k] == typeof SV[k] || (k == 'cur' || k == 'fin') && typeof o[k] == 'object')) SV[k] = o[k]; } catch { }
-if (!SV.best || typeof SV.best != 'object' || Array.isArray(SV.best)) SV.best = {}; SV.lv = clamp(Math.round(SV.lv) || 1, 1, 3); if (SV.cur && typeof SV.cur.k != 'string') SV.cur = null; if (SV.fin && !Array.isArray(SV.fin.s)) SV.fin = null;
+if (!SV.best || typeof SV.best != 'object' || Array.isArray(SV.best)) SV.best = {}; SV.lv = clamp(Math.round(SV.lv) || 1, 1, 3); SV.lat = clamp(+SV.lat || 0, 0, .5); if (SV.cur && typeof SV.cur.k != 'string') SV.cur = null; if (SV.fin && !Array.isArray(SV.fin.s)) SV.fin = null;
 export const save = () => { if (!NOSAVE) try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch { } };

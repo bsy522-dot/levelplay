@@ -57,7 +57,8 @@ def main():
         if "a" in part:
             g = page(init=SAVE % json.dumps(S0))
             r = g.evaluate("""()=>{const g=window.__g,o=[];for(const p of [...g.PLAYS,g.byId('final')])p.L.forEach((_,i)=>{const c=g.chart(p,i+1);if(!c.N.length||c.lines.some(l=>!l.mv&&l.th+l.my==0)||c.N.some(n=>n.gap*60/c.bpm<.12))o.push(p.id+(i+1));});return [g.PLAYS.length,o]}"""); ok(f"놀이 {r[0]}가지와 한마당, 줄마다 칠 것이 있고 사람이 칠 수 있는 빠르기", r[0] == 11 and not r[1])
-            r = run(g, "tteok", 2, 0); print("  딱", r); ok("보통: 때에 맞춰 치면 모두 '딱'", r["g"] >= r["n"] - 1 and r["st"] == 0)
+            g.evaluate("()=>{window.__cm=0;window.__pm=0;window.__ci=setInterval(()=>{const c=document.getElementById('cnt');if(c.classList.contains('on'))window.__cm=Math.max(window.__cm,parseInt(c.textContent)||0);if(document.querySelector('#pan .pb.on'))window.__pm=Math.max(window.__pm,parseFloat(document.getElementById('pg').style.width)||0)},40)}")
+            r = run(g, "tteok", 2, 0); print("  딱", r); ok("보통: 때에 맞춰 치면 모두 '딱'", r["g"] >= r["n"] - 1 and r["st"] == 0); q = g.evaluate("()=>{clearInterval(window.__ci);return [window.__cm,window.__pm]}"); ok(f"이어서 맞힌 수가 보이고({q[0]}번 딱) 막대가 끝까지 찬다({q[1]:.0f}%)", q[0] >= r["n"] * .7 and q[1] > 90)
             r = run(g, "tteok", 2, 105); print("  105ms", r); ok("보통: 0.1초 늦으면 '조금 빗나감'", r["o"] >= r["n"] * .8 and r["m"] == 0 and 85 < r["av"] * 1000 < 130)
             r = run(g, "jegi", 3, 125); print("  어려움 125ms", r); ok("어려움: 0.12초 늦으면 놓친 것", r["m"] >= r["n"] * .7)
             r = run(g, "hwi", 3, 0); print("  휘모리 어려움", r); ok("가장 빠른 휘모리도 맞게 치면 맞음", r["g"] + r["o"] >= r["n"] * .95)

@@ -91,6 +91,14 @@ def main():
         # 동물: 닭장 달걀 줍기, 외양간 젖 짜기(그림판에서 번갈아 누르기)
         R("(()=>{__g.S.hens.eggs=6;__g.S.cows.push({milk:12,t:30});__g.redraw(1);return 1})()")
         pg.evaluate("()=>__g.sel({k:'coop',id:0})"); pg.wait_for_timeout(300); tap("#card [data-a=eggs]"); n = work(); ok(f"달걀 줍기 톡 {n}번", n <= 10); ok("달걀을 주웠어요", R("(__g.S.inv.egg||[]).reduce((s,b)=>s+b[0],0)") >= 6)
+        # 이어지는 이야기: 닭장에서 열어 그림을 차례대로 누른다(두 번 틀리면 다음 그림이 빛남), 네 가지 모두
+        pg.evaluate("()=>__g.sel({k:'coop',id:0})"); pg.wait_for_timeout(300); tap("#card [data-a=jn]")
+        for k in ("egg", "milk", "water", "food"):
+            if k != "egg": pg.evaluate("k=>__g.X.journey(k)", k); pg.wait_for_timeout(200)
+            tap('.jc [data-c="3"]'); tap('.jc [data-c="2"]'); hint = R("document.querySelector('.jc .hint')?.dataset.c"); order = R("[...document.querySelectorAll('.jc [data-c]')].map(e=>+e.dataset.c)")
+            for i in range(5): tap(f'.jc [data-c="{i}"]')
+            ok(f"이야기 {k}: 섞인 그림 {order}, 두 번 틀리면 첫 그림 빛남, 차례대로 누르면 끝 글", order != [0, 1, 2, 3, 4] and hint == "0" and R("document.querySelectorAll('.jr .ok').length") == 5 and R("!!document.querySelector('.je')"))
+        ok("이야기 네 가지가 저장됨", R("Object.keys(__g.S.jn||{}).length") == 4); tap("#modal .x")
         pg.evaluate("()=>__g.sel({k:'shed',id:0})"); pg.wait_for_timeout(300); tap("#card [data-a=milk]"); pg.wait_for_function("__g.X.Kit.on", timeout=15000); pg.wait_for_timeout(500)
         k = 0
         while R("__g.X.Kit.on") and k < 30: pg.mouse.click(130 if k % 2 else 260, 420); pg.wait_for_timeout(120); k += 1

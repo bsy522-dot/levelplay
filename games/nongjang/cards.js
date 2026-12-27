@@ -7,9 +7,15 @@ import * as FM from './farm.js';
 import { won, have, quote } from './econ.js';
 import { ICO, gimg, toast, talk, bubble, coins } from './ui.js';
 import { puff, dust } from '../munmyeong/fx.js';
+import { journey, jBtn } from './journey.js';
 const im = g => `<img src="${gimg(g)}" alt="">`, S = () => X.S, lv = () => LV[X.lv];
 const fact = L => { const k = L[Math.floor(Math.random() * L.length)]; return F[k] ? `<div class="why">${F[k]}</div>` : ''; };
 const won2 = a => X.lv ? `${won(a)}원` : '';
+const jb = k => X.mode == 'tut' ? '' : jBtn(k);
+// 동물이 건네는 말: [봄, 여름, 가을, 겨울, 배고플 때]
+const TALK = { hen: ['봄 벌레가 꼬물꼬물! 콕콕!', '더워요. 물 좀 주세요!', '낙엽 밑에 뭐가 있을까요?', '깃털을 부풀리면 따뜻해요.', '꼬르륵, 모이 주세요!'], cow: ['새로 난 풀이 달아요.', '그늘이 최고예요. 후우.', '건초가 가득, 든든해요.', '입김이 하얗게 나와요.', '여물이 비었어요. 음매!'], pig: ['진흙 목욕 하러 가요!', '진흙을 바르면 시원해요.', '킁킁, 맛있는 냄새!', '짚 이불이 포근해요.', '꿀꿀, 배고파요!'], sheep: ['풀밭이 폭신폭신해요.', '털을 깎으면 시원해요.', '바람이 선선해서 좋아요.', '털옷이 있어 안 추워요.', '메에, 풀이 모자라요!'], dog: ['산책 가요! 멍멍!', '혀를 내밀면 시원해요.', '공놀이 같이 해요!', '눈밭에서 뛰어놀래요!'], cat: ['햇볕 드는 데가 내 자리예요.', '그늘에서 낮잠 잘래요.', '낙엽을 잡아 볼까요?', '이불 속이 좋아요. 야옹.'], pony: ['히힝! 들판을 달려요!', '갈기에 바람이 솔솔.', '같이 산책 갈래요?', '마구간이 따뜻해요.'] };
+const line = k => { const L = TALK[k], f = S().feed[k]; return !L ? '좋아요!' : L[4] && f != null && f < 2 ? L[4] : L[cal(S().d).s]; };
+const chat = a => { const p = X.toScreenV(a.G.position.clone().add(V(0, a.k == 'cow' ? 1.6 : .8, 0))); bubble(line(a.k), Math.max(100, Math.min(innerWidth - 100, p.x)), Math.max(150, p.y), 2.4); };
 const near = (x, z, f) => X.go(x, z, f, .2);
 export const APPROACH = { bed: i => { const [x, z] = bedAt(i); return i >= 18 ? [x + (i % 2 ? .95 : -.95), z] : [x + .95, z]; }, paddy: () => { const [x, z, w] = LAY.paddy[0]; return [x + w / 2 + .7, z]; }, tray: () => [-11, -4.5], apple: i => [LAY.apples[i][0], LAY.apples[i][1] + 1.3],
   coop: () => [LAY.coop[0], LAY.coop[1] + 2.4], shed: () => [LAY.shed[0], LAY.shed[1] + 3.2], pig: () => [LAY.pig[0], LAY.pig[1] + 2.6], sheep: () => [LAY.sheepH[0] - 2.4, LAY.sheepH[1]], hive: i => [LAY.hives[i][0], LAY.hives[i][1] + 1.2], kit: () => [LAY.kit[0] - .6, LAY.kit[1] + 3], mill: () => [LAY.mill[0] + .5, LAY.mill[1] + 2.6], store: () => [LAY.store[0], LAY.store[1] + 3.2], house: () => [LAY.house[0] - 2.6, LAY.house[1] + 5.6], market: () => [LAY.market[0], LAY.market[1] - 3], bank: () => [LAY.bank[0], LAY.bank[1] + 3], pond: () => [LAY.pond[0] + 5, LAY.pond[1]] };
@@ -33,7 +39,7 @@ function pickCard(i) { const o = cal(S().d).o, b = S().beds[i]; const L = CROPS.
 /* ---------- 논·모판 ---------- */
 function paddyCard() { const p = S().paddy[0], o = cal(S().d).o, st = p.st; let t = '', B = '';
   if (p.c) { const c = p.c; t = c.head ? (FM.riceReady(p) ? '<b>벼가 누렇게 익었어요!</b> 낫으로 베어요.' : `이삭이 나왔어요. 익는 중이에요.`) : '모가 자라고 있어요. 논에 물이 마르지 않게 해 줘요.'; B = (FM.riceReady(p) ? X.bt('reap', ICO.sickle, '벼 베기', 'g') : '') + (p.wet < .6 ? X.bt('flood', ICO.water, '물 대기') : '');
-    return `<h2>${ICO.paddy}우리 논</h2><p>${t}</p><div class="row"><span>${c.head ? '익음' : '자람'}</span><div class="f">${X.meter(c.head ? clamp(c.p) : clamp(c.p))}</div></div><div class="row"><span>물 ${dots(p.wet)}</span></div><div class="bs">${B}</div>${fact(['C7.3', 'C7.4'])}`; }
+    return `<h2>${ICO.paddy}우리 논</h2><p>${t}</p><div class="row"><span>${c.head ? '익음' : '자람'}</span><div class="f">${X.meter(c.head ? clamp(c.p) : clamp(c.p))}</div></div><div class="row"><span>물 ${dots(p.wet)}</span></div><div class="bs">${B}${c.head ? jb('food') : ''}</div>${fact(['C7.3', 'C7.4'])}`; }
   if (st == 'cut' && S().bundles > 0) return `<h2>${ICO.paddy}우리 논</h2><p>볏단이 ${Math.round(S().bundles * 10) / 10}kg 있어요. 낟알을 털어요(탈곡).</p><div class="bs">${X.bt('thresh', ICO.sickle, '벼 털기', 'g')}</div>`;
   if (st == 'dry' || st == 'cut') { t = '마른 논이에요. 먼저 논을 갈아요.'; B = X.bt('plow', ICO.hoe, '논 갈기', 'g'); }
   else if (st == 'plowed') { t = '갈아 놓은 논이에요. 연못에서 물을 대요.'; B = X.bt('flood', ICO.water, '물 대기', 'g'); }
@@ -47,13 +53,13 @@ function appleCard(t) { const tr = S().trees[t.id], o = cal(S().d).o, ok = FM.ap
 /* ---------- 동물 ---------- */
 const feedB = a => { const c = Math.round(FM.feedCost(S(), a) * Math.max(0, 10 - S().feed[a]) * (S().fi || 1)); return S().feed[a] >= 9 ? '' : X.bt('feed', ICO.feed, '먹이 주기', '', c && X.lv ? won(c) + '원' : '').replace('data-a="feed"', `data-a="feed" data-n="${a}"`); };
 const fed = a => `<div class="row"><span>먹이</span><div class="f">${X.meter(S().feed[a] / 10, '#e0a51a')}</div></div>`;
-function coopCard() { const e = Math.floor(S().hens.eggs); return `<h2>${im('egg')}닭장</h2><p>닭 ${S().hens.n}마리가 살아요. ${e ? `<b>둥지에 달걀이 ${e}개 있어요!</b>` : '아직 달걀이 없어요.'}${S().feed.hen <= 0 ? ' 배가 고파서 알을 못 낳아요.' : ''}</p>${fed('hen')}<div class="bs">${e ? X.bt('eggs', ICO.egg, '달걀 줍기', 'g') : ''}${feedB('hen')}</div>${fact(ANIMAL.hen.f)}`; }
+function coopCard() { const e = Math.floor(S().hens.eggs); return `<h2>${im('egg')}닭장</h2><p>닭 ${S().hens.n}마리가 살아요. ${e ? `<b>둥지에 달걀이 ${e}개 있어요!</b>` : '아직 달걀이 없어요.'}${S().feed.hen <= 0 ? ' 배가 고파서 알을 못 낳아요.' : ''}</p>${fed('hen')}<div class="bs">${e ? X.bt('eggs', ICO.egg, '달걀 줍기', 'g') : ''}${feedB('hen')}${jb('egg')}</div>${fact(ANIMAL.hen.f)}`; }
 function shedCard() { const L = S().cows; if (!L.length) return `<h2>${ICO.milk}외양간</h2><p>아직 젖소가 없어요. 가게에서 젖소를 들일 수 있어요.</p><div class="bs">${X.bt('shop', ICO.shop, '가게 가기', 'y')}</div>${fact(['A2.2'])}`;
-  return `<h2>${im('milk')}외양간</h2><p>젖소 ${L.length}마리. ${L.map((c, i) => `${i + 1}번 ${c.t > ANIMAL.cow.lact ? '쉬는 중' : `젖 ${Math.floor(c.milk)}L`}`).join(' · ')}${S().mach.milker ? ' · 착유기가 젖을 짜요.' : ''}</p>${fed('cow')}<div class="bs">${L.map((c, i) => c.milk >= 1 ? X.bt('milk', ICO.milk, `${L.length > 1 ? i + 1 + '번 ' : ''}젖 짜기`, 'g').replace('data-a="milk"', `data-a="milk" data-i="${i}"`) : '').join('')}${feedB('cow')}</div>${fact(ANIMAL.cow.f)}`; }
+  return `<h2>${im('milk')}외양간</h2><p>젖소 ${L.length}마리. ${L.map((c, i) => `${i + 1}번 ${c.t > ANIMAL.cow.lact ? '쉬는 중' : `젖 ${Math.floor(c.milk)}L`}`).join(' · ')}${S().mach.milker ? ' · 착유기가 젖을 짜요.' : ''}</p>${fed('cow')}<div class="bs">${L.map((c, i) => c.milk >= 1 ? X.bt('milk', ICO.milk, `${L.length > 1 ? i + 1 + '번 ' : ''}젖 짜기`, 'g').replace('data-a="milk"', `data-a="milk" data-i="${i}"`) : '').join('')}${feedB('cow')}${jb('milk')}</div>${fact(ANIMAL.cow.f)}`; }
 function sheepCard() { const L = S().sheep; return `<h2>${im('wool')}양 목장</h2><p>양 ${L.length}마리. ${L.map((s, i) => `${i + 1}번 털 ${s.wool.toFixed(1)}kg`).join(' · ')}</p><div class="bs">${L.map((s, i) => s.wool >= .8 ? X.bt('shear', ICO.shear, `${i + 1}번 털 깎기`, 'g').replace('data-a="shear"', `data-a="shear" data-i="${i}"`) : '').join('')}${cal(S().d).s == 3 ? feedB('sheep') : ''}</div><div class="why">${F['A3.2']} 게임에서는 털이 자라는 대로 깎아요.</div>`; }
 function pigCard() { const c = Math.floor(S().compBox || 0); return `<h2>${ICO.comp}돼지우리</h2><p>돼지 ${S().pigs.length}마리. 치즈·두부를 만들고 남은 것도 잘 먹어요${S().byp >= 1 ? `(남은 것 ${Math.floor(S().byp)}통)` : ''}. ${c ? `<b>잘 썩은 거름이 ${c}포대 있어요.</b>` : ''}</p>${fed('pig')}<div class="bs">${c ? X.bt('comp2', ICO.comp, '거름 가져오기', 'g') : ''}${feedB('pig')}</div>${fact(ANIMAL.pig.f)}`; }
 function hiveCard(t) { const h = S().hives[t.id]; if (!h) return null; return `<h2>${im('honey')}벌통 ${t.id + 1}</h2><p>${h.honey >= .5 ? `<b>꿀이 ${h.honey.toFixed(1)}kg 찼어요!</b>` : '벌들이 꽃꿀을 모으고 있어요.'} ${cal(S().d).m == 5 ? '아까시꽃이 피는 5월이 꿀 뜨는 때예요.' : ''}</p><div class="bs">${h.honey >= .5 ? X.bt('honey', ICO.honey, '꿀 뜨기', 'g').replace('data-a="honey"', `data-a="honey" data-i="${t.id}"`) : ''}${feedB('hive')}</div>${fact(ANIMAL.hive.f)}`; }
-function beastCard(t) { const a = t.a; if (a.k == 'hen') return coopCard(); if (a.k == 'cow') return shedCard(); if (a.k == 'sheep') return sheepCard(); if (a.k == 'pig') return pigCard(); X.acts.pet(t); return null; }
+function beastCard(t) { const a = t.a; if (a.k != 'dog' && a.k != 'cat' && a.k != 'pony') chat(a); if (a.k == 'hen') return coopCard(); if (a.k == 'cow') return shedCard(); if (a.k == 'sheep') return sheepCard(); if (a.k == 'pig') return pigCard(); X.acts.pet(t); return null; }
 /* ---------- 건물 ---------- */
 function kitCard() { const L = Object.keys(RECIPE).filter(r => RECIPE[r].at == 'kit').map(r => { const R0 = RECIPE[r], ok = FM.canMake(S(), r); const ins = Object.keys(R0.in).map(g => `${G[g].n} ${R0.in[g]}${G[g].u}`).join('+'); return `<button class="gi${ok ? '' : ' no'}" data-r="${r}" style="${ok ? '' : 'opacity:.55'}">${im(Object.keys(R0.out)[0])}<b>${R0.n}</b><small>${ins}</small></button>`; }).join('');
   return `<h2>${ICO.pot}가공소</h2><p>거둔 것으로 더 값진 물건을 만들어요. 재료가 있으면 눌러요.</p><div class="gl">${L}</div>`; }
@@ -62,7 +68,7 @@ const houseCard = () => `<h2>${ICO.home}우리 집</h2><p>푹 자고 나면 다�
 const storeCard = () => { X.Mkt.store(); return null; };
 const marketCard = () => `<h2>${ICO.stall}마을 장터</h2><p>${FM.isMarket(S()) ? '<b>오늘은 오일장이 서요!</b> 내 가게를 열어 손님에게 직접 팔 수 있어요.' : '오일장은 2일·7일로 끝나는 날에 서요. 중간 상인과 로컬푸드 직매장은 날마다 사 가요.'}</p><div class="bs">${X.bt('market', ICO.coin, '팔기', 'g')}${FM.isMarket(S()) && X.lv ? X.bt('stall', ICO.stall, '내 가게 열기', 'y') : ''}</div>${fact(['E9.0', 'E4.0', 'E5.0'])}`;
 const bankCard = () => { if (!X.lv) return `<h2>${ICO.bank}은행</h2><p>5살 농부는 은행 대신 별을 모아요.</p>`; X.Mkt.bank(); return null; };
-const pondCard = () => `<h2>${ICO.water}연못</h2><p>연못물은 도랑을 따라 논으로 흘러가요. 논에 물을 댈 때 써요.</p>`;
+const pondCard = () => `<h2>${ICO.water}연못</h2><p>연못물은 도랑을 따라 논으로 흘러가요. 논에 물을 댈 때 써요.</p><div class="bs">${jb('water')}${jb('food')}</div>`;
 const meadowCard = () => sheepCard(), pastureCard = () => shedCard();
 /* ---------- 마을 사람 부탁 ---------- */
 function npcCard(t) { const q = X.S.req.find(r => r.who == t.n); if (!q) return `<h2>${ICO.people}${t.n}</h2><p>안녕하세요! 농장이 참 예쁘네요.</p>`; const h = have(S(), q.g), ok = h + 1e-9 >= q.q; return `<h2>${im(q.g)}${q.who}의 부탁</h2><p>"${G[q.g].n} ${q.q}${G[q.g].u} 가져다줄 수 있어요? 시장보다 넉넉히 드릴게요." ${q.to - S().d}일 안에 주면 돼요.</p><div class="row"><span>창고에 ${h.toFixed(G[q.g].u == '개' ? 0 : 1)}${G[q.g].u}</span></div><div class="bs">${ok ? X.bt('give', ICO.heart, '드리기', 'g') : '<p>아직 모자라요.</p>'}</div>`; }
@@ -77,8 +83,8 @@ export function initCards() { const C = X.cards; Object.assign(C, { none: () => 
     comp2: () => { const k = FM.takeComp(S()); toast(`거름 ${k}포대를 가져왔어요. 밭에 뿌릴 수 있어요.`); sfx.put(); X.emit('comp2', k); X.select({ k: 'pig', id: 0 }); },
     sleep: () => { X.cardOff(); X.sleep(); }, store: () => X.Mkt.store(), market: () => X.Mkt.market(), stall: () => X.Mkt.stall(), bank: () => X.Mkt.bank(), shop: () => X.Mkt.shop(), book: () => X.Mkt.book(), goals: () => X.Mkt.goals(),
     give: t => { const q = S().req.find(r => r.who == (X.sel?.n)); if (!q) return; const v = FM.fill(S(), q.id); if (v == null) return; sfx.great(); coins(innerWidth / 2, innerHeight / 2, 6, !X.lv); if (!X.lv) S().stars += 3; toast(X.lv ? `고마워요! ${won(v)}원을 받았어요` : '고마워요! 별 3개'); X.emit('give', q); X.hud(); X.cardOff(); },
-    pet: t => { const a = t.a, s = { hen: sfx.cluck, cow: sfx.moo, pig: sfx.oink, sheep: sfx.baa, dog: sfx.pop, cat: sfx.tick, pony: sfx.neigh }[a.k]; (s || (() => { }))(); const p = X.toScreenV(a.G.position.clone().add(V(0, a.k == 'cow' ? 1.6 : .8, 0))); bubble(a.k == 'dog' ? '멍멍!' : a.k == 'cat' ? '야옹~' : a.k == 'pony' ? '히힝!' : '좋아요!', p.x, p.y); a.w = 2; a.tx = a.x; a.tz = a.z; X.emit('pet', a.k); },
-    field: () => fieldCard() });
+    pet: t => { const a = t.a, s = { hen: sfx.cluck, cow: sfx.moo, pig: sfx.oink, sheep: sfx.baa, dog: sfx.pop, cat: sfx.tick, pony: sfx.neigh }[a.k]; (s || (() => { }))(); chat(a); a.w = 2; a.tx = a.x; a.tz = a.z; X.emit('pet', a.k); },
+    field: () => fieldCard(), jn: (t, d) => journey(d.j) });
   X.onRecipe = r => goKit(r, RECIPE[r].at == 'mill' ? 'mill' : 'kit', 0, { r });
   const cardEl = document.getElementById('card'); cardEl.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { sfx.pop(); if (!FM.canMake(S(), r.dataset.r)) { const R0 = RECIPE[r.dataset.r]; return toast(`재료가 모자라요: ${Object.keys(R0.in).map(g => `${G[g].n} ${R0.in[g]}${G[g].u}`).join(', ')}`); } X.onRecipe(r.dataset.r); } }); }
 const cf = {}; const confirmOnce = (k, msg) => { const n = performance.now(); if (cf[k] && n - cf[k] < 4000) { delete cf[k]; return 1; } cf[k] = n; toast(msg); return 0; };

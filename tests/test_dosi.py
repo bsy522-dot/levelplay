@@ -44,7 +44,11 @@ def main():
         pg.wait_for_timeout(1500); ok(f"이웃이 이사 옴 {f.evaluate('__g.G.pop')}명", f.evaluate("__g.G.pop") > 0 and f.evaluate("__g.Q.done('light')"))
         f.evaluate("()=>{const v=__g.vw;v.x=-6;v.z=9;v.d=17;__g.day.set(15)}"); pg.wait_for_timeout(300); f.evaluate("()=>{__g.P.spd=0}"); tap("#home"); pg.wait_for_timeout(500); tap("[data-m=load]"); pg.wait_for_timeout(1200)
         v = f.evaluate("[__g.vw.x,__g.vw.z,__g.vw.d,__g.day.h]"); ok(f"보던 자리와 시각 그대로 {[round(a, 1) for a in v]}", abs(v[0] + 6) < .3 and abs(v[1] - 9) < .3 and abs(v[2] - 17) < .5 and 14.8 < v[3] < 16)
-        f.evaluate("()=>{__g.Q.hit('walk')}"); f.wait_for_function("document.querySelector('.qx-c .ok')", timeout=30000); pg.wait_for_timeout(600); f.locator(".qx-c .ok").tap(force=True); pg.wait_for_timeout(900); ok("첫 장 선물 대관람차", f.evaluate("__g.P.tool&&__g.P.tool.k") == "wheel")
+        # 도시 살림: 위 정보 칸을 누르면 들어오는 돈·나가는 돈. 장부 합이 하루 +/- 와 맞는다
+        tap("#pp"); pg.wait_for_timeout(400); T = f.inner_text("#modal"); g = f.evaluate("[__g.G.inc*6,__g.G.out*6]"); ok(f"도시 살림 창 (들어옴 {g[0]:.1f}억, 나감 {g[1]:.1f}억)", "도시 살림" in T and "집에서 낸 세금" in T and "하루에" in T and g[0] >= 0 and g[1] > 0); tap("#modal [data-a=_]"); pg.wait_for_timeout(200)
+        # 새로 넣은 옛이야기 셋: 모형이 그려지고 글이 나온다
+        for k, w in (("fact", "경공장"), ("tech", "자격루"), ("park", "탑골공원")): f.evaluate("k=>__g.story(k)", k); pg.wait_for_timeout(500); t = f.inner_text("#modal"); ok(f"옛이야기 {w}", w in t and f.locator("#modal canvas").count() == 1); tap("#modal [data-a=ok]"); pg.wait_for_timeout(250)
+        x0 = pg.evaluate("U.xp+U.lv*100000"); f.evaluate("()=>{__g.Q.hit('walk')}"); pg.wait_for_timeout(400); x1 = pg.evaluate("U.xp+U.lv*100000"); ok(f"미션을 깨면 첫 화면 경험치가 오름 {x0}→{x1}", x1 > x0); f.wait_for_function("document.querySelector('.qx-c .ok')", timeout=30000); pg.wait_for_timeout(600); f.locator(".qx-c .ok").tap(force=True); pg.wait_for_timeout(900); ok("첫 장 선물 대관람차", f.evaluate("__g.P.tool&&__g.P.tool.k") == "wheel")
         for _ in range(12):
             if f.evaluate("__g.G.b.some(b=>b.k=='wheel')"): break
             q = f.evaluate("()=>{const e=document.getElementById('hand');return e.style.opacity=='1'?[parseFloat(e.style.left),parseFloat(e.style.top)]:null}")

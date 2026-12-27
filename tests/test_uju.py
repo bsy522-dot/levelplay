@@ -37,13 +37,24 @@ def main():
         pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx, cy - 45, steps=4); pg.wait_for_timeout(1500); pg.mouse.up(); z1 = f.evaluate(f"[{w}.p.x,{w}.p.z]"); d = ((z0[0] - z1[0]) ** 2 + (z0[1] - z1[1]) ** 2) ** .5; ok(f"동그라미로 달을 걸음 {d:.1f}m", d > .8)
         ok("우주인이 보임", f.evaluate(f"{w}.P.G.visible")); r = [f.locator(q).bounding_box() for q in ("#joy", "#act [data-k=d]", "#act [data-k=j]")]; ok("동그라미와 단추가 안 겹침", all(r[0]["x"] + r[0]["width"] < q["x"] or q["y"] + q["height"] < r[0]["y"] for q in r[1:]))
         pg.wait_for_timeout(700); tap("#act [data-k=j]"); pg.wait_for_timeout(900); h = f.evaluate(f"{w}.jmax"); pg.wait_for_timeout(3000); ok(f"달에서 높이 뛰기 {h:.1f}m", h > 1.5); tap("#home"); pg.wait_for_timeout(600); tap("#modal .x"); pg.wait_for_timeout(300); f.evaluate("__g.WK.mode.quit()"); pg.wait_for_timeout(500)
+        # 행성마다 문제 셋: 답 자리는 섞이고, 틀리면 다시, 다 풀면 도장
+        QZ = f.evaluate("import('./quiz.js').then(m=>m.QZ)"); FACT = f.evaluate("Object.fromEntries(Object.keys(__g.ALL).map(k=>[k,1]))"); ok("해·달과 여덟 행성에 문제 셋씩, 답 하나에 다른 답 셋", len(QZ) == 10 and all(k in FACT and len(v) == 3 and all(len(set([q[1]] + q[2])) == 4 and len(q[3]) > 8 for q in v) for k, v in QZ.items()))
+        tap("[data-m=sys]"); pg.wait_for_timeout(1500); f.evaluate("document.querySelector('#strip [data-k=mars]').click()"); pg.wait_for_timeout(2400); D = {q[0]: q[1] for q in QZ["mars"]}; pos = []
+        for r in range(4):
+            tap("#card [data-a=qz]"); pg.wait_for_timeout(350)
+            for i in range(3):
+                B = f.locator("#modal .qa button"); T = [B.nth(j).inner_text() for j in range(4)]; k = T.index(D[f.inner_text("#modal h2")]); pos.append(k)
+                if r == 0 and i == 0: B.nth((k + 1) % 4).tap(); pg.wait_for_timeout(150); ok("틀리면 다음으로 안 넘어가고 다시 고름", f.locator("#modal [data-a=n]").is_disabled() and f.locator("#modal .qa .n").count() == 1); hs = [B.nth(j).bounding_box()["height"] for j in range(4)]; ok(f"답 단추 높이 {min(hs):.0f}", min(hs) >= 52)
+                B.nth(k).tap(); pg.wait_for_timeout(120); tap("#modal [data-a=n]"); pg.wait_for_timeout(200)
+            pg.wait_for_timeout(200)
+        ok(f"답 자리가 섞임 {pos}", len(set(pos)) >= 3); ok("화성 박사 도장", f.evaluate("__g.SV.qz.mars>0") and "다시" in f.inner_text("#card [data-a=qz]")); tap("#home"); pg.wait_for_timeout(600)
         tap("[data-m=lab]"); pg.wait_for_timeout(1500); ok("실험 일곱 가지", f.evaluate("document.querySelectorAll('#modal .gal button').length") == 7); tap("#modal [data-a=day]"); pg.wait_for_timeout(1500)
         for _ in range(10):
             if f.evaluate("__g.LB.dbg.won"): break
             swipe(240, 430, 215, 430, 6); pg.wait_for_timeout(700)
         ok("지구를 밀어 한낮 만들기", "한낮" in mis() and f.evaluate("__g.LB.dbg.won")); tap("#mis .n"); pg.wait_for_timeout(400); ok("다음 할 일로", "2/4" in mis())
         f.evaluate("__g.LB.go('sat')"); pg.wait_for_timeout(1200); q = f.locator("#act button").bounding_box(); pg.mouse.move(q["x"] + 50, q["y"] + 50); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(3500); ok("위성을 던지면 떨어짐", f.evaluate("__g.LB.dbg.won") and "km" in mis())
-        tap("#home"); pg.wait_for_timeout(500); tap("#modal .x"); f.evaluate("__g.LB.mode.quit()"); pg.wait_for_timeout(500); tap("[data-m=pass]"); pg.wait_for_timeout(700); ok("여권에 도장 자리 스물셋", f.evaluate("document.querySelectorAll('.stp div').length") == 23); ok("걸은 달에 도장", f.evaluate("__g.SV.walk.moon") == 1 if f.evaluate("!!window.__g") else True); tap("#modal .x"); pg.wait_for_timeout(300)
+        tap("#home"); pg.wait_for_timeout(500); tap("#modal .x"); f.evaluate("__g.LB.mode.quit()"); pg.wait_for_timeout(500); tap("[data-m=pass]"); pg.wait_for_timeout(700); ok("여권에 도장 자리 서른셋(박사 도장 열 개 포함)", f.evaluate("document.querySelectorAll('.stp div').length") == 33); ok("걸은 달에 도장", f.evaluate("__g.SV.walk.moon") == 1 if f.evaluate("!!window.__g") else True); tap("#modal .x"); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "uju_test.png"))
         # 미션 열한 가지, 선물, 하던 자리
         go = lambda js: f.evaluate("()=>{const g=__g;" + js + "}")

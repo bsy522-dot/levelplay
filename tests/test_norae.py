@@ -1,4 +1,4 @@
-"""노래방(우리 동네 노래자랑) — 노래 16곡의 박자·글자, 음 높이 재기, 맞게/틀리게 부른 점수, 마이크 허락·거절, 손 그림만 따라 첫 노래까지, 놀이 셋, 본선 세 곡,
+"""노래방(우리 동네 노래자랑) — 노래 17곡의 박자·글자, 음 높이 재기, 맞게/틀리게 부른 점수, 마이크 허락·거절, 손 그림만 따라 첫 노래까지, 놀이 셋, 본선 세 곡,
 하던 자리 저장·망가진 저장·미션·네 화면 크기를 본다. 진짜 마이크는 켜지 않고, 만든 목소리를 마이크 자리에 넣는다.
 실행: python tests/test_norae.py [주소]   주소를 주면 공개판을 본다 (playwright 필요). PART=a|b|c 로 나눠 돌릴 수 있다"""
 import functools, http.server, os, re, socketserver, sys, threading, time
@@ -60,7 +60,7 @@ def main():
         if "a" in part:
             g = page(init=SAVE % (0, 2)); ok("첫 화면 글꼴", g.evaluate("document.fonts.check('900 20px BB','노래자랑')"))
             r = g.evaluate("""import('./songs.js').then(m=>m.SONGS.flatMap(s=>['ko','en'].filter(l=>s[l]).map(l=>{const c=m.compile(s,l);return [s.id,l,c.bars.filter((b,i)=>!b.full&&i&&i<c.bars.length-1).length,c.bars.length,s.ch.split('|').length]})))""")
-            ok(f"노래 {len({x[0] for x in r})}곡(노랫말 {len(r)}벌): 음과 글자 수, 마디 박자, 화음 칸이 맞음", len({x[0] for x in r}) == 16 and all(x[2] == 0 and x[3] % x[4] == 0 for x in r))
+            ok(f"노래 {len({x[0] for x in r})}곡(노랫말 {len(r)}벌): 음과 글자 수, 마디 박자, 화음 칸이 맞음", len({x[0] for x in r}) == 17 and all(x[2] == 0 and x[3] % x[4] == 0 for x in r))
             w = g.evaluate("""import('./mic.js').then(m=>{let bad=0,n=0,mx=0;for(let k=43;k<=81;k++)for(const h of [[1,.5,.3],[.3,1,.6,.4],[1,0,.5]]){const f=440*2**((k-69)/12),sr=16000,x=new Float32Array(1365);for(let i=0;i<1365;i++)h.forEach((a,j)=>x[i]+=.2*a*Math.sin(6.28318*f*(j+1)*i/sr));const r=m.pitch(x,sr),q=69+12*Math.log2(r.f/440),d=Math.abs(q-k)*100;n++;if(!(d<20))bad++;else mx=Math.max(mx,d)}return [n,bad,mx]})""")
             ok(f"음 높이 재기 {w[0]}번 중 크게 틀림 {w[1]}번, 가장 큰 어긋남 {w[2]:.1f}센트", w[1] == 0 and w[2] < 6)
             def sing(lv, cent, octv=0, ms=9000, song="star", lang="ko"):
@@ -74,6 +74,7 @@ def main():
             v = g.evaluate("import('./mic.js').then(m=>[m.V_.src,m.V_.on,+m.V_.m.toFixed(2)])"); ok(f"마이크 소리(라)를 제 높이로 들음 {v}", v[0] == "mic" and v[1] and abs((v[2] - 69 + 6) % 12 - 6) < .15)
             g.evaluate("__g.home()"); g.wait_for_timeout(400); ok("첫 화면에 오면 마이크를 끔", g.evaluate("window.__mic.getTracks().every(t=>t.readyState=='ended')")); g.context.close()
             g = page(init=SAVE % (1, 2) + ";" + DENY); g.evaluate("__g.ready('star')"); g.locator("#modal .go").first.tap(force=True); g.wait_for_timeout(3000)
+            ok("마이크를 거절하면 까닭과 고치는 법을 알려 줌", "막혀" in g.inner_text("#modal") and g.locator("#modal [data-a=re]").count() == 1); g.locator("#modal [data-a=re]").tap(force=True); g.wait_for_timeout(500); ok("다시 해 봐도 막혀 있으면 다시 알려 줌", "막혀" in g.inner_text("#modal")); g.locator("#modal [data-a=f]").tap(force=True); g.wait_for_timeout(3000)
             ok("마이크를 거절하면 손가락으로 부르기로 바뀌고 노래는 이어짐", g.evaluate("__g.SV.mic") == 0 and g.evaluate("__g.S.on") and g.evaluate("__g.S.run.beat") > -4); g.context.close()
         if "b" in part:
             g = page(); ok("첫 화면 큰 단추로 시작", "처음 해 보기" in g.inner_text("#items"))
@@ -89,6 +90,11 @@ def main():
             g.mouse.up(); ok(f"풍선: 은행잎 {g.evaluate('__g.SV.bal')}장, 미션", g.evaluate("__g.SV.bal") >= 15 and g.evaluate("__g.MQ.Q.done('bal')"))
             g.evaluate("__g.kite()"); g.wait_for_timeout(700); g.mouse.move(195, 480); g.mouse.down(); g.wait_for_timeout(6500); g.mouse.up(); g.wait_for_timeout(900); ok("연: 5초 길게, 미션", g.evaluate("__g.MQ.Q.done('kite')"))
             g.evaluate("__g.echo()"); ok("메아리 셋을 손 그림만 따라", follow(g, 70, "__g.MQ.Q.done('echo')")); g.context.close()
+        if "d" in part:   # 옛 노래방에서 이어받은 것: 도레미 계단, 음마다 도레미, 블루투스 늦음, 알파벳 노래
+            g = page(init=SAVE % (0, 1)); g.evaluate("window.R=0;__g.scale()"); ok("도레미 계단 넷을 손 그림만 따라", follow(g, 130, CARD)); t = g.inner_text("#modal"); ok("계단 결과 " + t.split("\n")[0], "끝까지" in t)
+            g.evaluate("__g.home(); __g.settings()"); g.locator("#modal [data-k=nm]").tap(force=True); [g.locator("#modal [data-a=l][data-v='1']").tap(force=True) for _ in range(4)]; g.wait_for_timeout(200); ok("설정에서 음 이름과 늦음을 바꿔 저장", g.evaluate("__g.SV.nm==1&&__g.SV.lat==.2&&/0.20/.test(document.getElementById('latv').textContent)"))
+            g.evaluate("__g.home(); __g.begin({id:'abc',mode:'sing',lang:'en',tempo:1,guide:1})"); g.wait_for_timeout(3500); ok("알파벳 노래에 도레미가 함께 보임", g.evaluate("__g.LN.L.nm&&__g.LN.L.nm.length==12&&/A\\s*B\\s*C/.test(document.getElementById('lyr').innerText)"))
+            d = g.evaluate("(()=>{const a=__g.S.run.beat;__g.SV.lat=0;const b=__g.S.run.beat;return (b-a)*__g.S.run.spb})()"); ok(f"늦음 0.2초만큼 노래 줄이 늦게 감 {d:.3f}", abs(d - .2) < .02); g.context.close()
         if "c" in part:
             g = page(init=SAVE % (0, 2)); g.evaluate("__g.final()"); g.wait_for_timeout(400); g.locator("#modal .go").first.tap(force=True); seen = []
             for i in range(3):
