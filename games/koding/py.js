@@ -1,6 +1,6 @@
 // 작은 파이썬: 배울 때 쓰는 파이썬 3 문법을 이 기기 안에서 한 줄씩 돌린다(인터넷·서버 없음).
 // 쓰는 법: const p = parse(글); const g = run(p, { host: { 앞으로: function* () {...} }, out: s => ..., limit: 20000 });
-//   for (const e of g) … e = { t: 'line', line, vars } 한 줄을 하기 바로 앞 · { t: 'ask', q } 이면 g.next(답) · host 함수가 yield 한 것은 그대로 나온다
+//   vars: 미리 정해 둔 이름과 값 · for (const e of g) … e = { t: 'line', line, vars } 한 줄을 하기 바로 앞 · { t: 'ask', q } 이면 g.next(답) · host 함수가 yield 한 것은 그대로 나온다
 // 틀리면 PyErr { kind, line, msg(우리말), hint } 를 던진다. 결과는 진짜 파이썬과 나란히 맞춰 본다(tests/test_koding_py.py).
 export class PyErr extends Error { constructor(kind, msg, line, hint = '') { super(msg); this.kind = kind; this.msg = msg; this.line = line; this.hint = hint; } }
 export class F { constructor(v) { this.v = v; } }                 // 소수(1.0 과 1 을 나눠 두려고)
@@ -162,8 +162,8 @@ const evenR = (v, n) => n >= 0 ? Math.abs(v) >= 1e21 ? v : +fx(v, Math.min(n, 10
 function fmt(v, sp) { if (!sp) return str(v); const m = /^(?:(.)?([<>^]))?([+]?)(0?)(\d*)(,?)(?:\.(\d+))?([dfs%]?)$/.exec(sp); if (!m) die('ValueError', `:${sp} 모양은 이 섬에서 못 써요`, ':.2f 처럼 써 보세요'); let [, fc, al, sg, z, w, cm, pr, ty] = m, s; if (ty === 'f' || ty === '%' || (pr !== undefined && isN(v))) { if (!isN(v)) die('ValueError', '글자에는 .2f 를 쓸 수 없어요'); const x = num(v) * (ty === '%' ? 100 : 1); s = fx(x, pr === undefined ? 6 : +pr) + (ty === '%' ? '%' : ''); } else { if (ty === 'd' && typeof v !== 'number') die('ValueError', 'd 는 정수에만 써요'); s = str(v); if (pr !== undefined) s = cps(s).slice(0, +pr).join(''); } if (cm) s = s.replace(/\d+/, d => d.replace(/\B(?=(\d{3})+$)/g, ',')); if (sg && isN(v) && num(v) >= 0) s = '+' + s; const n = +w - cps(s).length; if (n > 0) { const f = fc ?? (z ? '0' : ' '); al ??= z ? '=' : isN(v) ? '>' : '<'; s = al === '<' ? s + f.repeat(n) : al === '^' ? f.repeat(n >> 1) + s + f.repeat(n - (n >> 1)) : al === '=' && /^[+-]/.test(s) ? s[0] + f.repeat(n) + s.slice(1) : f.repeat(n) + s; } return s; }
 const near = (w, L) => { const d = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }; let b = null, s = 9; for (const x of L) { const v = d(w.toLowerCase(), x.toLowerCase()); if (v < s) { s = v; b = x; } } return s <= Math.max(1, Math.floor(w.length / 3)) ? b : null; };
 /* ---------- 돌리기 ---------- */
-export function* run(tree, { host = {}, out = () => {}, limit = 50000, rnd = Math.random, step = true } = {}) {
-  const G = new Map(), BR = Symbol('b'), CO = Symbol('c'); let n = 0, depth = 0;
+export function* run(tree, { host = {}, vars: V0 = {}, out = () => {}, limit = 50000, rnd = Math.random, step = true } = {}) {
+  const G = new Map(Object.entries(V0)), BR = Symbol('b'), CO = Symbol('c'); let n = 0, depth = 0;
   const ints = (v, w) => { if (typeof v === 'boolean') return +v; if (typeof v !== 'number') die('TypeError', `${w}에는 정수가 와야 하는데 ${tn(v)}${jo(tn(v), '이')} 왔어요`, typeof v === 'string' ? 'int( ) 로 수로 바꿔 보세요' : ''); return v; };
   const one = (a, lo, hi, w) => { if (a.length < lo || a.length > hi) die('TypeError', `${w}( ) 안에는 ${lo === hi ? lo + '개' : lo + '~' + hi + '개'}가 와야 하는데 ${a.length}개가 왔어요`); return a; };
   const cmpf = (a, b) => lt(a, b) ? -1 : lt(b, a) ? 1 : 0;

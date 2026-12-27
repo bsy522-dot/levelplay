@@ -1,6 +1,6 @@
-"""코딩 섬 — 서른한 판의 답을 PC 의 진짜 파이썬으로도 돌려 걸음마다 견주기, 손 그림이 가리키는 데만 눌러 끝까지, 손가락이 빗나가도 맞는지,
+"""코딩 섬 — 예순 판. 앞 네 섬 서른한 판의 답을 PC 의 진짜 파이썬으로도 돌려 걸음마다 견주기, 손 그림이 가리키는 데만 눌러 끝까지, 손가락이 빗나가도 맞는지,
 끌어 놓기·빼기·되돌리기, 일부러 틀린 명령(까닭·되감기·명령이 남아 있는지), 도움 셋, 하던 자리부터, 망가진 저장, 미션·선물, 다섯 화면 크기를 본다.
-실행: python tests/test_koding.py [주소]   주소를 주면 공개판을 본다 (playwright 필요). PART=a|b|c|d|e|f 로 나눠 돌린다"""
+실행: python tests/test_koding.py [주소]   주소를 주면 공개판을 본다 (playwright 필요). PART=a~f 앞 네 섬, g|h|i|j 뒤 네 섬(자료 판 셈·손만 따라 하기·틀렸을 때와 장면·화면 크기)으로 나눠 돌린다"""
 import functools, http.server, json, math, os, random, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -37,6 +37,44 @@ class Isl:
     def won(s): f = next((o for o in s.it if o["k"] == "flag"), None); return (not f or (f["x"], f["y"]) == (s.x, s.y)) and not any(o["k"] in ("shell", "mush", "flower", "spot") and not o["done"] and not o["v"] for o in s.it)
 
 
+
+class Dat:
+    """뒤 네 섬의 세계도 규칙대로 따로 쓴 것(빛 배우기는 각도를 다 돌려 가장 넉넉한 줄을 찾는다)"""
+    WH = "가나다라마바사아자차카타파하"
+    def __init__(s, L, v, words): m = {**L, **((L.get("v") or [{}])[v])}; s.m, s.words, s.ev, s.n, s.box, s.books = m, words, [], 0, list(m.get("box", [])), list(m.get("books", [])); s.ship, s.cart, s.open, s.sent, s.said, s.took, s.lit, s.q = [], [], [], [], None, -1, {}, (0, 0, 0)
+    def log(s, k, x=None):
+        s.n += 1; s.ev.append([k, x])
+        if s.n > 4000: raise RuntimeError("끝나지 않음")
+    def put(s, to, k, x):
+        i = next((i for i, b in enumerate(s.box) if b == x and i not in s.ship and i not in s.cart), None)
+        if i is None: raise RuntimeError("없는 짐")
+        to.append(i); s.log(k, x)
+    def look(s, i): s.open.append(i); s.log("open", s.m["chest"][i]); return s.m["chest"][i]
+    def take(s, i): assert i in s.open; s.took = i; s.log("take", s.m["chest"][i])
+    def swap(s, i): s.books[i], s.books[i + 1] = s.books[i + 1], s.books[i]; s.log("swap", i)
+    def send(s, x): assert isinstance(x, int); s.sent.append(x); s.log("send", x)
+    def tell(s, x): s.said = x; s.log("tell", x)
+    def shift(s, t, k): t = "".join(s.WH[(s.WH.index(c) + k) % 14] if c in s.WH else c for c in t); s.log("spin", t); return t
+    def yes(s, p): return s.q[0] * p[0] + s.q[1] * p[1] + s.q[2] > 0
+    def wrong(s, i): return s.yes(s.m["sea"][i]) != bool(s.m["sea"][i][2])
+    def nudge(s, i): p = s.m["sea"][i]; d = p[2] - s.yes(p); s.q = (s.q[0] + d * p[0], s.q[1] + d * p[1], s.q[2] + d); s.log("nudge", i)
+    def learn(s, _=None):
+        best = -9
+        for a in range(720):
+            c, z = math.cos(a * math.pi / 360), math.sin(a * math.pi / 360); lo, hi = min(p[0] * c + p[1] * z for p in s.m["ex"] if p[2]), max(p[0] * c + p[1] * z for p in s.m["ex"] if not p[2])
+            if lo - hi > best: best = lo - hi; s.q = (c, z, -(lo + hi) / 2)
+        s.log("learn"); return 1
+    def names(s):
+        m, o = s.m, {}
+        for ko, en, f in (("싣기", "load", lambda x: s.put(s.ship, "load", x)), ("수레", "cart", lambda x: s.put(s.cart, "cart", x)), ("알리기", "tell", s.tell), ("열기", "look", s.look), ("들기", "take", s.take), ("바꾸기", "swap", s.swap), ("보내기", "send", s.send), ("돌리기", "shift", s.shift), ("아는말", "is_word", lambda t: t in s.words), ("틀린것있나", "any_wrong", lambda: any(s.wrong(i) for i in range(len(m["sea"])))), ("틀렸나", "is_wrong", s.wrong), ("밀기", "nudge", s.nudge), ("배우기", "learn", s.learn), ("배인가", "is_ship", lambda i, *_: s.yes(m["sea"][i])), ("길비추기", "guide", lambda i: (s.lit.__setitem__(i, "guide"), s.log("guide", i))), ("종치기", "ring", lambda i: (s.lit.__setitem__(i, "ring"), s.log("ring", i)))): o[ko] = o[en] = f
+        for ko, en, k in (("상자들", "boxes", s.box if "box" in m else None), ("찾는책", "target", m.get("t") if "chest" in m else None), ("책", "book", 0 if "chest" in m else None), ("책들", "books", s.books if "books" in m else None), ("낱말", "word", m.get("word")), ("암호", "code", m.get("code")), ("편지", "letter", m.get("letter")), ("바다", "sea", list(range(len(m["sea"]))) if "sea" in m else None), ("보기들", "examples", 1)):
+            if k is not None: o[ko] = o[en] = k
+        return o
+    def won(s, g):
+        m, B = s.m["goal"], lambda a: [s.box[i] for i in a]
+        return all((("ship" not in m) or (sorted(B(s.ship)) == sorted(m["ship"]) if m.get("any") else B(s.ship) == m["ship"]), "cart" not in m or sorted(B(s.cart)) == sorted(m["cart"]), "say" not in m or s.said == m["say"], all(g.get(k) == v for k, v in m.get("v", {}).items()), "take" not in m or s.took == m["take"], not m.get("once") or len(s.open) <= m["once"], not m.get("sort") or s.books == sorted(s.books), "sent" not in m or s.sent == m["sent"], not m.get("line") or not any(s.wrong(i) for i in range(len(s.m["sea"]))), not m.get("lit") or all(s.lit.get(i) == ("guide" if p[2] else "ring") for i, p in enumerate(s.m["sea"]))))
+
+
 def main():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
@@ -48,7 +86,7 @@ def main():
     if not base:
         srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_address[1]}/"
-    fails, part = [], os.environ.get("PART") or "a b c d e f"
+    fails, part = [], os.environ.get("PART") or "a b c d e f g h i j"
     def ok(name, v): print("통과" if v else "FAIL", name, flush=True); v or fails.append(name)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -67,7 +105,7 @@ def main():
         fast = "()=>{K.V.rate=14}"
         # ── a: 셈 ──
         if "a" in part:
-            c, p = page(); D = p.evaluate("()=>K.LV.map(l=>({id:l.id,map:l.map,at:l.at,it:l.it,v:l.v,src:K.toPy(l.sol,l.fns).src,en:K.toPy(l.sol,l.fns,1).src,best:l.best,slot:l.slot,ev:K.play(l,K.toPy(l.sol,l.fns).src,{ev:1}),pre:K.play(l,K.toPy(l.pre,l.start).src).ok,bug:l.bug||0,ch:l.ch,pal:l.pal}))"); bad = []
+            c, p = page(); D = p.evaluate("()=>K.LV.filter(l=>l.ch<4).map(l=>({id:l.id,map:l.map,at:l.at,it:l.it,v:l.v,src:K.toPy(l.sol,l.fns).src,en:K.toPy(l.sol,l.fns,1).src,best:l.best,slot:l.slot,ev:K.play(l,K.toPy(l.sol,l.fns).src,{ev:1}),pre:K.play(l,K.toPy(l.pre,l.start).src).ok,bug:l.bug||0,ch:l.ch,pal:l.pal}))"); bad = []
             for L in D:
                 for src in (L["src"], L["en"]):
                     ev = []
@@ -96,7 +134,7 @@ def main():
             d = p.evaluate("()=>Object.keys(K.SV.d)"); ok(f"손 그림이 가리키는 데만 {n}번 눌러 첫 섬 여덟 판을 끝까지", len(d) == 8); print("   ", d, p.errs[:3]); ok("첫 섬을 다 하면 축하 창", p.evaluate("()=>document.getElementById('modal').classList.contains('on')")); c.close()
             # 나머지 판: 손이 가리킬 곳(다음에 할 일)만 눌러 깬다
             c, p = page(q="?t&m=1"); p.evaluate(fast); bad = []
-            for i in p.evaluate("()=>K.LV.slice(8).map(l=>l.id)"):
+            for i in p.evaluate("()=>K.LV.filter(l=>l.ch>0&&l.ch<4).map(l=>l.id)"):
                 p.evaluate("i=>K.open(i)", i); p.wait_for_timeout(150)
                 for _ in range(60):
                     s = p.evaluate("()=>{const e=K.spot();if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return [x,y,!!t&&(e===t||e.contains(t)),e.id,t&&(t.id||t.outerHTML.slice(0,120))]}")
@@ -143,19 +181,92 @@ def main():
             c, p = page(sv={"lv": "1-6", "d": {k: {"n": 9, "s": 9, "h": 0, "f": 0} for k in ("1-1", "1-2", "1-3", "1-4", "1-5")}}, q=""); t = p.evaluate("()=>document.getElementById('big').textContent"); ok("첫 화면 단추가 하던 판을 말함", "이어서" in t and "두 번 꺾기" in t); tap(p, "#big", 900); [tap(p, f'#tray [data-p="{x}"]') for x in ">^>"]; p.reload(); p.wait_for_function("()=>window.K"); p.wait_for_timeout(500); tap(p, "#big", 900); ok("새로고침해도 놓은 조각 그대로", p.evaluate("()=>[K.G.L.id,K.G.P.m.length]") == ["1-6", 3])
             tap(p, "#back", 300); ok("뒤로 = 첫 화면", p.evaluate("()=>K.G.st") == "home"); tap(p, "#isl .i1", 300); ok("안 간 섬은 '이미 알아요'가 있음", "이미 알아요" in p.evaluate("()=>document.getElementById('modal').textContent") and p.evaluate("()=>document.querySelectorAll('#modal .gr button:not([disabled])').length") == 0); tap(p, '#modal [data-a="k"]', 700); ok("누르면 그 섬이 통째로 열림", p.evaluate("()=>K.G.L.ch") == 1); ok("오류 없음", not p.errs); p.errs and print("   ", p.errs[:4]); c.close()
             for raw in ("{", '{"v":1,"d":5,"w":"x","lv":77,"mode":"a"}', '{"v":1,"mode":1,"lv":"9-9","w":{"1-1":{"m":3}},"d":{}}', '{"v":1,"mode":1,"lv":"1-1","w":{"1-1":{"m":[{"k":"없는것"}],"f":null}},"d":{}}'): c, p = page(raw=raw, q=""); tap(p, "#big", 500); p.evaluate("()=>document.querySelector('#modal.on [data-a=\"m:1\"]')?.click()"); p.wait_for_timeout(500); g = p.evaluate("()=>K.G.st"); tap(p, '#tray [data-p]'); ok("망가진 저장도 열림 " + raw[:26], g == "edit" and not p.errs); p.errs and print("   ", p.errs[:2]); c.close()
-            c, p = page(q="?t&m=1"); p.evaluate(fast); ok("미션 열한 가지", p.evaluate("()=>K.Q.n") == 11)
+            c, p = page(q="?t&m=1"); p.evaluate(fast); ok("미션 스무 가지", p.evaluate("()=>K.Q.n") == 20)
             def win(i, extra=""): p.evaluate("([i,x])=>{K.open(i);const G=K.G;G.P={m:K.tag(JSON.parse(JSON.stringify(G.L.sol))),f:Object.fromEntries(G.L.fns.filter(f=>!f.fix).map(f=>[f.i,K.tag(JSON.parse(JSON.stringify(f.b)))]))};if(x==='f')G.fails=1;K.render();K.run()}", [i, extra]); p.wait_for_timeout(60); idle(p); p.wait_for_timeout(60)
-            p.evaluate("async()=>{const e=await import('./edit.js');K.tag=e.tag;K.render=e.render}"); [win(i) for i in ("1-1", "1-5", "1-7")]; p.wait_for_timeout(300); ok("첫 장 셋을 깨면 로봇 새 옷", p.evaluate("()=>K.Q.has(0)&&K.SV.skin===1&&/robot2/.test(K.V.rb.src)")); win("2-4"); p.evaluate("()=>K.Q.rew()"); win("2-5", "f"); p.evaluate("()=>{K.SV.code=1}"); win("2-7"); win("2-8"); ok("둘째 장을 깨면 꽃 발자국", p.evaluate("()=>K.Q.has(1)&&K.V.flowers===true")); [win(i) for i in ("3-2", "3-6", "4-4", "4-7")]; p.wait_for_timeout(300); ok("열한 가지를 다 깨면 금빛 로봇", p.evaluate("()=>K.Q.k===11&&/robot3/.test(K.V.rb.src)")); ok("오류 없음", not p.errs); p.errs and print("   ", p.errs[:4]); c.close()
+            p.evaluate("async()=>{const e=await import('./edit.js');K.tag=e.tag;K.render=e.render}"); [win(i) for i in ("1-1", "1-5", "1-7")]; p.wait_for_function("()=>/robot2/.test(K.V.rb.src)", timeout=20000); ok("첫 장 셋을 깨면 로봇 새 옷", p.evaluate("()=>K.Q.has(0)&&K.SV.skin===1&&/robot2/.test(K.V.rb.src)")); win("2-4"); p.evaluate("()=>K.Q.rew()"); win("2-5", "f"); p.evaluate("()=>{K.SV.code=1}"); win("2-7"); win("2-8"); ok("둘째 장을 깨면 꽃 발자국", p.evaluate("()=>K.Q.has(1)&&K.V.flowers===1")); [win(i) for i in ("3-2", "3-6", "4-4", "4-7")]; p.wait_for_function("()=>/robot3/.test(K.V.rb.src)", timeout=20000); ok("열한 가지를 다 깨면 금빛 로봇", p.evaluate("()=>K.Q.k===11&&/robot3/.test(K.V.rb.src)")); ok("오류 없음", not p.errs); p.errs and print("   ", p.errs[:4]); c.close()
         # ── f: 화면 크기 ──
         if "f" in part:
             J = "()=>{const o=[],V=[...document.querySelectorAll('button,#goal span,#why.on span,h1,h2')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width&&r.height&&s.visibility!=='hidden'&&!e.closest('.off')&&!e.closest('#hand')&&!e.closest('.qx-l:not(.on)')&&!e.closest('.qx-c:not(.on)')});for(const e of V){const r=e.getBoundingClientRect();if(e.closest('#st,#code,.pyb,#modal'))continue;if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)o.push('밖 '+(e.id||e.textContent.slice(0,12)))}for(const e of document.querySelectorAll('#pan small,#pan b,#pan em,#pan span,#menu small,#menu b,#top b,#top small,#modal *')){if(!e.getClientRects().length||e.children.length||!e.textContent.trim())continue;const f=parseFloat(getComputedStyle(e).fontSize);if(f<13.9)o.push('작은 글씨 '+f+' '+e.textContent.slice(0,10));if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'&&!e.closest('#nm,.qx-s'))o.push('글이 넘침 '+e.textContent.slice(0,12))}for(const t of document.querySelectorAll('#tray small')){const a=t.getBoundingClientRect(),b=t.closest('button,.nv').getBoundingClientRect();if(a.width&&(a.left<b.left-1||a.right>b.right+1))o.push('이름이 단추 밖 '+t.textContent)}if(document.documentElement.scrollWidth>innerWidth+1)o.push('옆으로 밀림');return o}"
             for w, h in ((390, 844), (360, 640), (820, 1180), (1180, 820), (844, 390)):
                 c, p = page(w, h, q="?t&m=1"); o = p.evaluate(J); tap(p, "#isl .i0", 300); o += p.evaluate(J); p.evaluate("()=>document.getElementById('modal').classList.remove('on')"); p.evaluate(fast)
-                for i in p.evaluate("()=>K.LV.map(l=>l.id)"):
+                for i in p.evaluate("()=>K.LV.filter(l=>l.ch<4).map(l=>l.id)"):
                     p.evaluate("i=>K.open(i)", i); p.wait_for_timeout(90); o += [i + " " + x for x in p.evaluate(J)]; r = p.evaluate("()=>{const W=K.G.W,V=K.V,c=V.aim();let bad=0;for(let y=0;y<W.hh;y++)for(let x=0;x<W.w;x++){const h=W.h(x,y);if(h<0)continue;const q=V.pr(x,y,h),X=c.x+q[0]*c.s,Y=c.y+q[1]*c.s,b=V.box;if(X-c.s*.4<b.x||X+c.s*.4>b.x+b.w||Y<b.y||Y+c.s*.3>b.y+b.h+2)bad++}return [bad,Math.round(c.s)]}")
                     if r[0]: o.append(f"{i} 길 {r[0]}칸이 가려짐")
                     if r[1] < (34 if h <= 640 else 38): o.append(f"{i} 칸이 작음 {r[1]}")
                 p.evaluate("()=>{K.open('3-8');K.G.help=2;document.getElementById('help').click()}"); p.wait_for_timeout(200); tap(p, "#st .k-if .hd"); o += ["고르기 " + x for x in p.evaluate(J)]; tap(p, "#st .k-if .hd"); tap(p, "#go"); idle(p); p.wait_for_timeout(100); o += ["깸 " + x for x in p.evaluate(J)]; ok(f"{w}×{h} 서른한 판 모두 화면 안, 글씨 14 이상, 길이 안 가려짐", not o and not p.errs); (o or p.errs) and print("   ", sorted(set(o))[:10], p.errs[:3]); c.close()
+        spot = "()=>{const s=K.G.st==='hand'?K.H&&K.H.spot():K.G.st==='edit'?K.spot():null;if(!s)return null;if(Array.isArray(s))return [s[0],s[1],1,'cv'];s.scrollIntoView({block:'nearest'});const r=s.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return [x,y,!!t&&(s===t||s.contains(t)),s.id,t&&t.outerHTML.slice(0,90)]}"
+        def follow(p, i, mx=160):   # 손이 가리키는 데만 눌러 한 판
+            p.evaluate("i=>K.open(i)", i); p.wait_for_timeout(500); none = n = 0
+            while n < mx and none < 90:
+                if p.evaluate("()=>K.G.st") == "res": return n
+                s = p.evaluate(spot) if p.evaluate("()=>K.G.st") in ("edit", "hand") else None
+                if not s: none += 1; p.wait_for_timeout(90); continue
+                if not s[2]: return ["가려짐", s]
+                none = 0; n += 1; p.touchscreen.tap(s[0], s[1]); p.wait_for_timeout(240 if p.evaluate("()=>K.G.st") == "edit" else 80)
+                if s[3] == "go": idle(p); p.wait_for_timeout(80); return n if p.evaluate("()=>K.G.st") == "res" else ["못 깸", p.evaluate("()=>document.getElementById('why').textContent")]
+            return ["멈춤", p.evaluate("()=>K.G.st"), n]
+        SET = "async()=>{const e=await import('./edit.js');K.tag=e.tag;K.render=e.render;K.ST=(await import('./data.js'))}"
+        put2 = "([i,a])=>{K.open(i);const g=q=>q.map(x=>typeof x==='string'?{k:'st',s:x}:{k:'bx',s:x[0],b:g(x.slice(1))});K.G.P.m=K.tag(g(a));K.render();K.run()}"
+        # ── g: 자료 판의 셈 ──
+        if "g" in part:
+            c, p = page(); D = p.evaluate("async()=>{const w=(await import('./data.js')).WORDS;return {w,L:K.LV.filter(l=>l.ch>3&&l.k!=='hand'&&!l.h&&l.sol).map(l=>({id:l.id,L:JSON.parse(JSON.stringify(l)),src:K.toPy(l.sol,l.fns||[]).src,en:K.toPy(l.sol,l.fns||[],1).src,ev:K.play(l,K.toPy(l.sol,l.fns||[]).src,{ev:1}),en_:K.play(l,K.toPy(l.sol,l.fns||[],1).src).ok,pre:K.play(l,K.toPy(l.pre||[],l.start||[]).src).ok}))}}"); bad = []; tot = 0
+            for q in D["L"]:
+                L, js = q["L"], q["ev"]["ev"]
+                for src in (q["src"], q["en"]):
+                    ev = []
+                    for v in range(len(L.get("v") or [1])):
+                        W = Dat(L, v, D["w"]); g = {**W.names(), "__builtins__": __builtins__}; tot += 1
+                        try: exec(compile(src, L["id"], "exec"), g)
+                        except Exception as e: bad.append((L["id"], v, repr(e)))
+                        if src is q["src"] and not W.won(g): bad.append((L["id"], v, "못 깸"))
+                        ev += W.ev
+                    if [[e["k"], e.get("i") if e["k"] in ("swap", "nudge", "guide", "ring") else e.get("u")] for e in js] != ev: bad.append((L["id"], "걸음이 다름", len(js), len(ev)))
+                if not q["ev"]["ok"] or not q["en_"]: bad.append((L["id"], "게임에서 못 깸"))
+                if q["pre"]: bad.append((L["id"], "아무것도 안 해도 깸"))
+            ok(f"뒤 네 섬 조각 판 {len(D['L'])}개의 답을 진짜 파이썬으로 {tot}번 돌려도 걸음이 똑같다(한글·영어 이름)", len(D["L"]) == 16 and not bad); bad and print("   ", bad[:6])
+            N = p.evaluate("()=>K.LV.map(l=>l.id)"); ok("모두 예순 판, 뒤 네 섬은 스물아홉 판", len(N) == 60 and len([x for x in N if x[0] > "4"]) == 29 and len(set(N)) == 60)
+            t = p.evaluate("async()=>{const D=await import('./data.js'),L=K.get?K.get('8-4'):K.LV.find(l=>l.id==='8-4'),W=(P,e)=>{const q=D.fit(e.map(i=>P[i]));return q?P.filter((x,i)=>!e.includes(i)&&D.side(q,x)!==x[2]).length:-1},T=K.LV.find(l=>l.id==='8-2');return [W(L.pts,L.pre0),W(L.pts,[...L.pre0,...L.good]),T.good.length,W(T.pts,T.good)]}"); ok("치우친 보기만으로는 틀리고, 골고루 두 개를 더하면 다 맞힘", t[0] > 0 and t[1] == 0 and t[2:] == [4, 0]); print("   ", t); ok("오류 없음", not p.errs); c.close()
+        # ── h: 손이 가리키는 데만 ──
+        if "h" in part:
+            for mode in (0, 1):
+                c, p = page(q=f"?t&m={mode}"); p.evaluate(fast); p.evaluate("()=>{K.SV.fast=1;K.SV.d={'1-1':{n:1,s:1,h:0,f:0}}}"); bad = []; tot = 0
+                for i in p.evaluate("()=>K.LV.filter(l=>l.ch>3).map(l=>l.id)"):
+                    r_ = follow(p, i); bad.append((i, r_)) if not isinstance(r_, int) else None; tot += r_ if isinstance(r_, int) else 0; f = p.evaluate("()=>K.G.fails")
+                    if f and i not in ("8-4",): bad.append((i, "손대로 했는데 틀림", f))
+                ok(f"{('어린이', '보통')[mode]}: 뒤 네 섬 스물아홉 판을 가리키는 데만 {tot}번 눌러 모두 깸", not bad); bad and print("   ", bad[:6]); ok("오류 없음", not p.errs); p.errs and print("   ", p.errs[:4]); c.close()
+        # ── i: 틀렸을 때·되감기·장면·저장 ──
+        if "i" in part:
+            c, p = page(q="?t&m=1"); p.evaluate(fast); p.evaluate(SET); bad = []
+            for i, a, t in (("5-1", ["c3", "loadc"], "실림"), ("5-5", ["s0", ["each"], "tells"], "답은 12"), ("5-3", ["n0", "telln"], "답은 3"), ("5-5", [["each", "sb"], "tells"], ""), ("5-6", ["m0", "loadm"], "실려야"), ("6-3", ["lr", ["until", "mid", "openm"], "takem"], "끝나지 않고"), ("6-5", [["pairs", "swap"]], ""), ("7-2", [["chars", "sendc"]], "전선은 글자를 몰라요"), ("7-5", [["turns", "turnk", "tellt"]], "답은"), ("7-6", ["lock3", "sendp", "open7"], "")):
+                p.evaluate(put2, [i, a]); p.wait_for_timeout(60); idle(p); q = p.evaluate("()=>[K.G.st,document.getElementById('why').textContent,document.getElementById('why').classList.contains('on'),K.G.P.m.length]"); print("   ", i, q[1])
+                if q[0] != "edit" or t not in q[1] or not q[1].strip() or not q[2] or not q[3]: bad.append((i, q))
+            ok("일부러 틀린 자료 명령 열 가지: 까닭을 말하고 명령은 그대로", not bad); bad and print("   ", bad)
+            p.evaluate(put2, ["6-5", [["pairs", "swap"]]]); idle(p); p.wait_for_timeout(200); b9 = p.evaluate("()=>K.G.W.books.slice()"); p.evaluate("()=>{const t=document.getElementById('tr');t.value=0;t.dispatchEvent(new Event('input'))}"); p.wait_for_timeout(250); b0 = p.evaluate("()=>K.G.W.books.slice()"); ok("되감으면 책도 처음 차례로", b9 != b0 and b0 == p.evaluate("()=>{const l=K.LV.find(l=>l.id==='6-5');return (l.v?l.v[0].books:l.books)}"))
+            p.evaluate("()=>{K.SV.fast=1;K.open('8-4')}"); p.wait_for_timeout(700); tap(p, "#hp .bt.go", 200); p.wait_for_function("()=>/작은 배/.test(document.getElementById('hp').textContent)&&document.querySelector('#hp .bt')", timeout=20000); ok("8-4 그대로 시험 보면 작은 배를 틀렸다고 말해 줌", p.evaluate("()=>K.G.st") == "hand"); p.evaluate("()=>K.home()"); p.wait_for_timeout(300); ok("손판에서 뒤로 가도 첫 화면", p.evaluate("()=>K.G.st") == "home")
+            vis = "()=>[...document.querySelectorAll('#isl .is')].filter(e=>e.getClientRects().length).map(e=>e.textContent.replace(/[·0-9/ ]/g,'').slice(0,3))"; p.evaluate("()=>K.home()"); tap(p, "#pg button", 350, 0); a = p.evaluate(vis); tap(p, "#pg button", 350, 1); b_ = p.evaluate(vis); ok("첫 화면 두 쪽에 섬 넷씩", len(a) == len(b_) == 4 and not set(a) & set(b_)); print("   ", a, b_)
+            cd = c.new_cdp_session(p); T = lambda t, q=None: cd.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": q, "y": 380}] if q else []}); T("touchStart", 80); [T("touchMove", 80 + k * 30) for k in range(1, 8)]; T("touchEnd"); p.wait_for_timeout(400); ok("밀어서 앞쪽으로", p.evaluate(vis) == a)
+            bad = []
+            for k in range(4, 8):
+                p.evaluate("k=>K.party(k)", k); seen, cap = set(), set()
+                for _ in range(34): x = p.evaluate("()=>[[...document.querySelectorAll('#up .cl')].findIndex(e=>e.classList.contains('on')),document.getElementById('un').textContent]"); seen.add(x[0]); cap.add(x[1]); p.wait_for_timeout(130)
+                if len(seen - {-1}) < 3 or len(cap) < 2: bad.append((k, seen, cap))
+                p.evaluate("()=>document.querySelector('#modal .x').click()"); p.wait_for_timeout(150)
+            ok("쓰임 장면 넷: 지금 도는 줄과 숫자가 따라 바뀜", not bad); bad and print("   ", bad)
+            p.evaluate("()=>{for(const l of K.LV)if(l.ch<4)K.SV.d[l.id]={n:1,s:1,h:0,f:0}}"); [follow(p, i) for i in ("5-5", "5-6", "6-2", "6-8")]; p.wait_for_timeout(300); ok("넷째 미션 묶음: 파란 로봇", p.evaluate("()=>['sum','max','half','near'].every(k=>K.Q.done?K.Q.done(k):1)")); ok("오류 없음", not p.errs); p.errs and print("   ", p.errs[:4]); c.close()
+            c, p = page(q="?t&m=2"); see = "()=>[!!document.getElementById('code').getClientRects().length,!!document.getElementById('st').getClientRects().length]"; r_ = []
+            for x in ("1-3", "5-6", "7-5"): p.evaluate("i=>K.open(i)", x); p.wait_for_timeout(400); r_.append(p.evaluate(see))
+            ok("어른 모드는 판을 새로 열어도 파이썬 글로 보임", r_ == [[True, False]] * 3); tap(p, "#cd", 200); ok("< > 를 누르면 조각으로", p.evaluate(see) == [False, True]); ok("오류 없음", not p.errs); c.close()
+            c, p = page(q="", sv={"lv": "7-4", "d": {k: {"n": 1, "s": 1, "h": 0, "f": 0} for k in ("1-1", "7-1", "7-2", "7-3")}}); ok("이어서 하기가 뒤쪽 섬의 하던 판을 말함", "이어서" in p.evaluate("()=>document.getElementById('big').textContent") and "글자 바퀴" in p.evaluate("()=>document.getElementById('big').textContent")); tap(p, "#big", 1200); ok("누르면 그 판", p.evaluate("()=>K.G.L.id") == "7-4"); ok("오류 없음", not p.errs); c.close()
+        # ── j: 화면 크기 ──
+        if "j" in part:
+            J = "()=>{const o=[],w=innerWidth,h=innerHeight;for(const e of document.querySelectorAll('button,#goal span,#hp span,#hp b,#hp small,h1,h2')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(!r.width||!r.height||s.visibility==='hidden'||e.closest('.off,#hand,.qx-l:not(.on),.qx-c:not(.on),#st,#code,.pyb,#modal'))continue;const n=(e.id||e.className||e.tagName)+' '+e.textContent.trim().slice(0,10);if(r.x<-1||r.y<-1||r.right>w+1||r.bottom>h+1)o.push('밖 '+n+' '+Math.round(r.bottom)+'/'+h);if(e.textContent.trim()&&parseFloat(s.fontSize)<14)o.push('글씨 '+n);if(e.tagName==='BUTTON'&&e.closest('#hp')&&(r.width<48||r.height<56))o.push('작음 '+n+Math.round(r.width)+'x'+Math.round(r.height))}return o}"
+            for w, h in ((390, 844), (360, 640), (820, 1180), (1180, 820), (844, 390)):
+                c, p = page(w, h, q="?t&m=1"); o = ["첫 " + x for x in p.evaluate(J)]; tap(p, "#pg button", 250, 1) if box(p, "#pg button", 1) else None; o += ["둘째 " + x for x in p.evaluate(J)]; p.evaluate("()=>{K.SV.fast=1}")
+                for i in p.evaluate("()=>K.LV.filter(l=>l.ch>3).map(l=>l.id)"):
+                    p.evaluate("i=>K.open(i)", i); p.wait_for_timeout(420); o += [i + " " + x for x in p.evaluate(J)]; z = p.evaluate("()=>{const b=K.V.box,s=K.G.st==='hand'&&K.H.spot();return [b.w,b.h,Array.isArray(s)?s:null]}")
+                    if z[1] < (125 if h == 640 else 170 if h > 400 else 200): o.append(f"{i} 무대가 낮음 {round(z[1])}")
+                    if z[2] and not (0 < z[2][0] < w and 60 < z[2][1] < h): o.append(f"{i} 누를 자리가 밖 {z[2]}")
+                ok(f"{w}×{h} 뒤 네 섬 스물아홉 판: 잘림 없음, 글씨 14 이상, 단추 넉넉", not o and not p.errs); (o or p.errs) and print("   ", o[:8], p.errs[:3]); c.close()
         b.close()
     print("ALL PASS" if not fails else f"FAIL {len(fails)}: {fails}"); sys.exit(1 if fails else 0)
 
