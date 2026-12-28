@@ -59,4 +59,4 @@ function make(A) {
   };
 }
 const pic = (g, w, h) => { bg(g, w, h, '#e8f6ff', '#edf3f1'); graph(g, w, h, [[0, -10], [4, 0], [12, 0], [20, 100], [30, 100]], { l: 36, b: 20, fs: 16, lw: 6 }); for (const [x, y] of [[60, 160], [84, 150], [72, 176]]) { g.fillStyle = '#ffffffcc'; rr(g, x, y, 22, 22, 5); g.fill(); g.strokeStyle = '#9ad8ff'; g.lineWidth = 3; g.stroke(); } };
-export default { id: 'ice', nm: '얼음 → 물 → 수증기', sub: '녹는 동안 온도는 어떻게 될까?', n: 3, safe: '뜨거운 물·김은 어른과 함께', life: '라면 물이 끓으면 불을 세게 해도 100도보다 뜨거워지지 않아요.', make: A => make(A), pic };
+export default { id: 'ice', nm: '얼음 → 물 → 수증기', sub: '녹는 동안 온도는 어떻게 될까?', st: ['맞혀 보기', '얼음 넣기', '데우며 온도 보기'], safe: '뜨거운 물·김은 어른과 함께', life: '라면 물이 끓으면 불을 세게 해도 100도보다 뜨거워지지 않아요.', make: A => make(A), pic };

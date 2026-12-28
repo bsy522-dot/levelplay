@@ -54,4 +54,4 @@ function make(A) {
   };
 }
 const pic = (g, w, h) => { bg(g, w, h, '#e6f6ff', '#edf3f1'); g.fillStyle = 'rgba(143,211,255,.7)'; g.fillRect(40, 100, w - 80, 120); g.fillStyle = '#c8955a'; rr(g, 90, 82, 50, 34, 6); g.fill(); g.fillStyle = '#e8c48a'; rr(g, 170, 86, 60, 30, 6); g.fill(); g.fillStyle = '#6f7682'; rr(g, 250, 190, 60, 22, 6); g.fill(); g.fillStyle = '#f6e6cf'; g.beginPath(); g.ellipse(w - 70, 150, 18, 23, 0, 0, TAU); g.fill(); };
-export default { at: k => k == 'egg' ? 4 : 0, id: 'float', nm: '뜨고 가라앉기', sub: '달걀을 물에 띄울 수 있을까?', n: 4, safe: '물을 쏟지 않게 조심해요', life: '큰 쇠배가 뜨는 것도 배 전체가 같은 부피의 물보다 가볍기 때문이에요.', make: A => make(A), pic };
+export default { at: k => k == 'egg' ? 4 : 0, id: 'float', nm: '뜨고 가라앉기', sub: '달걀을 물에 띄울 수 있을까?', st: ['맞혀 보기', '미리 나눠 보기', '물에 쏟아 보기', ['소금으로 달걀 띄우기', 1]], safe: '물을 쏟지 않게 조심해요', life: '큰 쇠배가 뜨는 것도 배 전체가 같은 부피의 물보다 가볍기 때문이에요.', make: A => make(A), pic };

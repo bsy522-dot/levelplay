@@ -84,6 +84,25 @@
   function clean(s) { return String(s).replace(/[\u{1F000}-\u{1FFFF}☀-➿️⚡]/gu, '').replace(/\s{2,}/g, ' ').trim(); }
   function split(s) { return s.split(/,(?=\S)/); }
   function gameOf(u) { try { var a = lpIndex().items; for (var i = 0; i < a.length; i++) if (a[i].kind === 'game' && a[i].g && a[i].g.u === u) return a[i].g; } catch (e) {} return null; }
+  /* 악기 교실은 악기마다, 과학 실험실은 과목마다 제 이름으로(회장님 12/29 "기타나 다른 악기는 어딨어?" · "물리 전기 화학 이런식으로 나눠야좋지 않아?"). 주제에는 그 과목만 걸 수 있다: 'G주소?i=chem' */
+  var PART = { 'games/akgi/index.html': [['바이올린', 'violin', 'akgi'], ['색소폰', 'sax', 'akgi_sax']], 'games/gwahak/index.html': [['물리 실험', 'phys', 'gwahak_phys'], ['전기 실험', 'elec', 'gwahak_elec'], ['화학 실험', 'chem', 'gwahak_chem']] };
+  function partsOf(u) {
+    var w = (u.split('?i=')[1] || ''), g, p; u = u.split('?')[0]; g = gameOf(u); p = PART[u]; if (!g) return [];
+    if (!p) return [{ k: 'game', t: gameVN(g), id: 'G' + u, u: g.u, g: g, pic: g.th ? 'assets/thumbs/' + g.th + '.jpg' : '' }];
+    return p.map(function (x, i) { return { k: 'game', t: x[0], id: 'G' + u + (i ? '#' + x[1] : ''), u: u + '?i=' + x[1], g: g, pic: 'assets/thumbs/' + x[2] + '.jpg', p: x[1] }; }).filter(function (x) { return !w || x.p === w; });
+  }
+  /* 한 과목의 게임 전부 — 주제마다 1개·2개로 흩어져 보이던 것을 산에 들어가면 한곳에, 늘 같은 수·같은 차례로(회장님 12/29) */
+  var FIRST = { music: ['piano', 'akgi'] };
+  function gamesOf(m) {
+    var o = [], h = {}; function put(u) { u = u.split('?')[0]; if (h[u]) return; h[u] = 1; o = o.concat(partsOf(u)); }
+    (FIRST[m] || []).forEach(function (d) { put('games/' + d + '/index.html'); });
+    topics(m).forEach(function (t) { T[t].r.forEach(function (r) { if (r[0] === 'G') put(r.slice(1)); }); }); return o;
+  }
+  function gRow(m) {
+    var l = gamesOf(m); if (!l.length) return '';
+    return '<div class="mg" data-n="' + l.length + '" style="--n:' + (l.length < 6 ? l.length : l.length === 6 ? 3 : l.length < 9 ? 4 : 5) + '">' + l.map(function (i, n) { return '<button data-a="game" data-v="' + n + '"><img alt="" src="' + esc(i.pic) + '"><b>' + esc(i.t) + '</b></button>'; }).join('') + '</div>';
+  }
+  function play(i) { mark(i); try { oG(i.u, i.g.nm); document.getElementById('gT').textContent = i.t; } catch (e) {} }
   function simOf(n) { try { var a = lpIndex().items; for (var i = 0; i < a.length; i++) if (a[i].kind === 'sim' && a[i].t === n) return a[i].sim; } catch (e) {} return null; }
   function comicPic(l) { var m = /assets\/comics\/([^"'\\]+?)\/p1\.jpg/.exec(l.content || ''); if (!m) return ''; return /^math_history/.test(m[1]) ? 'assets/comics_pages/' + m[1] + '/p1_c1.jpg' : 'assets/comics/' + m[1] + '/p1.jpg'; }
   var MEMO = {};
@@ -102,7 +121,7 @@
           var l = lessonBy(v); if (!l) return; addQ(l.quiz); var p = comicPic(l);
           out.push({ k: p ? 'comic' : 'lesson', t: clean(l.t), id: 'C' + v, L: l, pic: p });
         } else if (k === 'V') { var a = v.indexOf('~'), vid = v.slice(0, a), vt = v.slice(a + 1); out.push({ k: 'video', t: clean(vt), id: 'V' + vid, v: vid, en: !/[가-힣]/.test(vt.split(/[|(]/)[0]) && !/핑크퐁|한국어/.test(vt), pic: 'https://img.youtube.com/vi/' + vid + '/mqdefault.jpg' }); }
-        else if (k === 'G') { var g = gameOf(v); if (g) out.push({ k: 'game', t: gameVN(g), id: 'G' + v, g: g, pic: g.th ? 'assets/thumbs/' + g.th + '.jpg' : '' }); }
+        else if (k === 'G') out = out.concat(partsOf(v));
         else if (k === 'S') { var sm = simOf(v); if (sm) out.push({ k: 'sim', t: v, id: 'S' + v, u: sm.u.replace('_all.html', '_ko.html') }); }
         else if (k === 'T') { var b = v.indexOf('~'), ep = v.slice(0, b); out.push({ k: 'comic', t: v.slice(b + 1), id: 'T' + ep, ep: ep, pic: 'games/history-comics/img/' + ep + '/01.webp' }); }
         else if (k === 'Q') { var cs = v.split(','); try { getQuiz().forEach(function (q) { if (cs.indexOf(q.cat) >= 0) addQ([q]); }); } catch (e) {} }
@@ -269,34 +288,40 @@
   }
 
   /* ================= 산 하나 ================= */
-  function stage(m) {
-    var W = root.clientWidth, H = root.clientHeight, g = GEO.m[m], a = g.w / g.h, ls = W >= 700 && W > H, aw = ls ? W * .56 : W, top = low() ? 2 : 92, ah = H - top - (ls ? 10 : 20), w = Math.min(aw * 1.04, ah * a * (ls ? 1.06 : 1.04)), h = w / a;
+  function stage(m, mg) {
+    var W = root.clientWidth, H = root.clientHeight - (mg && !(root.clientWidth >= 700 && root.clientWidth > root.clientHeight) ? mg.offsetHeight : 0), g = GEO.m[m], a = g.w / g.h, ls = W >= 700 && W > root.clientHeight, aw = ls ? W * .56 : W, top = low() ? 2 : 92, ah = H - top - (ls ? 10 : 20), w = Math.min(aw * 1.04, ah * a * (ls ? 1.06 : 1.04)), h = w / a;
     return { x: (aw - w) / 2, y: top + Math.max(0, (ah - h) * .42), w: w, h: h, ls: ls };
   }
   function openMt(m, f0) {
-    var n = M[m].f.length, e = el('<div class="mt">' + sky() + '<div class="bar">' + backBtn() + '<h2>' + M[m].n + '</h2><button class="rb" data-a="all" aria-label="모두 보기">' + ic('list') + '</button>' + sayBtn() + '</div><div class="tip">아무 높이나 골라 시작하세요</div><div class="sStage"></div><div class="sheet" role="dialog" aria-label="주제 고르기"></div></div>');
-    var o = push('mt', e), st = $('.sStage', e), sh = $('.sheet', e), cur = 0, S;
+    var n = M[m].f.length, e = el('<div class="mt">' + sky() + '<div class="bar">' + backBtn() + '<h2>' + M[m].n + '</h2><button class="rb" data-a="all" aria-label="모두 보기">' + ic('list') + '</button>' + sayBtn() + '</div><div class="tip">아무 높이나 골라 시작하세요</div><div class="sStage"></div>' + gRow(m) + '<div class="sheet" role="dialog" aria-label="주제 고르기"></div></div>');
+    var o = push('mt', e), st = $('.sStage', e), sh = $('.sheet', e), mg = $('.mg', e), cur = 0, S;
     function draw() {
-      S = stage(m); var g = GEO.m[m].m[m], fl = floors(m), top = topFloor(m), h = '<img class="m" alt="' + M[m].n + ' 산" src="' + IMG + 'm_' + m + '.webp">';
+      S = stage(m, mg); var g = GEO.m[m].m[m], fl = floors(m), top = topFloor(m), h = '<img class="m" alt="' + M[m].n + ' 산" src="' + IMG + 'm_' + m + '.webp">';
       st.style.width = S.w + 'px'; st.style.height = S.h + 'px';
       $('.tip', e).style.cssText = 'top:' + (S.ls ? 74 : 66) + 'px;' + (S.ls ? 'right:44%' : '') + (low() ? ';display:none' : '');
       if (top >= 0) { var tf = g.f[top]; h += '<img class="fl" alt="" src="' + IMG + 'flag.webp" style="left:' + (tf.me[0] + (tf.r[0] - tf.me[0]) * .42) * 100 + '%;top:' + tf.me[1] * 100 + '%;width:' + S.w * .1 + 'px">'; }
       for (var i = 0; i < n; i++) { var c = g.f[i].c; h += '<button class="fp' + (fl[i] >= 1 ? ' dn' : '') + (cur === i + 1 ? ' on' : '') + '" data-a="fl" data-v="' + (i + 1) + '" style="left:50%;top:' + c[1] * 100 + '%;animation-delay:' + (.05 + i * .06) + 's"><i>' + (fl[i] >= 1 ? ic('ck') : i + 1) + '</i>' + esc(M[m].f[i]) + '</button>'; }
       st.innerHTML = h; place();
     }
+    /* 층 이름표는 위 단추 줄과 아래 판(게임 줄) 사이에 다 들어오게 산을 옮기고 줄인다. 그래도 넘치는 것은 숨긴다 */
     function place() {
-      var y = S.y, k = 1; if (cur && !S.ls) { var H = root.clientHeight, fy = GEO.m[m].m[m].f[cur - 1].c[1] * S.h; k = .8; y = H * .2 - fy * k + 24; y = Math.min(y, 64); }
-      st.style.translate = (S.x + (k < 1 ? S.w * (1 - k) / 2 : 0)) + 'px ' + y + 'px'; st.style.transformOrigin = '0 0'; st.style.scale = k; $('.tip', e).style.opacity = cur && !S.ls ? 0 : 1;
+      var F = GEO.m[m].m[m].f, H = root.clientHeight, up = !!cur && !S.ls, y = S.y, k = 1, hh = ($('.fp', e) || { offsetHeight: 46 }).offsetHeight / 2, lo = up ? H - sh.offsetHeight : mg && !S.ls ? H - mg.offsetHeight : H, hi = S.ls ? 0 : 60, L = 1;
+      if (up) {
+        L = .87; hh = hh * L + 4; var c1 = F[0].c[1] * S.h, cn = F[n - 1].c[1] * S.h, band = lo - hi - 2 * hh; k = Math.max(.6, Math.min(.8, band / (c1 - cn))); /* 이웃 이름표끼리 겹치지 않을 만큼은 벌린다 */ var gp = 1e9; for (var q = 1; q < n; q++) gp = Math.min(gp, (F[q - 1].c[1] - F[q].c[1]) * S.h); k = Math.min(.96, Math.max(k, (2 * hh - 8 + 2) / gp));
+        var A = hi + hh - cn * k, B = lo - hh - c1 * k, mid = (hi + lo) / 2 - F[cur - 1].c[1] * S.h * k; y = A <= B ? Math.max(A, Math.min(B, (A + B) / 2)) : Math.max(B, Math.min(A, mid));
+      }
+      st.style.translate = (S.x + (k < 1 ? S.w * (1 - k) / 2 : 0)) + 'px ' + y + 'px'; st.style.transformOrigin = '0 0'; st.style.scale = k; $('.tip', e).style.opacity = up ? 0 : 1; e.classList.toggle('up', up); st.style.setProperty('--fs', (L / k).toFixed(3));
+      all('.fp', e).forEach(function (b, i) { var c = y + F[i].c[1] * S.h * k; b.classList.toggle('hid', c - hh < hi || c + hh > lo); });
     }
     function pick(f) {
-      cur = f; all('.fp', e).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === f); }); place(); if (!f) { sh.classList.remove('sUp'); return; }
-      sh.innerHTML = '<div class="sHead"><div><b>' + f + '층 ' + esc(M[m].f[f - 1]) + '</b><span>' + LV[n][f - 1] + '</span></div>' + (S.ls ? '' : '<button class="rb" data-a="close" aria-label="닫기">' + ic('down') + '</button>') + '</div><div class="sBody">' + topics(m, f).map(card).join('') + '</div>';
-      sh.classList.add('sUp');
+      cur = f; all('.fp', e).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === f); }); if (!f) { sh.classList.remove('sUp'); place(); return; }
+      sh.innerHTML = '<div class="sHead"><div><b>' + f + '층 ' + esc(M[m].f[f - 1]) + '</b><span>' + LV[n][f - 1] + '</span></div>' + (S.ls ? '' : '<button class="rb" data-a="close" aria-label="닫기">' + ic('down') + '</button>') + '</div><div class="sBody">' + (S.ls ? gRow(m) : '') + topics(m, f).map(card).join('') + '</div>';
+      sh.classList.add('sUp'); place();
     }
     o.onBack = function () { if (cur && !S.ls) { pick(0); return true; } return false; };
     o.wake = function () { var c = cur; draw(); if (c) { var y = $('.sBody', sh) ? $('.sBody', sh).scrollTop : 0; pick(c); if ($('.sBody', sh)) $('.sBody', sh).scrollTop = y; } }; o.size = o.wake;
-    on(e, function (a, v, b) { if (a === 'fl') pick(+v === cur && !S.ls ? 0 : +v); else if (a === 'close') pick(0); else if (a === 'topic') openTopic(v); else if (a === 'all') openAll(m); else if (a === 'say') speak(M[m].n + ' 산이에요. ' + M[m].f.map(function (x, i) { return (i + 1) + '층은 ' + x.replace(/·/g, ', ') + '.'; }).join(' ') + ' 아무 높이나 골라 시작하세요.', b); });
-    e.addEventListener('pointerdown', function (ev) { if (cur && !S.ls && !ev.target.closest('.sheet,.fp,.bar')) pick(0); });
+    on(e, function (a, v, b) { if (a === 'game') play(gamesOf(m)[+v]); else if (a === 'fl') pick(+v === cur && !S.ls ? 0 : +v); else if (a === 'close') pick(0); else if (a === 'topic') openTopic(v); else if (a === 'all') openAll(m); else if (a === 'say') speak(M[m].n + ' 산이에요. ' + M[m].f.map(function (x, i) { return (i + 1) + '층은 ' + x.replace(/·/g, ', ') + '.'; }).join(' ') + ' 아무 높이나 골라 시작하세요.', b); });
+    e.addEventListener('pointerdown', function (ev) { if (cur && !S.ls && !ev.target.closest('.sheet,.fp,.bar .rb')) pick(0); });
     draw(); var at = me().at; if (f0) pick(f0); else if (S.ls) setTimeout(function () { if (!cur) pick(at && T[at] && T[at].m === m ? T[at].f : 1); }, 260);
     return o;
   }
@@ -304,13 +329,14 @@
 
   /* ================= 주제 ================= */
   function openTopic(t) {
-    var x = T[t], e = el('<div class="tp page"><div class="fb">' + backBtn() + sayBtn() + '</div><div class="pic"><img alt="" src="' + pic(t) + '"></div><div class="rt"><div class="tx"><div class="wh">' + where(t) + ' · ' + esc(x.n) + '</div><h1>' + esc(x.q) + '</h1><p class="an">' + esc(x.a) + '</p></div><div class="kds"></div><div class="lk"><h3>여기서 이어지는 것</h3><div class="rw">' +
-      x.to.map(function (o) { return '<button data-a="topic" data-v="' + o + '"><img loading="lazy" alt="" src="' + pic(o) + '"><b>' + esc(T[o].n) + '</b><span>' + where(o) + '</span></button>'; }).join('') + '</div></div><div class="ft"></div></div></div>');
+    var x = T[t], e = el('<div class="tp page"><div class="fb">' + backBtn() + sayBtn() + '</div><div class="pic"><img alt="" src="' + pic(t) + '"></div><div class="rt"><div class="tx"><div class="wh">' + where(t) + ' · ' + esc(x.n) + '</div><h1>' + esc(x.q) + '</h1><p class="an">' + esc(x.a) + '</p></div><div class="ft"></div><div class="kds"></div><div class="lk"><h3>여기서 이어지는 것</h3><div class="rw">' +
+      x.to.map(function (o) { return '<button data-a="topic" data-v="' + o + '"><img loading="lazy" alt="" src="' + pic(o) + '"><b>' + esc(T[o].n) + '</b><span>' + where(o) + '</span></button>'; }).join('') + '</div></div></div></div>');
     var o = push('topic', e, { t: t }), d = null; me().at = t; save();
     function draw() {
       if (!d) return; var by = {}, ord = ['comic', 'video', 'game', 'sim', 'lesson'];
       d.list.forEach(function (i) { (by[i.k] = by[i.k] || []).push(i); });
       var h = ord.filter(function (k) { return by[k]; }).map(function (k) {
+        if (k === 'game') return by[k].map(function (i, n) { return '<button class="kd" data-a="game" data-v="' + n + '"><span class="th"><img loading="lazy" alt="" src="' + esc(i.pic) + '" onerror="this.remove()"></span>' + (seen(i.id) ? '<i class="sOk">' + ic('ck') + '</i>' : '') + '<b>' + esc(i.t) + '</b><span>게임</span></button>'; }).join('');
         var l = by[k], p = l[0].pic, sn = l.filter(function (i) { return seen(i.id); }).length;
         return '<button class="kd" data-a="kind" data-v="' + k + '"><span class="th">' + (p ? '<img loading="lazy" alt="" src="' + esc(p) + '" onerror="this.remove()">' : ic(k === 'sim' ? 'flask' : k === 'video' ? 'play' : 'book')) + '</span>' + (sn === l.length ? '<i class="sOk">' + ic('ck') + '</i>' : '') + '<b>' + KN[k][0] + '</b><span>' + (l.length > 1 ? (sn ? sn + ' / ' + l.length : l.length + '개') : '1개') + '</span></button>';
       }).join('');
@@ -320,6 +346,7 @@
     items(t).then(function (r) { d = r; draw(); }); o.wake = function () { me().at = t; draw(); };
     on(e, function (a, v, b) {
       if (a === 'say') return speak(x.q + ' ' + x.a, b); if (a === 'topic') return openTopic(v); if (!d) return;
+      if (a === 'game') return play(d.list.filter(function (i) { return i.k === 'game'; })[+v]);
       if (a === 'kind') { var l = d.list.filter(function (i) { return i.k === v; }); if (l.length === 1) open(t, l[0]); else openList(t, v, l); }
       else if (a === 'quiz') openQuiz(t); else if (a === 'next') { var n = nextOf(t, d); if (n.k === 'topic') { back(1); openTopic(n.t); } else if (n.k === 'quiz') openQuiz(t); else open(t, n.it); }
     });
@@ -331,13 +358,13 @@
     on(e, function (a, v) { if (a === 'it') open(t, l[+v]); });
   }
   function openAll(m) {
-    var e = el('<div class="page"><div class="bar">' + backBtn() + '<h2>' + M[m].n + ' 모두 보기</h2></div><div class="wrap">' + M[m].f.map(function (f, i) { return '<div class="mut">' + (i + 1) + '층 ' + esc(f) + '</div><div class="gg">' + topics(m, i + 1).map(card).join('') + '</div>'; }).join('') + '</div></div>');
-    push('all', e); on(e, function (a, v) { if (a === 'topic') openTopic(v); });
+    var e = el('<div class="page"><div class="bar">' + backBtn() + '<h2>' + M[m].n + ' 모두 보기</h2></div><div class="wrap"><div class="mut">게임</div>' + gRow(m) + M[m].f.map(function (f, i) { return '<div class="mut">' + (i + 1) + '층 ' + esc(f) + '</div><div class="gg">' + topics(m, i + 1).map(card).join('') + '</div>'; }).join('') + '</div></div>');
+    push('all', e); on(e, function (a, v) { if (a === 'topic') openTopic(v); else if (a === 'game') play(gamesOf(m)[+v]); });
   }
 
   /* ---- 자료 하나 열기 ---- */
   function open(t, i) {
-    if (i.k === 'game') { mark(i); try { oG(i.g.u, i.g.nm); } catch (e) {} return; }
+    if (i.k === 'game') return play(i);
     if (i.k === 'video') return openVideo(t, i, 'https://www.youtube-nocookie.com/embed/' + i.v + '?autoplay=1&rel=0&playsinline=1');
     if (i.k === 'sim') return openVideo(t, i, i.u, 1);
     if (i.ep) return openVideo(t, i, 'games/history-comics/index.html#' + i.ep, 1);

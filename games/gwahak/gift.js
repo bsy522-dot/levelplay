@@ -1,4 +1,4 @@
-// 미션 선물 셋: 첫걸음 '번개 공' · 솜씨 '무지개 프리즘' · 큰 도전 '금빛 원자 트로피'. 첫 화면 실험대 위에 놓여 늘 보인다
+// 미션 선물 셋: 전기 '번개 공' · 물리 '무지개 프리즘' · 화학 '금빛 원자 트로피'. 첫 화면 실험대 위에 놓여 늘 보인다
 import { T, V, PI, TAU, BY, R, room, ms, std, glassM, metM, plM, bas, lathe, rbox } from './base.js';
 const add = T.AdditiveBlending;
 /* 첫 화면 실험대 위 빈자리(플라스크와 풍선 사이·알코올램프 뒤·컵 줄 앞 가운데). 실험 중에는 숨긴다(GR) */
@@ -34,4 +34,4 @@ export const tick = (dt, t) => {
   if (GF[2].visible) { at.rotation.y = t * .5; for (const o of orb) { o.a += dt * o.w; o.e.position.set(Math.cos(o.a) * .075, Math.sin(o.a) * .075, 0); } }
 };
 /* 받은 선물만 보이게 */
-export const set = has => GF.forEach((g, i) => { g.visible = !!has(i); });
+/* 과목 차례(물리·전기·화학) → 선물 자리 */ const ORD = [1, 0, 2]; export const spot = i => SPOT[ORD[i]], gift = i => GF[ORD[i]], set = has => ORD.forEach((g, i) => { GF[g].visible = !!has(i); });

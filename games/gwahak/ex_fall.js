@@ -1,6 +1,6 @@
 // 깃털과 동전: 유리관을 뒤집으면 둘이 떨어진다. 떨어지는 힘 g 에 공기 저항(공기 양 × 속도²)이 맞선다. 펌프로 공기를 빼면 깃털도 동전과 함께 떨어진다(갈릴레이, 아폴로 15호 망치와 깃털)
 import { T, V, PI, TAU, BY, clamp, mix, R, glassM, plM, metM, ms, std, rbox, tube, snd, tween, ease, puff } from './base.js';
-import { beat, knob, sc } from './hands.js';
+import { knob, sc } from './hands.js';
 import { bg, rr, circ, label } from './ui.js';
 const GR = 9.8, L = .46, C = V(0, BY + .36, -.04), SLOW = .25; /* 관 속 길이 46 cm, 슬로 모션 4배 */
 const OB = [{ k: 'coin', n: '동전', b: GR / 81, h: .004 }, { k: 'fea', n: '깃털', b: GR / .36, h: .04 }]; /* b = g / 끝속도² : 동전 약 9 m/s, 깃털 약 0.6 m/s (공기 속) */
@@ -21,10 +21,12 @@ function make(A) {
     D.flip = 1; await tween(.45, k => { tb.rotation.z = PI * ease(k); place(); }); tb.rotation.z = 0; D.flip = 0; st.forEach(q => { q.y = L - q.y - q.h; q.sx = -q.sx; q.v = 0; q.t = 0; q.done = 0; }); /* 반 바퀴 돌면 바닥이 꼭대기가 된다 */ D.run = 1; D.t = 0;
     await A.wait(() => st.every(q => q.done)); D.run = 0; const r = { p: D.p, tc: st[0].t, tf: st[1].t }; D.res.push(r); await A.sleep(.5); return r; };
   const show = r => A.readout([{ t: '관 속 공기', v: Math.round(D.p * 100), u: '%', bar: D.p }, { t: '동전', v: r ? r.tc.toFixed(2) : '–', u: '초' }, { t: '깃털', v: r ? r.tf.toFixed(2) : '–', u: '초' }]);
-  /* 펌프질: 고리가 모일 때 손잡이를 톡 */ const pump = async () => { A.say('펌프 손잡이를 고리가 작아질 때 <b>톡</b> 눌러 공기를 빼요', 'hand'); D.t0 = A.t; const at = () => pm.localToWorld(V(0, .27, 0));
-    A.hot = [{ p: at, r: 56, tap() { const b = beat(D.t0, 1.1); A.grade(b.v, sc(at()), { t: b.v == 2 ? '쉭!' : b.v ? '좋아요' : '고리를 봐요' }); A.did('ring'); D.p *= b.v == 2 ? .5 : b.v ? .62 : .8; if (D.p < .03) D.p = 0; snd.whoosh(); tween(.3, k => { hd.position.y = .27 - Math.sin(k * PI) * .09; }); D.t0 = A.t - 1.1 * .1; } }];
-    A.cue = () => { const b = beat(D.t0, 1.1), s = sc(at()); return { x: s.x, y: s.y, r: 34, ring: b.ring, now: b.now, up: 50, lab: '쉭!', v: 'ring', hand: 'tap', bar: { p: 1 - D.p, z0: .97, z1: 1, t: `공기 빼기 ${Math.round((1 - D.p) * 100)}%` } }; };
-    await A.wait(() => D.p <= .03); D.p = 0; A.hot = []; A.cue = null; A.banner('공기를 다 뺐어요', '관 속이 거의 진공이에요'); await A.sleep(1.4); };
+  /* 펌프질: 손잡이를 잡고 내렸다 올렸다. 한 번 누를 때마다 남은 공기의 절반쯤이 빠진다(공기가 관과 펌프 통에 나뉘니까) */
+  const pump = async () => { A.say('펌프 손잡이를 잡고 <b>내렸다 올렸다</b> 해서 공기를 빼요', 'hand'); const TOP = .27, ST = .1, at = () => pm.localToWorld(V(0, hd.position.y, 0)); let off = 0, y0 = 0, o0 = 0, low = 0, n = 0;
+    const wy = e => { const p = A.onZ(e.clientX, e.clientY, at().z); return p ? p.y : null; };
+    A.hot = [{ p: at, r: 60, down(e) { y0 = wy(e); o0 = off; snd.tick(); }, move(e) { const y = wy(e); if (y == null || y0 == null) return; const o = off; off = clamp(o0 + (y0 - y), 0, ST); if (off == 0 || off == ST) { y0 = y; o0 = off; } hd.position.y = TOP - off; const d = off - o; if (d > 0) { D.p *= Math.exp(-d / ST * .75); if (R() < d * 90) puff(at().add(V(0, -.12, .02)), { c: '#ffffff', s: .012, n: 2, v: [.12, 0, 0], j: .05, l: .4, a: .5 }); } if (off >= ST * .9 && !low) { low = 1; snd.whoosh(); } if (off <= ST * .15 && low) { low = 0; n++; snd.click(); A.did('pump'); } } }];
+    A.cue = () => { const s = sc(at()); return { x: s.x, y: s.y, up: 50, arrow: n ? 0 : 1, lab: '내렸다 올렸다', v: 'pump', hand: low ? 'up' : 'down', bar: { p: 1 - D.p, z0: .97, z1: 1, t: `공기 빼기 ${Math.round((1 - D.p) * 100)}%` } }; };
+    await A.wait(() => D.p <= .03); D.p = 0; A.hot = []; A.cue = null; A.grade(2, sc(at()), { t: '진공!' }); tween(.3, k => { hd.position.y = mix(hd.position.y, TOP, k); }); A.banner('공기를 다 뺐어요', '관 속이 거의 진공이에요'); await A.sleep(1.4); };
   /* 밸브로 공기 조금 넣기 */ const valve = async () => { A.say('밸브 손잡이를 돌려 공기를 <b>조금만</b> 넣어요', 'redo'); const c = () => sc(vk.position);
     A.hot = [knob(c, t => { D.p = Math.max(D.p, t); vn.rotation.z = -t * PI * 1.5; snd.tick(); }, { p: () => vk.position, r: 56, pri: 1 })];
     A.cue = () => { const p = c(); return D.p >= .25 ? null : { x: p.x, y: p.y, up: 40, lab: '밸브', v: 'turn', hand: 'turn', dial: [D.p, .3, .4], dr: 40 }; }; await A.wait(() => D.p >= .25); A.hot = []; A.cue = null; snd.fizz(); await A.sleep(.8); };
@@ -44,4 +46,4 @@ function make(A) {
   };
 }
 const pic = (g, w, h) => { bg(g, w, h, '#edf3f1', '#e3f6f0'); g.strokeStyle = '#1f7a74'; g.lineWidth = 6; rr(g, w / 2 - 40, 20, 80, h - 40, 30); g.stroke(); g.fillStyle = '#e0b54c'; g.beginPath(); g.ellipse(w / 2 - 12, h * .55, 16, 6, 0, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(w / 2 + 14, h * .5, 6, 22, .3, 0, TAU); g.fill(); };
-export default { at: k => k == 'vac' ? 2 : 0, id: 'fall', nm: '깃털과 동전', sub: '공기를 빼면 무엇이 먼저 떨어질까요', n: 6, safe: '유리관은 어른과 함께 · 펌프는 게임에서만', life: '아폴로 15호 우주인이 공기가 없는 달에서 망치와 깃털을 함께 떨어뜨렸어요.', make: A => make(A), pic };
+export default { at: k => k == 'vac' ? 2 : 0, id: 'fall', nm: '깃털과 동전', sub: '공기를 빼면 무엇이 먼저 떨어질까요', st: ['맞혀 보기', '공기 속에서 떨어뜨리기', '공기 빼기', '공기 없이 떨어뜨리기', ['공기 조금 넣기', 1], '왜 그럴까'], safe: '유리관은 어른과 함께 · 펌프는 게임에서만', life: '아폴로 15호 우주인이 공기가 없는 달에서 망치와 깃털을 함께 떨어뜨렸어요.', make: A => make(A), pic };

@@ -46,4 +46,4 @@ function make(A) {
   };
 }
 const pic = (g, w, h) => { bg(g, w, h, '#1a1726', '#1d2b2f'); g.globalCompositeOperation = 'lighter'; RGB.forEach((c, i) => { const a = -PI / 2 + i * PI * 2 / 3; g.fillStyle = `rgb(${c})`; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 34, h / 2 + Math.sin(a) * 34, 58, 0, PI * 2); g.fill(); }); g.globalCompositeOperation = 'source-over'; };
-export default { at: (k, lv) => k == 'white' ? (lv == 0 ? 2 : 4) : 0, id: 'light', nm: '빛의 삼원색', sub: '빛을 겹치면 무슨 색이 될까요', n: 6, safe: '손전등을 눈에 비추지 않아요', life: '휴대 전화 화면도 빨강·초록·파랑 작은 점으로 모든 색을 만들어요.', make: A => make(A), pic };
+export default { at: (k, lv) => k == 'white' ? (lv == 0 ? 2 : 4) : 0, id: 'light', nm: '빛의 삼원색', sub: '빛을 겹치면 무슨 색이 될까요', st: lv => lv == 0 ? ['맞혀 보기', '노란빛 만들기', '흰빛 만들기', ['', 9], ['', 9], '왜 그럴까'] : ['맞혀 보기', '노란빛 만들기', '청록빛 만들기', '자홍빛 만들기', '흰빛 만들기', '왜 그럴까'], safe: '손전등을 눈에 비추지 않아요', life: '휴대 전화 화면도 빨강·초록·파랑 작은 점으로 모든 색을 만들어요.', make: A => make(A), pic };

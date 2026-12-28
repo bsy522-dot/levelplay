@@ -99,8 +99,19 @@ html.san-full #san{bottom:0}
 .fp{position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:9px;min-height:46px;padding:4px 18px 4px 5px!important;border-radius:23px;background:#fff!important;color:#1b2438!important;font-weight:800!important;font-size:16px!important;letter-spacing:-.02em;box-shadow:0 4px 14px #0d1a3338;white-space:nowrap;animation:pop .34s cubic-bezier(.3,1.5,.5,1) both;transition:opacity .2s}
 .fp i{font-style:normal;width:36px;height:36px;border-radius:50%;background:#1b2438;color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
 .fp.on{background:var(--sun)!important}
+.fp{scale:var(--fs,1)}.fp:active{scale:calc(var(--fs,1)*.95)}.fp.hid{opacity:0;visibility:hidden;pointer-events:none}
+.mt .bar,.mt .tip{pointer-events:none}.mt .bar>*{pointer-events:auto}
+.mt>.mg{transition:opacity .2s,visibility .2s}.mt.up>.mg{opacity:0;visibility:hidden}
+/* 이 과목의 게임 전부: 산에 들어오면 늘 같은 자리에 */
+.mg{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,124px));justify-content:center;gap:8px}
+.mt>.mg{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 12px 12px}
+.mg button{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--card)!important;box-shadow:0 3px 12px #14305a24;color:var(--ink)}
+.mg button:active{scale:.96}
+.mg img{width:100%;height:54px;object-fit:cover;background:#cfe6f8}
+.mg b{flex:1;display:grid;place-items:center;min-height:30px;padding:5px 4px 6px;font-size:14px;font-weight:800;line-height:1.2;letter-spacing:-.03em;text-align:center}
+.wrap .mg{justify-content:start;margin-bottom:6px}
+.sBody .mg{grid-column:1/-1;display:flex;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.sBody .mg::-webkit-scrollbar{display:none}.sBody .mg button{flex:0 0 104px}
 .fp.dn i{background:var(--ok)}
-.fp:active{scale:.95}
 @keyframes pop{from{scale:.3;opacity:0}}
 .mt .tip{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;color:#12305a;z-index:3;transition:opacity .2s}
 :root.dark .mt .tip{color:#dce8fb}
@@ -132,6 +143,9 @@ html.san-full #san{bottom:0}
 .kds[data-n="4"]{grid-template-columns:repeat(4,1fr);gap:8px}.kds[data-n="2"]{grid-template-columns:1fr 1fr}.kds[data-n="1"]{grid-template-columns:minmax(0,240px)}
 .kds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 20px 4px;max-width:760px;margin:0 auto}
 .kd{position:relative;border-radius:16px;overflow:hidden;background:var(--card)!important;box-shadow:0 3px 12px #14305a1c;display:flex;flex-direction:column;text-align:center;min-height:44px}
+.kd{padding:0!important}
+/* 주제의 노란 단추는 글 바로 아래(떠 있으면 아래 글자를 가린다) */
+.tp .ft{position:static;background:none;padding:18px 20px 0;max-width:760px;margin:0 auto}.tp .lk{padding-bottom:24px}
 .kd:active{scale:.96}
 .kd .th{width:100%;aspect-ratio:1.28;display:grid;place-items:center;overflow:hidden;background:#e8eef6;color:#1b2438}
 :root.dark .kd .th{background:#26304b;color:#eef2fa}
@@ -282,6 +296,7 @@ html.san-on .xp-float,html.san-on .levelup-celebrate,html.san-on .lp-badge-toast
   .ask{height:60px;border-radius:30px;font-size:19px!important}
   .fp{min-height:56px;font-size:19px!important;border-radius:28px;padding-right:22px!important}
   .fp i{width:44px;height:44px;font-size:20px}
+  .mg{gap:12px;grid-template-columns:repeat(var(--n,4),minmax(0,170px))}.mt>.mg{padding-bottom:20px}.mg img{height:84px}.mg b{font-size:16.5px;min-height:38px}.sBody .mg button{flex-basis:132px}
   .tc b{font-size:18px}.tc span{font-size:15px}
   .sheet .sBody,.gg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
   .tp h1{font-size:32px}.tp p.an{font-size:19px}
@@ -294,6 +309,7 @@ html.san-on .xp-float,html.san-on .levelup-celebrate,html.san-on .lp-badge-toast
 }
 /* 태블릿 가로: 산은 왼쪽, 고르기는 오른쪽 */
 @media (min-width:700px) and (orientation:landscape){
+  .mt>.mg{display:none}
   .mt .bar{right:44%}
   .sheet{left:auto;top:0;width:44%;max-height:none;border-radius:28px 0 0 28px;translate:105% 0;box-shadow:-10px 0 34px #0d1a3324}
   .sheet .sHead{padding-top:22px}
@@ -303,7 +319,6 @@ html.san-on .xp-float,html.san-on .levelup-celebrate,html.san-on .lp-badge-toast
   .tp .rt{overflow-y:auto;display:flex;flex-direction:column}
   .tp .tx{padding-top:34px;width:100%}.tp .kds,.tp .lk{width:100%}
   .tp .fb{position:absolute;left:0;right:0}
-  .tp .ft{margin-top:auto}
 }
 /* 눕힌 폰: 낮은 화면 */
 #san.low .hm .top{right:auto;width:46%;top:8px}#san.low .hm .sBot{left:auto;width:46%;top:8px;bottom:auto}#san.low .hm .sBot{gap:8px}#san.low .rz+.sun{font-size:13.5px!important;border-radius:23px;padding:0 10px!important}#san.low .rz{min-height:46px;padding:4px 14px 4px 5px!important;border-radius:23px}#san.low .rz img{width:44px;height:36px;border-radius:18px}#san.low .rz b{font-size:15px}#san.low .rz small{font-size:11.5px}#san.low .ask,#san.low .sun{height:46px;min-height:46px;font-size:16px!important;padding:0 18px!important}
@@ -312,5 +327,7 @@ html.san-on .xp-float,html.san-on .levelup-celebrate,html.san-on .lp-badge-toast
 #san.low .bar{flex-wrap:nowrap}#san.low .mt .bar h2{display:none}#san.low .mt .bar .rb:nth-of-type(2){margin-left:auto}
 #san.low .sQuiz .sBox{gap:12px;padding-top:0}#san.low .sQuiz .qq{font-size:20px}#san.low .sQuiz .op{grid-template-columns:1fr 1fr}#san.low .sQuiz .op button{min-height:56px;font-size:17px!important}#san.low .sQuiz .ex{min-height:0;font-size:15px}
 #san.low .tp h1{font-size:23px}#san.low .tp p.an{font-size:16px}
+/* 키 작은 폰: 게임 줄은 한 줄로 밀어 보기 */
+@media (max-height:700px) and (orientation:portrait){.mt>.mg:has(button:nth-child(6)){display:flex;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.mt>.mg:has(button:nth-child(6)) button{flex:0 0 88px}.mg img{height:46px}}
 @media (max-width:360px){.fp{font-size:14.5px!important}.sheet .sBody{grid-template-columns:1fr 1fr}.lb{font-size:15px!important}}
 @media (prefers-reduced-motion:reduce){#san *,.map .bob,.cl{animation:none!important}.map.mv{transition-duration:.01s}}

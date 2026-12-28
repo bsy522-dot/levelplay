@@ -56,7 +56,7 @@ function make(A) {
       else { g.fillStyle = 'rgba(255,255,255,.85)'; rr(g, w * .38, h * .45, w * .24, h * .45, 20); g.fill(); g.fillStyle = '#fbf6e6'; rr(g, w * .39, h * .66, w * .22, h * .23, 14); g.fill(); for (let i = 0; i < 16; i++) { const f = (t * .7 + i / 16) % 1; circ(g, w * .41 + ((i * 37) % 100) / 100 * w * .18, h * .88 - f * h * .62, 4 + i % 3 * 2, `rgba(15,110,106,${.7 * (1 - f)})`); } const r = 50 + 20 * Math.sin(t * 2); circ(g, w * .5, h * .25, r, COL[0]); label(g, 'CO₂', w * .5, h * .25, 26, '#fff'); } } });
   return {
     async run(from) { vSet(); blRest(); shape(); vw(); A.step(0); const fr = n => () => { D.res = (A.kd.res || []).map(r => ({ ...r })); D.round = n; }, kr = () => A.keep('res', D.res.map(r => ({ ...r }))), g1 = () => guess1().then(k => A.keep('k1', k));
-      if (A.lv == 0) return A.seq(from, [g1, [async () => { A.step(1); await round(50, 2); kr(); say2(0, A.kd.k1 == 0, '부풀었어요!', '기체가 생겨서 부풀어요'); await A.sleep(1); }, fr(1)], async () => { A.step(2); await why1(); }]);
+      if (A.lv == 0) return A.seq(from, [g1, [async () => { A.step(1); await round(50, 2); kr(); say2(0, A.kd.k1 == 0, '부풀었어요!', '기체가 생겨서 부풀어요'); await A.sleep(1); }, fr(1)], async () => { A.step(3); await why1(); }]);
       await A.seq(from, [g1, [async () => { A.step(1); await round(50, 1); kr(); say2(0, A.kd.k1 == 0, '부풀었어요!', '기체가 생겨서 부풀어요'); await A.sleep(1.2); }, fr(1)],
         [async () => { await reset(COL[1]); A.step(2); const k2 = await guess2(); await round(50, 2); kr(); const r0 = D.res[0], r1 = D.res[1]; say2(1, k2 == 1, '조금만 더 커졌어요', `${r0.L.toFixed(2)} L → ${r1.L.toFixed(2)} L · 식초가 먼저 다 쓰였어요`); await A.sleep(1.4); }, fr(2)],
         A.lv >= 2 && [async () => { await reset(COL[2]); const k3 = await guess3(); await round(50, 4); kr(); say2(2, k3 == 2, '거의 그대로예요', '식초가 모자라 베이킹소다가 남았어요'); await A.sleep(1.4); }, fr(3)],
@@ -73,4 +73,4 @@ function make(A) {
   };
 }
 const pic = (g, w, h) => { bg(g, w, h, '#fff1f3', '#eefaf6'); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(w * .36, h * .92); g.lineTo(w * .64, h * .92); g.lineTo(w * .54, h * .5); g.lineTo(w * .46, h * .5); g.closePath(); g.fill(); g.fillStyle = '#fbf0d0'; g.fillRect(w * .4, h * .78, w * .2, h * .13); circ(g, w * .5, h * .27, 52, '#ff5d73'); circ(g, w * .47, h * .22, 10, 'rgba(255,255,255,.5)'); for (let i = 0; i < 8; i++) circ(g, w * (.43 + (i * 37 % 14) / 100), h * (.86 - (i % 4) * .06), 4, '#fff'); };
-export default { id: 'gas', nm: '식초 풍선', sub: '베이킹소다를 2배 넣으면 풍선도 2배?', n: 4, safe: '식초가 눈에 들어가지 않게', life: '빵과 쿠키가 부푸는 것도 베이킹소다가 이산화 탄소를 내기 때문이에요.', make: A => make(A), pic };
+export default { id: 'gas', nm: '식초 풍선', sub: '베이킹소다를 2배 넣으면 풍선도 2배?', st: ['맞혀 보기', '풍선 부풀리기', ['두 배로 넣어 보기', 1], '왜 그럴까'], safe: '식초가 눈에 들어가지 않게', life: '빵과 쿠키가 부푸는 것도 베이킹소다가 이산화 탄소를 내기 때문이에요.', make: A => make(A), pic };

@@ -21,7 +21,7 @@ def main():
     fails, part = [], os.environ.get("PART") or "a b c d e f g h"
     def ok(name, v): print("통과" if v else "FAIL", name, flush=True); v or fails.append(name)
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
+        b = pw.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
         def page(w=390, h=844, sv=None, q="?t=1", raw=None):
             c = b.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True); p = c.new_page(); p.errs = []
             p.on("pageerror", lambda e: p.errs.append(str(e)[:200])); p.on("requestfailed", lambda r: p.errs.append("못 받음 " + r.url[-60:]) if "favicon" not in r.url else None)
@@ -41,7 +41,7 @@ def main():
         def grips(p):
             for _ in range(2):
                 p.wait_for_function("document.querySelector('.mk').classList.contains('on')", timeout=30000); p.wait_for_timeout(250)
-                x, y = p.evaluate("document.querySelector('.mk').getAttribute('transform').match(/[-\\d.]+/g).slice(0,2).map(Number)"); p.touchscreen.tap(x, y); p.wait_for_timeout(500)
+                p.wait_for_function("(e=>e&&e.getAttribute('transform'))(document.querySelector('.mk'))", timeout=30000); x, y = p.evaluate("document.querySelector('.mk').getAttribute('transform').match(/[-\\d.]+/g).slice(0,2).map(Number)"); p.touchscreen.tap(x, y); p.wait_for_timeout(500)
         def when(p):
             p.wait_for_selector("#acts .bt", timeout=40000); good = p.evaluate("__D.ans"); p.locator("#acts .bt").nth(good if good is not None else 0).click()
         for t in part.split():
