@@ -7,7 +7,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'file:///C:/Users/User/AppData/Roaming/npm/node_modules/playwright/index.mjs';
 
-const GAME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/* LOCALFS_GAME 을 주면 다른 폴더(예: 옛 판을 푼 곳)를 같은 주소로 보여 준다 — 세이브 보존 시험에서 쓴다 */
+const GAME = process.env.LOCALFS_GAME ? path.resolve(process.env.LOCALFS_GAME) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const handler = (route) => {
