@@ -2,6 +2,8 @@
 // 쓰는 법: const Q = Quest({ game, name, ch: [{ t, gift: { t, s, ic, go, b(단추 글, 없으면 '써 보기') }, L: [{ id, t, s, n, ic, go }] }], test, busy, say, sound, onGift })
 //   미션에 now: () => ({ k: 0~1, t: '지금 1,240 / 2,000명' }) 을 주면 띠와 목록에 얼마나 왔는지 나온다(Q.draw() 로 다시 그림)
 //   Q.hit(id) 한 번 함 · Q.best(id, 값) 가장 좋은 값 · Q.has(장번호) 선물 받았나 · Q.strip(요소) 첫 화면 띠 · Q.open() 목록 · Q.at() 지금 누를 자리
+/* 원허브 창에서 바로 열린 놀이는 첫 화면(ieo.js)으로 돌려, 하던 기록과 함께 배움퀘스트 앱에서 열리게 한다. 원허브 창은 저장 자리가 따로라 이어지지 않는다 */
+if (window.cordova_iab && top === self && navigator.onLine !== false) { const m = /games\/[a-z]+\/index\.html$/.exec(location.pathname); const i = /[?&](i=[a-z]+)/.exec(location.search); if (m) location.replace('../../index.html#to=' + m[0] + (i ? '?' + i[1] : '')); }
 const NS = 'http://www.w3.org/2000/svg', E = (h, c = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; return d; };
 const STAR = '<path d="M12 4.200l2.35 4.9 5.35.7-3.9 3.75.95 5.350L12 16.300l-4.75 2.6.95-5.35-3.9-3.75 5.35-.7z" fill="currentColor" stroke="none"/>', LOCK = '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.500V8a3.5 3.5 0 0 1 7 0v2.5"/>', GIFT = '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-4.5 0-5.5-4.5-3-4.500S12 7 12 7s.5-4.5 3-4.500S16.5 7 12 7"/>';
 const MET = [['#ffd9b8', '#d98a4e', '#8a4a1c'], ['#ffffff', '#b9c4ce', '#66727e'], ['#fff3b0', '#f2b61f', '#9a6205']], RIB = ['#2f7f6d', '#35608f', '#b5392f']; let gid = 0;

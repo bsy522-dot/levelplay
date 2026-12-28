@@ -15,7 +15,7 @@
     return { u: o.u, n: o.n, img: 'assets/thumbs/' + d + '.jpg', at: where(d) };
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function open() { var l = last(); if (l) window.oG(l.u + '?go=1', l.n); }
+  function open() { var l = last(); if (l) window.oG(l.u + (l.u.indexOf('?') < 0 ? '?' : '&') + 'go=1', l.n); }
   var CSS = '#lpIosu{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:10px 16px 10px 10px;margin:0 0 14px;border:0;border-radius:18px;background:#26302b;color:#fff;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}#lpIosu:active{transform:scale(.985)}#lpIosu img{flex:none;width:92px;height:68px;border-radius:11px;object-fit:cover}#lpIosu span{flex:1;min-width:0}#lpIosu b{display:block;font-size:19px;font-weight:700;line-height:1.3}#lpIosu small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:#d3dad5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lpIosu svg{flex:none;width:24px;height:24px}';
   function show() {
     var g = document.querySelector('#lpTreeBody .lt-g0'), b = document.getElementById('lpIosu'), l = g && last();
@@ -27,11 +27,11 @@
   }
   function wrap(n, f) { var o = window[n]; if (typeof o !== 'function' || o._iosu) return; var w = function () { return f.call(this, o, arguments); }; for (var k in o) w[k] = o[k]; w._iosu = 1; window[n] = w; }
   function start() {
-    wrap('oG', function (o, a) { var u = String(a[0] || '').replace(/\?go=1$/, ''); if (dir(u)) try { localStorage.setItem(KEY, JSON.stringify([{ u: u, n: a[1] }].concat(rec().filter(function (x) { return x && x.u !== u; })).slice(0, 6))); } catch (e) {} return o.apply(this, a); });
+    wrap('oG', function (o, a) { var u = String(a[0] || '').replace(/[?&]go=1$/, ''); if (dir(u)) try { localStorage.setItem(KEY, JSON.stringify([{ u: u, n: a[1] }].concat(rec().filter(function (x) { return x && x.u !== u; })).slice(0, 6))); } catch (e) {} return o.apply(this, a); });
     wrap('cG', function (o, a) { var r = o.apply(this, a); setTimeout(show, 60); return r; });
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var t = document.getElementById('lpTree'); if (t) new MutationObserver(show).observe(t, { childList: true, subtree: true }); show();
   }
-  window.lpLast = last; window.lpResume = open;
+  window.lpLast = last; window.lpResume = open; window.lpSaveKey = S;   /* 놀이 폴더 → 저장 열쇠(ieo.js 도 쓴다) */
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();

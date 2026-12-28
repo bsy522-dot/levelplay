@@ -1,5 +1,5 @@
 // LevelPlay Service Worker - 오프라인 캐시 지원
-const CACHE_NAME = 'levelplay-v102-20261222';
+const CACHE_NAME = 'levelplay-v103-20261228';
 
 // 즉시 새 SW로 전환 메시지
 self.addEventListener('message', e => {
@@ -29,6 +29,8 @@ const STATIC_ASSETS = [
   './san.css',
   './san_data.js',
   './san.js',
+  './iosu.js',
+  './ieo.js',
   './assets/san/tall.webp',
   './assets/san/wide.webp',
   './assets/san/me.webp',
@@ -151,7 +153,7 @@ self.addEventListener('fetch', event => {
   if (event.request.mode === 'navigate' && !url.pathname.includes('/games/')) {
     event.respondWith(
       fetch(event.request, FRESH).then(response => {
-        if (response.ok) {
+        if (response.ok && !url.search.includes('ieo=1')) {   // 원허브에서 기록을 싣고 온 긴 주소는 남기지 않는다
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, response.clone()));
         }
         return injectV2Patch(response);
