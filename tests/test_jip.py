@@ -32,6 +32,16 @@ def main():
         at = lambda x, y, z: (lambda q: (box["x"] + q[0], box["y"] + q[1]))(f.evaluate(f"(q=>[q.x,q.y])(__g.toScreen(__g.V({x},{y},{z})))"))
         def drag(a, c, n=10):
             pg.mouse.move(*a); pg.mouse.down(); [pg.mouse.move(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n) for i in range(1, n + 1)]; pg.mouse.up(); pg.wait_for_timeout(250)
+        def move(L):   # 손 그림이 보여 주는 길을 그대로 따라 움직인다(점 하나면 톡)
+            P = [(box["x"] + q[0], box["y"] + q[1]) for q in L]
+            if len(P) < 2 or max(abs(q[0] - P[0][0]) + abs(q[1] - P[0][1]) for q in P) < 14: pg.touchscreen.tap(*P[0]); return
+            pg.mouse.move(*P[0]); pg.mouse.down()
+            for a, c in zip(P, P[1:]):
+                m = max(3, int((abs(c[0] - a[0]) + abs(c[1] - a[1])) / 14))
+                for k in range(1, m + 1): pg.mouse.move(a[0] + (c[0] - a[0]) * k / m, a[1] + (c[1] - a[1]) * k / m); pg.wait_for_timeout(12)
+            pg.mouse.up()
+        def hand():
+            L = f.evaluate("()=>{const L=__g.P.hand&&__g.P.hand.hint&&__g.P.hand.hint();return L&&L.length?L.map(q=>[q[0],q[1]]):null}"); L and move(L); pg.wait_for_timeout(160 if L else 400)
         ok("첫 화면 글꼴", f.evaluate("document.fonts.check('900 20px BB','우리 집')")); ok("첫 화면 고를 것 셋과 미션 띠", f.evaluate("document.querySelectorAll('#menu [data-m]').length") == 3 and "미션 0 / 11" in f.inner_text("#msn"))
         tap("[data-m=new]"); pg.wait_for_timeout(1300); drag(at(-3.5, 0, -2.5), at(1.5, 0, 1.5)); a1 = f.evaluate("__g.pl.area(0)"); ok(f"손가락으로 방 긋기 {a1}㎡", a1 >= 20); tap("#un"); ok("되돌리기", f.evaluate("__g.pl.area(0)") == 0)
         tap("#home"); pg.wait_for_timeout(500); tap("[data-m=more]"); pg.wait_for_timeout(400); tap("#modal [data-a=gal]"); pg.wait_for_timeout(1800); tap("#modal [data-a=brick]"); pg.wait_for_timeout(1500); ok("완성된 집 열기", f.evaluate("__g.pl.area(1)") > 20 and f.evaluate("__g.pl.f.some(q=>q.k=='stair')"))
@@ -41,17 +51,18 @@ def main():
         tap("[data-m=guide]"); pg.wait_for_timeout(1500); ok("따라 짓기 첫 단계", "해가 지나가는 길" in f.inner_text("#mis")); drag((box["x"] + 60, box["y"] + 560), (box["x"] + 360, box["y"] + 560), 24); drag((box["x"] + 60, box["y"] + 560), (box["x"] + 360, box["y"] + 560), 24); pg.wait_for_timeout(500); ok("화면을 밀면 단계가 끝남", f.locator("#mis .g").count() == 1 and f.locator("#mis .g").is_visible())
         pg.screenshot(path=os.path.join(os.environ.get("TEMP", "."), "jip_test.png")); tap("#home"); pg.wait_for_timeout(500)
         tap("[data-m=more]"); pg.wait_for_timeout(400); tap("#modal [data-a=hanok]"); pg.wait_for_timeout(1300); ok("한옥 첫 단계", "기단" in f.inner_text("#mis")); tap("#home"); pg.wait_for_timeout(500)
-        # 초가집: 손 그림만 톡톡 눌러 일곱 단계 → 문제 세 개. 중간에 나갔다 와도 그 단계부터
+        # 초가집: 손 그림이 보여 주는 대로 손을 움직여 일곱 단계 → 문제 세 개. 중간에 나갔다 와도 그 단계부터
         tap("[data-m=more]"); pg.wait_for_timeout(400); tap("#modal [data-a=choga]"); pg.wait_for_timeout(1300); ok("초가집 첫 단계", "땅 다지기" in f.inner_text("#mis")); seen = []
         for s in range(7):
             t0 = f.inner_text("#mis h3")
             for i in range(60):
                 if f.evaluate("document.getElementById('mis').className.includes('fin')"): break
-                pg.touchscreen.tap(box["x"] + box["width"] * .5, box["y"] + box["height"] * .55); pg.wait_for_timeout(1100)
+                if s in (2, 4) and i < 4: pg.touchscreen.tap(box["x"] + box["width"] * .5, box["y"] + box["height"] * .55); pg.wait_for_timeout(700); i == 3 and ok(f"{t0}: 톡톡 누르기만으로는 안 끝남", not f.evaluate("document.getElementById('mis').className.includes('fin')")); continue
+                hand()
             else: break
             seen.append(t0); pg.wait_for_timeout(300); tap("#mis .n"); pg.wait_for_timeout(900)
             if s == 2: tap("#home"); pg.wait_for_timeout(700); ok("초가집을 짓다 나가면 이어서 짓기", "초가" in f.inner_text("#menu")); tap("[data-m=cc]"); pg.wait_for_timeout(1300); ok("나갔다 와도 넷째 단계부터", "흙벽" in f.inner_text("#mis"))
-        ok(f"초가집 일곱 단계를 손 그림만 눌러 끝까지 {len(seen)}", len(seen) == 7); pg.wait_for_timeout(3200); tap("#modal [data-a=q]"); pg.wait_for_timeout(500); right = ["볏짚", "처마 끝, 아래부터", "썬 짚"]; pos = []
+        ok(f"초가집 일곱 단계를 손 그림대로 움직여 끝까지 {len(seen)}", len(seen) == 7); pg.wait_for_timeout(3200); tap("#modal [data-a=q]"); pg.wait_for_timeout(500); right = ["볏짚", "처마 끝, 아래부터", "썬 짚"]; pos = []
         for i, r in enumerate(right):
             B = f.locator("#modal .qz button"); T = [B.nth(k).inner_text() for k in range(3)]; pos.append(T.index(r)); ok(f"문제 {i + 1} 단추 높이 {B.first.bounding_box()['height']:.0f}", B.first.bounding_box()["height"] >= 52)
             if i == 1: B.nth((T.index(r) + 1) % 3).tap(); pg.wait_for_timeout(300); ok("틀린 답은 흐려지고 다시 고를 수 있음", f.locator("#modal .qz .n").count() == 1 and f.locator("#modal .qz .y").count() == 0)
@@ -62,15 +73,15 @@ def main():
         f.evaluate("()=>{__g.setRoof(0);__g.look(2,1,17,.8,.9,.6);__g.day.set(19.6);__g.season(3)}"); pg.wait_for_timeout(300); st = "[__g.vw.x,__g.vw.d,__g.vw.y,__g.day.h,__g.P.roof,__g.P.season].map(q=>+q.toFixed(1))"; a = f.evaluate(st)
         tap("#home"); pg.wait_for_timeout(500); tap("#home2"); pg.wait_for_timeout(1200); f = enter(); tap("[data-m=go]"); pg.wait_for_timeout(900); b2 = f.evaluate(st); ok(f"다시 열어도 보던 자리·시각 그대로 {b2}", a == b2)
         # 미션: 손 그림만 따라 첫 장 → 강아지
-        cue = "()=>{const c=__g.Q.gd();return c&&c[0]?c[0][0]:null}"
+        cue = "()=>{const c=__g.Q.gd();return c&&c[0]?c[0]:null}"
         def follow(cond, n=20):
             for i in range(n):
                 if f.evaluate(cond): return i + 1
-                q = f.evaluate(cue); q and pg.touchscreen.tap(box["x"] + q[0], box["y"] + q[1]); pg.wait_for_timeout(1000)
+                q = f.evaluate(cue); q and move(q); pg.wait_for_timeout(1000)
             return 0
         def go(i): f.evaluate("()=>__g.Q.open()"); pg.wait_for_timeout(300); tap(f"[data-q={i}]"); pg.wait_for_timeout(2300)
         f.evaluate("()=>__g.Q.open()"); pg.wait_for_timeout(300); ok("미션 목록 열한 개, 하러 가기는 하나", f.locator(".qx-l .r").count() == 11 and f.locator(".qx-l .r em").count() == 1); f.evaluate("()=>__g.Q.shut()")
-        go("inside"); ok("손만 따라 집 안 걷기", follow("__g.Q.done('inside')")); f.evaluate("()=>{delete __g.Q.S.d.room;__g.Q.hit('base');__g.P.got.guide=1}"); pg.wait_for_timeout(3500); go("room"); ok("손만 따라 톡 눌러 방 그리기", follow("__g.Q.done('room')")); 
+        go("inside"); ok("손만 따라 집 안 걷기", follow("__g.Q.done('inside')")); f.evaluate("()=>{delete __g.Q.S.d.room;__g.Q.hit('base');__g.P.got.guide=1}"); pg.wait_for_timeout(3500); go("room"); ok("손만 따라 그어 방 그리기", follow("__g.Q.done('room')")); 
         f.wait_for_selector(".qx-c.on .ok", timeout=15000); pg.wait_for_timeout(1500); f.locator(".qx-c .ok").tap(force=True); pg.wait_for_timeout(1500); ok("첫 장을 다 깨면 강아지가 생김", f.evaluate("__g.Q.has(0)&&!!__g.pet&&__g.pet.q.d.G.visible")); ok("강아지를 누르면 좋아함", follow("!__g.Q.act", 8))
         go("up"); ok("손만 따라 2층 올리고 계단 오르기", follow("__g.Q.done('up')", 24)); tap("#out"); pg.wait_for_timeout(400)
         go("gma"); ok("손만 따라 할머니 집 짓기", follow("__g.Q.done('gma')", 45)); pg.wait_for_timeout(600); f.evaluate("()=>document.querySelector('#modal [data-a=x]')?.click()"); pg.wait_for_timeout(400)
