@@ -29,7 +29,7 @@ def main():
         pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "/golf/" in r.url else None)
         pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
-        ok("새 판과 옛판 카드", pg.evaluate("()=>GMS.filter(g=>g.u.includes('games/golf')).map(g=>gameVN(g)+'|'+g.u)") == ["바닷가 골프|games/golf/index.html", "골프 트래커 옛판|games/golf-tracker-v3.html"])
+        ok("새 판과 라운드 기록 카드", pg.evaluate("()=>GMS.filter(g=>g.u.includes('games/golf')).map(g=>gameVN(g)+'|'+g.u)") == ["바닷가 골프|games/golf/index.html", "골프 트래커|games/golf-tracker-v3.html"])
         ok("카드 그림", pg.evaluate("fetch('assets/thumbs/golf.jpg').then(r=>r.ok)"))
         go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(600)
         def enter():

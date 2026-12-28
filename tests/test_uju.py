@@ -23,7 +23,7 @@ def main():
         pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "/uju" in r.url else None)
         pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
-        ok("새 판과 옛판 카드", pg.evaluate("()=>GMS.filter(g=>/uju|space-explorer/.test(g.u)).map(g=>gameVN(g)+'|'+g.u)") == ["우주 여행|games/uju/index.html", "우주 탐험 3D 옛판|games/space-explorer-3d/index.html", "우주 탐험 옛판|games/space-explorer.html"])
+        ok("새 판 카드", pg.evaluate("()=>GMS.filter(g=>/uju|space-explorer/.test(g.u)).map(g=>gameVN(g)+'|'+g.u)") == ["우주 여행|games/uju/index.html"])
         ok("카드 그림", pg.evaluate("fetch('assets/thumbs/uju.jpg').then(r=>r.ok)"))
         go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(600)
         pg.evaluate("()=>oG('games/uju/index.html','우주 여행')"); f = pg.wait_for_selector("#gF").content_frame(); f.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(1800)

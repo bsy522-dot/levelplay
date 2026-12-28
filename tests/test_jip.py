@@ -23,7 +23,7 @@ def main():
         pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "/jip" in r.url else None)
         pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
-        ok("새 판과 옛판 카드", pg.evaluate("()=>GMS.filter(g=>g.u.includes('jip/')||g.u.includes('house-builder')).map(g=>gameVN(g)+'|'+g.u)") == ["우리 집 짓기|games/jip/index.html", "집짓기 옛판|games/house-builder-v4.html"])
+        ok("새 판 카드", pg.evaluate("()=>GMS.filter(g=>g.u.includes('jip/')||g.u.includes('house-builder')).map(g=>gameVN(g)+'|'+g.u)") == ["우리 집 짓기|games/jip/index.html"])
         ok("카드 그림", pg.evaluate("fetch('assets/thumbs/jip.jpg').then(r=>r.ok)"))
         go = pg.get_by_text("별명 없이 바로 시작"); go.click() if go.count() and go.first.is_visible() else None; pg.wait_for_timeout(600)
         def enter():

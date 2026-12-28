@@ -1,3 +1,0 @@
-Violin samples: Nicholaus Brosowsky, tonejs-instruments (https://github.com/nbrosowsky/tonejs-instruments), based on VSCO2 Community Edition.
-Samples are licensed under Creative Commons Attribution 3.0 (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
-Notes used: G3, A3, C4, E4, G4, A4, C5, E5, G5, A5, C6.
