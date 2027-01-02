@@ -84,7 +84,7 @@ def main():
             for w, h in [(340, 693), (776, 254)]:
                 s = P(w, h); s.ev("__g.A.on();0"); s.tap('[data-t="비트 만들기"]'); s.wait(200)
                 for c in ["h0", "h2", "h4", "k0", "s4", "c0"]: s.tap(f'#mk [data-c="{c}"]')
-                s.tap('#mk [data-c="h2"]'); pat = s.ev("__g.M.b.b"); ok(f"{w}x{h}: 칸을 눌러 비트를 넣음(하이햇은 한 번 더 누르면 열림)", pat["h"].startswith("x.o.x") and pat["k"][0] == "x" and pat["s"][4] == "x"); s.tap("#mp"); ok("돌려 들으면 한 바퀴 뒤 미션이 깨짐", s.waitF("!!__g.Q.S.d.make", 8)); s.wait(300)
+                s.tap('#mk [data-c="h2"]'); pat = s.ev("__g.M.b.b"); ok(f"{w}x{h}: 칸을 눌러 비트를 넣음(하이햇은 한 번 더 누르면 열림)", pat["h"].startswith("x.o.x") and pat["k"][0] == "x" and pat["s"][4] == "x"); s.tap("#mp"); s.ev("window.__ms=document.getElementById('ms');__g.M.hand=0;0"); ok("돌려 들으면 한 바퀴 뒤 미션이 깨짐", s.waitF("!!__g.Q.S.d.make", 8)); s.wait(2300); ok("박이 넘어가도 단추는 그대로(헛눌림 없음)", s.ev("document.getElementById('ms')===window.__ms"))
                 s.tap("#mk1"); s.wait(500); s.ev("__g.M.b.b.f='................';0"); s.touch([s.px("f")]); s.wait(200); ok("도는 동안 북을 치면 그 자리에 담김", "x" in s.ev("__g.M.b.b.f")); s.tap("#hear"); ok("칸 보기로 돌아옴", s.ev("document.getElementById('mk').classList.contains('on')")); s.tap("#ms"); s.tap('[data-i="2"]'); ok("둘째 저장 칸은 비어 있음", s.ev("__g.M.slot") == 2 and s.ev("__g.M.b.b.k") == "." * 16); s.tap("#ms"); s.tap('[data-i="0"]'); ok("첫 칸에 그대로 저장됨", s.ev("__g.M.b.b.h").startswith("x.o.x")); s.c.close()
             s = P(); s.ev("__g.A.on();0"); s.tap('[data-t="혼자 연주"]'); s.tap("#rec")
             for k in "ksh": s.touch([s.px(k)]); s.wait(120)
