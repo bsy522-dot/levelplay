@@ -3,6 +3,8 @@
 export const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, DUR = { w: 4, h: 2, q: 1, e: .5, s: .25, t: 1 / 3, x: .125 };
 export const DO = ['도', '도#', '레', '미♭', '미', '파', '파#', '솔', '솔#', '라', '시♭', '시'], AB = ['C', 'C#', 'D', 'E♭', 'E', 'F', 'F#', 'G', 'G#', 'A', 'B♭', 'B'];
 export const nm = (m, lv = 0) => lv >= 2 ? AB[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1) : DO[((m % 12) + 12) % 12];
+/* 음 이름 표기(설정에서 고름): 0 도레미, 1 G3처럼 영어와 높이 숫자, 2 둘 다. G3 의 숫자는 몇 번째 옥타브인지 — 가운데 도가 C4 */
+export const NT = { v: 2 }; export const lab = m => NT.v == 1 ? nm(m, 2) : NT.v == 2 ? `${nm(m)}(${nm(m, 2)})` : nm(m), short = m => NT.v == 1 ? nm(m, 2) : nm(m);
 export function parse(src) {
   const out = []; let d = 1, tie = 0;
   for (const raw of src.replace(/\|/g, ' ').split(/\s+/).filter(Boolean)) {

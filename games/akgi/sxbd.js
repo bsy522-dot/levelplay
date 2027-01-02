@@ -50,8 +50,8 @@ export function layout(o = {}) {
     /* 눕힌 색소폰 폭 = 넥(위 왼쪽으로 세움) 1.05 + 주 키 다섯 칸 + 손 사이 + 벨 1.15 (키 크기 배) */
     const wid = k => { const t = k + Math.round(k * .08); return 1.05 * k + 5 * t + Math.round(k * .28) + .6 * t + .5 * k; };
     ks = Math.round(clamp(Math.min(kw / 7.9, (y1 - y0) / (B.real ? 4.9 : 3.3)), 52, 112)); while (wid(ks) > kw && ks > 50) ks -= 1;
-    ss = Math.round(clamp(ks * .84, 48, 92)); st = ks + Math.round(ks * .08); hg = Math.round(ks * .28);
-    const bw = wid(ks), xa = Math.round(x0 + (kw - bw) / 2 + 1.05 * ks), bh = ss + 6 + ks + 6 + ss, top = B.real ? y0 + 4 : y0 + Math.max(0, (y1 - y0 - bh) / 2), ym = Math.round(top + ss + 6 + ks / 2), ya = ym - ks / 2 - 6 - ss / 2, yb2 = ym + ks / 2 + 6 + ss / 2;
+    ss = Math.round(clamp(ks * .84, 48, 92)); const low = B.real && y1 - y0 < 290; B.low = low; if (low) { ks = Math.min(ks, 56); ss = 48; } st = ks + Math.round(ks * .08); hg = Math.round(ks * .28); // 납작한 폰 가로: 불기를 '8'과 'B♭' 사이 위쪽 빈자리로 올려 G♯ 을 덮지 않게
+    const bw = wid(ks), xa = Math.round(x0 + (kw - bw) / 2 + 1.05 * ks), bh = ss + 6 + ks + 6 + ss, top = low ? y1 - 2 - bh : B.real ? y0 + 4 : y0 + Math.max(0, (y1 - y0 - bh) / 2), ym = Math.round(top + ss + 6 + ks / 2), ya = ym - ks / 2 - 6 - ss / 2, yb2 = ym + ks / 2 + 6 + ss / 2;
     const X = i => xa + i * st + (i >= 3 ? hg : 0);
     Object.assign(K, { o: [xa, ya, ss], b1: [xa, ym, ks], bis: [xa + .5 * st, yb2, ss], a2: [X(1), ym, ks], g3: [X(2), ym, ks], gs: [X(2) + .05 * st, yb2, ss],
       f4: [X(3), ym, ks], sb: [X(3) + .5 * st, ya, ss], e5: [X(4), ym, ks], d6: [X(5), ym, ks], eb: [X(5) - .45 * st, yb2, ss], c: [X(5) + .45 * st, yb2, ss] });
@@ -61,7 +61,8 @@ export function layout(o = {}) {
     B.bell = { x: xr, y: ym - ks * 1.05, r: ks * .5 };
     B.neck = [[xa - ks * .55, ym], [xa - ks * .76, ym - ks * .28], [xa - ks * .86, ym - ks * .72]];
     B.lab = null;
-    if (B.real) { const bs = Math.round(clamp(Math.min(y1 - (yb2 + ss / 2) - 14, ks * 1.6), 84, 140)); B.blow = [Math.round((X(2) + X(3)) / 2), Math.round(Math.min(y1 - bs / 2, yb2 + ss / 2 + 10 + bs / 2)), bs]; } else B.blow = null;
+    if (low) { const x0_ = xa + ss / 2, x1_ = X(3) + .5 * st - ss / 2, bs = Math.round(clamp(Math.min(ym - ks / 2 - 5 - y0, x1_ - x0_ - 12), 60, 110)); B.blow = [Math.round((x0_ + x1_) / 2), Math.round(y0 + bs / 2), bs]; }
+    else if (B.real) { const bs = Math.round(clamp(Math.min(y1 - (yb2 + ss / 2) - 14, ks * 1.6), 84, 140)); B.blow = [Math.round((X(2) + X(3)) / 2), Math.round(Math.min(y1 - bs / 2, yb2 + ss / 2 + 10 + bs / 2)), bs]; } else B.blow = null;
     tilesGrid(x1 - tw, y0, x1, y1, 4, 5, 1);
     B.y0 = y0; B.y1 = y1; B.foot = null; B.rot = 1;
   }
@@ -69,8 +70,8 @@ export function layout(o = {}) {
   B.keys = K; B.ks = ks; B.ss = ss; B.ver++; return B;
 }
 /* 음 칸 자리: 맨 위 '낮은 음 | 높은 음', 바른 음 여덟 칸(cols 줄), 반음 칸(ac 개씩) */
-function tilesGrid(x0, y0, x1, y1, cols, ac, mid) { const B = SB, w = x1 - x0, gap = 6, togH = 36, rows = 8 / cols, arows = Math.ceil(5 / ac);
-  const ah = Math.round(clamp((y1 - y0) * .09, 44, 62)), th = Math.round(clamp((y1 - y0 - togH - 10 - arows * (ah + gap) - 6) / rows - gap, 50, 128)), tw = Math.round(Math.min(cols == 2 ? 170 : 150, (w - (cols - 1) * gap) / cols));
+function tilesGrid(x0, y0, x1, y1, cols, ac, mid) { const B = SB, w = x1 - x0, lo = y1 - y0 < 214, gap = lo ? 5 : 6, togH = lo ? 30 : 36, rows = 8 / cols, arows = Math.ceil(5 / ac);
+  const ah = Math.round(clamp((y1 - y0) * .09, 44, 62)), th = Math.round(clamp((y1 - y0 - togH - 10 - arows * (ah + gap) - 6) / rows - gap, lo ? 42 : 50, 128)), tw = Math.round(Math.min(cols == 2 ? 170 : 150, (w - (cols - 1) * gap) / cols));
   const gx = x0 + (w - (cols * tw + (cols - 1) * gap)) / 2, used = togH + 10 + rows * (th + gap) + 6 + arows * (ah + gap), gy = y0 + Math.max(0, (y1 - y0 - used) * (mid ? .5 : .3));
   B.tg = { x: gx, y: gy, w: cols * tw + (cols - 1) * gap, h: togH }; B.tog = [0, 1].map(i => ({ i, x: gx + i * (B.tg.w / 2), y: gy, w: B.tg.w / 2, h: togH }));
   B.nat = []; for (let i = 0; i < 8; i++) { const r = Math.floor(i / cols), c = i % cols; B.nat.push({ x: Math.round(gx + c * (tw + gap)), y: Math.round(gy + togH + 10 + r * (th + gap)), w: tw, h: th }); }
@@ -121,7 +122,7 @@ function buildStatic(r) { const B = SB, c = ST || mk(1, 1); if (c.width != Math.
   /* 왼손·오른손 꼬리표(세로 화면: 왼쪽 여백에 세로 글씨와 묶음 선) */
   if (B.lab) { g.save(); g.font = '600 11px SB,sans-serif'; g.fillStyle = 'rgba(214,204,190,.6)'; g.strokeStyle = 'rgba(214,204,190,.25)'; g.lineWidth = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [t, a, b] of B.lab) { const x = B.labX; g.beginPath(); g.moveTo(x + 6, a); g.lineTo(x, a); g.lineTo(x, b); g.lineTo(x + 6, b); g.stroke(); g.save(); g.translate(x - 1, (a + b) / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#1b1917'; g.fillRect(-20, -7, 40, 14); g.fillStyle = 'rgba(214,204,190,.66)'; g.fillText(t, 0, 0); g.restore(); } g.restore(); }
-  else { g.save(); g.font = '600 11px SB,sans-serif'; g.fillStyle = 'rgba(214,204,190,.6)'; g.textAlign = 'center'; g.textBaseline = 'top'; const y = B.keys.b1[1] - B.ks / 2 - 22; g.fillText('왼손', (K.a2[0] + K.g3[0]) / 2, Math.max(B.y0 - 2, y)); g.fillText('오른손', (K.e5[0] + K.d6[0]) / 2, Math.max(B.y0 - 2, y)); g.restore(); }
+  else if (!B.low) { g.save(); g.font = '600 11px SB,sans-serif'; g.fillStyle = 'rgba(214,204,190,.6)'; g.textAlign = 'center'; g.textBaseline = 'top'; const y = B.keys.b1[1] - B.ks / 2 - 22; g.fillText('왼손', (K.a2[0] + K.g3[0]) / 2, Math.max(B.y0 - 2, y)); g.fillText('오른손', (K.e5[0] + K.d6[0]) / 2, Math.max(B.y0 - 2, y)); g.restore(); }
   /* 창 바꾸기: 낮은 음 | 높은 음 */
   { const t = B.tg; g.fillStyle = '#1b1917'; rr(g, t.x, t.y, t.w, t.h, t.h / 2); g.fill(); g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; rr(g, t.x + .5, t.y + .5, t.w - 1, t.h - 1, t.h / 2); g.stroke(); }
   for (const t of B.tiles) tileBase(g, t, 0);

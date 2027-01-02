@@ -6,7 +6,7 @@ import { T, S, cam, ren, V, PI, W, H, $, clamp, mix, damp, fit, toScreen } from 
 import * as VN from './violin.js'; import * as SX from './sax.js'; import * as A from './snd.js'; import * as TU from './tunes.js'; import * as BD from './board.js'; import * as SXB from './sxbd.js';
 export const VB = VN.build(); S.add(VB.g); for (let s = 0; s < 4; s++) VN.lay(VB, s, 0);
 export const XB = SX.build(); S.add(XB.g);
-export const P = { inst: 'violin', view: 'menu', lv: 1, alt: 0, input: 0, on: 0, m: 0, snd: 0, q: 0, held: 0, onset: 0, gh: 0, s: 2, k: 0, v: 0, p: .45, dir: 1, c: 20, b: 0, keys: {}, blowing: 0, want: null, wantK: null, tapDur: .6, warn: '', cents: 0, vib: 1, split: 0 };
+export const P = { inst: 'violin', view: 'menu', lv: 1, alt: 0, input: 0, on: 0, m: 0, snd: 0, q: 0, held: 0, onset: 0, gh: 0, s: 2, bs: 2, ba: 0, k: 0, v: 0, p: .45, dir: 1, c: 20, b: 0, keys: {}, blowing: 0, want: null, wantK: null, tapDur: .6, warn: '', cents: 0, vib: 1, split: 0 };
 const now = () => performance.now() / 1000;
 /* ---------- 자세와 카메라(첫 화면·귀 놀이·악기 속·색소폰 연주) ---------- */
 const Qe = (x, y, z, o = 'XYZ') => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, o));
@@ -41,23 +41,22 @@ function camTick(dt) { for (const k in OBJ) { const b = blend[k], g = goal[k]; i
 export const VL = { on: 0, o: 'v', LW: 78, S: 64, cx: 0, y0: 0, x0: 0, cy: 0, xb: 0, F: { x: 0, y: 0, w: 1, h: 1 }, B: { x: 0, y: 0, w: 1, h: 1 }, bz: { x: 0, y: 0, w: 1, h: 1 }, bd: [1, 0] };
 const LAM = [-1.5, -.5, .5, 1.5], GN = .5333, GB = 1.15;
 /* 화면 방향만 먼저: 가로 화면이면 왼손 창 오른쪽 끝(xb) — 악보·카드는 그 오른쪽 기둥에 놓인다 */
-/* 연주판(옛 '나' 배치)이 기본. 설정의 '진짜 지판'을 켜면 예전 긴 지판 화면 */
-export const boardOn = () => !!(P.bd && !P.real && P.inst == 'violin');
+export const boardOn = () => !!(P.bd && P.inst == 'violin');
 /* 색소폰 연주판(2D): 배우기·노래·혼자 연주에서. 설정 '3D 색소폰'이면 예전 3D 화면 */
 export const sbOn = () => !!(P.bd && P.inst == 'sax' && !P.s3d && P.view != 'menu'); export { SXB };
 export function vBase() { const pt = H > W * 1.05; VL.o = boardOn() ? 'n' : pt ? 'v' : 'h'; if (VL.o == 'n') { VL.xb = 0; return VL; } if (!pt) { VL.S = clamp((W * .7 - 16) / 8, 44, 96); VL.xb = Math.round(8 + 8 * VL.S + 6); } else VL.xb = 0; return VL; }
 /* up: 세로 화면이면 위쪽 글(악보·카드) 바닥, 가로 화면이면 오른쪽 기둥의 악보·카드 바닥 */
 /* 폰 세로 화면의 배우기는 한 손씩: focus 'b' = 활 창만 크게, 'f' = 왼손 창을 크게(활 창은 작게). 태블릿·가로는 늘 두 창 */
-export function vLayout(up, top = 62) { vBase(); VL.noF = 0; VL.bd = [1, 0]; if (VL.o == 'n') { const rot = W > H * 1.05, B = BD.layout(rot ? { rot: 1, top: 4, right: 50 } : { top: 46 }); VL.LW = B.cw; VL.S = B.S; VL.F = BD.scrR({ x: 0, y: 0, w: B.W, h: B.by0 }); VL.B = BD.scrR({ x: 0, y: B.by0, w: B.W, h: B.H - B.by0 }); VL.bz = VL.B; /* 내림활 방향(화면): 세로 판은 오른쪽, 돌린 판은 위쪽 */ VL.bd = rot ? [0, -1] : [1, 0]; return; } if (VL.o == 'v') { const fo = W < 600 ? P.focus : ''; if (fo == 'b') { VL.noF = 1; VL.F = { x: 0, y: 0, w: W, h: 0 }; VL.B = { x: 0, y: 0, w: W, h: H }; VL.bz = { x: 0, y: up + 4, w: W, h: H - up - 4 }; return; }
+export function vLayout(up, top = 62) { vBase(); VL.noF = 0; VL.bd = [1, 0]; if (VL.o == 'n') { const rot = W > H * 1.05, B = BD.layout(rot ? { rot: 1, top: 4, right: 50 + up } : { top: 46 + up }); VL.LW = B.cw; VL.S = B.S; VL.F = BD.scrR({ x: 0, y: 0, w: B.W, h: B.by0 }); VL.B = BD.scrR({ x: 0, y: B.by0, w: B.W, h: B.H - B.by0 }); VL.bz = VL.B; /* 내림활 방향(화면): 세로 판은 오른쪽, 돌린 판은 위쪽 */ VL.bd = rot ? [0, -1] : [1, 0]; return; } if (VL.o == 'v') { const fo = W < 600 ? P.focus : ''; if (fo == 'b') { VL.noF = 1; VL.F = { x: 0, y: 0, w: W, h: 0 }; VL.B = { x: 0, y: 0, w: W, h: H }; VL.bz = { x: 0, y: up + 4, w: W, h: H - up - 4 }; return; }
     const bowH = fo == 'f' ? clamp(H * .11, 84, 120) : H < 700 ? clamp(H * .16, 96, 116) : clamp(H * .17, 116, 300); VL.LW = clamp(W * .2, 64, 120); VL.S = clamp((H - bowH - up - 10) / 8, 44, 96); VL.cx = W / 2; VL.y0 = up + 6 + VL.S / 2; const fb = Math.round(VL.y0 + 7.5 * VL.S + 2);
     VL.F = { x: 0, y: 0, w: W, h: fb }; VL.B = { x: 0, y: fb, w: W, h: H - fb }; VL.bz = VL.B; }
   else { VL.LW = clamp((H - top - 10) / 4, 56, 120); VL.x0 = 8 + VL.S / 2; VL.cy = top + (H - top) / 2; VL.F = { x: 0, y: 0, w: VL.xb, h: H }; VL.B = { x: VL.xb, y: 0, w: W - VL.xb, h: H }; const u = Math.min(Math.max(up, 62), H - 120); VL.bz = { x: VL.xb, y: u, w: W - VL.xb, h: H - u }; } }
 export const laneP = (s, k) => VL.o == 'n' ? (q => BD.scr(q.x, q.y))(BD.cellP(s, k)) : VL.o == 'v' ? { x: VL.cx + LAM[s] * VL.LW, y: VL.y0 + k * VL.S } : { x: VL.x0 + k * VL.S, y: VL.cy - LAM[s] * VL.LW };
 const inR = (R, x, y) => x >= R.x && x <= R.x + R.w && y >= R.y && y <= R.y + R.h;
 /* 손가락이 닿은 곳 → 가장 가까운 줄·자리. 빗나가도 가까운 칸이 눌린다 */
-function vPick(x, y) { if (VL.o == 'n') { const q = BD.pick(x, y), w = P.wantK; if (q && w && P.lv == 0) { const c = BD.cellP(w.s, w.k); if (Math.abs(x - c.x) < VL.LW * .9 && Math.abs(y - c.y) < VL.S * .9) return { s: w.s, k: w.k }; } return q; } const ka = VL.o == 'v' ? (y - VL.y0) / VL.S : (x - VL.x0) / VL.S, la = VL.o == 'v' ? (x - VL.cx) / VL.LW : (VL.cy - y) / VL.LW; if (ka < -.8 || ka > 7.62 || Math.abs(la) > 2.7) return null;
+function vPick(x, y) { if (VL.o == 'n') { const q = BD.pick(x, y), w = P.wantK; if (q && w && w.k && P.lv == 0) { const c = BD.cellP(w.s, w.k); if (Math.abs(x - c.x) < VL.LW * .9 && Math.abs(y - c.y) < VL.S * .9) return { s: w.s, k: w.k }; } return q; } const ka = VL.o == 'v' ? (y - VL.y0) / VL.S : (x - VL.x0) / VL.S, la = VL.o == 'v' ? (x - VL.cx) / VL.LW : (VL.cy - y) / VL.LW; if (ka < -.8 || ka > 7.62 || Math.abs(la) > 2.7) return null;
   const w = P.wantK; if (w && P.lv == 0 && Math.abs(la - LAM[w.s]) < .9 && Math.abs(ka - w.k) < .9) return { s: w.s, k: w.k }; return { s: clamp(Math.round(la + 1.5), 0, 3), k: clamp(Math.round(ka), 0, 7) }; }
-const vZone = (x, y) => VL.o == 'n' ? (y >= BD.BL.by0 ? 'b' : BD.pick(x, y) ? 'f' : null) : inR(VL.bz, x, y) ? 'b' : !VL.noF && inR(VL.F, x, y) && vPick(x, y) ? 'f' : null;
+const vZone = (x, y) => VL.o == 'n' ? (BD.pick(x, y) ? 'f' : BD.inFan(x, y) ? 'b' : null) : inR(VL.bz, x, y) ? 'b' : !VL.noF && inR(VL.F, x, y) && vPick(x, y) ? 'f' : null;
 /* 꼭짓점 셰이더 덧붙임: uWarp 가 켜진 왼손 창에서만 바이올린 몸(줄받이 기준 좌표)을 펴서 그린다 */
 const WU = { uWarp: { value: 0 }, uVgInv: { value: new T.Matrix4() }, uWa: { value: new T.Vector4() }, uWb: { value: new T.Vector4() } };
 const WARP = `uniform float uWarp;uniform mat4 uVgInv;uniform vec4 uWa;uniform vec4 uWb;
@@ -89,12 +88,21 @@ export function render() { if (sbOn()) return; if (!VL.on) { ren.render(S, cam);
 /* 소리가 나오는 자리(바이올린 브리지, 색소폰 나팔 입구): 음표가 여기서 날아오른다 */
 export const soundPt = () => sbOn() ? { x: SXB.SB.bell.x, y: SXB.SB.bell.y } : P.inst == 'violin' ? (VL.on && VL.o == 'n' ? BD.scr(BD.BL.cx, BD.BL.yb) : VL.on ? projB(lw(0, 5, 0)) : toScreen(VB.vg.localToWorld(VN.brP(1).lerp(VN.brP(2), .5)))) : toScreen(XB.BM.bell.localToWorld(V(0, 7.5, 0)));
 /* 활을 그을 곳(손 그림 자리) */
-export const bowSpot = () => { if (VL.o == 'n') { const B = BD.BL; return BD.scr(B.cx, Math.round((B.yE + B.yb) / 2)); } const z = VL.bz; return { x: z.x + z.w * .5, y: z.y + z.h * .55 }; };
+/* 줄 s 를 그을 자리와 내림활 방향(화면 자리) */
+export const bowAt = s => { const c = BD.bowC(s), p = BD.scr(c.x, c.y), q = BD.scr(c.x + c.dx, c.y + c.dy); return { x: p.x, y: p.y, dx: q.x - p.x, dy: q.y - p.y }; };
+export const bowSpot = () => { if (VL.o == 'n') return bowAt(P.wantK ? P.wantK.s : 2); const z = VL.bz; return { x: z.x + z.w * .5, y: z.y + z.h * .55 }; };
 /* ---------- 바이올린 손 입력: 여러 손가락 ---------- */
 const ptr = new Map(), FP = new Map(); let bid = null, bacc = 0, bv = 0, GH = null, lastDir = 1, endWarn = 0;
 export const ghost = o => { GH = { ...o, t0: now(), until: now() + (o.dur || P.tapDur) }; if (P.inst == 'violin') { GH.dir = -lastDir; lastDir = GH.dir; } if (!o.self) P.gh++; P.lastGhost = now(); };
 export const hold = o => { GH = o ? { dir: GH ? GH.dir : 1, ...o, t0: now(), until: now() + .25 } : null; };
 export const ghostOn = () => !!(GH && now() < GH.until);
+/* 활이 닿은 줄: 부채꼴의 각으로 고른다. 경계를 한 칸의 15% 넘어야 줄이 바뀌어 떨리는 손에도 오락가락하지 않는다. 경계에 대고 시작하면 두 줄이 함께 울린다 */
+function bowString(x, y, first) { const S = BD.fanS(BD.fanA(x, y)), w = P.wantK; let s = clamp(Math.floor(S), 0, 3); P.ba = clamp(BD.fanA(x, y), BD.midA(3) - BD.BL.fan.d * .5, BD.midA(0) + BD.BL.fan.d * .5);
+  if (first) { const e = Math.round(S), d = S - e; P.pair = Math.abs(d) < .1 && e > 0 && e < 4 ? (d < 0 ? e : e - 1) : null; if (w && P.lv == 0 && Math.abs(S - w.s - .5) < .85) { s = w.s; P.pair = null; } }
+  else { if (s != P.bs && Math.abs(S - P.bs - .5) < .65) s = P.bs; if (P.pair != null && Math.abs(S - Math.max(P.bs, P.pair)) > .2) P.pair = null; }
+  P.bs = P.s = s; return s; }
+/* 한 손으로도 되게: 마우스나 '처음' 단계에서는 톡 누른 손가락이 그대로 남는다(다시 톡 하면 뗀다) */
+let latchW = ''; const latchOff = s => { for (const [id, f] of FP) if (f.latch && (s == null || f.s == s)) FP.delete(id); };
 /* 누른 손가락들 → 지금 짚은 자리: 마지막에 누른 줄에서 가장 높은 자리(손가락을 겹쳐 눌러 두는 실제 버릇 그대로) */
 export const fingerNow = () => { let last = null; for (const f of FP.values()) if (!last || f.t > last.t) last = f; if (!last) return null; let k = 0, gl = 0; for (const f of FP.values()) if (f.s == last.s && f.k >= k) { k = f.k; gl = f.g || 0; } return { s: last.s, k, g: gl }; };
 /* 줄마다 짚은 가장 높은 자리(두 줄 함께 켜기용) */
@@ -105,22 +113,20 @@ const bowStr = x => { let s = 0, bd = 1e9; G.sx.forEach((sx, i) => { const d = M
 const cv = ren.domElement;
 /* 연주판을 돌려 그렸으면 손가락 자리도 판 자리로 바꿔 읽는다 */ const lc = e => VL.o == 'n' ? BD.loc(e.clientX, e.clientY) : [e.clientX, e.clientY];
 cv.addEventListener('pointerdown', e => { if (!P.input || P.inst != 'violin' || !VL.on) return; const [x, y] = lc(e), z = vZone(x, y); if (!z) return; A.on(); try { cv.setPointerCapture(e.pointerId); } catch { }
-  const t = { id: e.pointerId, x, y, sx: x, sy: y, t0: now(), t: now(), mv: 0, z }; ptr.set(e.pointerId, t);
-  if (z == 'f') { const q = vPick(x, y); t.s = q.s; t.k = q.k; t.g = 0; t.vx0 = x; FP.set(e.pointerId, t); P.s = q.s; if (P.pz) pluck(q.s, fingerNow().k); return; }
-  if (P.pz) { const s = bowStr(x), f = fingerNow(); pluck(s, f && f.s == s ? f.k : 0); return; }
-  bid = e.pointerId; bacc = 0; P.p = pres(y); P.pair = VL.o == 'n' ? pairAt(x, y) : null; });
-/* 활을 두 줄 사이(가운데 ±6px)에 대고 그으면 두 줄이 함께 울린다 — 지금 켜는 줄과 그 옆 줄만 */
-const pairAt = (x, y) => { const f = fingerNow(), s = f ? f.s : P.s; for (const n of [s - 1, s + 1]) { if (n < 0 || n > 3) continue; const m = (BD.strX(s, y) + BD.strX(n, y)) / 2; if (Math.abs(x - m) < 6) return n; } return null; };
+  const t = { id: e.pointerId, x, y, sx: x, sy: y, t0: now(), t: now(), mv: 0, z, one: e.pointerType == 'mouse' || P.lv == 0 }; ptr.set(e.pointerId, t);
+  if (z == 'f') { const q = vPick(x, y); t.s = q.s; t.k = q.k; t.g = 0; t.vx0 = x; t.was = [...FP.values()].some(f => f.latch && f.s == q.s && f.k == q.k); latchOff(q.s); FP.set(e.pointerId, t); P.s = q.s; if (P.pz) pluck(q.s, fingerNow().k); return; }
+  const s = VL.o == 'n' ? bowString(x, y, 1) : bowStr(x); if (P.pz) { pluck(s, fingersBy()[s] ?? 0); return; }
+  bid = e.pointerId; bacc = 0; P.p = pres(y); /* 손가락이 닿은 자리에 활의 손잡이가 오되, 밀 길이와 당길 길이가 늘 넉넉하게. 그 뒤로는 끄는 만큼 활이 움직인다 */ if (VL.o == 'n') P.c = clamp((BD.fanR(x, y) - BD.touchP(s, P.ba).r) / G.ppc, 30, 48); });
 cv.addEventListener('pointermove', e => { const t = ptr.get(e.pointerId); if (!t) return; const [nx, ny] = lc(e), dx = nx - t.x, dy = ny - t.y; t.mv = Math.max(t.mv, Math.hypot(nx - t.sx, ny - t.sy)); t.x = nx; t.y = ny;
-  if (FP.has(e.pointerId)) { const q = vPick(t.x, t.y); if (q && (q.s != t.s || q.k != t.k)) { if (q.s != t.s || !q.k || !t.k) t.vx0 = t.x; t.s = q.s; t.k = q.k; P.s = q.s; if (P.pz) pluck(q.s, fingerNow().k); } t.g = glideOf(t, t.x, t.y); } else if (e.pointerId == bid) { bacc += dx * G.bdir.x + dy * G.bdir.y; P.p = pres(t.y); } });
+  if (FP.has(e.pointerId)) { const q = vPick(t.x, t.y); if (q && (q.s != t.s || q.k != t.k)) { if (q.s != t.s || !q.k || !t.k) t.vx0 = t.x; t.s = q.s; t.k = q.k; P.s = q.s; if (P.pz) pluck(q.s, fingerNow().k); } t.g = glideOf(t, t.x, t.y); } else if (e.pointerId == bid) { if (VL.o == 'n') { const a = BD.fanA(nx, ny); bacc -= dx * Math.cos(a) - dy * Math.sin(a); bowString(nx, ny); } else { bacc += dx * G.bdir.x + dy * G.bdir.y; P.p = pres(t.y); } } });
 const up = e => { const t = ptr.get(e.pointerId); if (!t) return; ptr.delete(e.pointerId); const tap = now() - t.t0 < .3 && t.mv < 16;
-  if (FP.has(e.pointerId)) { FP.delete(e.pointerId); if (tap && bid == null && !P.pz) { if (P.touch && GH && GH.touch) GH = { ...GH, s: t.s, k: t.k, touch: 0, self: 1, until: GH.t0 + Math.max(P.tapDur, now() - GH.t0 + .1) }; /* 누르면 바로 소리: 톡 친 음은 끊지 않고 한 음 길이만큼 이어 준다 */ else ghost(P.touch ? { s: t.s, k: t.k, self: 1 } : { s: t.s, k: t.k }); } }
-  else if (e.pointerId == bid) { bid = null; P.pair = null; if (tap && VL.o == 'n' && P.lv > 0 && !P.wantK && P.tp) { const f = fingerNow(); pluck(f ? f.s : P.s, f ? f.k : 0); } else if (tap) { const f = fingerNow(), w = P.wantK && P.lv < 2 && !f ? P.wantK : null; ghost({ s: f ? f.s : w ? w.s : P.s, k: f ? f.k : w ? w.k : 0, p: P.lv == 0 ? .45 : P.p }); } } };
+  if (FP.has(e.pointerId)) { FP.delete(e.pointerId); if (VL.o == 'n') { if (tap && !P.pz) { if (t.one && !t.was && !P.touch) FP.set('L' + t.s, { ...t, latch: 1, g: 0 }); /* 활 없이 짚기만 하면 왼손가락이 줄을 퉁기는 작은 소리 */ if (bid == null && !P.touch) pluck(t.s, t.k); } } else if (tap && bid == null && !P.pz) ghost({ s: t.s, k: t.k }); }
+  else if (e.pointerId == bid) { bid = null; P.pair = null; if (tap && !P.touch && VL.o == 'n') pluck(P.bs, fingersBy()[P.bs] ?? 0); else if (tap && VL.o != 'n') { const f = fingerNow(); ghost({ s: f ? f.s : P.s, k: f ? f.k : 0, p: P.p }); } } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 /* 손가락으로 뜯기: 그 줄·그 자리 음을 한 번 튕긴다(활은 쓰지 않음) */
 let PZ = null, lastPz = 0; export function pluck(s, k) { const m = VN.OPEN[s] + k; A.pluck(sndOf(m), P.alt ? 'viola' : 'violin', s, .55); PZ = { s, k, t: now() }; P.pzN = (P.pzN || 0) + 1; }
-/* 활 무게: 긋는 판의 위(지판 쪽) = 살살, 아래(브리지 쪽) = 세게 */
-const pres = y => P.lv == 0 ? .45 : VL.o == 'n' ? clamp(.08 + .85 * (y - BD.BL.yE - 8) / Math.max(40, BD.BL.yb - BD.BL.yE - 16), .04, .98) : clamp(.06 + .92 * (y - VL.bz.y - 10) / Math.max(60, VL.bz.h - 20), .04, .98);
+/* 활 무게: 연주판은 늘 알맞게(부채꼴에서 높낮이는 줄을 고르는 데 쓴다) */
+const pres = y => P.lv == 0 || VL.o == 'n' ? .45 : clamp(.06 + .92 * (y - VL.bz.y - 10) / Math.max(60, VL.bz.h - 20), .04, .98);
 /* ---------- 색소폰: 양쪽 가장자리 키 기둥(왼손 1·2·3, 오른손 1·2·3)과 옆 키, 큰 불기 ----------
    여러 손가락을 함께 누를 수 있다. 누르고 있는 동안 닫힘. 처음·보통 단계에선 톡 누르면 눌린 채 남고 다시 톡 하면 풀린다 */
 const KEYS = SX.KEYS, KB = {}; export const KP = {}; export const KBOX = { bottom: 0, left: 0, xl: 0, xr: 0, cx: 0, y0: 0, y1: 0, ks: 64, sw: 0 };
@@ -150,7 +156,7 @@ export function keysLayout(up = 60, strip = 0, foot = true) { const pt = H > W *
       sb: [xri, ly + .1 * st, ss], f4: [xR, ly, ks], e5: [xR, ly + st, ks], d6: [xR, ly + 2 * st, ks], eb: [xri, ly + 1.45 * st, ss], c: [xri, ly + 2.3 * st, ss] }); }
   box.style.left = box.style.top = '0px'; for (const k of KEYS) { const [x, y, s] = pos[k.id], b = KB[k.id]; if (!b) continue; KP[k.id] = [x, y, s]; Object.assign(b.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', fontSize: Math.round(s * (s < ks ? .26 : .34)) + 'px' }); b.className = s < ks ? 'sm' : ''; }
   const lbs = box.querySelectorAll('.lb'); if (lbs.length == 2) { const t0 = pos.b1[1] - ks / 2 - 18, t1 = pos.f4[1] - ks / 2 - 18, ok0 = t0 > Math.max(up, 56) + 2 && pos.o[1] - ss / 2 > t0 + 14 || !pt, ok1 = t1 > Math.max(up, 56) + 2; Object.assign(lbs[0].style, { left: xL - ks / 2 + 'px', top: t0 + 'px', display: pt && ok0 ? '' : 'none' }); Object.assign(lbs[1].style, { right: 8 + 'px', left: 'auto', top: (pt ? t1 : t0) + 'px', display: pt && ok1 ? '' : 'none' }); }
-  KP.blow = [bx, by, bs]; const bl = $('blow'); Object.assign(bl.style, { width: bs + 'px', height: bs + 'px', left: bx - bs / 2 + 'px', top: by - bs / 2 + 'px', bottom: 'auto' });
+  KP.blow = [bx, by, bs]; const bl = $('blow'); { const m = bl.querySelector('small'); if (m) m.style.display = bs < 88 ? 'none' : ''; } Object.assign(bl.style, { width: bs + 'px', height: bs + 'px', left: bx - bs / 2 + 'px', top: by - bs / 2 + 'px', bottom: 'auto' });
   let kb = 0, kl = W; for (const k of KEYS) { const [x, y, s] = pos[k.id]; kb = Math.max(kb, y + s / 2); kl = Math.min(kl, x - s / 2); }
   Object.assign(KBOX, { bottom: kb, left: kl, xl: xi + ss / 2 + 8, xr: pt ? xri - ss / 2 - 8 : xri - ss / 2 - 14 - KBOX.sw, ks, cx: pt ? W / 2 - 8 : xri - ss / 2 - 8 - KBOX.sw / 2, y0: pt ? Math.max(up, 56) + 4 : 62, y1: pt ? by - bs / 2 - 4 : H - 6 }); return pos; }
 export const keyLabel = () => { const K = effKeys(); for (const k of KEYS) { const b = KB[k.id]; if (b) b.classList.toggle('dn', !!K[k.id]); } };
@@ -184,19 +190,21 @@ let flipT = -1, lastM = 0, wasOn = 0, flipNow = 0, laid = [-1, -1, -1, -1], bowT
 const voice = (n = '') => A.voice(P.inst == 'violin' ? (P.alt ? 'viola' : 'violin') + n : (P.alt ? 'tenor' : 'alto'));
 export const sndOf = m => P.inst == 'violin' ? m - (P.alt ? 7 : 0) : m - (P.alt ? 14 : 9);
 export function tick(dt) {
-  /* 누르면 바로 소리: 칸(빈 줄 단추)을 누르고 있는 동안 활이 알아서 고르게 켠다 — 활을 직접 그으면 그쪽이 먼저 */
-  if (P.touch && P.inst == 'violin' && !P.pz && bid == null && FP.size && (!GH || GH.touch)) GH = { dir: GH ? GH.dir : lastDir, v: 34, p: .45, t0: GH ? GH.t0 : now(), until: now() + .12, touch: 1 };
+  /* '활 알아서 켜기'(설정): 칸이나 부채꼴을 누르고 있는 동안 활이 알아서 고르게 켠다 — 활을 직접 그으면 그쪽이 먼저 */
+  const bp = bid != null && ptr.get(bid), still = P.touch && bp && bp.mv < 10;
+  if (P.touch && P.inst == 'violin' && !P.pz && (bid == null ? FP.size : still) && (!GH || GH.touch)) GH = { dir: GH ? GH.dir : lastDir, v: 34, p: .45, t0: GH ? GH.t0 : now(), until: now() + .12, touch: 1, s: bid == null ? undefined : P.bs }; else if (bp && !still && GH && GH.touch) GH = null;
+  /* 다음 음으로 넘어가면 남겨 둔 손가락을 뗀다 */ { const w = P.wantK, k = w ? w.s + ',' + w.k : ''; if (k != latchW) { latchW = k; if (w) for (const [id, f] of FP) if (f.latch && !(f.s == w.s && f.k <= w.k && w.k)) FP.delete(id); } }
   camTick(dt); const t = now(), gOn = GH && t < GH.until; if (GH && !gOn) GH = null; let on = 0, m = 0, q = 0;
   if (P.inst == 'violin') {
     VL.on = P.split && P.view != 'menu' ? 1 : 0; const f = fingerNow(), pzOn = P.pz && PZ && t - PZ.t < .45;
-    const s = pzOn && !f ? PZ.s : gOn && GH.s != null ? GH.s : f ? f.s : P.s, k = pzOn && !f ? PZ.k : gOn && GH.k != null ? GH.k : (f ? f.k : 0); P.es = s; P.ek = k;
+    /* 줄은 활이 고른다: 짚은 줄과 긋는 줄이 다르면 긋는 줄이 울린다(진짜 바이올린처럼) */ const byBow = VL.o == 'n' && !P.pz && (gOn ? GH.s != null && GH.k == null : bid != null), s = pzOn && (!f || VL.o == 'n') ? PZ.s : gOn && GH.s != null ? GH.s : byBow ? P.bs : f ? f.s : P.s, k = pzOn && (!f || VL.o == 'n') ? PZ.k : gOn && GH.k != null ? GH.k : byBow ? fingersBy()[s] ?? 0 : (f ? f.k : 0); P.es = s; P.ek = k;
     /* 활: 끈 거리 → 활 빠르기(소리 크기), 끈 방향 → 내림활·올림활. 활 끝에 닿으면 멈춘다(방향을 바꿔야 소리가 남) */
     let dc = 0; if (gOn) dc = GH.dir * (GH.v ?? 30) * dt; else if (bid != null) { dc = -bacc / G.ppc * G.gain; bacc = 0; }
-    const c0 = P.c; P.c = clamp(P.c + dc, 5, 66); if (gOn && (P.c <= 5 || P.c >= 66)) GH.dir *= -1; const real = Math.abs(P.c - c0); if (Math.abs(dc) > .02 && real < Math.abs(dc) * .3 && !gOn) { if (t - endWarn > 2) { endWarn = t; P.warn = 'end'; } }
+    const c0 = P.c; P.c = clamp(P.c + dc, VL.o == 'n' ? 1 : 5, 66); if (gOn && (P.c <= 5 || P.c >= 66)) GH.dir *= -1; const real = Math.abs(P.c - c0); if (Math.abs(dc) > .02 && real < Math.abs(dc) * .3 && !gOn) { if (t - endWarn > 2) { endWarn = t; P.warn = 'end'; } }
     const raw = real / Math.max(dt, 1e-3); bv = damp(bv, raw, gOn ? 30 : 14, dt); if (bid == null && !gOn) bv = damp(bv, 0, 22, dt);
     const dir = dc > .01 ? 1 : dc < -.01 ? -1 : P.dir, flip = dir != P.dir && raw > 4; P.dir = dir; P.v = bv; const p = gOn ? (GH.p ?? .45) : P.p; P.ep = p; if (flip) flipT = t;
-    /* 활 방향을 바꾸는 순간 소리가 살짝 끊겼다 다시 붙는다(진짜 활처럼) */ const dip = VL.o == 'n' && t - flipT < .05 ? .08 : 1, gl = (!gOn || GH.touch) && f && !(pzOn && !f) ? f.g || 0 : 0; P.eg = gl;
-    /* 두 줄 함께: 옆 줄 두 칸을 거의 동시에 짚었거나, 활을 두 줄 사이에 대고 그을 때 */ let s2 = null, k2 = 0; if (VL.o == 'n' && !P.pz && !gOn) { const L = [...FP.values()]; for (const a of L) if (Math.abs(a.s - s) == 1 && L.some(b => b.s == s && Math.abs(b.t0 - a.t0) < .15)) { s2 = a.s; k2 = Math.max(k2, a.k); } if (s2 == null && P.pair != null && bid != null) { s2 = P.pair; k2 = fingersBy()[s2] ?? 0; } } P.s2 = s2; P.k2 = k2;
+    /* 활 방향을 바꾸는 순간 소리가 살짝 끊겼다 다시 붙는다(진짜 활처럼) */ const dip = VL.o == 'n' && t - flipT < .05 ? .08 : 1, gl = (!gOn || GH.touch) && f && f.s == s && !(pzOn && !f) ? f.g || 0 : 0; P.eg = gl;
+    /* 두 줄 함께: 활을 두 줄 사이 경계에 대고 그을 때 */ let s2 = null, k2 = 0; if (VL.o == 'n' && !P.pz && !gOn && P.pair != null && bid != null) { s2 = P.pair; k2 = fingersBy()[s2] ?? 0; } P.s2 = s2; P.k2 = k2;
     const mv = VN.OPEN[s] + k, vc = voice(), v2 = VL.o == 'n' ? voice('2') : null; if (P.pz) { bv = 0; P.v = 0; } if (vc) { vc.vib(P.vib && P.lv > 0); if (bv > .8 && !P.pz) { vc.note(sndOf(mv) + gl + P.cents / 100); q = vc.drive(bv * dip, p, A.now(), { open: k == 0 && !gl }); } else vc.drive(0, p, A.now(), { open: k == 0 }); }
     if (v2) { v2.vib(P.vib && P.lv > 0); if (s2 != null && bv > .8 && !P.pz) { v2.note(sndOf(VN.OPEN[s2] + k2) + P.cents / 100); v2.drive(bv * dip * .85, p, A.now(), { open: k2 == 0 }); } else v2.drive(0, p, A.now(), { open: k2 == 0 }); }
     on = P.pz ? !!pzOn : bv > 1.6; m = mv; const newPz = P.pz && pzOn && P.pzN != lastPz; if (newPz) lastPz = P.pzN; flipNow = flip || newPz;
@@ -204,7 +212,7 @@ export function tick(dt) {
     for (let i = 0; i < 4; i++) { const kk = i == s ? k : 0; if (laid[i] != kk) { VN.lay(VB, i, kk); laid[i] = kk; } }
     VB.fing.visible = k > 0 && P.view != 'menu' && !VL.on; if (k > 0) VB.fing.position.copy(VN.fbTop(VB, s, k));
     VB.bow.visible = P.view != 'menu' && !P.pz; zcS = damp(zcS, mix(-4.6, -1.5, p), 8, dt); const cp = VN.nutP(s).lerp(VN.brP(s), (VN.L + zcS) / VN.L); cp.y += VN.RAD[s] + .02; VB.bow.position.copy(cp); bowTilt = damp(bowTilt, VN.tilt(s), 12, dt); VB.bow.rotation.set(0, PI, bowTilt); VB.bin.position.x = -P.c;
-    if (VL.on && VL.o == 'n') { G.bdir = { x: -1, y: 0 }; G.ppc = 1.25 * BD.BL.W / 61; G.gain = 1; const B = BD.BL, yc = (B.yE + B.yb) / 2; for (let i = 0; i < 4; i++) G.sx[i] = BD.strX(i, yc); }
+    if (VL.on && VL.o == 'n') { G.bdir = { x: -1, y: 0 }; G.ppc = BD.PPC(); G.gain = 1; }
     else if (VL.on) { VB.g.updateMatrixWorld(true); camBset(); const a = projB(VB.bin.localToWorld(V(P.c - 2, 0, 0))), b = projB(VB.bin.localToWorld(V(P.c + 2, 0, 0))), l = Math.hypot(b.x - a.x, b.y - a.y) || 1; G.bdir = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }; G.ppc = l / 4; G.gain = 61 * G.ppc / (1.25 * Math.max(160, VL.bz.w));
       for (let i = 0; i < 4; i++) G.sx[i] = projB(lw(VN.XB[i] * (1 - 3 / VN.L) + VN.XN[i] * 3 / VN.L, 4.4, -3)).x; }
     blurA = damp(blurA, on ? (P.pz ? clamp(1 - (t - PZ.t) * 2, .2, 1) : clamp(bv / 40, .3, 1)) : 0, 10, dt); const bl = VB.blur; bl.visible = blurA > .03; if (bl.visible) { const pa = k > 0 ? VN.fbTop(VB, s, k) : VN.nutP(s), pb = VN.brP(s), d = pb.clone().sub(pa), len = d.length(); bl.position.copy(pa).addScaledVector(d, .5); bl.position.y += .01; bl.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); bl.rotateY(PI / 2); bl.scale.set(.06 + blurA * .2 * (.85 + .15 * Math.sin(t * 90)), len, 1); bl.material.opacity = .25 + blurA * .5; }
@@ -220,7 +228,7 @@ export function tick(dt) {
   nowChip();
 }
 /* 지금 나는 음(색소폰): 손가락에 가리지 않게 가운데 위에 크게 */
-let nowTxt = ''; function nowChip() { const e = $('now'); if (!e) return; const show = P.inst == 'sax' && P.view != 'menu' && P.input && P.on; e.classList.toggle('on', !!show); if (!show) return; const tx = TU.nm(P.m, Math.max(1, P.lv)); if (tx != nowTxt) { nowTxt = tx; e.querySelector('b').textContent = tx; e.querySelector('small').textContent = P.lv < 2 ? TU.nm(P.m, 2) : ''; } e.style.left = KBOX.cx + 'px'; e.style.top = KBOX.y0 + 6 + 'px'; }
+let nowTxt = ''; function nowChip() { const e = $('now'); if (!e) return; const show = P.inst == 'sax' && P.view != 'menu' && P.input && P.on; e.classList.toggle('on', !!show); if (!show) return; const tx = TU.short(P.m); if (tx != nowTxt) { nowTxt = tx; e.querySelector('b').textContent = tx; e.querySelector('small').textContent = TU.NT.v == 2 ? TU.nm(P.m, 2) : ''; } e.style.left = KBOX.cx + 'px'; e.style.top = KBOX.y0 + 6 + 'px'; }
 /* ---------- 왼손 창 위 그림(2D 겹침): 손가락 자리 점, 열린 줄 이름, 눌러야 할 곳, 누른 곳은 손가락 바깥(위)에 크게 ---------- */
 const lane = $('lane'); let lctx = null;
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -258,13 +266,13 @@ export function drawLanes(show, o = {}) { if (!lane) return; show = show && VL.o
     g.fillStyle = 'rgba(43,29,20,.9)'; rr(g, bx - tw / 2, by - 16, tw, 32, 10); g.fill(); g.fillStyle = '#fff6e6'; g.fillText(tx, bx + (ar > 0 ? -9 : 9), by + 1); g.strokeStyle = '#f4b942'; g.lineWidth = 3; const ax = bx + ar * (tw / 2 - 14); g.beginPath(); g.moveTo(ax - ar * 10, by - 6); g.lineTo(ax, by); g.lineTo(ax - ar * 10, by + 6); g.stroke();
     g.fillStyle = 'rgba(244,185,66,.85)'; g.fillRect(bx - tw / 2 + 6, by + 18, (tw - 12) * v, 4); }
 }
-/* 연주판 그리기: 누른 칸, 울리는 줄, 활(손가락이 있는 높이에 — 위 = 지판 쪽 살살, 아래 = 줄받침 쪽 세게), 눌러야 할 칸 */
-let BW = { y: 0, c: 30, a: 0, str: [2] }; function boardDraw(g, r, o) { const t = now(), B = BD.BL, f = fingerNow(), press = [];
+/* 연주판 그리기: 누른 칸, 울리는 줄, 활(부채꼴 축에서 손가락 쪽으로 기운 각대로), 눌러야 할 칸과 그을 줄 */
+let BW = { a: 0, al: 0, str: [2] }; function boardDraw(g, r, o) { const t = now(), B = BD.BL, f = fingerNow(), press = [];
   for (const p of FP.values()) press.push({ s: p.s, k: p.k, live: !!(f && f.s == p.s && f.k == p.k), x: p.x, y: p.y });
   const act = []; if (P.on) { act.push({ s: P.es, k: P.ek, kf: P.ek + (P.eg || 0), amp: P.pz ? .7 : clamp(P.v / 36, .2, 1) }); if (P.s2 != null && !P.pz) act.push({ s: P.s2, k: P.k2, kf: P.k2, amp: clamp(P.v / 36, .2, 1) }); }
-  const bt = bid != null && ptr.get(bid), gh = ghostOn() && !P.pz, yOf = p => B.yE + 10 + clamp((p - .08) / .85) * (B.yb - B.yE - 22);
-  if (!P.pz && (bt || gh)) { BW.y = bt ? clamp(bt.y, B.yE + 10, B.yb - 12) : yOf(P.ep ?? .45); BW.a = 1; BW.str = [P.es ?? P.s].concat(P.s2 != null ? [P.s2] : []); } else BW.a = Math.max(0, BW.a - .06);
-  BW.c = P.c; const bow = BW.a > 0 ? { y: BW.y, c: BW.c, v: P.v, dir: P.dir, str: BW.str, alpha: BW.a } : null;
+  const bt = bid != null && ptr.get(bid), gh = ghostOn() && !P.pz, es = P.es ?? P.s, aim = bt && !(gh && GH.touch) ? P.ba : BD.midA(es);
+  if (!P.pz && (bt || gh)) { BW.a = BW.al > 0 ? damp(BW.a, aim, 26, 1 / 60) : aim; BW.al = 1; BW.str = [es].concat(P.s2 != null ? [P.s2] : []); } else BW.al = Math.max(0, BW.al - .03);
+  const bow = BW.al > 0 ? { a: BW.a, c: P.c, v: P.v, dir: P.dir, str: BW.str, alpha: BW.al } : null;
   const pl = m => m == null ? null : TU.vPlace(m), nx = P.nextM != null && !(P.want && P.want.m == P.nextM) ? pl(P.nextM) : null, cu = P.cue && P.cue.lead > -.05 && P.cue.lead < 1.6 ? { ...pl(P.cue.m), lead: P.cue.lead } : null;
-  BD.draw(g, r, { press, act, bow, want: P.wantK, next: nx, cue: cu, names: { en: o.names === false, hot: null }, t }); }
-export const reset = () => { PZ = null; GH = null; bid = null; ptr.clear(); FP.clear(); SPT.clear(); TT.clear(); P.peek = null; blowId = null; P.keys = {}; P.blowing = 0; P.k = 0; bv = 0; P.v = 0; A.hushAll(); };
+  BD.draw(g, r, { press, act, bow, want: P.wantK, held: !!P.wantK && (fingersBy()[P.wantK.s] ?? 0) == P.wantK.k, next: nx, cue: cu, names: { nm: TU.NT.v, hot: null }, t }); }
+export const reset = () => { PZ = null; GH = null; bid = null; P.pair = null; ptr.clear(); FP.clear(); SPT.clear(); TT.clear(); P.peek = null; blowId = null; P.keys = {}; P.blowing = 0; P.k = 0; bv = 0; P.v = 0; A.hushAll(); };

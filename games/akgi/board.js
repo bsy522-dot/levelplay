@@ -1,26 +1,40 @@
 // 바이올린 연주판 — 회장님이 고르신 옛 '나'(7월 판) 배치를 잇고 그림은 새로 그린다
-//  위: 손가락 자리 = 솔·레·라·미 네 줄(왼쪽부터) × 반음 일곱 칸, 왼쪽에 세로로 빈 줄 단추 넷
-//  아래(화면 35% 안팎): 줄이 끊기지 않고 이어지는 몸통 = 활 긋는 자리. 흑단 지판, 가문비 앞판 결과 테두리 상감, f 구멍, 줄받침, 줄걸이틀
-//  칸은 손가락 굵기에 맞춘다(폰 세로 390 에서 칸 너비 72px·높이 60px 넘게, 빈 줄 단추 60px 넘게)
+//  왼손: 손가락 자리 = 솔·레·라·미 네 줄(왼쪽부터) × 반음 일곱 칸. 칸 이름은 줄 위의 동그란 자리에, 손가락 번호는 판 왼쪽에 한 번만
+//  오른손: 아래 왼쪽 축에서 퍼지는 부채꼴 네 칸 = 활 기울기. 손이 높으면 굵은 솔 줄, 낮으면 가는 미 줄(진짜 바이올린과 같다)
+//  칸은 손가락 굵기에 맞춘다
 import { W as SW, H as SH, clamp } from './base.js';
 /* 판 자리 크기(바이올린을 세워 본 방향). 가로 화면이면 판을 통째로 돌려 그린다 — 손가락 왼쪽, 활 오른쪽 */
 let W = 390, H = 844;
 import * as TU from './tunes.js';
 
 export const OPEN = [55, 62, 69, 76], KO = ['솔', '레', '라', '미'], EN = ['G', 'D', 'A', 'E'];
-/* 칸 자리와 몸통 자리(화면 px). fB·fT = 줄받침·줄걸이틀에서 줄 사이가 지판 위의 몇 배로 좁아지나(멀리 보이는 몸통) */
-export const BL = { on: 0, top: 46, ox: 6, ow: 62, gx0: 74, gx1: 384, cw: 77.5, gy0: 72, S: 69, gy1: 555, obH: 114, by0: 555, bh: 289, cx: 229, yE: 559, yb: 714, yt: 763, HW: 135, fB: .78, fT: .62, ver: 0 };
+/* 칸 자리와 몸통 자리(화면 px). fB·fT = 줄받침·줄걸이틀에서 줄 사이가 지판 위의 몇 배로 좁아지나(멀리 보이는 몸통)
+   fan = 활 부채꼴: 축(px,py), 맨 위 선의 각 a0, 한 칸의 각 d, 먼 끝까지의 길이 R */
+export const BL = { on: 0, top: 46, gx0: 22, gx1: 250, cw: 57, gy0: 72, S: 58, gy1: 480, by0: 480, bh: 213, cx: 136, yE: 484, yb: 650, yt: 680, HW: 110, fB: .78, fT: .62, ver: 0, fan: { px: -30, py: 590, a0: .4, d: .17, R: 370 } };
+const LAB = 20;
 /* o.rot = 가로 화면(판을 돌림), o.top = 판 위쪽에 비울 몫, o.right = 판 오른쪽에 비울 몫(돌렸을 때 화면 위 제목 줄) */
 export function layout(o = {}) {
-  const B = BL, rot = !!o.rot, top = o.top ?? 46, right = o.right ?? 0; B.rot = rot; W = rot ? SH : SW; H = rot ? SW : SH; B.W = W; B.H = H; B.top = top;
-  /* 칸 너비는 넓어도 되지만 태블릿에서 너무 퍼지지 않게 124px 까지, 남는 자리는 양옆에 고르게 */
-  const ow = clamp(Math.round(W * .16), 60, 76), cw = Math.min(124, (W - right - ow - 18) / 4), wid = ow + 6 + 4 * cw; B.ow = ow; B.ox = Math.max(6, Math.round((W - right - wid) / 2)); B.gx0 = B.ox + ow + 6; B.cw = cw; B.gx1 = B.gx0 + 4 * cw;
-  /* 몸통은 화면의 3분의 1 안쪽(31%). 칸 길이가 끝(112px)에 닿으면 남는 자리를 판 위와 몸통에 나눈다 */
-  const body = Math.round(H * .31); B.gy0 = top + 26; B.S = clamp(Math.floor((H - B.gy0 - body) / 7), 44, 112); const extra = H - B.gy0 - 7 * B.S - body; if (extra > 8) B.gy0 += Math.round(extra * .5);
-  B.gy1 = B.gy0 + 7 * B.S; B.obH = (7 * B.S - 24) / 4;
-  B.by0 = B.gy1; B.bh = H - B.by0; B.cx = (B.gx0 + B.gx1) / 2; B.yE = B.by0 + 4; B.yb = B.by0 + B.bh * .55; B.yt = B.by0 + B.bh * .72;
-  B.HW = Math.min(B.cx - 88, W - B.cx - 20, B.bh * .5, 1.05 * B.cw * 4 * .5 + 40); B.ver++; return B;
+  const B = BL, rot = !!o.rot, top = o.top ?? 46, right = o.right ?? 0; B.rot = rot; W = rot ? SH : SW; H = rot ? SW : SH; B.W = W; B.H = H; B.top = top; B.right = right;
+  /* 세로 화면: 지판은 왼쪽 4분의 3, 오른쪽 빈 기둥은 활 부채꼴이 올라올 자리. 태블릿에서도 칸은 112px 까지만 */
+  const room = (rot ? W - right - 6 : W * .76) - LAB, cw = Math.min(112, room / 4); B.cw = cw; B.gx0 = LAB + Math.round((room - 4 * cw) / 2); B.gx1 = B.gx0 + 4 * cw;
+  const body = Math.round(H * (rot ? .36 : .31)); B.gy0 = top + (rot ? 40 : 26); B.S = clamp(Math.floor((H - B.gy0 - body) / 7), 40, 104); const extra = H - B.gy0 - 7 * B.S - body; if (extra > 8) B.gy0 += Math.round(extra * .35);
+  B.gy1 = B.gy0 + 7 * B.S; B.by0 = B.gy1; B.bh = H - B.by0; B.cx = (B.gx0 + B.gx1) / 2; B.yE = B.by0 + 4; B.yb = B.by0 + B.bh * .84; B.yt = B.by0 + B.bh * .95;
+  const px = -W * .09, py = B.by0 + B.bh * .53, xr = W - right, t0 = Math.atan2(py - B.by0 - 3, B.gx1 - px), t1 = Math.atan2(H - 5 - py, xr - px), all = Math.min(t0 + t1, 1.1); B.fan = { px, py, a0: (t0 - t1 + all) / 2, d: all / 4, R: xr - px };
+  B.HW = Math.min(W * .36, B.bh * .5, 1.05 * B.cw * 2 + 40); B.ver++; return B;
 }
+/* ---------- 활 부채꼴 ---------- */
+export const fanA = (x, y) => Math.atan2(BL.fan.py - y, x - BL.fan.px), fanR = (x, y) => Math.hypot(x - BL.fan.px, y - BL.fan.py);
+/* 각 → 줄(0=솔 … 3=미, 소수까지) */
+export const fanS = a => (BL.fan.a0 - a) / BL.fan.d;
+export const midA = s => BL.fan.a0 - BL.fan.d * (s + .5);
+const pol = (r, a) => [BL.fan.px + r * Math.cos(a), BL.fan.py - r * Math.sin(a)];
+/* 활 자리인가: 몸통 전체와, 지판 오른쪽으로 올라온 부채꼴 */
+export const inFan = (x, y) => y >= BL.by0 + 3 || (x > BL.gx1 + 8 && fanA(x, y) < BL.fan.a0 + .16);
+/* 활 선이 줄 s 를 지나는 곳 */
+export function touchP(s, a) { const F = BL.fan; let x = BL.cx, y = F.py; for (let i = 0; i < 6; i++) { y = F.py - Math.tan(a) * (x - F.px); x = strX(s, y); } return { x, y: F.py - Math.tan(a) * (x - F.px), r: (x - F.px) / Math.cos(a) }; }
+/* 활 1cm 가 화면 몇 px 인가 */ export const PPC = () => .9 * Math.min(W, 420) / 61;
+/* 그 줄을 그을 자리(부채꼴 칸 가운데)와 내림활 방향 */
+export const bowC = s => { const a = midA(s), [x, y] = pol(BL.fan.R * .74, a); return { x, y, dx: Math.cos(a), dy: -Math.sin(a) }; };
 /* 판 자리 ↔ 화면 자리. 가로 화면: 판의 위(줄감개 쪽) = 화면 왼쪽, 판의 왼쪽(솔 줄) = 화면 아래 */
 export const XF = r => BL.rot ? [0, -r, r, 0, 0, r * W] : [r, 0, 0, r, 0, 0];
 export const scr = (u, v) => BL.rot ? { x: v, y: W - u } : { x: u, y: v };
@@ -29,22 +43,18 @@ export const scrR = q => BL.rot ? { x: q.y, y: W - q.x - q.w, w: q.h, h: q.w } :
 /* 글자는 언제나 똑바로: 판을 돌려 그려도 글자만 다시 세운다. dx·dy = 화면 기준으로 비켜 쓰기 */
 const T = (g, s, x, y, dx = 0, dy = 0) => { if (BL.rot) { g.save(); g.translate(x - dy, y + dx); g.rotate(Math.PI / 2); g.fillText(s, 0, 0); g.restore(); } else g.fillText(s, x + dx, y + dy); };
 /* 음 이름: '파#' 의 #·♭ 은 작게 위로 붙여 쓰고, 세로 판에서는 줄 왼쪽에서 줄과 떨어지게(오른쪽 끝 = 줄 - 9px) */
-function nameDraw(g, tx, x, y, px, wt, col, xr) { const m = /^(.+?)([#♭])$/.exec(tx), base = m ? m[1] : tx, acc = m ? m[2] : '', fa = `${wt} ${Math.round(px * .6)}px ${wt == 900 ? 'BB' : 'SB'},sans-serif`, fb = `${wt} ${px}px ${wt == 900 ? 'BB' : 'SB'},sans-serif`;
-  g.font = fb; const bw = g.measureText(base).width; g.font = fa; const aw = acc ? g.measureText(acc).width + 1 : 0, tw = bw + aw, cx = !BL.rot && xr != null ? Math.min(x, xr - tw / 2) : x;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.font = fb; T(g, base, cx, y, -tw / 2 + bw / 2, 1); if (acc) { g.font = fa; T(g, acc, cx, y, tw / 2 - aw / 2, 1 - px * .32); } }
+function nameDraw(g, tx, x, y, px, wt, col, ddx = 0, ddy = 0) { const m = /^(.+?)([#♭])$/.exec(tx), base = m ? m[1] : tx, acc = m ? m[2] : '', fa = `${wt} ${Math.round(px * .6)}px ${wt == 900 ? 'BB' : 'SB'},sans-serif`, fb = `${wt} ${px}px ${wt == 900 ? 'BB' : 'SB'},sans-serif`;
+  g.font = fb; const bw = g.measureText(base).width; g.font = fa; const aw = acc ? g.measureText(acc).width + 1 : 0, tw = bw + aw, cx = x;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.font = fb; T(g, base, cx, y, ddx - tw / 2 + bw / 2, 1 + ddy); if (acc) { g.font = fa; T(g, acc, cx, y, ddx + tw / 2 - aw / 2, 1 + ddy - px * .32); } }
 const fS = y => { const B = BL; if (y <= B.yE) return 1; if (y <= B.yb) return 1 - (1 - B.fB) * (y - B.yE) / (B.yb - B.yE); if (y <= B.yt) return B.fB - (B.fB - B.fT) * (y - B.yb) / (B.yt - B.yb); return B.fT; };
 /* 줄 s 가 화면 높이 y 에서 지나는 x */
 export const strX = (s, y) => BL.cx + (s - 1.5) * BL.cw * fS(y);
-export const cellP = (s, k) => k > 0 ? { x: BL.gx0 + BL.cw * (s + .5), y: BL.gy0 + BL.S * (k - .5) } : obC(s);
-export const obR = s => ({ x: BL.ox, y: BL.gy0 + s * (BL.obH + 8), w: BL.ow, h: BL.obH });
-const obC = s => { const r = obR(s); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; };
-/* 손가락이 닿은 곳 → 가장 가까운 칸(빗나가도 가까운 칸). 왼쪽 기둥 = 빈 줄 */
-export function pick(x, y) { const B = BL; if (y < B.gy0 - 16 || y > B.gy1 + 6) return null;
-  if (x < B.gx0 - 3) return { s: clamp(Math.floor((y - B.gy0 + 4) / (B.obH + 8)), 0, 3), k: 0 };
+export const cellP = (s, k) => k > 0 ? { x: BL.gx0 + BL.cw * (s + .5), y: BL.gy0 + BL.S * (k - .5) } : bowC(s);
+/* 손가락이 닿은 곳 → 가장 가까운 칸(빗나가도 가까운 칸). 지판에는 빈 줄 자리가 없다 */
+export function pick(x, y) { const B = BL; if (y < B.gy0 - 16 || y > B.gy1 + 3 || x < B.gx0 - LAB || x > B.gx1 + 8) return null;
   return { s: clamp(Math.floor((x - B.gx0) / B.cw), 0, 3), k: clamp(Math.floor((y - B.gy0) / B.S) + 1, 1, 7) }; }
 /* 칸 안에서 손가락이 위아래로 얼마나 비켜 있나(-.5~.5) — 짚은 채 미끄러지면 음이 미끄러진다 */
 export const kCont = y => (y - BL.gy0) / BL.S + .5;
-export const inBody = (x, y) => y >= BL.by0;
 /* 첫 자리(1번 자리) 손가락 모양: 1번 = 2칸, 2번 = 4칸(높은 2), 3번 = 5칸, 4번 = 7칸 — 처음 배우는 사람에게 이 칸만 진하게 */
 export const FIRST = new Set([2, 4, 5, 7]);
 const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(20261227);
@@ -125,67 +135,81 @@ function buildStatic(r, nm) { const B = BL, c = ST || mk(1, 1); if (c.width != M
     g.strokeStyle = 'rgba(255,248,230,.85)'; g.lineWidth = 1.2; g.beginPath(); top.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.strokeStyle = 'rgba(70,40,15,.55)'; g.lineWidth = 1; g.beginPath(); bot.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
   /* 줄 그림자(지판 위 3px, 몸통 위로 갈수록 줄이 높아 그림자가 멀어진다) */
   g.save(); g.filter = 'blur(1.6px)'; for (let s = 0; s < 4; s++) { g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = GA[s] * .9; g.beginPath(); g.moveTo(strX(s, B.gy0) + 3, B.gy0 + 2); g.lineTo(strX(s, B.yE) + 3, B.yE + 2); g.stroke(); } g.filter = 'blur(3px)'; for (let s = 0; s < 4; s++) { g.strokeStyle = 'rgba(25,6,0,.4)'; g.lineWidth = GA[s]; g.beginPath(); g.moveTo(strX(s, B.yE) + 4, B.yE + 8); g.lineTo(strX(s, B.yb) + 9, B.yb + 9); g.lineTo(strX(s, B.yt) + 5, B.yt + 6); g.stroke(); } g.restore(); g.filter = 'none';
-  /* 빈 줄 단추 넷(왼쪽 기둥) */ for (let s = 0; s < 4; s++) obDraw(g, s, 0);
-  /* 칸 글자: 도레미(영어로 바꿀 수 있음). 첫 자리 칸만 진하게, 손가락 번호는 귀퉁이에 작게 */
+  /* 부채꼴: 활이 지나는 네 칸을 가르는 가는 빛줄기 */ { const F = B.fan, R = F.R * 1.5; g.save(); g.beginPath(); g.rect(0, 0, W - B.right, H); g.clip(); g.beginPath(); g.moveTo(F.px, F.py); g.lineTo(...pol(R, F.a0)); g.lineTo(...pol(R, F.a0 - 4 * F.d)); g.closePath(); const fg = g.createRadialGradient(F.px, F.py, F.R * .2, F.px, F.py, F.R); fg.addColorStop(0, 'rgba(10,6,3,.05)'); fg.addColorStop(1, 'rgba(10,6,3,.42)'); g.fillStyle = fg; g.fill();
+    for (let i = 0; i <= 4; i++) { const a = F.a0 - i * F.d, [x, y] = pol(R, a), lg = g.createLinearGradient(F.px, F.py, x, y); lg.addColorStop(0, 'rgba(255,244,224,.05)'); lg.addColorStop(.6, 'rgba(255,244,224,.42)'); lg.addColorStop(1, 'rgba(255,244,224,.5)'); g.strokeStyle = lg; g.lineWidth = i && i < 4 ? 1.4 : .9; g.beginPath(); g.moveTo(F.px, F.py); g.lineTo(x, y); g.stroke(); } g.restore();
+  }
+  /* 줄감개 쪽 줄 이름, 손가락 번호(판 왼쪽에 한 번씩), 칸 이름 */
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let s = 0; s < 4; s++) { const x = strX(s, B.gy0); g.font = '600 11px SB,sans-serif'; g.fillStyle = 'rgba(226,218,206,.72)'; T(g, nm.en ? EN[s] : KO[s], x + (s < 2 ? -10 : 10), B.gy0 - 16);
-    for (let k = 1; k <= 7; k++) { const p = cellP(s, k), m = OPEN[s] + k, hot = nm.hot ? nm.hot.has(m) : FIRST.has(k), tx = nm.en ? TU.nm(m, 2).replace(/\d/, '') : TU.nm(m, 1);
-      if (hot) { g.fillStyle = 'rgba(255,248,236,.035)'; rr(g, p.x - B.cw / 2 + 5, p.y - B.S / 2 + 5, B.cw - 10, B.S - 10, 9); g.fill(); }
-      /* 줄을 사이에 두고 왼쪽(가로 화면은 아래) = 음 이름, 오른쪽(위) = 손가락 번호 */ const px = Math.round(clamp(Math.min(B.cw, B.S) * .3, 19, 30));
-      nameDraw(g, tx, p.x - B.cw * .25, p.y, hot ? px : px - 5, hot ? 900 : 600, hot ? '#f3ecdf' : 'rgba(214,204,190,.42)', p.x - 9);
-      if (hot && nm.fing !== false) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${px - 7}px SB,sans-serif`; g.fillStyle = 'rgba(196,186,172,.66)'; T(g, TU.V_FING[k], p.x + B.cw * .25, p.y, 0, 1); } } }
+  for (let s = 0; s < 4; s++) { g.font = '600 11px SB,sans-serif'; g.fillStyle = 'rgba(226,218,206,.8)'; T(g, nm.nm == 1 ? TU.nm(OPEN[s], 2) : nm.nm == 2 && !B.rot ? KO[s] + ' ' + TU.nm(OPEN[s], 2) : KO[s], strX(s, B.gy0), B.gy0 - 17); }
+  if (nm.fing !== false) for (const k of FIRST) { g.font = '600 13px SB,sans-serif'; g.fillStyle = 'rgba(206,196,182,.8)'; T(g, TU.V_FING[k], B.gx0 - 10, B.gy0 + B.S * (k - .5), 0, 1); }
   return c;
 }
 /* 줄 굵기(px)와 빛깔: 솔 = 은 감은 줄, 레 = 은, 라 = 알루미늄, 미 = 쇠줄 */
 const GA = [3.3, 2.7, 2.2, 1.5], SC = [['#5b5853', '#c9c4bc', '#f4f1ec'], ['#55524d', '#bdb8b0', '#efebe4'], ['#5e5c59', '#cfcbc5', '#f7f5f1'], ['#6a5f48', '#d8cfb6', '#fffaf0']];
-function obDraw(g, s, on) { const r = obR(s), en = OB_EN; g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = on ? 4 : 10; g.shadowOffsetY = on ? 1 : 4; const bg = g.createLinearGradient(0, r.y, 0, r.y + r.h); bg.addColorStop(0, on ? '#4a4540' : '#2c2926'); bg.addColorStop(1, on ? '#3a3632' : '#22201e'); g.fillStyle = bg; rr(g, r.x, r.y, r.w, r.h, 12); g.fill(); g.restore();
-  g.strokeStyle = on ? 'rgba(255,240,215,.55)' : 'rgba(255,255,255,.08)'; g.lineWidth = on ? 1.5 : 1; rr(g, r.x + .5, r.y + .5, r.w - 1, r.h - 1, 12); g.stroke();
-  const cx = r.x + r.w / 2, cy = r.y + r.h / 2; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = on ? '#fffaf2' : '#e9e2d6'; g.font = '900 22px BB,sans-serif'; T(g, en ? EN[s] : KO[s], cx, cy, 0, -8); g.font = '600 11px SB,sans-serif'; g.fillStyle = on ? 'rgba(255,244,228,.8)' : 'rgba(196,186,172,.62)'; T(g, en ? TU.nm(OPEN[s], 2) : '빈 줄', cx, cy, 0, 14);
-  /* 그 줄의 굵기와 빛깔(아래 작은 줄 조각) */ const [d, m, l] = SC[s]; if (BL.rot) { const u = cx - 25; g.fillStyle = d; g.fillRect(u - GA[s] / 2, cy - 16, GA[s], 32); g.fillStyle = m; g.fillRect(u - GA[s] / 2 + .3, cy - 16, GA[s] * .55, 32); } else { const y = r.y + r.h - 12; g.fillStyle = d; g.fillRect(cx - 16, y - GA[s] / 2, 32, GA[s]); g.fillStyle = m; g.fillRect(cx - 16, y - GA[s] / 2 + .3, 32, GA[s] * .55); } }
-let OB_EN = 0;
+/* 이름표만 따로 그려 둔 겹: 줄 위에 얹는다(줄이 글자를 가르지 않게) */
+let TP = null; function buildTop(r, nm) { const c = TP || mk(1, 1); c.width = Math.round(SW * r); c.height = Math.round(SH * r); const g = c.getContext('2d'); g.setTransform(...XF(r));
+  for (let s = 0; s < 4; s++) { badge(g, s, 0, nm.nm); for (let k = 1; k <= 7; k++) { const p = cellP(s, k), m = OPEN[s] + k; disc(g, p.x, p.y, m, nm.nm, (nm.hot ? nm.hot.has(m) : FIRST.has(k)) ? 1 : 0); } } return c; }
+/* 지금 나는 음을 지판 오른쪽 빈 기둥에 크게(세로 화면) */
+function nowBig(g, m, sub, a) { const B = BL, x = (B.gx1 + W) / 2 + 2, y = B.gy0 + B.S * 1.3, w = W - B.gx1; if (B.rot || w < 64) return; const px = clamp(w * .36, 24, 56); g.globalAlpha = a; nameDraw(g, TU.nm(m), x, y, px, 900, '#f6efe2'); nameDraw(g, TU.nm(m, 2), x, y + px * .95, Math.round(px * .58), 900, '#eab553'); g.font = `600 ${Math.round(clamp(px * .36, 11, 16))}px SB,sans-serif`; g.fillStyle = 'rgba(214,204,190,.8)'; g.textAlign = 'center'; g.fillText(sub, x, y + px * 1.68); g.globalAlpha = 1; }
+let NB = null;
+/* 칸 이름표: 줄 위에 얹힌 뼈 빛 동그라미. kind 0 = 반음 칸(흐리게), 1 = 첫 자리 칸, 2 = 지금 누를 칸(호박색), 3 = 누르고 있는 칸 */
+const discR = () => clamp(Math.min(BL.cw, BL.S) * .5 - 4, 16, 34);
+function disc(g, x, y, m, mode, kind) { const R = discR() * (kind == 0 ? .84 : 1); g.save(); if (kind) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 6; g.shadowOffsetY = 2; } g.beginPath(); g.arc(x, y, R, 0, 7);
+  if (kind) { const c = [0, ['#efe7d8', '#d3c7b2'], ['#f6cd77', '#dd9d34'], ['#fffdf8', '#efe6d6']][kind], lg = g.createRadialGradient(x - R * .3, y - R * .4, R * .1, x, y, R * 1.1); lg.addColorStop(0, c[0]); lg.addColorStop(1, c[1]); g.fillStyle = lg; } else g.fillStyle = 'rgba(44,39,35,.94)'; g.fill(); g.restore();
+  g.lineWidth = 1; g.strokeStyle = kind ? 'rgba(60,40,20,.35)' : 'rgba(255,244,228,.16)'; g.beginPath(); g.arc(x, y, R - .5, 0, 7); g.stroke(); label(g, x, y, R, m, mode, kind ? '#241c15' : 'rgba(222,212,198,.72)'); }
+/* 이름: 도레미 / G3 / 둘 다(위에 도레미, 아래에 작게 G3) */
+function label(g, x, y, R, m, mode, col) { const ko = TU.nm(m), en = TU.nm(m, 2); if (mode == 2) { const px = Math.round(clamp(R * .78, 13, 24)); nameDraw(g, ko, x, y, px, 900, col, 0, -R * .2); g.globalAlpha *= .82; nameDraw(g, en, x, y, Math.round(clamp(R * .48, 9.5, 15)), 600, col, 0, R * .5); g.globalAlpha /= .82; }
+  else nameDraw(g, mode ? en : ko, x, y, Math.round(clamp(R * (mode ? .76 : .92), 13, 28)), 900, col); }
+/* 부채꼴 끝의 줄 이름표. on: 0 보통, 1 울리는 중, 2 그을 차례 */
+const bdgR = () => clamp(BL.fan.R * BL.fan.d * .36, 15, 30);
+function badge(g, s, on, mode) { const R = bdgR(), a = midA(s), [x, y] = pol(BL.fan.R - R - 7, a); g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 7; g.shadowOffsetY = 2; g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = on == 2 ? '#eab553' : on ? '#fffaf0' : 'rgba(26,20,16,.86)'; g.fill(); g.restore(); g.strokeStyle = on ? 'rgba(255,255,255,.7)' : 'rgba(255,240,215,.5)'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, R - .7, 0, 7); g.stroke(); label(g, x, y, R, OPEN[s], mode, on ? '#241c15' : '#f6efe2'); }
+function wedge(g, s, fill) { const F = BL.fan, R = F.R * 1.5, a = F.a0 - s * F.d; g.save(); g.beginPath(); g.rect(0, 0, W - BL.right, H); g.clip(); g.beginPath(); g.moveTo(F.px, F.py); g.lineTo(...pol(R, a)); g.lineTo(...pol(R, a - F.d)); g.closePath(); const lg = g.createRadialGradient(F.px, F.py, F.R * .15, F.px, F.py, F.R); lg.addColorStop(0, `rgba(${fill},0)`); lg.addColorStop(1, `rgba(${fill},.5)`); g.fillStyle = lg; g.fill(); g.restore(); }
+/* 줄받침을 앞에서 본 작은 그림: 줄 넷이 둥글게 놓여 있어서 활을 기울여야 한 줄만 닿는다 */
+function bridge(g, s, a) { const F = BL.fan, cw = 74, ch = 46, u = BL.rot ? 6 + ch / 2 : 6 + cw / 2, v = BL.rot ? H - 8 - cw / 2 : H - 6 - ch / 2; if (F.py + (u + (BL.rot ? ch : cw) / 2 - F.px) * Math.tan(4 * F.d - F.a0) > v - (BL.rot ? cw : ch) / 2 + 2) return; const c = scr(u, v); g.save(); g.setTransform(DPR, 0, 0, DPR, c.x * DPR, c.y * DPR); g.fillStyle = 'rgba(20,16,13,.82)'; rr(g, -cw / 2, -ch / 2, cw, ch, 9); g.fill(); g.beginPath(); g.rect(-cw / 2 + 2, -ch / 2 + 2, cw - 4, ch - 4); g.clip();
+  const R = 30, cy = 30, P4 = [0, 1, 2, 3].map(i => { const q = (1.5 - i) * .274; return [-R * Math.sin(q), cy - R * Math.cos(q)]; }); g.fillStyle = '#c99f66'; g.beginPath(); g.moveTo(-20, ch / 2); g.lineTo(-19, 8); g.quadraticCurveTo(0, -7, 19, 8); g.lineTo(20, ch / 2); g.closePath(); g.fill();
+  P4.forEach(([x, y], i) => { g.fillStyle = i == s ? '#f1c46a' : '#f3ecdf'; g.beginPath(); g.arc(x, y, i == s ? 3.2 : 2.2, 0, 7); g.fill(); }); const [bx, by] = P4[s], t = (1.5 - s) * .274 + (a - midA(s)); g.strokeStyle = '#f6f1e6'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 60 * Math.cos(t), by - 4 + 60 * Math.sin(t)); g.lineTo(bx + 60 * Math.cos(t), by - 4 - 60 * Math.sin(t)); g.stroke(); g.restore(); }
+let DPR = 1;
 /* ---------- 매 장면 그리기 ----------
-   o: { press: [{s,k,live,x,y,kc}], act: [{s,k,amp,kf}], bow: {y,c,v,dir,str:[s..]}|null, want: {s,k}|null, names:{en,hot,fing}, t } */
+   o: { press: [{s,k,live,x,y}], act: [{s,k,amp,kf}], bow: {a,c,v,dir,str:[s..],alpha}|null, want: {s,k}|null, held: 바른 칸을 짚고 있나, names:{nm,hot,fing}, t } */
 const PT = []; let lastT = 0; const ROS = [0, 0, 0, 0];
-export function draw(g, r, o) { const B = BL, nk = (o.names.en ? 1 : 0) + '|' + (o.names.hot ? [...o.names.hot].join(',') : '') + '|' + B.ver + '|' + SW + 'x' + SH + '|' + r + '|' + B.rot;
-  if (!ST || nk != STk) { OB_EN = o.names.en ? 1 : 0; ST = buildStatic(r, o.names); STk = nk; } g.setTransform(r, 0, 0, r, 0, 0); g.drawImage(ST, 0, 0, SW, SH); g.setTransform(...XF(r)); const t = o.t, dt = clamp(t - lastT, 0, .1); lastT = t;
+export function draw(g, r, o) { const B = BL, nk = o.names.nm + '|' + (o.names.hot ? [...o.names.hot].join(',') : '') + '|' + B.ver + '|' + SW + 'x' + SH + '|' + r + '|' + B.rot;
+  if (!ST || nk != STk) { ST = buildStatic(r, o.names); TP = buildTop(r, o.names); STk = nk; } DPR = r; g.setTransform(r, 0, 0, r, 0, 0); g.drawImage(ST, 0, 0, SW, SH); g.setTransform(...XF(r)); const t = o.t, dt = clamp(t - lastT, 0, .1); lastT = t;
   /* 송진 가루가 쌓인 자리(줄 아래 몸통 위, 지판 끝과 줄받침 사이) */
   for (let s = 0; s < 4; s++) if (ROS[s] > .01) { const a = Math.min(.22, ROS[s] * .02), y0 = B.yE + 6, y1 = B.yb - 6; g.save(); g.filter = 'blur(3px)'; g.fillStyle = `rgba(250,246,236,${a})`; g.beginPath(); g.moveTo(strX(s, y0) - 7, y0); g.lineTo(strX(s, y0) + 7, y0); g.lineTo(strX(s, y1) + 6, y1); g.lineTo(strX(s, y1) - 6, y1); g.fill(); g.restore(); }
-  /* 누른 칸·빈 줄 단추 */
-  for (const p of o.press) { if (p.k == 0) { obDraw(g, p.s, 1); continue; } const c = cellP(p.s, p.k); g.fillStyle = p.live ? 'rgba(255,236,200,.14)' : 'rgba(255,236,200,.07)'; rr(g, c.x - B.cw / 2 + 3, c.y - B.S / 2 + 3, B.cw - 6, B.S - 6, 10); g.fill(); g.strokeStyle = p.live ? 'rgba(255,236,200,.55)' : 'rgba(255,236,200,.25)'; g.lineWidth = 1.5; g.stroke(); }
-  /* 눌러야 할 칸(노래·배우기): 테두리 고리가 줄어들며 다가온다 */
-  /* 다음 누를 칸: 호박색 판을 깔고 이름을 진하게 — 멀리서도 한눈에. 바깥으로 퍼지는 고리가 '여기'를 알린다 */
-  if (o.want) { const w = o.want, c = w.k > 0 ? cellP(w.s, w.k) : obC(w.s), q = w.k > 0 ? { x: c.x - B.cw / 2 + 4, y: c.y - B.S / 2 + 4, w: B.cw - 8, h: B.S - 8 } : obR(w.s), ph = (t * .9) % 1, m = OPEN[w.s] + w.k;
-    g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, q.x, q.y + 2, q.w, q.h, 10); g.fill(); const ag = g.createLinearGradient(0, q.y, 0, q.y + q.h); ag.addColorStop(0, '#f1c46a'); ag.addColorStop(1, '#d99a32'); g.fillStyle = ag; rr(g, q.x, q.y, q.w, q.h, 10); g.fill();
-    g.strokeStyle = `rgba(241,196,106,${.7 * (1 - ph)})`; g.lineWidth = 3; rr(g, q.x - 9 * ph, q.y - 9 * ph, q.w + 18 * ph, q.h + 18 * ph, 10 + 9 * ph); g.stroke();
-    const tx = w.k > 0 ? (o.names.en ? TU.nm(m, 2).replace(/\d/, '') : TU.nm(m, 1)) : (o.names.en ? EN[w.s] : KO[w.s]), px = Math.round(clamp(Math.min(B.cw, B.S) * .3, 19, 30)) + 2;
-    if (w.k > 0) { nameDraw(g, tx, c.x - B.cw * .25, c.y, px, 900, '#1d1712', c.x - 9); g.textAlign = 'center'; g.font = `700 ${px - 9}px SB,sans-serif`; T(g, TU.V_FING[w.k] + '번', c.x + B.cw * .25, c.y, 0, 1); } else { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1d1712'; g.font = '900 23px BB,sans-serif'; T(g, tx, c.x, c.y, 0, -8); } }
-  /* 그다음 칸(점선)과 곧 칠 칸에 다가오는 고리(박자대로: 한 박 반 앞에서 줄어들어 시작 순간 칸 테두리에 닿음) */
-  const box = w => w.k > 0 ? (c => ({ x: c.x - B.cw / 2 + 4, y: c.y - B.S / 2 + 4, w: B.cw - 8, h: B.S - 8 }))(cellP(w.s, w.k)) : (q => ({ x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 4 }))(obR(w.s));
-  if (o.next && !(o.want && o.next.s == o.want.s && o.next.k == o.want.k)) { const q = box(o.next); g.setLineDash([6, 5]); g.strokeStyle = 'rgba(241,196,106,.8)'; g.lineWidth = 2; rr(g, q.x, q.y, q.w, q.h, 10); g.stroke(); g.setLineDash([]); }
-  if (o.cue) { const q = box(o.cue), L = clamp(o.cue.lead / 1.5, 0, 1), d = L * Math.min(B.cw, B.S) * .55; g.strokeStyle = `rgba(250,214,140,${.95 - .45 * L})`; g.lineWidth = 3; rr(g, q.x - d, q.y - d, q.w + 2 * d, q.h + 2 * d, 10 + d * .5); g.stroke(); }
+  const mode = o.names.nm, w = o.want, ring = (x, y, R, a, lw) => { g.strokeStyle = `rgba(246,205,119,${a})`; g.lineWidth = lw; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke(); };
+  /* 활이 지나는 부채꼴 칸: 울리는 줄은 밝게, 그을 차례인 줄은 호박색 */
+  if (w) wedge(g, w.s, '241,186,84'); if (o.bow) for (const s of o.bow.str) if (!w || s != w.s) wedge(g, s, '255,246,226');
   /* 줄: 떨리는 줄은 누른 곳(없으면 줄받이)에서 줄받침까지 흐릿하게 넓어진다 */
   for (let s = 0; s < 4; s++) { const a = o.act.find(q => q.s == s), yS = a && a.k > 0 ? B.gy0 + B.S * (a.kf - .5) : B.gy0 - 2, amp = a ? a.amp : 0, pts = []; const N = 46;
     for (let i = 0; i <= N; i++) { const y = B.gy0 - 9 + (B.yt + 2 - (B.gy0 - 9)) * i / N; pts.push([strX(s, y), y]); }
     if (amp > .02) { g.fillStyle = `rgba(245,240,230,${.08 + .12 * Math.min(1, amp)})`; g.beginPath(); const L = [], R = []; for (const [x, y] of pts) { const u = (y - yS) / (B.yb - yS), e = u > 0 && u < 1 ? Math.sin(Math.PI * u) * amp * 5 * (.85 + .15 * Math.sin(t * 80 + s)) : 0; L.push([x - e - GA[s] / 2, y]); R.push([x + e + GA[s] / 2, y]); } [...L, ...R.reverse()].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }
     const [d, m, l] = SC[s], line = (w, col, dx = 0, dash) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x + dx, y) : g.moveTo(x + dx, y)); g.stroke(); };
     line(GA[s] + 1, 'rgba(0,0,0,.55)'); line(GA[s], m); line(GA[s] * .35, l, -GA[s] * .18); if (s < 3) line(GA[s], 'rgba(40,36,30,.35)', 0, [.9, 1.1]); g.setLineDash([]); }
-  /* 활: 오른쪽이 손잡이(활집), 왼쪽이 활 끝. 말총은 줄 위, 활대는 지판 쪽으로 살짝 기울어 위에 보인다 */
-  /* 판을 돌린 가로 화면: 활대가 맨 위 제목 줄 밑으로만 보이게 */ if (o.bow) { g.save(); if (BL.rot) { g.beginPath(); g.rect(0, 0, W - 44, H); g.clip(); } bowDraw(g, o.bow, dt); g.restore(); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(TP, 0, 0); g.setTransform(...XF(r));
+  if (o.act.length) NB = { ...o.act[0], t }; if (NB && t - NB.t < 1.6) nowBig(g, OPEN[NB.s] + NB.k, `${KO[NB.s]} 줄${NB.k ? ' ' + TU.V_FING[NB.k] + '번' : ''}`, clamp((1.6 - t + NB.t) / .5, 0, 1));
+  /* 칸 이름표: 누른 칸, 누를 칸(번지는 고리), 그다음 칸(점선), 박자대로면 다가오는 고리 */
+  { const R = discR(), ph = (t * .9) % 1, spot = q => q.k > 0 ? { ...cellP(q.s, q.k), R } : (([x, y]) => ({ x, y, R: bdgR() }))(pol(BL.fan.R - bdgR() - 7, midA(q.s)));
+    for (const p of o.press) { const c = cellP(p.s, p.k); g.fillStyle = p.live ? 'rgba(255,240,212,.22)' : 'rgba(255,240,212,.1)'; g.beginPath(); g.arc(c.x, c.y, R + 9, 0, 7); g.fill(); disc(g, c.x, c.y, OPEN[p.s] + p.k, mode, 3); }
+    for (let s = 0; s < 4; s++) { const on = o.bow && o.bow.str.includes(s); if (w && w.s == s) badge(g, s, 2, mode); else if (on) badge(g, s, 1, mode); }
+    if (w) { const c = spot(w); if (w.k > 0) { const m = OPEN[w.s] + w.k; disc(g, c.x, c.y, m, mode, o.held ? 3 : 2); if (o.held) ring(c.x, c.y, R + 3, .95, 3); else { ring(c.x, c.y, R + 2, 1, 2.5); ring(c.x, c.y, R + 2 + 11 * ph, .7 * (1 - ph), 3); } } if (!w.k || o.held) { const q = spot({ s: w.s, k: 0 }); ring(q.x, q.y, q.R + 11 * ph, .8 * (1 - ph), 3); } }
+    if (o.next && !(w && o.next.s == w.s && o.next.k == w.k)) { const c = spot(o.next); g.setLineDash([5, 4]); ring(c.x, c.y, c.R + 3, .85, 2); g.setLineDash([]); }
+    if (o.cue) { const c = spot(o.cue), L = clamp(o.cue.lead / 1.5, 0, 1); ring(c.x, c.y, c.R + 2 + L * 30, .95 - .45 * L, 3); } }
+  /* 활: 부채꼴 축을 지나는 각대로 기운다. 손가락이 쥔 쪽이 손잡이(활집) */
+  if (o.bow) { g.save(); if (BL.rot) { g.beginPath(); g.rect(0, 0, W - 44, H); g.clip(); } bowDraw(g, o.bow, dt); g.restore(); }
+  bridge(g, o.bow ? o.bow.str[0] : w ? w.s : 2, o.bow ? o.bow.a : midA(w ? w.s : 2));
   /* 송진 가루 날림 */ for (let i = PT.length - 1; i >= 0; i--) { const p = PT[i]; p.l -= dt; if (p.l <= 0) { PT.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; g.fillStyle = `rgba(255,252,244,${Math.min(1, p.l * 1.6) * .8})`; g.fillRect(p.x, p.y, p.r, p.r); }
-  /* 누른 손가락 위 말풍선: 손가락에 가리지 않게 위쪽에 크게 */
+  /* 누른 손가락 위 말풍선(가로 화면만 — 세로는 오른쪽 기둥에 크게 나온다) */
   g.setTransform(r, 0, 0, r, 0, 0);
-  for (const p of o.press) { if (!p.live) continue; const c = p.k > 0 ? cellP(p.s, p.k) : obC(p.s), m = OPEN[p.s] + p.k, tx = p.k ? `${TU.V_FING[p.k]}번 · ${o.names.en ? TU.nm(m, 2) : TU.nm(m, 1)}` : `${o.names.en ? EN[p.s] : KO[p.s]} 빈 줄`; g.font = '900 17px BB,sans-serif'; const tw = g.measureText(tx).width + 24, q = p.k > 0 ? scr(p.x, p.y) : scr(c.x, c.y);
-    /* 세로: 손가락 위쪽(줄감개 쪽) 76px, 빈 줄 단추는 오른쪽 옆. 가로: 손가락 왼쪽(줄감개 쪽), 빈 줄 단추는 위쪽 */
-    let bx, by; if (!B.rot) { bx = p.k > 0 ? q.x : q.x + B.ow * .5 + tw / 2 + 6; by = p.k > 0 ? Math.max(B.top + 16, q.y - 76) : q.y; } else { bx = p.k > 0 ? q.x - tw / 2 - 40 : q.x; by = p.k > 0 ? q.y - 26 : q.y - B.ow * .5 - 24; }
+  if (B.rot) for (const p of o.press) { if (!p.live) continue; const m = OPEN[p.s] + p.k, tx = `${TU.V_FING[p.k]}번 · ${mode == 1 ? TU.nm(m, 2) : TU.nm(m) + (mode == 2 ? ' ' + TU.nm(m, 2) : '')}`; g.font = '900 17px BB,sans-serif'; const tw = g.measureText(tx).width + 24, q = scr(p.x, p.y);
+    /* 손가락 왼쪽(줄감개 쪽) */ let bx = q.x - tw / 2 - 40, by = q.y - 26;
     bx = clamp(bx, tw / 2 + 4, SW - tw / 2 - 4); by = clamp(by, 20, SH - 20);
     g.fillStyle = 'rgba(24,22,20,.94)'; rr(g, bx - tw / 2, by - 17, tw, 34, 9); g.fill(); g.strokeStyle = 'rgba(255,240,215,.22)'; g.lineWidth = 1; g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fbf6ee'; g.fillText(tx, bx, by + 1); }
 }
-function bowDraw(g, b, dt) { const B = BL, y = b.y, ppc = 1.25 * W / 61, sx = strX(b.str[0] ?? 2, y), frog = sx + b.c * ppc, tip = frog - 72 * ppc, a = b.alpha ?? 1; g.save(); g.globalAlpha = a;
+function bowDraw(g, b, dt) { const F = BL.fan, tp = b.str.map(s => touchP(s, b.a)), ppc = PPC(), y = 0, frog = tp[0].r + b.c * ppc, tip = frog - 72 * ppc; g.save(); g.globalAlpha = b.alpha ?? 1; g.translate(F.px, F.py); g.rotate(-b.a);
   /* 그림자 */ g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(20,6,0,.5)'; g.fillRect(tip, y + 9, frog - tip + 30, 10); g.restore();
   /* 말총: 옅은 상아빛 가는 띠(털 결), 줄 위에 닿는다 */ const hy = y - 2.5, hh = 5; const hg = g.createLinearGradient(0, hy, 0, hy + hh); hg.addColorStop(0, 'rgba(248,244,234,.95)'); hg.addColorStop(.6, 'rgba(226,218,202,.92)'); hg.addColorStop(1, 'rgba(176,166,148,.9)'); g.fillStyle = hg; g.fillRect(tip + 8, hy, frog - tip - 8, hh);
   g.fillStyle = 'rgba(120,108,90,.28)'; for (let i = 1; i < 4; i++) g.fillRect(tip + 8, hy + i * hh / 4, frog - tip - 8, .45);
   /* 활대(페르남부코, 둥근 막대): 지판 쪽으로 기울어 말총 위쪽에 보인다 */ const sy = y - 11, sg = g.createLinearGradient(0, sy - 3, 0, sy + 3); sg.addColorStop(0, '#3e1506'); sg.addColorStop(.3, '#a54d24'); sg.addColorStop(.45, '#d98a58'); sg.addColorStop(.62, '#8a3814'); sg.addColorStop(1, '#2a0d03'); g.fillStyle = sg; rr(g, tip + 2, sy - 2.8, frog - tip + 40, 5.6, 2.8); g.fill(); g.fillStyle = 'rgba(255,226,196,.45)'; g.fillRect(tip + 6, sy - 1.3, frog - tip + 30, .8);
   /* 활 머리(상아 판)와 손잡이(흑단 활집, 자개 눈, 은 고리) */ g.fillStyle = '#2a1206'; g.beginPath(); g.moveTo(tip + 2, sy - 3); g.lineTo(tip - 6, sy - 5); g.lineTo(tip - 9, hy + hh); g.lineTo(tip + 9, hy + hh); g.closePath(); g.fill(); g.fillStyle = '#efe6d2'; g.fillRect(tip - 9, hy - 1, 3, hh + 2);
   g.fillStyle = '#16110e'; rr(g, frog - 4, hy - 7, 32, 17, 3); g.fill(); g.fillStyle = 'rgba(210,232,236,.92)'; g.beginPath(); g.arc(frog + 12, hy + 1.5, 2.8, 0, 7); g.fill(); const mg = g.createLinearGradient(0, hy - 7, 0, hy + 10); mg.addColorStop(0, '#f6f4f0'); mg.addColorStop(.45, '#a5a29c'); mg.addColorStop(1, '#55524e'); g.fillStyle = mg; g.fillRect(frog - 6, hy - 7, 3, 17); g.fillRect(frog + 26, sy - 3, 8, 6);
-  /* 줄에 닿는 곳: 송진이 날리고 쌓인다 */ if (b.v > 3) for (const s of b.str) { const x = strX(s, y); ROS[s] = Math.min(12, ROS[s] + dt * .5); if (Math.random() < b.v * .02) PT.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 4, vx: (Math.random() - .5) * 30 - b.dir * 14, vy: -12 - Math.random() * 26, l: .5 + Math.random() * .7, r: .8 + Math.random() * 1.2 }); }
-  g.restore(); }
+  /* 줄에 닿는 곳: 송진이 날리고 쌓인다 */ g.restore(); if (b.v > 3) for (const [i, s] of b.str.entries()) { const { x, y } = tp[i]; ROS[s] = Math.min(12, ROS[s] + dt * .5); if (Math.random() < b.v * .02) PT.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 4, vx: (Math.random() - .5) * 30 - b.dir * 14, vy: -12 - Math.random() * 26, l: .5 + Math.random() * .7, r: .8 + Math.random() * 1.2 }); } }

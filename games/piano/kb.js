@@ -1,14 +1,14 @@
 // 건반(평면): 상아 흰 건반·흑단 검은 건반·빨간 펠트·금빛 판정선. 화면 자리 계산, 손가락이 닿은 점 → 건반과 세기, 누름 상태, 맞힌 순간 금빛
-import { keyX, isB, LO, HI, nm, oct, clamp } from './base.js';
+import { keyX, isB, LO, HI, nm, oct, sci, clamp } from './base.js';
 /* KV: 보이는 흰 건반 n 개, 가운데 cx(흰 건반 단위), 흰 건반 폭 s(px), 건반 높이 Hk, 건반 윗변 top, 검은 건반 폭 bw·길이 bl */
 export const KV = { n: 10, cx: 0, s: 84, W: 844, H: 390, Hk: 200, top: 190, bw: 50, bl: 124 };
 export const KS = {}; for (let m = LO; m <= HI; m++) KS[m] = { down: 0, hand: 'R', v: 0, t: 0, hit: 0 };
 export const guide = new Set(); // 눌러야 할 건반(윗부분이 손 색으로 빛남)
-export const OPT = { names: 1, gh: null }; // names: 흰 건반에 계이름, gh(m): 반짝일 건반의 손(R·L)
+export const OPT = { names: 3, gh: null }; // names: 흰 건반 이름(0 없음, 1 도, 2 C4, 3 둘 다), gh(m): 반짝일 건반의 손(R·L)
 export function layout(Wd, Hd, n, cx, Hk) { const s = Wd / n; Object.assign(KV, { n, cx, s, W: Wd, H: Hd, Hk, top: Hd - Hk, bw: Math.round(s * .59), bl: Math.round(Hk * .62) }); return KV; }
 export const hitY = () => KV.top; // 판정선 = 건반 윗변
 export const sx = x => (x - KV.cx) / KV.n * KV.W + KV.W / 2;
-const bHalf = () => clamp(KV.s * .38, 22.5, 32); // 검은 건반은 보이는 폭(흰 건반의 0.59)보다 넓게 받는다: 누르는 폭 60~64px
+const bHalf = () => Math.min(Math.max(KV.s * .38, 22.5), 32, KV.s * .4); // 검은 건반은 보이는 폭(흰 건반의 0.59)보다 넓게 받는다: 보통 크기에서 누르는 폭 60~64px, 건반을 작게 줄이면 흰 건반 자리를 빼앗지 않게 함께 좁아짐
 const BL = [], WH = []; for (let m = LO; m <= HI; m++) (isB(m) ? BL : WH).push(m);
 /* 건반 위 누르기 좋은 한 점: 흰 건반은 검은 건반 아래 앞쪽, 검은 건반은 가운데 */
 export const keyPt = m => isB(m) ? { x: sx(keyX(m)), y: KV.top + KV.bl * .55 } : { x: sx(keyX(m)), y: KV.top + KV.bl + (KV.Hk - KV.bl) * .45 };
@@ -34,6 +34,14 @@ const bot = (x, l, t, w, h, r) => { r = Math.min(r, w / 2, h / 2); x.beginPath()
 const vg = (x, y0, y1, st) => { const g = x.createLinearGradient(0, y0, 0, y1); for (const [c, p] of st) g.addColorStop(clamp(p), c); return g; };
 let feltP = null, feltX = null;
 const felt = x => { if (feltP && feltX === x) return feltP; const c = document.createElement('canvas'); c.width = 3; c.height = 7; const g = c.getContext('2d'); g.fillStyle = vg(g, 0, 7, [['#4f0c17', 0], ['#87202f', .45], ['#5f101c', 1]]); g.fillRect(0, 0, 3, 7); g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, 0, 1, 7); feltX = x; return feltP = x.createPattern(c, 'repeat'); };
+/* 흰 건반 이름: 도 · C4 · 둘 다(도 아래에 C4). 건반이 좁아지면 글자를 줄이고, 아주 좁으면 도 자리에만 C4 처럼 쓴다 */
+function keyName(x, m, X, w, by, d) {
+  const o = OPT.names, c = m % 12 == 0, big = d ? '#6d5332' : m == 60 ? '#b4553f' : '#7d7464', sm = d ? '#6d5332' : m == 60 ? '#b4553f' : '#8a8071';
+  const put = (t, px, y, col) => { x.fillStyle = col; x.font = `600 ${px}px SB,sans-serif`; x.fillText(t, X, y); };
+  if (w < 19) { if (c) put(o == 1 ? '도' : sci(m), w < 15 ? 9 : 10, by, big); return; }
+  const f = w > 44 ? 13 : w > 27 ? 12 : 11, g = w > 44 ? 11.5 : w > 27 ? 11 : 10;
+  if (o == 2) put(sci(m), w > 44 ? 13 : g, by, big); else if (o == 3) { put(nm(m), f, by - g - 3, big); put(sci(m), g, by, sm); } else put(nm(m), f, by, big);
+}
 /* 건반 전부: judge = 금빛 판정선(노래·배우기), t = 초(반짝임) */
 export function drawKeys(x, judge, t) {
   const { s, W: Wd, H: Hd, Hk, top, bw, bl } = KV, now = performance.now(), lip = Math.max(9, Math.round(Hk * .05)), fr = Math.max(7, Math.round(bl * .07)), pul = .82 + .18 * Math.sin(t * 6);
@@ -49,7 +57,7 @@ export function drawKeys(x, judge, t) {
     if (guide.has(m) && !d) { const c = HC[(OPT.gh && OPT.gh(m)) || 'R'][4]; x.fillStyle = vg(x, top, top + Hk * .46, [[`rgba(${c},${.62 * pul})`, 0], [`rgba(${c},0)`, 1]]); x.fillRect(l, top, w, Hk * .46); }
     { const e = now - k.hit; if (e >= 0 && e < 420) { x.fillStyle = vg(x, top, top + 34, [[`rgba(255,226,160,${.42 * (1 - e / 420)})`, 0], ['rgba(255,226,160,0)', 1]]); x.fillRect(l, top, w, 34); } } // 맞힌 흰 건반 윗변이 밝아짐
     const lh = d ? lip - 4 : lip; x.fillStyle = gl; bot(x, l, Hd - lh, w, lh, 4); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(l, Hd - lh, w, 1);
-    if (OPT.names && w > 22) { const nmT = nm(m), sub = m % 12 == 0 ? String(oct(m)) : '', by = Hd - lh - 8; x.font = '600 12px SB,sans-serif'; const a = x.measureText(nmT).width; x.font = '600 8.5px SB,sans-serif'; const b = sub ? x.measureText(sub).width + 1 : 0; x.fillStyle = d ? '#6d5332' : m == 60 ? '#b4553f' : '#9a907e'; x.textAlign = 'left'; x.font = '600 12px SB,sans-serif'; x.fillText(nmT, X - (a + b) / 2, by); if (sub) { x.font = '600 8.5px SB,sans-serif'; x.fillText(sub, X - (a + b) / 2 + a + 1, by); } x.textAlign = 'center'; } // 가운데 도는 붉은 글씨(배우기에서 '빨간 글씨 도')
+    if (OPT.names) keyName(x, m, X, w, Hd - lh - 8, d); // 가운데 도는 붉은 글씨(배우기에서 '빨간 글씨 도')
   }
   const gb = x.createLinearGradient(0, 0, bw, 0); gb.addColorStop(0, '#2a2827'); gb.addColorStop(.14, '#100f0f'); gb.addColorStop(.86, '#0a0909'); gb.addColorStop(1, '#211f1e');
   const gs = vg(x, top + 5, top + bl - fr - 6, [['rgba(255,255,255,.18)', 0], ['rgba(255,255,255,.03)', 1]]), gf = vg(x, top + bl - fr, top + bl + 3, [['#3d3a38', 0], ['#171615', 1]]);

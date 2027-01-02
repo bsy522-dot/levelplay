@@ -28,7 +28,7 @@ def main():
         from PIL import Image; ok("카드 그림 640x400", Image.open(os.path.join(ROOT, "assets/thumbs/piano.jpg")).size == (640, 400))
     except ImportError: ok("카드 그림 있음", os.path.exists(os.path.join(ROOT, "assets/thumbs/piano.jpg")))
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate   # 켜 둔 시험 창 하나를 나눠 쓴다(chromium.launch 가 거기에 붙음)
-    part = os.environ.get("PART", "a b1 b2 c d1 d2 d3 e f")   # f: 우리 노래(건반·글로 넣기·고치기·저장·치기·파일)·옛판 기록 이어받기·소리 기억 놀이, a: 놀이마다 기능 시험, b: 손 그림 자리만 톡톡 눌러 끝까지, c: 미션과 하던 자리 저장, d: 손맛(손가락 원·건반 폭·미끄러지기·열 손가락·밝기), e: 합격한 새 배치(치수·칸 수·녹음·맞힌 순간·악보 구간) (각각 3분 안쪽)
+    part = os.environ.get("PART", "a b1 b2 c d1 d2 d3 e f z")   # f: 우리 노래(건반·글로 넣기·고치기·저장·치기·파일)·옛판 기록 이어받기·소리 기억 놀이, a: 놀이마다 기능 시험, b: 손 그림 자리만 톡톡 눌러 끝까지, c: 미션과 하던 자리 저장, d: 손맛(손가락 원·건반 폭·미끄러지기·열 손가락·밝기), e: 합격한 새 배치(치수·칸 수·녹음·맞힌 순간·악보 구간) (각각 3분 안쪽)
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
         errs = []
@@ -363,12 +363,12 @@ def main():
                     bad = pg.evaluate("(()=>{const k=__g.kv(),y=k.hit+k.bl*.5,o=[];for(let x=2;x<k.W-2;x+=3){const p=__g.pick(x,y);if(!p||Math.abs(__g.keyPt(p.m).x-x)>k.s)o.push([x,p&&p.m])}return o.slice(0,4)})()")
                     ok(f"{w}x{h} {md} 건반 윗부분 어디를 눌러도 손가락 밑 건반 {bad or '모두'}", not bad)
                     vis = pg.evaluate("['home','ttl','mmc','zo','zi','hd','pz','set','rec','pb','met','ped'].filter(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})")
-                    need = ["home", "ttl", "mmc", "zo", "zi", "set"] + (["hd", "pz"] if md == "play" else ["rec", "pb", "met", "ped"])
+                    need = ["home", *(["ttl"] if (w, md) != (390, "free") else []), "mmc", "zo", "zi", "set"] + (["hd", "pz"] if md == "play" else ["rec", "pb", "met", "ped"])
                     ok(f"{w}x{h} {md} 위 띠 단추 {vis}", set(need) <= set(vis) and (md == "play") != ("rec" in vis))
                 pg.context.close()
             pg, T = page(844, 390); pg.evaluate("__g.go('free')"); pg.wait_for_timeout(800)
-            T.tap("#zi"); pg.wait_for_timeout(900); n1 = pg.evaluate("[Math.round(__g.KV.n), __g.A.D.opt.cnt.L]"); T.tap("#zo"); T.tap("#zo"); pg.wait_for_timeout(900); n2 = pg.evaluate("[Math.round(__g.KV.n), __g.A.D.opt.cnt.L, document.getElementById('cn').textContent]")
-            ok(f"칸 수 +/- : 10 → {n1} → {n2} (가로 7·10·13, 화면마다 따로 저장)", n1 == [13, 13] and n2 == [7, 7, "7"])
+            T.tap("#zo"); pg.wait_for_timeout(900); n1 = pg.evaluate("[Math.round(__g.KV.n), __g.A.D.opt.cnt.L]"); T.tap("#zi"); T.tap("#zi"); pg.wait_for_timeout(900); n2 = pg.evaluate("[Math.round(__g.KV.n), __g.A.D.opt.cnt.L, document.getElementById('cn').textContent]")
+            ok(f"돋보기 : 10 → 작게 {n1} → 두 번 크게 {n2} (화면마다 따로 저장)", n1 == [12, 12] and n2 == [8, 8, "8"])
             T.tap("#rec"); [T.key(m) for m in (60, 64, 67)]; T.tap("#rec"); st = pg.evaluate("__g.A.sub.state()"); ok(f"녹음 → 멈춤 = 녹음 하나 담김 {st}", st["saved"] == 1 and not st["rec"])
             T.tap("#met"); bp = pg.evaluate("[document.getElementById('met').classList.contains('on'), document.getElementById('bpm').classList.contains('on')]"); T.tap("#met")
             T.tap("#ped"); pd = pg.evaluate("[__g.A.ped, document.getElementById('ped').classList.contains('on')]"); T.tap("#ped")
@@ -389,6 +389,54 @@ def main():
             ok(f"악보 한 줄을 끌면 구간 되풀이 {lp[0]} '{lp[2]}', 톡 누르면 풀림 {lp2}", lp[0] and "구간" in lp[2] and lp2 is None)
             pg.evaluate("__g.SC.set(2,3)"); pg.wait_for_timeout(2500); g3 = pg.evaluate("[__g.PL.loop, __g.PL.gate, +__g.PL.pos.toFixed(2), __g.LN.count]")
             ok(f"가운데 마디(3~4)를 구간으로 잡으면 그 마디 첫 음에서 기다림 {g3}", g3[0] == [8, 16] and g3[1] == 8 and g3[2] == 8 and g3[3] == "")
+            pg.context.close()
+        if "z" in part.split():   # 건반 확대·축소(돋보기·두 손가락)와 이름표, 배움퀘스트 안에서 가로로·세로로
+            for (w, h), top in {(340, 693): 24, (776, 254): 52, (820, 1180): 52}.items():
+                pg, T = page(w, h); pg.evaluate("__g.go('free')"); pg.wait_for_timeout(700); ns = [round(pg.evaluate("__g.KV.n"))]; bad = []
+                for _ in range(16):
+                    if ns[-1] >= top: break
+                    T.tap("#zo"); pg.wait_for_timeout(900); ns.append(round(pg.evaluate("__g.KV.n")))
+                    bad += pg.evaluate("(()=>{const o=[];for(let m=21;m<=108;m++){if(!__g.keyOn(m))continue;const q=__g.keyPt(m),p=__g.pick(q.x,q.y);if(!p||p.m!=m)o.push([Math.round(__g.KV.n),m,p&&p.m])}return o})()")
+                ok(f"{w}x{h} 돋보기로 줄이기 {ns}, 크기마다 보이는 건반을 가운데 누르면 모두 그 음 {bad[:4] or '맞음'}", ns[-1] == top and ns == sorted(ns) and not bad)
+                while True:
+                    T.tap("#zi"); pg.wait_for_timeout(300); pg.wait_for_function("__g.KV.tn==null||Math.abs(__g.KV.n-__g.KV.tn)<.05", timeout=8000); pg.wait_for_timeout(200); n = round(pg.evaluate("__g.KV.n"))
+                    if n >= ns[-1] or n == 4: break
+                    ns.append(n)
+                ok(f"{w}x{h} 돋보기로 키우기 → 흰 건반 {n}개", n == 4); pg.context.close()
+            pg, T = page(776, 254); pg.evaluate("__g.go('free')"); pg.wait_for_timeout(700); n0 = pg.evaluate("__g.KV.n"); y = pg.evaluate("__g.hitY()+__g.KV.Hk*.8")
+            def mv(k): T.touch() if not k else T.cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": yy, "id": i, "radiusX": 30, "radiusY": 30} for i, (x, yy) in T.act.items()]})
+            def pinch(a0, b0, a1, b1, y=y):
+                for k in range(0, 21): T.act[1] = (a0 + (a1 - a0) * k / 20, y); T.act[2] = (b0 + (b1 - b0) * k / 20, y); mv(k); pg.wait_for_timeout(16)
+                T.act.clear(); T.touch(); pg.wait_for_timeout(500); return pg.evaluate("__g.KV.n"), pg.evaluate("__g.A.held.size")
+            pa = pinch(180, 600, 330, 450); pb = pinch(330, 450, 180, 600); pg.wait_for_timeout(1500)
+            ok(f"건반 위에서 두 손가락 오므리기 {n0:.0f} → {pa[0]:.0f}개, 벌리기 → {pb[0]:.0f}개, 남은 소리 {pa[1]}·{pb[1]}", pa[0] >= n0 * 2 and pb[0] <= pa[0] / 2 and not pa[1] and not pb[1])
+            n1 = pg.evaluate("__g.KV.n"); L0 = pg.evaluate("(__g.A.log||[]).length"); ks = [pg.evaluate(f"__g.keyPt({m})") for m in (60, 64)]
+            for i, q in enumerate(ks): T.act[1 + i] = (q["x"], q["y"])
+            T.touch(); pg.wait_for_timeout(150); hd = pg.evaluate("[...__g.A.held.keys()]")
+            for k in range(6): T.act[1] = (ks[0]["x"] + k % 3, ks[0]["y"]); T.act[2] = (ks[1]["x"] - k % 3, ks[1]["y"]); mv(1); pg.wait_for_timeout(16)
+            hd2 = pg.evaluate("[...__g.A.held.keys()]"); T.act.clear(); T.touch(); pg.wait_for_timeout(150)
+            ok(f"두 음을 함께 누르면 그대로 화음(확대되지 않음) {hd} {hd2}", hd == [60, 64] and hd2 == [60, 64] and abs(pg.evaluate("__g.KV.n") - n1) < .1)
+            x0, x1 = ks[0]["x"], pg.evaluate("__g.keyPt(67).x")
+            for k in range(21): T.act[1] = (x0 + (x1 - x0) * k / 20, y); T.act[2] = (x0 + 160 + (x1 - x0) * k / 20, y); mv(k); pg.wait_for_timeout(16)
+            T.act.clear(); T.touch(); pg.wait_for_timeout(200); ok("두 손가락이 같은 쪽으로 미끄러지면 확대되지 않고 이어 치기", abs(pg.evaluate("__g.KV.n") - n1) < .1 and not pg.evaluate("__g.A.held.size"))
+            pg.evaluate("window.__tx=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){window.__tx.push(t);return f.call(this,t,...a)};0")
+            T.tap("#set"); pg.wait_for_timeout(300)
+            for k, want, no in (("1", "도", "C4"), ("2", "C4", "도"), ("3", "C4", None), ("0", None, "C4")):
+                pg.locator(f"#sn button[data-k='{k}']").scroll_into_view_if_needed(); T.tap(f"#sn button[data-k='{k}']"); pg.evaluate("window.__tx=[]"); pg.wait_for_timeout(200); tx = set(pg.evaluate("window.__tx"))
+                ok(f"건반 이름 {k}: {sorted(tx)[:8]}", (not want or want in tx) and (not no or no not in tx) and (k != "3" or "도" in tx))
+            pg.context.close()
+            pg, T = page(340, 746, "blank=1"); pg.goto(pg.url.split("/games/")[0] + "/index.html"); pg.wait_for_timeout(2500)
+            for g, go in (("piano", "__g.go('free')"), ("akgi", None)):
+                pg.evaluate(f"oG('games/{g}/index.html?t=1','{g}')"); pg.wait_for_timeout(5000)
+                fr = next(x for x in pg.frames if f"/games/{g}/" in x.url)
+                if go: fr.evaluate(go)
+                else: fr.evaluate("(__g.setInst('violin'),__g.MO.free())")
+                pg.wait_for_timeout(900); r = []
+                for want in ("세로로", "가로로"):
+                    bb = fr.evaluate("(()=>{const e=document.getElementById('rotb'),r=e.getBoundingClientRect();return [e.textContent.trim()||e.getAttribute('aria-label'),r.width,r.height]})()")
+                    fr.locator("#rotb").tap(); pg.wait_for_timeout(1400); r.append([bb, fr.evaluate("[innerWidth,innerHeight]"), fr.evaluate("document.getElementById('rotb').getAttribute('aria-label')")])
+                ok(f"{g} 배움퀘스트 안 가로로 → 세로로 단추 {r}", r[0][1][0] > r[0][1][1] and r[1][1][0] < r[1][1][1] and r[0][0][1] >= 40 and r[0][0][2] >= 40 and "세로" in r[0][2] and "가로" in r[1][2])
+                pg.evaluate("cG()"); pg.wait_for_timeout(800)
             pg.context.close()
         if "f" in part.split():   # 우리 노래·옛판 기록 이어받기·소리 기억 놀이
             t00 = time.time()

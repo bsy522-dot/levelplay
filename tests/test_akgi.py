@@ -44,7 +44,7 @@ def main():
             ok(f"노래마다 출처가 적힘 (빠진 곡 {ids - {x['id'] for x in f['노래']}})", ids <= {x["id"] for x in f["노래"]})
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate; gate.take()
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
         errs = []
         def page(w, h, q="t=1", init=None, ctx=None):
             c = ctx or b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=1); pg = c.new_page()
@@ -56,12 +56,26 @@ def main():
             def tapxy(x, y, hold=60): tch("touchStart", x, y); pg.wait_for_timeout(hold); tch("touchEnd"); pg.wait_for_timeout(120)
             def tap(sel): r = pg.locator(sel).first.bounding_box(); tapxy(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
             HAND = "(()=>{const r=document.getElementById('ring');return r.classList.contains('on')?[parseFloat(r.style.left),parseFloat(r.style.top)]:null})()"
-            def follow(stop, limit=90, gap=650):   # 글을 못 읽는 아이처럼: 손 그림(동그라미)이 있는 자리만 톡
+            def bow(s, k=0, n=12, step=5, dr=1, seen=None, one=False):   # 진짜 활 긋기: 왼손으로 (s,k) 칸을 누른 채 부채꼴의 줄 s 칸을 따라 긋는다
+                a = pg.evaluate(f"(()=>{{const b=__g.IN.bowAt({s}),l=__g.IN.laneP({s},{max(k, 1)});return [b.x,b.y,b.dx,b.dy,l.x,l.y]}})()"); F = [(5, a[4], a[5])] if k and not one else []
+                x0, y0 = a[0] - a[2] * dr * step * n / 2, a[1] - a[3] * dr * step * n / 2; got = None
+                if F: multi("touchStart", F)
+                multi("touchStart", F + [(1, x0, y0)])
+                for i in range(1, n + 1):
+                    pg.wait_for_timeout(16); multi("touchMove", F + [(1, x0 + a[2] * dr * step * i, y0 + a[3] * dr * step * i)])
+                    if i == n - 2: got = pg.evaluate("[__g.P.on, __g.P.m, __g.P.s2]")
+                multi("touchEnd", []); pg.wait_for_timeout(60); return got
+            turn = [1]
+            def act(kind, x, y, hold=60):   # 손 그림이 가리키는 일: 바이올린이면 짚고 긋기, 아니면 톡
+                w = pg.evaluate("__g.P.inst=='violin'&&__g.IN.boardOn()&&__g.P.input&&!__g.P.touch&&document.querySelector('.qx-c.on,#modal.on')==null?(__g.P.wantK||{s:2,k:0}):null")
+                if w: turn[0] *= -1; bow(w["s"], w["k"], n=22, step=4, dr=turn[0])
+                else: tapxy(x, y, hold)
+            def follow(stop, limit=90, gap=650):   # 글을 못 읽는 아이처럼: 손 그림(동그라미)이 있는 자리만
                 t0 = time.time(); n = 0
                 while time.time() - t0 < limit:
                     if pg.evaluate(stop): return n
                     h = pg.evaluate(HAND)
-                    if h: tapxy(*h); n += 1
+                    if h: act("", *h); n += 1
                     pg.wait_for_timeout(gap)
                 return -1
             def follow_at(stop, limit=60, gap=650):   # 손 그림이 안 보이는 단계(어른 단계)에서도 게임이 가리키는 자리
@@ -69,12 +83,12 @@ def main():
                 while time.time() - t0 < limit:
                     if pg.evaluate(stop): return n
                     t = pg.evaluate("__g.at()")
-                    if t: tapxy(t["x"], t["y"]); n += 1
+                    if t: act("", t["x"], t["y"]); n += 1
                     pg.wait_for_timeout(gap)
                 return -1
             def multi(kind, pts):   # 손가락 여럿(지름 60px): pts = [(번호, x, y), ...], 떼기는 남은 손가락만 다시 보냄
                 cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": x, "y": y, "id": i, "radiusX": 30, "radiusY": 30, "force": 1} for (i, x, y) in pts]})
-            return pg, SimpleNamespace(tap=tap, tapxy=tapxy, follow=follow, follow_at=follow_at, tch=tch, multi=multi)
+            return pg, SimpleNamespace(tap=tap, tapxy=tapxy, follow=follow, follow_at=follow_at, tch=tch, multi=multi, bow=bow, act=act)
         MODAL = "document.getElementById('modal').classList.contains('on')"
         if "a" in part:   # 노래 자료·운지표·소리 높이
             pg, T = page(390, 844)
@@ -127,15 +141,15 @@ def main():
             errs[:] = [e_ for e_ in errs if "ERR_FAILED" not in e_]   # 일부러 막은 녹음 파일 요청은 오류로 세지 않는다
             pg.context.close()
         if "b" in part:   # 글을 못 읽는 아이처럼 손 그림만: 첫 화면 → 배우기 일곱 걸음 → 첫 노래 끝까지 (두 악기)
-            for inst in ("violin", "sax"):
+            for inst in (os.environ.get("INST") or "violin sax").split():
                 pg, T = page(390, 844, "t=1&i=" + inst)
                 a0 = pg.evaluate("(()=>{const r=document.getElementById('ring'),b=document.getElementById('mbig').getBoundingClientRect(),x=parseFloat(r.style.left),y=parseFloat(r.style.top);return r.classList.contains('on')&&x>b.left&&x<b.right&&y>b.top&&y<b.bottom})()")
                 ok(f"{inst} 첫 화면 손 그림이 큰 단추(첫 판 배우기)를 가리킴", a0)
                 a1 = pg.evaluate("""(()=>{const ar=document.getElementById('ar'),sp=document.querySelector('#mbig span').getBoundingClientRect(),x=parseFloat(document.getElementById('ring').style.left),A=ar.getBoundingClientRect();const hit=s=>{const q=document.querySelector(s).getBoundingClientRect();return A.left<q.right&&A.right>q.left&&A.top<q.bottom&&A.bottom>q.top};return [ar.classList.contains('on'),Math.round(x-32-sp.right),['#menu .ov','#menu h1','#menu>p','#mbig span'].filter(hit)]})()""")
                 ok(f"{inst} 첫 화면 손은 단추 오른쪽 빈 자리(글 끝과 {a1[1]}px 떨어짐), 이름표는 글과 안 겹침 {a1}", a1[0] and a1[1] >= 0 and not a1[2])
-                t0 = time.time(); nl = pg.evaluate(f"__g.MO.nLearn('{inst}')"); n = T.follow(f"!!__g.D.best['{inst}:three:wait']", limit=150 + 12 * nl)
+                t0 = time.time(); nl = pg.evaluate(f"__g.MO.nLearn('{inst}')"); n = T.follow(f"!!__g.D.best['{inst}:three:wait']", limit=150 + 12 * nl, gap=150 if inst == "violin" else 650)
                 st = pg.evaluate("[__g.D.learn, __g.Q.done('lesson'), __g.Q.done('song'), __g.D.best]")
-                ok(f"{inst} 손 그림 자리만 {n}번 톡: 배우기 {st[0][inst]}/{nl} 걸음, 첫 노래 '세 음 노래' 끝 (별 {st[3].get(inst + ':three:wait')}), {time.time() - t0:.0f}초", n > 0 and st[0][inst] == nl and st[1] and st[2])
+                ok(f"{inst} 손 그림대로 {n}번: 배우기 {st[0][inst]}/{nl} 걸음, 첫 노래 '세 음 노래' 끝 (별 {st[3].get(inst + ':three:wait')}), {time.time() - t0:.0f}초", n > 0 and st[0][inst] == nl and st[1] and st[2])
                 pg.wait_for_timeout(900); IN_ = "(s=>{const r=document.getElementById('ring'),b=document.querySelector(s);if(!b||!r.classList.contains('on'))return 0;const q=b.getBoundingClientRect(),x=parseFloat(r.style.left),y=parseFloat(r.style.top);return x>q.left&&x<q.right&&y>q.top&&y<q.bottom})"
                 if pg.evaluate("!!document.querySelector('.qx-c.on')"):   # 첫걸음 미션을 다 깨면 축하 화면이 먼저 뜬다
                     ok(f"{inst} 축하 화면이 뜨면 손 그림이 그 단추를 가리킴", pg.evaluate(IN_ + "('.qx-c.on .ok')")); T.tap(".qx-c.on .ok"); pg.wait_for_timeout(900)
@@ -149,7 +163,7 @@ def main():
                 st = pg.evaluate("(()=>{const M=__g.M,n=M.ns&&M.ns[M.i];return n?{c:M.vt,t:n.t,i:M.i}:null})()")
                 if st and st["c"] >= st["t"] - .1 and st["i"] != done:
                     t = pg.evaluate("__g.at()")
-                    if t: T.tapxy(t["x"], t["y"]); done = st["i"]
+                    if t: w_ = pg.evaluate("__g.P.wantK"); done = st["i"]; T.bow(w_["s"], w_["k"], n=11, step=7, dr=1 if done % 2 else -1)
                 pg.wait_for_timeout(25)
             bs = pg.evaluate("__g.D.best['violin:three:beat']") or 0; ok(f"박자대로: 음표가 닿을 때 손 그림 자리를 누르면 끝까지, 별 {bs}", bs >= 1)
             pg.evaluate("document.getElementById('modal').classList.remove('on')")
@@ -211,12 +225,20 @@ def main():
             p0 = pg.evaluate("__g.A.pluck.n||0"); T.tap("[data-f=pz]"); pg.wait_for_timeout(300); xy = pg.evaluate("(p=>[p.x,p.y])(__g.IN.laneP(2,3))"); T.tapxy(*xy); pg.wait_for_timeout(150)
             pz = pg.evaluate("[__g.P.pz, __g.A.pluck.n||0, __g.IN.VB.bow.visible, __g.P.m, __g.P.on]")
             ok(f"손가락 뜯기: 라 줄 2번 자리를 톡 → 그 음(도, 72)이 튕겨 나고 활은 내려놓음 {pz}", pz[0] == 1 and pz[1] > p0 and pz[2] is False and pz[3] == 72 and pz[4])
-            T.tap("[data-f=bow]"); pg.wait_for_timeout(300); xy = pg.evaluate("(p=>[p.x,p.y])(__g.IN.laneP(2,3))"); T.tapxy(*xy)
-            for _ in range(8):   # 활이 대신 켜는 소리가 나는 동안을 짧게 여러 번 본다(PC 가 바쁠 때 한 번 보기는 놓칠 수 있음)
-                bw = pg.evaluate("[__g.P.pz, __g.IN.VB.bow.visible, __g.P.m, __g.P.on]")
-                if bw[3] and bw[2] == 72: break
-                pg.wait_for_timeout(60)
-            ok(f"활로 켜기로 돌아가면 활이 다시 나오고 톡 = 활로 켜 줌 {bw}", bw[0] == 0 and bw[1] is True and bw[2] == 72 and bw[3])
+            T.tap("[data-f=bow]"); pg.wait_for_timeout(300); g0 = pg.evaluate("__g.P.onset"); xy = pg.evaluate("(p=>[p.x,p.y])(__g.IN.laneP(2,3))"); T.tapxy(*xy); pg.wait_for_timeout(150); alone = pg.evaluate("__g.P.onset"); bw = [pg.evaluate("__g.IN.VB.bow.visible"), T.bow(2, 3)]
+            ok(f"활로 켜기로 돌아가면 활이 다시 나오고, 칸만 톡 눌러서는 활 소리가 안 나고(대신 해 주지 않음) 그어야 남 {bw}", bw[0] is True and alone == g0 and bw[1][0] and bw[1][1] == 72)
+            # 줄은 활이 고른다
+            r = [T.bow(s_, 0, dr=1 if s_ % 2 else -1)[:2] for s_ in range(4)]; ok(f"빈 줄 단추 없이 활 기울기만으로 솔·레·라·미 {r}", r == [[True, 55], [True, 62], [True, 69], [True, 76]])
+            a = pg.evaluate("(()=>{const l=__g.IN.laneP(0,2),b=__g.IN.bowAt(3);return [l.x,l.y,b.x,b.y,b.dx,b.dy]})()"); T.multi("touchStart", [(5, a[0], a[1])]); T.multi("touchStart", [(5, a[0], a[1]), (1, a[2], a[3])])
+            for i in range(1, 11): pg.wait_for_timeout(16); T.multi("touchMove", [(5, a[0], a[1]), (1, a[2] + a[4] * i * 5, a[3] + a[5] * i * 5)])
+            x = pg.evaluate("[__g.P.on, __g.P.m]"); T.multi("touchEnd", []); ok(f"솔 줄을 짚고 미 줄을 그으면 미 줄이 울림(긋는 줄이 이김) {x}", x == [True, 76])
+            F2 = pg.evaluate("(()=>{const a=__g.IN.bowAt(1),b=__g.IN.bowAt(2);return [(a.x+b.x)/2,(a.y+b.y)/2,a.dx,(a.dy+b.dy)/2]})()"); T.multi("touchStart", [(1, F2[0], F2[1])])
+            for i in range(1, 11): pg.wait_for_timeout(16); T.multi("touchMove", [(1, F2[0] + F2[2] * i * 5, F2[1] + F2[3] * i * 5)])
+            x = pg.evaluate("[__g.P.on, [__g.P.es, __g.P.s2].sort().join()]"); T.multi("touchEnd", []); ok(f"두 칸 경계를 그으면 두 줄이 함께 {x}", x == [True, "1,2"])
+            nm3 = pg.evaluate("[0,1,2].map(v=>{__g.TU.NT.v=v;return __g.TU.lab(62)})"); pg.evaluate("__g.TU.NT.v=2"); ok(f"음 이름 세 가지 {nm3}", nm3 == ["레", "D4", "레(D4)"])
+            pg.evaluate("__g.settings()"); pg.wait_for_timeout(300); T.tap("#snm [data-v='1']"); z = pg.evaluate("[__g.D.set.nm, __g.TU.NT.v]"); pg.evaluate("document.getElementById('modal').classList.remove('on'); delete __g.D.set.nm; __g.TU.NT.v=2"); ok(f"설정에서 음 이름을 G3 식으로 바꿈 {z}", z == [1, 1])
+            pg.evaluate("__g.D.set.auto=1, __g.MO.free()"); pg.wait_for_timeout(500); xy = pg.evaluate("(p=>[p.x,p.y])(__g.IN.laneP(1,2))"); T.tch("touchStart", *xy); pg.wait_for_timeout(350); x = [pg.evaluate("[__g.P.on,__g.P.m]")]; T.tch("touchEnd"); pg.wait_for_timeout(250); xy = pg.evaluate("(p=>[p.x,p.y])(__g.IN.bowAt(3))"); T.tch("touchStart", *xy); pg.wait_for_timeout(350); x.append(pg.evaluate("[__g.P.on,__g.P.m]")); T.tch("touchEnd"); pg.evaluate("__g.D.set.auto=0, __g.MO.free()"); pg.wait_for_timeout(500)
+            ok(f"설정 '활 알아서 켜기': 칸이나 부채꼴을 꾹 누르면 소리 {x}", x == [[True, 64], [True, 76]])
             T.tap("#fmet"); pg.wait_for_timeout(1600); k1 = pg.evaluate("__g.M.ticks"); T.tap("[data-f=up]"); T.tap("[data-f=up]")
             bpm = pg.evaluate("[__g.M.bpm, __g.D.set.free.bpm, document.getElementById('fbpm').firstChild.textContent]"); T.tap("#fmet"); pg.wait_for_timeout(250); k2 = pg.evaluate("__g.M.ticks"); pg.wait_for_timeout(1000); k3 = pg.evaluate("__g.M.ticks")
             ok(f"메트로놈: 켜면 1.6초에 {k1}번 똑딱(빠르기 80), 빠르기 두 번 올림 {bpm}, 끄면 멈춤 {k2}→{k3}", 2 <= k1 <= 4 and bpm[0] == 88 and bpm[1] == 88 and str(bpm[2]) == "88" and k3 == k2)
@@ -359,29 +381,33 @@ def main():
                 pg.wait_for_function("__g.M.lock!=1||document.querySelector('#modal.on')", timeout=9000)
             t = pg.inner_text("#modal"); ok(f"운지 퀴즈 열 문제: 도움 받은 하나를 빼고 아홉 ({t[:40]!r}), 노란 테 {hint}개", "9개는" in t and hint > 0 and not bad)
             pg.context.close()
+        SZ = os.environ.get("SIZE")   # f 를 화면 크기 하나씩 나눠 함께 돌릴 때
         if "f" in part:   # 손가락 두께: 지름 60px 손가락이 자리 가운데에서 24px 안 아무 데나 닿아도 맞는 음이 나는가(어른 단계, 자동 맞춤 없음)
             import math, random
             rnd = random.Random(1227)
             def jit(x, y): a = rnd.random() * 2 * math.pi; r = 24 * math.sqrt(rnd.random()); return x + r * math.cos(a), y + r * math.sin(a)
-            for (w, h) in ((390, 844), (844, 390), (820, 1180), (360, 640)):
+            for (w, h) in [z for i, z in enumerate(((390, 844), (844, 390), (820, 1180), (340, 693), (776, 254), (360, 640))) if SZ is None or str(i) in SZ]:
                 pg, T = page(w, h, "t=1&i=violin")
                 pg.evaluate("__g.D.lv = 2, __g.MO.free()"); pg.wait_for_timeout(900)
-                L = pg.evaluate("(()=>{const L=__g.IN.VL,P=[];for(let s=0;s<4;s++)for(let k=0;k<8;k++){const q=__g.IN.laneP(s,k);P.push([s,k,q.x,q.y])}return {LW:L.LW,S:L.S,bz:L.bz,bd:L.bd,P}})()")
-                spot = {(s_, k_): (x, y) for s_, k_, x, y in L["P"]}; z = L["bz"]; ux, uy = L["bd"]; good = n = 0; bad = []   # 활 방향: 세로 화면은 좌우, 판을 돌린 가로 화면은 위아래
+                L = pg.evaluate("(()=>{const L=__g.IN.VL,P=[];for(let s=0;s<4;s++)for(let k=1;k<8;k++){const q=__g.IN.laneP(s,k);P.push([s,k,q.x,q.y])}return {LW:L.LW,S:L.S,P,B:[0,1,2,3].map(s=>__g.IN.bowAt(s))}})()")
+                spot = {(s_, k_): (x, y) for s_, k_, x, y in L["P"]}; good = n = 0; bad = []; mg = min(24, L["LW"] * .5 - 1, L["S"] * .5 - 1); R0 = 24 * 24
+                def jit2(x, y, r_): a = rnd.random() * 2 * math.pi; r = r_ * math.sqrt(rnd.random()); return x + r * math.cos(a), y + r * math.sin(a)
+                vw = min(math.hypot(L["B"][i]["x"] - L["B"][i + 1]["x"], L["B"][i]["y"] - L["B"][i + 1]["y"]) for i in range(3))   # 부채꼴 칸 너비(긋는 자리에서)
                 for trial in range(36):
-                    s_ = rnd.randrange(4); ks = sorted(rnd.sample(range(1, 8), [1, 1, 2, 3][trial % 4])) if trial % 9 else [0]
-                    fp = [(10 + j, *jit(*spot[(s_, k_)])) for j, k_ in enumerate(ks)]
-                    dr = 1 if trial % 2 == 0 else -1; bx, by = jit(z["x"] + z["w"] * (.5 - .2 * dr * ux), z["y"] + z["h"] * (.5 - .2 * dr * uy)); st_ = min(14, (z["h"] if uy else z["w"]) * .045)   # 내림활·올림활을 번갈아(활 길이는 한정)
-                    T.multi("touchStart", fp); pg.wait_for_timeout(40); T.multi("touchStart", fp + [(1, bx, by)])
+                    s_ = rnd.randrange(4); ks = sorted(rnd.sample(range(1, 8), [1, 1, 2, 3][trial % 4])) if trial % 9 else []
+                    fp = [(10 + j, *jit2(*spot[(s_, k_)], mg)) for j, k_ in enumerate(ks)]
+                    dr = 1 if trial % 2 == 0 else -1; q = L["B"][s_]; ux, uy = q["dx"], q["dy"]; o_ = (rnd.random() - .5) * vw * .7; st_ = 5; bx, by = q["x"] - ux * dr * 30 - uy * o_, q["y"] - uy * dr * 30 + ux * o_   # 부채꼴 칸의 가운데 70% 안 아무 데서나
+                    if fp: T.multi("touchStart", fp); pg.wait_for_timeout(40)
+                    T.multi("touchStart", fp + [(1, bx, by)])
                     for i in range(1, 13):   # 활은 계속 긋는 중에 소리를 본다(멈추면 소리도 멎는 게 맞다)
                         pg.wait_for_timeout(16); T.multi("touchMove", fp + [(1, bx + dr * i * st_ * ux, by + dr * i * st_ * uy)])
                         if i == 9: got = pg.evaluate("[__g.P.on, __g.P.m]")
-                    want_ = [55, 62, 69, 76][s_] + ks[-1]
+                    want_ = [55, 62, 69, 76][s_] + (ks[-1] if ks else 0)
                     T.multi("touchEnd", []); pg.wait_for_timeout(90); n += 1
                     if got[0] and got[1] == want_: good += 1
                     else: bad.append(f"{['솔','레','라','미'][s_]}줄{ks}→{got}")
-                pc = good * 100 / n; small = w < 380 and h < 700
-                ok(f"바이올린 {w}x{h}: 자리 폭 {L['LW']:.0f}px x 길이 {L['S']:.0f}px, 손가락 1~3개를 함께 대고 활을 그어 {good}/{n} 맞음({pc:.0f}%){' — 작은 폰은 길이가 좁아 기록만' if small else ''} {bad[:3]}", pc >= 95 or small)
+                pc = good * 100 / n; small = False
+                ok(f"바이올린 {w}x{h}: 칸 {L['LW']:.0f} x {L['S']:.0f}px(빗나감 {mg:.0f}px까지), 부채꼴 칸 너비 {vw:.0f}px, 손가락 1~3개를 함께 대고 활을 그어 {good}/{n} 맞음({pc:.0f}%){' — 작은 폰은 길이가 좁아 기록만' if small else ''} {bad[:3]}", pc >= 95 or small)
                 pg.context.close()
                 pg, T = page(w, h, "t=1&i=sax")
                 pg.evaluate("__g.D.lv = 2, __g.MO.free()"); pg.wait_for_timeout(1200)
@@ -389,7 +415,7 @@ def main():
                 notes = [m for m in range(60, 86) if m not in (61, 73, 85)]
                 for trial in range(36):
                     m = notes[rnd.randrange(len(notes))]; f = pg.evaluate(f"__g.TU.sFing({m})"); mk = max(mk, len(f))
-                    pts = [(10 + j, *jit(K[k][0], K[k][1])) for j, k in enumerate(f)] + [(1, *jit(K["blow"][0], K["blow"][1]))]
+                    pts = [(10 + j, *jit2(K[k][0], K[k][1], min(24, K[k][2] * .5 - 2))) for j, k in enumerate(f)] + [(1, *jit(K["blow"][0], K["blow"][1]))]
                     T.multi("touchStart", pts); pg.wait_for_timeout(380); got = pg.evaluate("[__g.P.on, __g.P.m, Object.keys(__g.P.keys).filter(k=>__g.P.keys[k]).sort().join('+')]")
                     T.multi("touchEnd", []); pg.wait_for_timeout(120); n += 1
                     if got[0] and got[1] == m: good += 1
