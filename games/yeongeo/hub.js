@@ -2,7 +2,7 @@
 import { T, V, SV, save, damp } from './base.js';
 import { dots } from './ui.js';
 export const HB = { id: '', lv: 1, n: 0, tut: 0, busy: 0, win: null, t: 0, sid: 0, focus: null };
-/* 놀이에서 일어난 일 알리기(미션이 듣는다): win 한 판 · place 자리 놓기 · alt 웃긴 장면 · note 박자 하나 · learn 첫 판 배우기 끝 */
+/* 놀이에서 일어난 일 알리기(미션이 듣는다): win 한 판 · place 자리 놓기 · alt 웃긴 장면 · note 낱말 하나 · learn 첫 판 배우기 끝 */
 export const ON = []; export const emit = (k, d = {}) => { for (const f of ON) try { f(k, { id: HB.id, lv: HB.lv, tut: HB.tut, ...d }); } catch (e) { console.warn(e); } };
 /* 판이 바뀐 뒤에 늦게 오는 예약은 버린다 */
 export const later = (f, ms) => { const id = HB.sid; return setTimeout(() => { if (id == HB.sid) f(); }, ms); };

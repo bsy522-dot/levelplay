@@ -1,5 +1,5 @@
-"""시간 여행 — 게임 주소를 바로 열어, 손 그림 자리만 눌러서 첫 여행(배우기)·11 순간·놀이 셋(줄 세우기·이웃 나라·엉뚱한 물건)이 끝까지 되는지,
-미션 '하러 가기'가 실제로 깨지는지(박자 미션은 박자에 맞춰 누름), 선물 셋이 보이는지, 새로 고침 뒤 같은 자리에서 이어지는지,
+"""시간 여행 — 게임 주소를 바로 열어, 손 그림대로 끌고 당기고 눌러서 첫 여행(배우기)·11 순간·놀이 셋(줄 세우기·이웃 나라·엉뚱한 물건)이 끝까지 되는지,
+미션 '하러 가기'가 실제로 깨지는지, 선물 셋이 보이는지, 새로 고침 뒤 같은 자리에서 이어지는지,
 망가진 저장·뒤로 단추(한 화면씩)·여섯 화면 크기(겹침·잘림·누르는 크기)를 본다. 줄 세우기에 섞인 역사 큰 사건은 출처 연도·차례·이어 하기까지 본다.
 실행: python tests/test_sigan.py [주소]   주소를 주면 공개판을 본다 (playwright 필요). PART="a b c d e f" 로 나눠 돌릴 수 있다(각각 3분 안쪽)"""
 import functools, http.server, json, os, re, socketserver, sys, threading, time, random, math
@@ -15,7 +15,7 @@ OVER = """(()=>{const sel=['#top','#line','#board','#picks','#bar','#pad','#dial
 for(const s of sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;let p=e,hid=0;while(p&&p!=document.body){const q=getComputedStyle(p);if(q.display=='none'||q.visibility=='hidden'||+q.opacity<.05||p.classList.contains('off')){hid=1;break}p=p.parentElement}if(!hid)R.push([s,r])}
 const out=[];for(const[s,r]of R)if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)out.push('잘림 '+s);
 for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const[a,x]=R[i],[b,y]=R[j];if(x.left<y.right-2&&y.left<x.right-2&&x.top<y.bottom-2&&y.top<x.bottom-2)out.push('겹침 '+a+'/'+b)}return out})()"""
-BEATBOT = """(()=>{window.__bb=1;let last=-1;const f=()=>{requestAnimationFrame(f);const s=__g.K.st;if(!s||s.k!='beat'){last=-1;return}const ph=s.t/s.per,r=Math.round(ph);if(r>0&&r!=last&&Math.abs(ph-r)*s.per<.04){last=r;const q=__g.toScreen(s.at()),a=Math.random()*6.283,cv=__g.ren.domElement,o={bubbles:true,pointerId:7,clientX:q.x+Math.cos(a)*24,clientY:q.y+Math.sin(a)*24};cv.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>cv.dispatchEvent(new PointerEvent('pointerup',o)),60)}};f()})()"""   # 북·당목을 직접, 가운데에서 24px 빗나가게
+STEP = """(s=>{if(__g.scr!='mo'||!s||s.ok)return null;const q=f=>{const p=f&&f();return !p?null:p.isVector3?(r=>({x:r.x,y:r.y}))(__g.toScreen(p)):{x:p.x,y:p.y}};return {k:s.k,a:q(s.k=='drag'?s.from:s.at),b:q(s.to),lo:s.lo,hi:s.hi,v:s.v,sens:s.sens||260,ang:s.ang||0}})(__g.K.st)"""   # 지금 걸음에서 손이 할 일
 
 def main():
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -60,7 +60,7 @@ def main():
     if not set(part) & set("bcdef"): return done(fails)
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate; gate.take()
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]); errs = []
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]); errs = []
         def page(w=390, h=844, q="", ctx=None):
             c = ctx or b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=1); pg = c.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" and "404" not in m.text else None)
@@ -68,18 +68,44 @@ def main():
         def kit(pg):
             R = lambda js: pg.evaluate("()=>(" + js + ")"); E = lambda js: pg.evaluate("()=>{" + js + "}")
             vw = pg.viewport_size
-            def follow(cond, n=140, dt=420):   # 손 그림 자리만 톡톡(박자 단계는 박자 봇이 누름)
+            def drag(x, y, x2, y2, n=12, ms=16):
+                pg.mouse.move(x, y); pg.mouse.down()
+                for i in range(1, n + 1): pg.mouse.move(x + (x2 - x) * i / n, y + (y2 - y) * i / n); pg.wait_for_timeout(ms)
+                pg.wait_for_timeout(60); pg.mouse.up()
+            clampx = lambda x, y: (min(vw["width"] - 3, max(3, x)), min(vw["height"] - 3, max(3, y)))
+            def act():   # 손가락으로 진짜 하기(대신 해 주기가 없어졌으므로): 끌기·당기기·밀기·돌리기·꾹 누르기·기울이기. 한 일이 있으면 1
+                S = R(STEP)
+                if not S or S["k"] not in ("drag", "pull", "slide", "turn", "hold", "tilt"): return 0
+                k, a, c = S["k"], S["a"], S["b"]; off = lambda v: v + random.uniform(-16, 16)
+                if k in ("drag", "pull") and a and c:
+                    if k == "pull": d = max(1, math.hypot(c["x"] - a["x"], c["y"] - a["y"])); m = max(d, 80) * 1.15 / d; c = {"x": a["x"] + (c["x"] - a["x"]) * m, "y": a["y"] + (c["y"] - a["y"]) * m}; 
+                    x, y = clampx(off(a["x"]), off(a["y"])); drag(x, y, *clampx(x + c["x"] - a["x"], y + c["y"] - a["y"]))
+                elif k == "slide": x, y = vw["width"] / 2, vw["height"] * .5; drag(x, y, x + ((S["lo"] + S["hi"]) / 2 - S["v"]) * S["sens"], y)
+                elif k == "turn":
+                    pg.mouse.move(a["x"], a["y"] - 60); pg.mouse.down()
+                    for i in range(1, 61): t = i / 24 * 6.283; pg.mouse.move(a["x"] + 60 * math.sin(t), a["y"] - 60 * math.cos(t)); pg.wait_for_timeout(12)
+                    pg.mouse.up()
+                elif k == "hold":
+                    r = R("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('#pad').firstChild.getBoundingClientRect())"); pg.mouse.move(*r); pg.mouse.down()
+                    try: pg.wait_for_function(f"!__g.K.st||__g.K.st.v>={(S['lo'] + min(1, S['hi'])) / 2 - .03}", timeout=9000)
+                    finally: pg.mouse.up()
+                elif k == "tilt" and abs(S["ang"]) > .05:
+                    r = R(f"(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('#pad').children[{0 if S['ang'] > 0 else 1}].getBoundingClientRect())"); pg.mouse.move(*r); pg.mouse.down(); pg.wait_for_timeout(160); pg.mouse.up(); return 2
+                return 1
+            def follow(cond, n=140, dt=420):   # 손 그림 자리를 톡톡, 손으로 하는 걸음은 진짜 손동작으로
                 for i in range(n):
                     if R(cond): return i + 1
-                    if not R("!!(window.__bb&&__g.K.st&&__g.K.st.k=='beat')"):
-                        c = R("__g.hint()")
-                        if c:   # 손가락은 가운데에서 24px 쯤 빗나간다
-                            a = random.random() * 6.283; k0 = R("[__g.K.tn||0,__g.K.tok||0]")
-                            pg.touchscreen.tap(min(vw["width"] - 2, max(1, c["x"] + math.cos(a) * 24)), min(vw["height"] - 2, max(1, c["y"] + math.sin(a) * 24)))
-                            pg.wait_for_timeout(60); k1 = R("[__g.K.tn||0,__g.K.tok||0]")
-                            if k1[0] > k0[0]:
-                                FT[0] += 1; FT[1] += k1[1] > k0[1]
-                                if k1[1] == k0[1]: print("   빗나간 톡이 안 먹힘", R("JSON.stringify([__g.MO_id||'',__g.K.i,__g.K.st&&__g.K.st.k,__g.K.st&&__g.K.st.at&&(q=>[q.x|0,q.y|0])(__g.toScreen(__g.K.st.at()))])"), "손", int(c["x"]), int(c["y"]), "누른 곳", int(c["x"] + math.cos(a) * 24), int(c["y"] + math.sin(a) * 24))
+                    A = act()
+                    if A == 2: continue
+                    c = None if A else R("__g.hint()")
+                    if c and c.get("hand") == "lr" and R("__g.scr=='dial'"): x = vw["width"] / 2 + 50; drag(x, c["y"], x - 48, c["y"], 8, 12); pg.wait_for_timeout(260); continue   # 다이얼을 한 칸씩 직접 돌린다
+                    if c:   # 손가락은 가운데에서 24px 쯤 빗나간다
+                        a = random.random() * 6.283; k0 = R("[__g.K.tn||0,__g.K.tok||0]")
+                        pg.touchscreen.tap(min(vw["width"] - 2, max(1, c["x"] + math.cos(a) * 24)), min(vw["height"] - 2, max(1, c["y"] + math.sin(a) * 24)))
+                        pg.wait_for_timeout(60); k1 = R("[__g.K.tn||0,__g.K.tok||0]")
+                        if k1[0] > k0[0]:
+                            FT[0] += 1; FT[1] += k1[1] > k0[1]
+                            if k1[1] == k0[1]: print("   빗나간 톡이 안 먹힘", R("JSON.stringify([__g.MO_id||'',__g.K.i,__g.K.st&&__g.K.st.k])"), "손", int(c["x"]), int(c["y"]))
                     pg.wait_for_timeout(dt)
                 print("   멈춘 곳", R("__g.scr"), R("JSON.stringify(__g.step())")); return 0
             return R, E, follow
@@ -105,7 +131,7 @@ def main():
             pg.context.close()
         if FT[0]: ok(f"가운데에서 24px 빗나간 톡도 뜻대로 ({FT[1]}/{FT[0]})", FT[1] >= .95 * FT[0])
         if "e" in part:   # 놀이 셋 + 미션 '하러 가기'
-            pg = page(); R, E, follow = kit(pg); E(BEATBOT)
+            pg = page(); R, E, follow = kit(pg)
             for m, lv in (("order", 0), ("pair", 0), ("odd", 0), ("order", 2), ("pair", 2), ("odd", 2)):
                 E(f"__g.startMode('{m}',{lv})"); pg.wait_for_timeout(800); n = follow("__g.PL.result!=null", 60)
                 ok(f"놀이 {m} (수준 {lv}) 손 그림만으로 끝 {R('JSON.stringify(__g.PL.result)')}", n > 0)

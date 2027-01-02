@@ -23,7 +23,7 @@ export const Q = Quest({ game: 'yeongeo', name: '영어 여행', test: TEST && !
     { id: 'pic0', t: '그림 없이 심부름', s: '수준 2부터, 그림을 안 보고 한 번에 건네요', ic: I.pic, go: () => A.go('shop', lvl(2, 10)) },
     { id: 'prep', t: '숨은 자리 세 가지', s: 'under · behind · in front of 에 한 번에 놓아요', n: 3, ic: I.prep, go: () => A.go('put', lvl(3, 5), { focus: PR.filter(p => !ms().prep[p]) }) },
     { id: 'swap', t: '차례 바꾸기 실험', s: '누가와 무엇을을 바꿔 이으면 무슨 일이?', ic: I.swap, go: () => A.go('sent', lvl(2, 4)) },
-    { id: 'spell', t: '빠진 글자 찾기', s: '소리 박자에서 빠진 글자를 한 번에 맞혀요', ic: I.spell, go: () => A.go('beat', lvl(2, 10)) }] },
+    { id: 'spell', t: '빠진 글자 찾기', s: '낱말 건지기에서 빠진 글자를 한 번에 맞혀요', ic: I.spell, go: () => A.go('beat', lvl(2, 10)) }] },
   { t: '큰 도전', done: '영어로 혼자 여행할 수 있는 사람이에요.', gift: { t: '유람선', b: '보러 가기', s: '항구에 커다란 유람선이 들어와요', ic: I.ship, go: home }, L: [
     { id: 'chg', t: '말 바꾼 손님', s: '“Oh, wait.” 뒤의 말까지 듣고 담아요', ic: I.chg, go: () => A.go('shop', 6, { focus: 'chg' }) },
     { id: 'next', t: '옆에 있는 그것', s: '‘next to’를 듣고 그 기구를 한 번에 건네요', ic: I.next, go: () => A.go('shop', 8) },

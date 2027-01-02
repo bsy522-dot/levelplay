@@ -69,8 +69,6 @@ export function hint(c, t) {
   TR.style.display = (h == 'drag' && c.to) ? '' : 'none'; if (h == 'drag' && c.to) TR.setAttribute('d', `M${x} ${y}L${c.to.x} ${c.to.y}`);
   vis(HG, !!h && c.hand !== 0); if (!h) return; let hx = x, hy = y, s = 1; const f = (t * .75) % 1, e = sm(.12, .78, f);
   if (h == 'tap') s = 1 - .16 * Math.max(0, Math.sin(t * 5)); if (h == 'hold') s = .88;
-  /* 박자: 손이 위에서 천천히 내려와 박자 순간에 딱 닿는다(글 못 읽는 아이도 손만 따라 누르면 맞게) */
-  if (c.beat != null) { /* 손이 박자보다 0.1초 먼저 닿는다: 손을 보고 누르는 아이의 늦음을 메운다 */ const p = (c.beat + .1 / (c.bper || 1)) % 1, u = p < .1 ? 0 : p < .3 ? sm(.1, .3, p) : p < .5 ? 1 : 1 - ((p - .5) / .5) ** 2; hy = y - u * 52; s = u < .04 ? .86 : 1; }
   /* 물건을 누를 때: 손끝만 동그라미 아래쪽에 닿게(손이 물건을 덮지 않게) */
   if (c.low) hy = y + r * .5;
   if (h == 'drag' && c.to) { hx = mix(x, c.to.x, e); hy = mix(y, c.to.y, e); }

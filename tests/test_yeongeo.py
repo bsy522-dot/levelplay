@@ -26,7 +26,7 @@ def part(name, base):
     fails = []; t_start = time.time()
     def ok(n, v): print("통과" if v else "FAIL", n, flush=True); v or fails.append(n)
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
         cx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2); pg = cx.new_page(); errs = []; miss = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:120] + " @" + ((getattr(e, "stack", "") or "").split("\n")[1:2] or [""])[0].strip()[-70:])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "yeongeo" in r.url else None)
         def open_(q=""): pg.goto(base + "games/yeongeo/index.html?" + q, wait_until="load"); pg.wait_for_function("window.__ok", timeout=60000); pg.wait_for_timeout(900)
@@ -35,12 +35,16 @@ def part(name, base):
         def drag(a, c, n=12):
             pg.mouse.move(*a); pg.mouse.down(); [pg.mouse.move(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n) for i in range(1, n + 1)]; pg.mouse.up(); wait(250)
         xy = lambda js: R(f"(p=>[p.x,p.y])(__g.toScreen({js}))")
+        def lift(i=None, far=1):   # 낱말 건지기: 떠 있는 낱말(안 주면 정답)을 위 카드까지 끌어 올린다
+            pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res&&performance.now()/1000>__g.PL.beat.cur.ts+.7", timeout=20000); i = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)") if i is None else i
+            q = R(f"(()=>{{const r=__g.PL.beat.cur.els[{i}].getBoundingClientRect(),b=document.getElementById('cue').getBoundingClientRect();return [r.left+r.width/2+9,r.top+r.height/2-7,b.left+b.width/2,b.bottom-8]}})()"); drag(q[:2], [q[0] + (q[2] - q[0]) * far, q[1] + (q[3] - q[1]) * far])
         hand = lambda: R("(a=>a&&[a.x,a.y])(__g.gd.G.at)")
         def follow(done_js, limit=60):
             """손 그림이 있는 자리만 누른다. done_js 가 참이 되면 걸린 초와 누른 수를 돌려준다(못 하면 None)"""
             t0 = time.time(); n = 0
             while time.time() - t0 < limit:
                 if R(done_js): return round(time.time() - t0), n
+                if R("__g.HB.id=='beat'&&__g.M.mode=='play'&&!!__g.PL.beat.cur&&!__g.PL.beat.cur.res&&!document.getElementById('modal').classList.contains('on')"): lift(); n += 1; wait(300); continue
                 a = hand()
                 if a and 0 <= a[0] < 390 and 0 <= a[1] < 844: pg.mouse.click(a[0], a[1]); n += 1; wait(420)
                 else: wait(150)
@@ -96,9 +100,8 @@ def part(name, base):
             pg.wait_for_function("!__g.PL.sent.busy", timeout=20000); wait(300); sent_round(); pg.wait_for_function("__g.HB.n==1", timeout=20000); ok("바른 차례면 배우가 그대로 움직이고 1점", True)
             R("__g.go('beat',1)")
             for r in range(3):
-                pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res", timeout=20000); A = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)"); left = R("__g.PL.beat.cur.ta-performance.now()/1000"); wait(max(0, int(left * 1000) - 60))
-                bx = R(f"(b=>[b.left+b.width*({A}+.5)/3,b.top+b.height-120])(document.getElementById('beat').getBoundingClientRect())"); pg.mouse.click(*bx); wait(150)
-            ok(f"박자에 맞춰 누르면 점수와 '딱 맞음' ({R('__g.HB.n')}점, 딱 {R('__g.gd.G.perfect')})", R("__g.HB.n") >= 3 and R("__g.gd.G.perfect") >= 1)
+                lift(); wait(150)
+            ok(f"낱말 건지기: 정답을 끌어 올리면 점수와 '딱 맞음' ({R('__g.HB.n')}점, 딱 {R('__g.gd.G.perfect')})", R("__g.HB.n") >= 3 and R("__g.gd.G.perfect") >= 1)
 
         elif name == "c":
             open_(""); R("localStorage.removeItem('yeongeoTrip')"); open_("")
@@ -158,18 +161,14 @@ def part(name, base):
             R("localStorage.removeItem('yeongeoTrip')")
         elif name == "f":
             open_("t=1"); R("window.__said=[]")
-            bx = lambda i: R(f"(b=>[b.left+b.width*({i}+.5)/3,b.top+b.height-120])(document.getElementById('beat').getBoundingClientRect())")
-            inside = lambda sel: R(f"(a=>{{const r=document.querySelector('{sel}').getBoundingClientRect();return !!a&&a.x>r.left&&a.x<r.right&&a.y>r.top&&a.y<r.bottom}})(__g.gd.G.at)")
-            R("__g.go('beat',1)"); pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res&&performance.now()/1000>__g.PL.beat.cur.ts+.5", timeout=20000)
-            ok("소리 박자: 알려 주기 전에는 손이 틀린 칸이 아니라 '다시 듣기'를 가리킴", inside("#cag"))
-            left = R("__g.PL.beat.cur.ta-performance.now()/1000"); wait(int(max(0, left) * 1000) + 1500)
-            ok("처음 두 문제는 정답이 줄에 닿으면 멈춰 기다림(놓침 없음)", R("__g.PL.beat.cur.res") == 0 and R("__g.gd.G.n") == 0)
-            A = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)"); ok("기다리면 손이 정답 칸을 가리킴", R(f"(a=>!!a&&Math.floor((a.x-document.getElementById('beat').getBoundingClientRect().left)/document.getElementById('beat').clientWidth*3)=={A})(__g.gd.G.at)"))
-            pg.mouse.click(*bx((A + 1) % 3)); wait(300); ok("기다릴 때 다른 칸을 누르면 'Try again' 뒤에도 그대로 기다림", R("__g.PL.beat.cur.res") == 0 and R("__g.HB.n") == 0)
-            pg.mouse.click(*bx(A)); wait(300); ok("기다리던 정답을 누르면 맞음(Perfect)", R("__g.HB.n") == 1 and R("__g.gd.G.perfect") >= 1)
-            pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res&&performance.now()/1000>__g.PL.beat.cur.ts+.45", timeout=20000)
-            A = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)"); left = R("__g.PL.beat.cur.ta-performance.now()/1000"); pg.mouse.click(*bx(A)); wait(300)
-            ok(f"수준 1~3: 줄에 닿기 {left:.1f}초 전에 눌러도 맞는 그림이면 맞음", R("__g.HB.n") == 2 and left > .3)
+            R("__g.go('beat',1)"); pg.wait_for_function("__g.PL.beat.cur&&performance.now()/1000>__g.PL.beat.cur.ts+1.4", timeout=20000); seen = set()
+            for _ in range(12):
+                wait(300); seen.add(R("(a=>a?__g.PL.beat.cur.els.map(e=>e.getBoundingClientRect()).findIndex(r=>a.x>r.left&&a.x<r.right&&a.y>r.top&&a.y<r.bottom):-1)(__g.gd.G.at)"))
+            ok(f"낱말 건지기: 알려 주기 전에는 손이 정답만 가리키지 않고 후보를 차례로 짚음 {seen}", len(seen - {-1}) == 3)
+            wait(2500); ok("기다려도 놓침·재촉 없음", R("__g.PL.beat.cur.res") == 0 and R("__g.gd.G.n") == 0)
+            A = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)"); lift((A + 1) % 3); wait(300); ok("틀린 것을 올리면 그것만 흐려지고 그대로 다시 고름", R("__g.PL.beat.cur.res") == 0 and R("__g.HB.n") == 0 and R("document.querySelectorAll('#beat .nt.no').length") == 1)
+            lift(A, .35); wait(200); ok("반쯤 끌다 놓으면 물로 돌아가고 점수 없음", R("__g.HB.n") == 0)
+            lift(A); wait(300); ok("정답을 끌어 올리면 맞음", R("__g.HB.n") == 1); lift(); wait(300); ok("다음 문제는 한 번에 맞히면 Perfect", R("__g.HB.n") == 2 and R("__g.gd.G.perfect") >= 1)
             # 문장 무대 수준 1~3: 조각을 누를 때마다 그 낱말 소리, 정답 순서는 섞여 나옴, 10개면 다음 수준 묻기
             firsts = []; spoke = True
             for lv in (1, 2, 3):
@@ -246,10 +245,9 @@ def part(name, base):
             pg.wait_for_function("!__g.PL.sent.busy", timeout=20000); wait(300); sent_round(); pg.wait_for_function("__g.MQ.done('act')", timeout=20000); ok("바른 차례로 이으면 '배우를 움직이는 말' 깸", True)
             R("__g.MQ.all.find(m=>m.id=='spell').go()"); got = False
             for r in range(5):
-                pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res", timeout=20000); md = R("__g.PL.beat.cur.q.md"); A = R("__g.PL.beat.cur.q.opts.findIndex(o=>o.ok)"); left = R("__g.PL.beat.cur.ta-performance.now()/1000"); wait(max(0, int(left * 1000) - 60))
-                bx = R(f"(b=>[b.left+b.width*({A}+.5)/3,b.top+b.height-120])(document.getElementById('beat').getBoundingClientRect())"); pg.mouse.click(*bx); wait(300)
+                pg.wait_for_function("__g.PL.beat.cur&&!__g.PL.beat.cur.res", timeout=20000); md = R("__g.PL.beat.cur.q.md"); lift(); wait(300)
                 if md == "spell": got = True; break
-            ok("'빠진 글자 찾기': 소리 박자 빠진 글자 문제를 한 번에 맞히면 깸", got and R("__g.MQ.done('spell')"))
+            ok("'빠진 글자 찾기': 낱말 건지기 빠진 글자 문제를 한 번에 맞히면 깸", got and R("__g.MQ.done('spell')"))
             R("(__g.stopPlay(),__g.menu())"); wait(300)
             ok("아직 장을 다 못 깼으면 선물은 마을에 없음", not R("__g.giftOn(0)||__g.giftOn(1)||__g.giftOn(2)"))
             R("__g.MQ.grant(['trip','life'])"); wait(900)

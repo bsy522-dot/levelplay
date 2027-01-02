@@ -19,7 +19,7 @@ people();
 const M = { mode: 'menu', cur: null, learn: 0, pick: 0 };
 /* ---------- 첫 화면 ---------- */
 const TK = { learn: ['첫 판 배우기', 'FIRST TRIP', '손 그림만 따라 해 봐요', '#ffe2b8', 'learn'], pick: ['놀이 고르기', 'PICK A GAME', '네 가지 놀이 가운데 골라요', '#c9eef0', 'play'], book: ['단어 수첩', 'WORD BOOK', '', '#fff0c2', 'book'],
-  shop: ['시장 심부름', 'MARKET', '듣고 물건 건네기', '#ffd2c0', 'shop'], put: ['어디에 둘까', 'PET HOTEL', 'in·on·under 대로 놓기', '#ffe6b0', 'put'], sent: ['문장 무대', 'STORY STAGE', '낱말을 이어 움직이기', '#ffd0cc', 'stage'], beat: ['소리 박자', 'SUNSET BEAT', '박자에 맞춰 낱말 톡', '#c9eef0', 'beat'] };
+  shop: ['시장 심부름', 'MARKET', '듣고 물건 건네기', '#ffd2c0', 'shop'], put: ['어디에 둘까', 'PET HOTEL', 'in·on·under 대로 놓기', '#ffe6b0', 'put'], sent: ['문장 무대', 'STORY STAGE', '낱말을 이어 움직이기', '#ffd0cc', 'stage'], beat: ['낱말 건지기', 'SUNSET PIER', '듣고 바다에서 건지기', '#c9eef0', 'beat'] };
 const PO = ['shop', 'put', 'sent', 'beat'];
 /* 하던 자리(SV.cur): 놀이·수준과 지금 문제 그대로. 첫 판 배우기는 몇째 걸음인지까지 */
 const curOk = () => { const c = SV.cur; return !!c && (c.id == 'learn' ? c.li >= 0 && c.li < 4 : !!PL[c.id] && c.lv >= 1 && c.lv <= 10); };
@@ -48,10 +48,10 @@ function stopPlay() { HB.sid++; clearWalks(); if (M.cur) { M.cur.stop(); M.cur =
 HB.win = () => { if (M.learn) return learnNext(); SV.cur = null; const lv = HB.lv, s = gd.stars(), first = !SV.stamp[lv]; SV.stamp[lv] = Math.max(SV.stamp[lv] || 0, s); SV.prog[HB.id] = { lv, n: 0 }; save(); snd.stamp(); setTimeout(() => snd.great(), 300); const nx = Math.min(10, lv + 1);
   modal(`<button class="x" data-a="menu" aria-label="닫기">${ICO.x}</button><h2>수준 ${lv} 도장을 받았어요</h2><div class="stamp"><div><small>LEVEL</small><b>${lv}</b><small>${['', 'PASSED', 'GREAT', 'PERFECT'][s]}</small></div></div><div class="s3">${[1, 2, 3].map(i => `<i class="${i <= s ? 'y' : ''}"></i>`).join('')}</div><p>${gd.G.perfect}번 딱 맞았고, 가장 길게 ${gd.G.best}번 연속으로 맞혔어요.${first ? ' 여권에 새 도장이 찍혔어요.' : ''}</p><div class="bs">${lv < 10 ? `<button class="bt g" data-a="next">수준 ${nx}로 가기</button>` : ''}<button class="bt" data-a="again">수준 ${lv} 한 번 더</button><button class="bt" data-a="menu">놀이 고르기</button></div>`, a => { shut(); if (a == 'next') { SV.lv = nx; save(); go(HB.id, nx); } else if (a == 'again') go(HB.id, lv); else { stopPlay(); menu(); } }); };
 /* ---------- 첫 판 배우기: 네 놀이를 한 판씩, 손놀림마다 한 번 ---------- */
-const LS = [['shop', '바구니에 담고 건네기'], ['put', '끌어서 자리에 놓기'], ['sent', '조각을 차례대로 누르기'], ['beat', '박자에 맞춰 톡']];
+const LS = [['shop', '바구니에 담고 건네기'], ['put', '끌어서 자리에 놓기'], ['sent', '조각을 차례대로 누르기'], ['beat', '낱말을 끌어 올리기']];
 function learn() { const c = SV.cur, on = curOk() && c.id == 'learn'; M.learn = 1; M.li = on ? c.li : 0; learnStep(on ? c.sn : null); }
 function learnStep(sn = null) { const [id, t] = LS[M.li]; go(id, 1, { tut: 1, sn }); $('lvc').innerHTML = `첫 판 배우기 <b>${M.li + 1}/4</b>`; toast(`${M.li + 1}/4 · ${t}`, 2.2); }
-function learnNext() { M.li++; snd.ok(); if (M.li < LS.length) { SV.cur = { id: 'learn', li: M.li, sn: null }; save(); modal(`<h2>잘했어요! ${M.li}/4</h2><p>다음은 <b>${{ put: '어디에 둘까', sent: '문장 무대', beat: '소리 박자' }[LS[M.li][0]]}</b>예요. ${LS[M.li][1]}를 해 봐요.</p><div class="bs"><button class="bt g" data-a="go">다음</button></div>`, () => { shut(); learnStep(); }); return; }
+function learnNext() { M.li++; snd.ok(); if (M.li < LS.length) { SV.cur = { id: 'learn', li: M.li, sn: null }; save(); modal(`<h2>잘했어요! ${M.li}/4</h2><p>다음은 <b>${{ put: '어디에 둘까', sent: '문장 무대', beat: '낱말 건지기' }[LS[M.li][0]]}</b>예요. ${LS[M.li][1]}를 해 봐요.</p><div class="bs"><button class="bt g" data-a="go">다음</button></div>`, () => { shut(); learnStep(); }); return; }
   M.learn = 0; SV.learn = 1; SV.cur = null; save(); emit('learn'); snd.great(); modal(`<h2>준비 끝!</h2><div class="stamp"><div><small>FIRST</small><b>TRIP</b><small>CLEAR</small></div></div><p>이제 수준을 골라 마음에 드는 놀이를 해요. 10개를 맞히면 그 수준 도장을 받아요. 영어를 잘한다면 처음부터 높은 수준을 골라도 돼요.</p><div class="bs"><button class="bt g" data-a="menu">놀이 고르기</button></div>`, () => { shut(); stopPlay(); menu(); }); }
 /* ---------- 단어 수첩 ---------- */
 function book(lv, open = -1) { const d = due(), L = lv == 0 ? d.map(k => WD[k]) : LV[lv], mk2 = w => { const s = st(w.en); return s ? s[0] >= 3 ? '<i>익힘</i>' : s[3] ? '<i class="w">다시</i>' : '<i>봤음</i>' : ''; };
