@@ -5,6 +5,7 @@ import { el, josa, typeTag, TYPE_KO } from './util.js';
 import { choose, panel, listNav, say, ask, toast, root } from './ui.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 import * as M from './battle/mech.js';
+import { lang, setLang, loadEn } from './i18n.js';
 import { report, settings, SPEEDS, GRADES, restartAt, SUBJECTS } from './learn/tutor.js';
 import { nextQuestion, record } from './learn/tutor.js';
 import { shuffle } from './util.js';
@@ -31,6 +32,7 @@ export async function openMenu() {
         { label: '📒 공부 기록', value: 'report' },
         { label: `👤 ${G.s.name}`, value: 'card' },
         { label: '⚙ 설정 (어른용)', value: 'settings' },
+        { label: '🔤 영어로 공부하기', value: 'lang' },
         { label: '💾 저장', value: 'save' },
         { label: isMuted() ? '🔇 소리 켜기' : '🔊 소리 끄기', value: 'sound' },
         { label: '✖ 닫기', value: null },
@@ -46,6 +48,7 @@ export async function openMenu() {
       else if (v === 'hint') { W.busy = false; await W.showGoalDetail?.(); W.busy = true; }
       else if (v === 'card') await cardScreen();
       else if (v === 'settings') await settingsScreen();
+      else if (v === 'lang') await langScreen();
       else if (v === 'fly') { if (await flyMenu()) break; }
       else if (v === 'save') await saveScreen();
       else if (v === 'sound') { setMuted(!isMuted()); }
@@ -387,6 +390,19 @@ async function parentCheck() {
   if (v === p) return true;
   if (v != null) await say(['어른에게 부탁해 보세요! 🙂'], { who: '오박사', face: 'oak' });
   return false;
+}
+/** 🔤 영어로 공부하기: 기기 설정이라 세이브에는 적지 않는다 (i18n.js) */
+export async function langScreen() {
+  const now = lang();
+  const v = await pickWith('🔤 수학·과학 문제를 어느 말로 풀까요? 문제 창의 단추로 언제든 바꿔 볼 수 있어요.', [
+    { label: `${now === 'ko' ? '✔ ' : ''}한국어로`, value: 'ko' },
+    { label: `${now === 'ms' ? '✔ ' : ''}수학·과학 문제만 영어로`, value: 'ms' },
+    { label: '↩ 뒤로', value: null },
+  ]);
+  if (v == null || v === now) return;
+  if (v === 'ms' && !(await loadEn())) { toast('영어 문제를 내려받지 못했어요. 인터넷을 확인하고 다시 해 주세요.', 2600); return; }
+  setLang(v);
+  toast(v === 'ms' ? '이제 수학·과학 문제가 영어로 나와요 🔤' : '이제 모든 문제가 한국어로 나와요', 2200);
 }
 export async function settingsScreen() {
   if (!(await parentCheck())) return;

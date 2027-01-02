@@ -32,7 +32,7 @@ export function picture(spec) {
 function zoom(spec) {
   const v = drawViz(spec, { res: 3 });
   if (!v || document.querySelector('.vz-full')) return;
-  const box = el('div', { class: 'vz-full' }, v, el('div', { class: 'jua' }, '누르면 닫혀요'));
+  const box = el('div', { class: 'vz-full' }, v, el('div', { class: 'jua' }, spec._en ? 'Tap to close' : '누르면 닫혀요'));
   const pop = Input.push((k) => { if (k === 'a' || k === 'b' || k === 'menu') shut(); });
   const shut = () => { pop(); box.remove(); };
   box.addEventListener('click', (e) => { if (!e.target.closest('.viz-replay')) shut(); });
@@ -75,7 +75,7 @@ export function fitQuestion(box, { body, left, item }) {
 
 /** 설명 덩어리들을 쪽으로 나눠 보여 주고, 마지막 쪽의 단추를 누르면 끝난다.
  *  blocks: 차례대로 놓을 요소들. class 'vz' 는 그림, data-opt 는 쪽이 늘어나면 빼도 되는 것 */
-export function pager(box, { body, holder, blocks, label }) {
+export function pager(box, { body, holder, blocks, label, more = '다음' }) {
   blocks = blocks.filter(Boolean);
   return new Promise((resolve) => {
     const prev = el('button', { class: 'go-prev', type: 'button', onclick: () => move(-1) }, '◀');
@@ -88,7 +88,7 @@ export function pager(box, { body, holder, blocks, label }) {
       box.classList.toggle('pg2', i > 0);
       prev.hidden = i === 0;
       const last = i >= pages.length - 1;
-      next.textContent = last ? label : `다음 ▶ (${i + 1}/${pages.length})`;
+      next.textContent = last ? label : `${more} ▶ (${i + 1}/${pages.length})`;
       next.toggleAttribute('data-more', !last);
     };
     const mk = () => {
@@ -131,7 +131,7 @@ export function pager(box, { body, holder, blocks, label }) {
       page = n; show(page); sfx('select');
       pages[page].querySelectorAll('.viz-replay').forEach((b) => b.click()); // 움직이는 그림은 그 쪽을 펼칠 때 처음부터
     };
-    const fin = () => { if (gone) return; gone = true; pop(); resolve(); };
+    const fin = (v) => { if (gone) return; gone = true; pop(); resolve(v); };
     const pop = Input.push((k) => {
       if (k === 'a' || k === 'b') { if (page < pages.length - 1) move(1); else fin(); }
       else if (k === 'right' || k === 'down') move(1);
@@ -139,6 +139,7 @@ export function pager(box, { body, holder, blocks, label }) {
     });
     watch(box, run);
     box.__show = show; // 자동 검사용
+    box.__end = fin; // 말 바꾸기(한국어 ↔ 영어): 이 화면을 접고 다른 말로 다시 그린다
   });
 }
 

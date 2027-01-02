@@ -1,5 +1,6 @@
 /* 시작: 데이터 불러오기 → Phaser 켜기 → 타이틀 → 새 게임/이어하기 */
 import { loadAll, DB } from './data.js';
+import { readyEn } from './i18n.js';
 import { G, newState, load, hasSave, save, wipe } from './state.js';
 import { say, choose, askName, fade, PORTRAIT, root, setFastText } from './ui.js';
 import { el } from './util.js';
@@ -56,6 +57,7 @@ async function boot() {
     updateGoal, showGoalDetail, objective,
   });
   document.getElementById('boot').remove();
+  readyEn(); // 영어 설정이면 미리 받아 둔다 (기다리지 않는다)
   await title();
 }
 

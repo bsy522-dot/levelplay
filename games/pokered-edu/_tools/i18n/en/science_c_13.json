@@ -1,32 +1,2899 @@
 [
-{"id":"s_greats1_01","c":0,"q":"Archimedes got into a bathtub and water spilled over. What did this help him find out?","help":"Archimedes = a Greek scientist from over 2,200 years ago. He had to check if a crown was pure gold.","a":["How to measure an object's size","The temperature where water boils","Which way water flows","How to lose body weight"],"why":"Your body pushes water out of the way, so it spills. The water that spills = the size (volume) of the thing you put in. So you can put a bumpy crown in water and measure its volume.","wrong":{"1":"The water spilled over. It did not boil. Your body takes up space and pushes water away, so this is about size (volume).","2":"The direction of the water does not matter. The amount that spills tells you the size (volume) of the thing.","3":"Spilled water tells you size (volume), not weight. You still weigh the same when you get in water."},"steps":["Your body goes into the water","It pushes water out, so water spills","Amount of spilled water = your volume (size)"],"need":"You can measure the volume of a bumpy rock or toy this way too.","pic":{"type":"scene","items":[{"e":"🧔","t":"Archimedes"},{"e":"🛁","t":"Into the tub"},{"e":"💦","t":"Water spills!"}],"cap":"What can spilled water tell us?"},"viz":{"type":"flow","items":[{"e":"👑","t":"Put the crown in water"},{"e":"💦","t":"Water spills to match its size"},{"e":"📏","t":"Spilled water = crown's volume"}]},"voc":[["bathtub","욕조"],["spill","넘치다"],["measure","재다"],["temperature","온도"],["weight","무게"]]},
-{"id":"s_greats1_02","c":2,"q":"A 1 kg lump of gold and a 1 kg lump of silver weigh the same. At the same size, gold is almost 2 times heavier than silver. Which lump is bigger (has more volume)?","help":"kg (kilogram) = a unit of weight. 1 kg is like a big carton of milk. volume = how much space a thing takes up.","a":["The gold lump","They are the same size","The silver lump","The one with the darker color"],"why":"At the same size, gold is almost 2 times heavier. So to make 1 kg, you need almost 2 times more silver. In fact, 1 kg of gold is about 52 mL and 1 kg of silver is about 95 mL (mL = a unit of volume).","wrong":{"0":"Gold is precious, so it may seem bigger. But gold is very heavy for its size, so a small lump makes 1 kg.","1":"The same weight does not mean the same size. Think of 1 kg of cotton and 1 kg of iron. The cotton is much bigger!","3":"Size does not depend on color. It depends on how heavy the same-size piece is. Silver is lighter than gold, so 1 kg of it is bigger."},"steps":["Same-size piece: gold weighs 2, silver about 1","To reach weight 4, gold needs 4 ÷ 2 = 2 pieces","Silver needs 4 ÷ 1 = 4 pieces","More pieces means silver takes more space","So at 1 kg each, the silver lump is bigger"],"need":"This difference helped him find out if silver was mixed into the crown.","pic":{"type":"scene","items":[{"e":"🟡","t":"1 kg of gold"},{"e":"⚖️","t":"Same weight"},{"e":"⚪","t":"1 kg of silver"}],"cap":"Which one is bigger?"},"viz":{"type":"icons","rows":[{"e":"🟨","n":2,"t":"Gold: 2 pieces = 4"},{"e":"⬜","n":4,"t":"Silver: 4 pieces = 4","c":"a"}],"total":"Same weight, but silver takes 2× the space"},"voc":[["lump","덩어리"],["weigh","무게가 나가다"],["heavier","더 무거운"],["volume","부피"],["silver","은"]]},
-{"id":"s_greats1_03","c":1,"q":"When you push a ball under water, the water pushes it back up. What is this force called?","help":"gravity comes from a word for 'heavy'. buoy = a float on the water. friction = from 'rub'. magnetic = about magnets.","a":["Gravity","Buoyant force","Friction","Magnetic force"],"why":"A 'buoy' is something that floats. The force of water that pushes things up is called buoyant force. It is as big as the weight of the water the object pushes away.","wrong":{"0":"Gravity is a force too, but it goes the other way. Gravity is Earth pulling things down.","2":"Friction is the force that slows things when they slide and rub. The upward push of water is buoyant force.","3":"Magnetic force is how magnets pull or push. The upward push of water is buoyant force."},"need":"Buoyant force is why swim tubes and life jackets keep us afloat.","pic":{"type":"scene","items":[{"e":"🏊","t":"Push a ball down"},{"e":"⬆️","t":"It pops back up"},{"e":"❓","t":"Name this force?"}]},"viz":{"type":"forces","obj":"🏐","arrows":[{"d":"d","v":1,"t":"Gravity (Earth pulls)"},{"d":"u","v":3,"t":"Buoyancy (water pushes)"}],"result":"Buoyancy is bigger, so the ball rises!"},"voc":[["push","밀다"],["under water","물속에"],["force","힘"],["magnetic","자석의"]]},
-{"id":"s_greats1_04","c":3,"q":"An iron nail sinks in water, but a huge, hollow iron ship floats. Why does the ship float?","a":["Iron is lighter than water","The wind holds it up","The water holds on to it","It pushes away a lot of water"],"why":"Water pushes up as much as the weight of the water pushed away (buoyant force). A hollow ship is very big, so it pushes away lots of water. When that water weighs as much as the ship, it floats.","wrong":{"0":"At the same size, iron is about 8 times heavier than water, so the nail sinks. The ship floats because of its shape.","1":"A ship floats on days with no wind too. What holds it up is the water's upward push, buoyant force.","2":"Water does not grab the ship. It pushes it up. The more water the ship pushes away, the bigger that push."},"steps":["Say the iron ship weighs 1,000 kg","As it goes down, it pushes water aside","Water pushes up as much as that water weighs","At 1,000 kg of water, the ship stops and floats","Nail: weight 8, water pushed only 1 → sinks"],"need":"Big ships and submarines are built using this idea.","pic":{"type":"scene","items":[{"e":"🔩","t":"Iron nail: sinks"},{"e":"🚢","t":"Iron ship: floats"}],"cap":"Both are iron. Why different?"},"viz":{"type":"forces","obj":"🚢","arrows":[{"d":"d","v":1,"t":"Ship's weight"},{"d":"u","v":1,"t":"Buoyancy"}],"result":"Buoyancy = weight, so it floats!"},"voc":[["sink","가라앉다"],["float","뜨다"],["hollow","속이 빈"],["iron","쇠, 철"],["nail","못"]]},
-{"id":"s_greats1_05","c":3,"q":"You must move a heavy rock. You put a support under a long stick and push down on one end. Up goes the rock! What is this tool called?","help":"support = the thing that holds up the stick. scope = a tool for looking. meter = a tool for measuring.","a":["Telescope","Thermometer","Compass","Lever"],"why":"On a seesaw, a light child at the end can lift an adult who sits near the middle. The farther from the support you push, the less force you need. This tool is a lever. Archimedes is said to have explained how it works.","wrong":{"0":"A telescope makes faraway things look big. A stick on a support that saves force is a lever.","1":"A thermometer measures how hot or cold it is. A stick on a support that lifts things is a lever.","2":"A compass shows which way is north. A stick on a support that lifts heavy things is a lever."},"steps":["Rock: weight 3 × 1 space from support = 3","Hand: force 1 × 6 spaces from support = 6","6 is bigger than 3, so the hand side goes down","When the hand side goes down, the rock goes up","A force of 1 lifts a rock of weight 3!"],"need":"Seesaws, bottle openers, and scissors work like levers too.","pic":{"type":"lever","L":[{"w":3,"at":1,"e":"🪨"}],"R":[{"w":1,"at":6,"e":"👇"}],"n":6,"say":"Push far from the support, and up it goes!"},"viz":{"type":"table","head":["Push with force 1 at","Force × spaces","Rock (3)?"],"rows":[["1 space away","1 × 1 = 1","Won't move"],["3 spaces away","1 × 3 = 3","It balances"],["6 spaces away","1 × 6 = 6","Up it goes!"]],"hi":2},"voc":[["heavy","무거운"],["support","받침"],["push down","아래로 누르다"],["tool","도구"]]},
-{"id":"s_greats1_06","c":1,"q":"In 1610, Galileo watched Jupiter (a huge planet) through a telescope for several nights. What did he find next to it?","help":"Galileo = an Italian scientist from about 400 years ago. moon = a smaller ball that circles a planet. alien = a living thing from outside Earth.","a":["A new moon circling Earth","4 moons circling Jupiter","Aliens living on Jupiter","A blue sea on Jupiter"],"why":"Small dots by Jupiter changed places each night but never left it. They were moons going around Jupiter, and there were 4. This showed the old idea 'everything circles Earth' was wrong.","wrong":{"0":"People already knew about Earth's Moon long ago. What Galileo newly saw were moons going around Jupiter.","2":"A telescope like his could not show living things. He saw bright dots moving next to Jupiter.","3":"Jupiter is a giant planet made of gas, so it has no blue sea. He saw moons circling it."},"steps":["Small bright dots appear next to Jupiter","They move each night but stay by Jupiter","They go around it → Jupiter's moons","Count them: 4 in all!"],"need":"Thanks to telescopes, we can now see faraway stars and planets.","pic":{"type":"scene","items":[{"e":"🔭","t":"Telescope"},{"e":"🪐","t":"Jupiter"},{"e":"✨","t":"Little dots?"}],"cap":"He watched for several nights"},"viz":{"type":"table","head":["Night","Dots ✦ by Jupiter 🪐 (example)"],"rows":[["First night","✦  ✦  🪐  ✦"],["Next night","🪐  ✦  ✦  ✦"],["Days later","✦  🪐  ✦  ✦  ✦"]],"hi":2},"voc":[["telescope","망원경"],["Jupiter","목성"],["circle","주위를 돌다"],["moon","달, 위성"],["alien","외계 생물"]]},
-{"id":"s_greats1_07","c":3,"q":"Long ago, people believed the Moon was very smooth. What did Galileo see when he looked through his telescope?","help":"Galileo = an Italian scientist from about 400 years ago. telescope = a tube that makes faraway things look big.","a":["A smooth, shiny ball","It was all covered in water","A fireball making its own light","It had mountains and holes"],"why":"Galileo drew tall mountains and deep holes on the Moon, with mountain shadows too. The old idea that things in the sky are smooth and perfect was wrong.","wrong":{"0":"That is what people thought long ago. Through a telescope, he saw bumpy mountains and holes.","1":"We call the dark parts of the Moon 'seas', but there is no water there. They are just flat land that looks dark.","2":"The Moon does not make its own light. It bounces sunlight back, and its surface has mountains and holes."},"steps":["The Sun lights the Moon from one side","Look closely where light meets dark","High places catch light and cast shadows","Shadows mean → there are mountains and holes"],"pic":{"type":"scene","items":[{"e":"🔭","t":"Telescope"},{"e":"🌙","t":"Night-sky Moon"}],"cap":"What if we look up close?"},"viz":{"type":"vs","L":{"t":"🤔 Old idea","items":["The Moon is smooth"]},"R":{"t":"🔭 Through a telescope","items":["Mountains and holes","Mountain shadows"]}},"voc":[["smooth","매끈한"],["shiny","반짝이는"],["covered","덮인"],["own","자기 자신의"],["hole","구덩이"]]},
-{"id":"s_greats1_08","c":2,"q":"From the Leaning Tower of Pisa, you drop a heavy ball and a light ball of about the same size at the same time. What happens?","help":"Leaning Tower of Pisa = a tall, tilted tower in Italy. It is said Galileo dropped balls there.","a":["The heavy ball lands first","The light ball lands first","They land at almost the same time","It changes with the height"],"why":"Earth pulls a 2-times heavier ball 2 times harder, but it is also 2 times harder to move. 2 ÷ 2 = 1, the same as the light ball (1 ÷ 1 = 1). With little air drag, they fall together. Galileo learned this with balls on ramps.","wrong":{"0":"People long ago believed this too. But tests showed that weight does not change the falling speed.","1":"Things like feathers fall late because air catches them. But two balls of the same size land almost together.","3":"Height only changes how long the fall takes. From any height, the two balls land almost together."},"steps":["A 2× heavier ball is pulled 2× harder","But it is also 2× harder to move","Speeding up = pull ÷ how hard it is to move","Heavy ball 2 ÷ 2 = 1, light ball 1 ÷ 1 = 1","Same speed-up → about 5 m in 1 second for both"],"need":"We use this rule to work out how rockets and satellites move.","pic":{"type":"scene","items":[{"e":"🗼","t":"Tall tower"},{"e":"⚫","t":"Heavy ball"},{"e":"⚪","t":"Light ball"}],"cap":"Let go at the same time?"},"viz":{"type":"plot","x":[0,3.4],"y":[0,52],"step":1,"stepY":10,"fns":[{"f":"5x^2"}],"pts":[{"x":1,"y":5,"label":"1 s: 5 m","lx":46,"ly":2},{"x":2,"y":20,"label":"2 s: 20 m","lx":52,"ly":8},{"x":3,"y":45,"label":"3 s: 45 m","lx":-44,"ly":-4}],"segs":[{"x1":2.75,"y1":10,"x2":2.75,"y2":10,"label":"heavy = light","c":"a"}],"xl":"Time falling (seconds)","yl":"Distance fallen (m)"},"voc":[["drop","떨어뜨리다"],["at the same time","동시에"],["land","땅에 닿다"],["height","높이"]]},
-{"id":"s_greats1_09","c":2,"q":"Galileo watched a lamp swinging in a church. He timed each back-and-forth swing with his pulse. What did he find?","help":"pulse = the thump-thump you feel on your wrist. one swing = going over and coming back to the start.","a":["Big swings take longer","Heavier things swing faster","Big or small, the time is the same","It swings only when windy"],"why":"A big swing has a longer path, but it comes down from higher, so it goes faster. With a path 2 times longer, the speed is about 2 times too, so the time stays almost the same. This led to the pendulum clock.","wrong":{"0":"A big swing goes farther, but it also moves faster. So one swing takes almost the same time.","1":"Changing the weight hardly changes the swing time. What changes it is the length of the string.","3":"It swings after one push, even with no wind. The key point is that each swing takes about the same time."},"steps":["Ex: a small swing on a 1 m string, path 40 cm","At 20 cm per second: 40 ÷ 20 = 2 seconds","Big swing: path 80 cm, faster at 40 cm per second","80 ÷ 40 = 2 seconds → the same time!"],"need":"A wall pendulum clock keeps time by counting swings that take the same time.","pic":{"type":"scene","items":[{"e":"⛪","t":"Church"},{"e":"🏮","t":"Swinging lamp"},{"e":"⏱️","t":"Timed by pulse"}],"cap":"He compared big and small swings"},"viz":{"type":"table","head":["Swing","Time per swing"],"rows":[["1 m string, small","About 2 s"],["1 m string, bigger","About 2 s"],["4 m string (longer)","About 4 s"]],"hi":1},"voc":[["swing","흔들리다"],["church","교회, 성당"],["pulse","맥박"],["take longer","더 오래 걸리다"],["windy","바람 부는"]]},
-{"id":"s_greats1_10","c":1,"q":"It is said that Newton saw an apple drop from a tree. What idea came to him then?","help":"Newton = an English scientist from about 360 years ago.","a":["Ripe apples fall by themselves","A force of the ground pulls it","The tree throws the apple","The air pushes down from above"],"why":"An apple never falls sideways or up. It always goes to the ground. Newton thought Earth pulls things. This force is gravity. It is said Newton told the apple story himself.","wrong":{"0":"Ripe apples do fall, but why always 'down'? Because the ground (Earth) pulls them.","2":"A tree does not throw apples. When the stem breaks, Earth pulls the apple to the ground.","3":"The air is not pushing it. Things fall on the Moon too, where there is no air. The pull is gravity."},"need":"Because we know about gravity, we can now launch rockets into space.","pic":{"type":"scene","items":[{"e":"🌳","t":"Apple tree"},{"e":"🍎","t":"Plop!"},{"e":"🤔","t":"Why always down?"}]},"viz":{"type":"forces","obj":"🍎","arrows":[{"d":"d","v":1,"t":"Gravity (Earth pulls)"}],"result":"So apples always fall down"},"voc":[["idea","생각"],["ripe","익은"],["force","힘"],["pull","당기다"]]},
-{"id":"s_greats1_11","c":2,"q":"Newton thought Earth's pull (gravity) reaches all the way to the Moon. But the Moon is moving sideways very fast. So what does the Moon do?","help":"Newton = an English scientist from over 360 years ago. He thought of gravity after seeing an apple fall.","a":["It falls down onto Earth","It gets farther and farther away","It goes around Earth","It stays still in one spot"],"why":"Spin a ball on a string. The string pulls, but the ball moves sideways, so it circles and does not hit your hand. The Moon moves sideways fast, and Earth pulls like a string, so it goes around Earth.","wrong":{"0":"With only a pull, it would fall. But the Moon moves sideways fast, so its path just bends and goes around.","1":"Earth pulls it, so it cannot fly far away. Without gravity, it would fly off into space.","3":"The Moon never stops moving. Gravity does not hold it still. It shapes its path around Earth."},"steps":["The Moon moves sideways very fast","Earth keeps pulling it","Its path bends toward Earth","→ It goes around and around Earth"],"need":"Satellites circle Earth in the very same way.","pic":{"type":"plot","x":[0,10],"y":[0,8],"step":100,"anim":false,"pts":[{"x":5,"y":1.6,"label":"🌍 Earth","c":"b","ly":22},{"x":5,"y":6,"label":"🌕 Moon","lx":-34,"ly":-4}],"vecs":[{"from":[5,6],"x":8.5,"y":6,"label":"Zooms sideways","c":"a"},{"from":[5,6],"x":5,"y":3.8,"label":"Earth pulls","c":"b","lx":46,"ly":10}]},"viz":{"type":"flow","items":[{"e":"🌕","t":"The Moon moves sideways fast"},{"e":"🌍","t":"Earth keeps pulling it"},{"e":"🔄","t":"Its path bends around Earth"}]},"voc":[["gravity","중력"],["sideways","옆으로"],["farther","더 멀리"],["spot","자리"]]},
-{"id":"s_greats1_12","c":1,"q":"Newton let white sunlight pass through a prism. What happened to the light after it went through?","help":"Newton = an English scientist from over 360 years ago. prism = clear glass shaped like a triangle block. Light bends when it goes through.","a":["Only one color was left","It split into bands of colors","It turned black and dark","It got even whiter and brighter"],"why":"White sunlight is really many colors of light mixed. In a prism, each color bends by a different amount. So they spread out into bands: red, orange, yellow, green, blue, indigo, violet.","wrong":{"0":"A prism does not pick one color to keep. It spreads out the many colors mixed in white light.","2":"It is clear glass, so the light does not disappear. It just splits into colors as it passes.","3":"It does not get whiter. It splits apart. Many colors were mixed inside the white light."},"steps":["White sunlight = many colors mixed","Light bends when it passes through glass","Red bends a little, violet bends a lot","Different bending → colors split into bands"],"need":"A rainbow forms when raindrops split sunlight like a prism.","pic":{"type":"scene","items":[{"e":"☀️","t":"White sunlight"},{"e":"➡️"},{"e":"🔺","t":"Prism (glass)"},{"e":"➡️"},{"e":"❓","t":"What happens?"}]},"viz":{"type":"flow","items":[{"e":"☀️","t":"White sunlight"},{"e":"🔺","t":"Each color bends differently"},{"e":"🌈","t":"Bands of rainbow colors"}]},"voc":[["sunlight","햇빛"],["pass through","통과하다"],["split","나뉘다"],["band","띠"],["brighter","더 밝은"]]},
-{"id":"s_greats1_13","c":1,"q":"Even if you throw a ball high into the sky, it comes back to the ground. Why?","a":["The ball's force runs out","Earth pulls it","The sky pushes it down","The air presses on it"],"why":"Earth pulls everything toward itself (gravity). A thrown ball is pulled down the whole way up. It slows, stops at the top, and then falls back down.","wrong":{"0":"There is no force stored in the ball that runs out. Gravity pulls down all the time and slows it.","2":"The sky does not push anything. Earth, below, pulls the ball.","3":"The air is not pressing it down. Throw a ball on the Moon with no air, and it still comes down."},"steps":["Start: throw it up at 20 m per second","Gravity takes away about 10 each second","After 1 second: 20 − 10 = 10","After 2 seconds: 10 − 10 = 0 → stops at the top","Then it falls, getting faster"],"need":"In a basketball shot, the ball goes up and gravity brings it down into the hoop.","pic":{"type":"plot","x":[0,5.2],"y":[0,24],"step":1,"stepY":5,"fns":[{"f":"20x-5x^2"}],"xl":"Time passed (seconds)","yl":"Ball height (m)","anim":false},"viz":{"type":"plot","x":[0,5.2],"y":[0,26],"step":1,"stepY":5,"fns":[{"f":"20x-5x^2"}],"pts":[{"x":1,"y":15,"label":"↑ slowing","lx":44,"ly":16},{"x":2,"y":20,"label":"Top: stops briefly","ly":-14},{"x":3,"y":15,"label":"↓ speeding up","lx":38,"ly":-4}],"xl":"Time passed (seconds)","yl":"Ball height (m)"},"voc":[["throw","던지다"],["ground","땅"],["force","힘"],["press","누르다"]]},
-{"id":"s_greats1_14","c":0,"q":"In 1441, in King Sejong's time, when Jang Yeong-sil was working, the cheugugi was made. What does it measure?","help":"King Sejong = the Joseon king who made Hangeul (the Korean alphabet). Jang Yeong-sil = a scientist of that time. cheugugi = a round metal container.","a":["How much rain fell","How strong the wind is","How warm the ground is","What time the sun rises"],"why":"The cheugugi caught rain in a round container, and people measured the depth with a ruler. Writing down the numbers helped farmers get ready for droughts and floods.","wrong":{"1":"People watched flags to check the wind. The cheugugi measures the depth of rain in a container.","2":"We measure temperature with a thermometer. The cheugugi measures how deep the rainwater is.","3":"People told time with sundials or water clocks. The cheugugi measures how much rain fell."},"need":"Today, weather offices still measure rain in mm (millimeters).","pic":{"type":"scene","items":[{"e":"🪣","t":"Cheugugi (pot)"},{"e":"🪨","t":"On a stone base"}],"cap":"What does it measure?"},"viz":{"type":"flow","items":[{"e":"🌧️","t":"It rains"},{"e":"🪣","t":"Rain collects in the cheugugi"},{"e":"📏","t":"Measure the depth with a ruler"},{"e":"📜","t":"Write it down and report it"}]},"voc":[["measure","재다"],["strong","센"],["ground","땅"],["rise","(해가) 뜨다"]]},
-{"id":"s_greats1_15","c":0,"q":"The angbuilgu is a bowl-shaped clock made in King Sejong's time. What does it use to show the time?","help":"angbuilgu = a clock shaped like a pot, facing the sky. Inside are marks and a pointed needle. It sat by the road for all to see.","a":["Where the sun's shadow is","How much water has dripped","The color of the stars","The sound of the wind"],"why":"The angbuilgu is a sundial. As the Sun crosses the sky, the needle's shadow moves across the marks. You read the mark at the tip of the shadow to know the time.","wrong":{"1":"Dripping water is how a water clock (jagyeongnu) works. The angbuilgu reads the sun's shadow.","2":"Star colors cannot tell the time. The angbuilgu uses the needle's shadow in the daytime.","3":"Wind sounds have nothing to do with time. It uses the shadow, which moves as the Sun moves."},"steps":["The Sun moves from east to west","The needle's shadow moves too","The mark under the shadow = the time now"],"pic":{"type":"scene","items":[{"e":"🥣","t":"Bowl-like clock"},{"e":"📍","t":"Pointed needle"},{"e":"🕰️","t":"Time marks inside"}]},"viz":{"type":"flow","items":[{"e":"☀️","t":"The Sun crosses the sky"},{"e":"📍","t":"The needle's shadow moves"},{"e":"🕰️","t":"Shadow tip = the time now"}]},"voc":[["bowl-shaped","그릇 모양의"],["shadow","그림자"],["drip","똑똑 떨어지다"],["star","별"]]},
-{"id":"s_greats1_16","c":3,"q":"Which clock made by Jang Yeong-sil could tell the time even at night or on cloudy days?","help":"Jang Yeong-sil = a scientist who made many tools in King Sejong's time. cheugugi = a round metal pot. geojunggi = a machine that lifts stones.","a":["Angbuilgu (sundial)","Cheugugi","Geojunggi","Jagyeongnu (water clock)"],"why":"The jagyeongnu measures time with water that flows steadily. Water flows without the Sun, so it works at night. At set times, figures hit a bell and a drum. It was an automatic clock.","wrong":{"0":"The angbuilgu reads the sun's shadow, so it cannot work at night or on cloudy days.","1":"The cheugugi is not a clock. It is a container that measures rainfall.","2":"The geojunggi is a machine Jeong Yak-yong used to lift heavy stones for Suwon Hwaseong Fortress. It is not a clock."},"steps":["Water flows at a steady speed into a tank","The water height shows how much time passed","At set heights, figures hit a bell and drum"],"pic":{"type":"scene","items":[{"e":"🌙","t":"Night"},{"e":"☁️","t":"Cloudy day"},{"e":"⏰","t":"What time is it?"}]},"viz":{"type":"vs","L":{"t":"☀️ Angbuilgu (sundial)","items":["Uses sun shadows","No night or clouds"]},"R":{"t":"💧 Jagyeongnu (water)","items":["Uses flowing water","Works day and night"]}},"voc":[["clock","시계"],["even","~조차"],["cloudy","흐린"],["tell the time","시각을 알려 주다"]]},
-{"id":"s_greats1_17","c":0,"q":"Jang Yeong-sil was born into a low-class family, but he became a government official. Why was that possible?","help":"class = a rank set at birth. official = a person who does the country's work. gwageo = a test to pick officials in old Korea.","a":["Thanks to his great talent","He was a rich family's son","He was first on the gwageo test","He was the king's relative"],"why":"Jang Yeong-sil was very good at making machines. King Sejong looked at talent, not class, and made him an official. Jang made tools like the jagyeongnu.","wrong":{"1":"It is said he came from a low-class family, not a rich one. He was chosen for his talent.","2":"He was not picked by the gwageo test. King Sejong noticed his skill with machines.","3":"He was not related to the king. His great skill caught King Sejong's eye."},"need":"Anyone who works on their talent can do great things.","viz":{"type":"flow","items":[{"e":"🔧","t":"Jang Yeong-sil had great skill"},{"e":"👑","t":"King Sejong saw his talent"},{"e":"⏰","t":"As an official, he made clocks"}]},"voc":[["low-class","신분이 낮은"],["official","관리"],["talent","재주"],["relative","친척"]]},
-{"id":"s_greats1_18","c":2,"q":"In early light bulbs, the thin thread inside burned out very fast. What did Edison keep changing in his tests?","help":"Edison = an American inventor from about 150 years ago. When electricity flows through the thin thread in a bulb, it gets hot and glows.","a":["The color of the glass","The outside shape of the bulb","The material of the glowing thread","The length of the wire"],"why":"The problem was that the thin thread burned out fast. Edison's team tested many materials, like cotton, paper, and bamboo. A burnt bamboo thread glowed for about 1,200 hours!","wrong":{"0":"Glass color does not change how long the light lasts. The problem was the thread burning out.","1":"A new shape does not help if the thread still burns out. So they tried new thread materials.","3":"The wire length was not the point. The thin thread inside the bulb had to last long."},"steps":["Problem: the thin thread burns out fast","Change the material and test again","Burnt bamboo thread → about 1,200 hours!","1,200 ÷ 24 = 50 → it glows about 50 days"],"need":"If it does not work at first, change something and try again. That is how scientists work.","pic":{"type":"scene","items":[{"e":"💡","t":"Light bulb"},{"e":"🔥","t":"Thread burns out"},{"e":"🔁","t":"Change what?"}]},"viz":{"type":"flow","items":[{"e":"🔥","t":"The thin thread burns out fast"},{"e":"🔁","t":"Try new thread materials"},{"e":"🎋","t":"Found burnt bamboo thread"},{"e":"💡","t":"It glows about 1,200 hours!"}]},"voc":[["light bulb","전구"],["thread","실"],["burned out","타서 끊어졌다"],["material","재료"],["length","길이"]]},
-{"id":"s_greats1_19","c":3,"q":"When electricity flows through the very thin thread (filament) in a light bulb, what happens to the thread?","a":["It gets cold and freezes","It rings with a sound","Water drops form on it","It gets hot and gives off light"],"why":"A very thin thread is like a narrow road for electricity. Squeezing through makes heat, like rubbing your hands. When very hot, it glows red, then white. The air is taken out so the thread does not burn.","wrong":{"0":"Fridges use electricity to get cold, so it is easy to mix up. A fridge moves heat outside. This thread gets hot.","1":"Some machines hum with electricity, but a bulb's thin thread gets hot and gives off light instead.","2":"No water drops form. The air is taken out of the bulb, and the thread gets hot and glows."},"steps":["Electricity crowds through a very thin thread","The path is narrow and hard to pass → heat","As it heats: it glows red → yellow → white","With no air in the bulb, the thread won't burn"],"need":"The red wires in a toaster or heater also get hot from electricity.","pic":{"type":"scene","items":[{"e":"🔌","t":"Electricity flows"},{"e":"➰","t":"Thin filament"},{"e":"❓","t":"What happens?"}]},"viz":{"type":"flow","items":[{"e":"🔌","t":"Electricity goes through"},{"e":"🔥","t":"It makes heat and gets very hot"},{"e":"💡","t":"The hot thread glows brightly"}]},"voc":[["electricity","전기"],["thin","가는"],["freeze","얼다"],["light","빛"]]},
-{"id":"s_greats1_20","c":0,"q":"Sound is shaking air. In 1877, Edison made the phonograph. How did it store sound?","help":"Edison = an American inventor from about 150 years ago. phonograph = a machine that saves sound and plays it again.","a":["By carving it as marks","By keeping it in a bottle","By turning it into light","By writing it down in letters"],"why":"Sound shakes the air, and that shakes a needle. The needle presses little dents into thin metal foil on a turning tube. Later, the needle follows the dents, shakes the same way, and the sound comes back.","wrong":{"1":"Sound is not a thing you can trap in a bottle. The shaking was saved as marks and turned back into shaking.","2":"The phonograph did not use light. A shaking needle cut marks that held the sound.","3":"Written letters cannot play your real voice. The shape of the shaking was carved as marks."},"steps":["Sound = shaking air","The shaking moves a needle","The needle cuts marks on a turning tube","To play: the needle shakes along the marks","Shaking needle shakes the air → sound again!"],"need":"Records and today's music apps started from this idea of saving and replaying sound.","pic":{"type":"scene","items":[{"e":"🗣️","t":"Make a sound"},{"e":"📯","t":"Horn and needle"},{"e":"🛢️","t":"Turning tube"}],"cap":"How can we save sound?"},"viz":{"type":"flow","items":[{"e":"🗣️","t":"Sound = shaking air"},{"e":"📍","t":"The shaking moves a needle"},{"e":"〰️","t":"It presses dents into the tube"},{"e":"🔊","t":"Needle follows them → sound"}]},"voc":[["sound","소리"],["store","저장하다"],["carve","새기다"],["mark","자국"],["bottle","병"]]},
-{"id":"s_mathematicians_01","c":1,"q":"In a right triangle, the two sides next to the right angle are 3 and 4. How long is the longest side (the hypotenuse)?","help":"right angle = a square corner, like an L. Rule: multiply each short side by itself and add = hypotenuse × hypotenuse","a":["7","5","6","12"],"why":"Put 4 of these triangles in the corners of a square with sides 3 + 4 = 7. The middle square's side is the hypotenuse. 7 × 7 = 49, minus 24 for triangles, leaves 25. 5 × 5 = 25, so it is 5.","wrong":{"0":"3 + 4 = 7 is the walk along both short sides. The straight side is shorter. The middle is 25 = 5 × 5, so it is 5.","2":"6 is a guess. 6 × 6 = 36 is bigger than the middle square of 25. 5 × 5 = 25, so it is 5.","3":"3 × 4 = 12 is the area of a rectangle made of 2 triangles. The middle square is 25, so the side is 5."},"steps":["Board: 7 × 7 = 49 squares","2 triangles = a 3 × 4 rectangle = 12","4 triangles: 12 × 2 = 24","Middle: 49 − 24 = 25","5 × 5 = 25 → hypotenuse is 5"],"need":"Carpenters use lengths 3, 4, 5 to check that a corner is square.","pic":{"type":"plot","x":[0,6],"y":[0,5],"step":1,"anim":false,"segs":[{"x1":1,"y1":1,"x2":5,"y2":1,"c":"b","label":"4","ly":14},{"x1":5,"y1":1,"x2":5,"y2":4,"c":"c","label":"3","lx":16},{"x1":1,"y1":1,"x2":5,"y2":4,"c":"a","label":"longest = ?","lx":-34,"ly":-12},{"x1":4.6,"y1":1,"x2":4.6,"y2":1.4,"c":"#1d2433"},{"x1":4.6,"y1":1.4,"x2":5,"y2":1.4,"c":"#1d2433"}]},"viz":{"type":"plot","x":[-0.5,7.5],"y":[-0.5,7.5],"h":360,"step":1,"segs":[{"x1":0,"y1":0,"x2":7,"y2":0,"c":"#1d2433"},{"x1":7,"y1":0,"x2":7,"y2":7,"c":"#1d2433"},{"x1":7,"y1":7,"x2":0,"y2":7,"c":"#1d2433"},{"x1":0,"y1":7,"x2":0,"y2":0,"c":"#1d2433"},{"x1":3,"y1":0,"x2":7,"y2":3,"c":"a"},{"x1":7,"y1":3,"x2":4,"y2":7,"c":"a"},{"x1":4,"y1":7,"x2":0,"y2":4,"c":"a"},{"x1":0,"y1":4,"x2":3,"y2":0,"c":"a","label":"longest","lx":14,"ly":4},{"x1":0,"y1":0,"x2":3,"y2":0,"c":"b","label":"3","ly":-12},{"x1":0,"y1":0,"x2":0,"y2":4,"c":"c","label":"4","lx":20},{"x1":3.5,"y1":3.5,"x2":3.5,"y2":3.5,"label":"middle: 25","c":"a"},{"x1":0,"y1":7,"x2":7,"y2":7,"c":"#1d2433","label":"3 + 4 = 7","ly":-12}]},"voc":[["right triangle","직각삼각형"],["side","변"],["right angle","직각"],["hypotenuse","빗변"]]},
-{"id":"s_mathematicians_02","c":1,"q":"A right triangle has sides 5 and 12 next to the right angle. How long is the hypotenuse (the longest side)?","help":"right angle = a square corner, like an L. Rule: multiply each short side by itself and add = hypotenuse × hypotenuse","a":["17","13","7","60"],"why":"Put 4 triangles in a big square and the middle is the hypotenuse square. Move them, and a 5 × 5 and a 12 × 12 square are left. The empty space is equal: 25 + 144 = 169. 13 × 13 = 169, so it is 13.","wrong":{"0":"5 + 12 = 17 is the walk along both short sides. The straight side is shorter. 25 + 144 = 169 = 13 × 13.","2":"12 − 5 = 7 is a subtraction. The longest side must be longer than 12. The answer is 13.","3":"5 × 12 = 60 is a rectangle made of 2 triangles. The side of the 25 + 144 = 169 square is 13."},"steps":["Move the 4 triangles; 2 squares are left","5 × 5 = 25","12 × 12 = 144","25 + 144 = 169","13 × 13 = 169 → hypotenuse 13"],"pic":{"type":"plot","x":[-1,14],"y":[-1,7],"h":220,"step":100,"anim":false,"segs":[{"x1":0,"y1":0,"x2":12,"y2":0,"c":"b","label":"12","ly":14},{"x1":12,"y1":0,"x2":12,"y2":5,"c":"c","label":"5","lx":16},{"x1":0,"y1":0,"x2":12,"y2":5,"c":"a","label":"longest = ?","lx":-34,"ly":-12},{"x1":11.4,"y1":0,"x2":11.4,"y2":0.6,"c":"#1d2433"},{"x1":11.4,"y1":0.6,"x2":12,"y2":0.6,"c":"#1d2433"}]},"viz":{"type":"plot","x":[-1.5,18],"y":[-1.5,18],"h":360,"step":100,"anim":false,"segs":[{"x1":0,"y1":0,"x2":17,"y2":0,"c":"#1d2433"},{"x1":17,"y1":0,"x2":17,"y2":17,"c":"#1d2433"},{"x1":17,"y1":17,"x2":0,"y2":17,"c":"#1d2433"},{"x1":0,"y1":17,"x2":0,"y2":0,"c":"#1d2433"},{"x1":0,"y1":5,"x2":5,"y2":5,"c":"c"},{"x1":5,"y1":0,"x2":5,"y2":5,"c":"c"},{"x1":5,"y1":5,"x2":17,"y2":5,"c":"b"},{"x1":5,"y1":5,"x2":5,"y2":17,"c":"b"},{"x1":5,"y1":0,"x2":17,"y2":5,"c":"a","dash":true},{"x1":0,"y1":5,"x2":5,"y2":17,"c":"a","dash":true},{"x1":0,"y1":0,"x2":5,"y2":0,"c":"c","label":"5","ly":14},{"x1":5,"y1":0,"x2":17,"y2":0,"c":"b","label":"12","ly":14},{"x1":2.5,"y1":2.5,"x2":2.5,"y2":2.5,"c":"c","label":"25"},{"x1":11,"y1":11,"x2":11,"y2":11,"c":"b","label":"12 × 12 = 144"},{"x1":11,"y1":1.6,"x2":11,"y2":1.6,"c":"a","label":"2 triangles"},{"x1":2.5,"y1":11,"x2":2.5,"y2":11,"c":"a","label":"2 triangles"}]},"voc":[["right triangle","직각삼각형"],["side","변"],["next to","~ 옆의"],["hypotenuse","빗변"]]},
-{"id":"s_mathematicians_03","c":2,"q":"You pluck a tight string, like on a guitar. Then you make the string half as long. What happens to the sound?","help":"octave = the step from a low 'do' to a high 'do'. It is the same note, but higher or lower.","a":["It goes one octave lower","It makes no sound","It goes one octave higher","It only gets quieter"],"why":"Flick a ruler over a desk edge. A shorter end shakes faster and sounds higher. A string half as long shakes 2 times faster, one octave higher. The followers of Pythagoras (a Greek about 2,500 years ago) are said to have studied this.","wrong":{"0":"Long is low and short is high. It goes one octave lower when the string is 2 times longer.","1":"A short, tight string still shakes, so it makes sound. It shakes faster and sounds higher.","3":"How hard you pluck sets how loud it is. The length changes how high or low it is."},"steps":["A string shakes fast and makes sound","Shorter rulers or strings shake faster","Half the length → shakes 2 times faster","2 times faster = the 'do' one octave up"],"need":"On a guitar or violin, fingers change the string length to make notes.","pic":{"type":"plot","x":[0,9.5],"y":[0,3.4],"h":170,"step":100,"anim":false,"segs":[{"x1":0.6,"y1":2.3,"x2":8.6,"y2":2.3,"c":"#1d2433","label":"🎸 First string","ly":-14},{"x1":0.6,"y1":0.9,"x2":4.6,"y2":0.9,"c":"a","label":"✂️ Half as long","lx":30,"ly":-14},{"x1":4.6,"y1":0.9,"x2":8.6,"y2":0.9,"c":"#b9c2d6","dash":true}],"pts":[{"x":0.6,"y":2.3,"c":"#1d2433"},{"x":8.6,"y":2.3,"c":"#1d2433"},{"x":0.6,"y":0.9,"c":"a"},{"x":4.6,"y":0.9,"c":"a"}]},"viz":{"type":"table","head":["String length","Shaking","Sound"],"rows":[["First length","1× speed","Low do"],["Cut to half","2× speed","High do"]],"hi":1},"voc":[["pluck","(줄을) 튕기다"],["string","줄"],["tight","팽팽한"],["octave","옥타브"],["quieter","더 작게 들리는"]]},
-{"id":"s_mathematicians_04","c":2,"q":"In his book 'Elements', how did Euclid show that math rules are always true?","help":"Euclid = a Greek mathematician from about 2,300 years ago. Elements = his math book in 13 parts. estimate = to make a rough guess","a":["He had people memorize pictures","He had people test with rulers","He reasoned from agreed facts","He estimated each time"],"why":"Euclid began with a few facts everyone accepts (like: a straight line can join two points). Step by step he showed things are 'always true' (proof). A ruler checks one shape, but reasoning works for all shapes.","wrong":{"0":"Pictures are only helpers. Euclid explained step by step, in words, why things are true.","1":"A ruler test checks just that one shape. Euclid reasoned to show it is true for every shape.","3":"Estimates can be wrong. Euclid used proofs that check everything carefully."},"need":"A proven rule is always true, so we can trust it to build houses or measure land.","viz":{"type":"flow","items":[{"e":"📜","t":"A few facts everyone accepts"},{"e":"🧩","t":"Prove things one by one"},{"e":"🏛️","t":"Build big rules like bricks"}]},"voc":[["rule","규칙"],["memorize","외우다"],["ruler","자"],["reason","논리적으로 따지다"],["estimate","어림하다"]]},
-{"id":"s_mathematicians_05","c":0,"q":"What fact about prime numbers did Euclid prove?","help":"prime number = a number divided only by 1 and itself (2, 3, 5, 7…, not 0.5). prove = to show it is always true","a":["Primes never end","There is a biggest prime","Primes are only odd numbers","There are only 100 primes"],"why":"Multiply the primes you have and add 1. 2 × 3 × 5 + 1 = 31 leaves 1 when divided by 2, 3, or 5. So it is a new prime or has a new prime factor (see the table). There is always another one.","wrong":{"1":"However big a prime you find, multiply them all and add 1. None of them divides it, so there is a new prime.","2":"2 is even, but only 1 and 2 divide it, so it is prime. Not only odd numbers are prime.","3":"Multiply 100 primes and add 1, and you still get a new prime. So they do not stop at 100."},"steps":["2 × 3 = 6","6 × 5 = 30","30 + 1 = 31","31 ÷ 2, 31 ÷ 3, 31 ÷ 5 → all leave 1","→ A new prime besides 2, 3, 5 (31)"],"need":"Very big primes keep online bank and message secrets safe. Primes never run out, so bigger ones can always be found.","viz":{"type":"table","head":["Primes we have","Multiply all + 1","New primes"],"rows":[["2, 3","6 + 1 = 7","7"],["2, 3, 5","30 + 1 = 31","31"],["2, 3, 5, 7","210 + 1 = 211","211"],["6 primes, 2 to 13","30030 + 1 = 30031","59 × 509 → 59, 509"]],"hi":1},"voc":[["prime number","소수"],["prove","증명하다"],["odd number","홀수"],["end","끝나다"]]},
-{"id":"s_mathematicians_06","c":2,"q":"Let's try Euclid's method. Multiply the primes 2, 3, and 5, then add 1. What do you get?","help":"Euclid = a Greek mathematician from about 2,300 years ago. prime number = a number divided only by 1 and itself (not one like 0.5)","a":["30","35","31","33"],"why":"First multiply: 2 × 3 = 6 and 6 × 5 = 30. Add 1 to get 31. Dividing 31 by 2, 3, or 5 leaves 1, so only a new prime (here 31) divides it. So primes never end!","wrong":{"0":"30 is only the multiplying part. Add 1 at the end to get 31.","1":"35 is 30 plus 5. You add only 1, so it is 31.","3":"33 is 30 plus 3. 30 + 1 = 31 is right."},"steps":["2 × 3 = 6","6 × 5 = 30","30 + 1 = 31"],"need":"Since primes never end, people use very big primes to make internet codes.","voc":[["method","방법"],["multiply","곱하다"],["add","더하다"],["prime","소수"]]},
-{"id":"s_mathematicians_07","c":1,"q":"Eratosthenes noticed this: at noon on the same day, a stick had no shadow in Syene, but it had one in Alexandria. Why?","help":"Eratosthenes = a Greek scholar in Alexandria, Egypt, about 2,200 years ago. Syene = a city in southern Egypt","a":["Each city has its own sun","The ground is curved and round","One stick is shorter","Earth is flat and the Sun is near"],"why":"The Sun is very far, so its rays come side by side. Stick two toothpicks in a ball and they point different ways. The Syene stick points right at the Sun: no shadow. The Alexandria stick is tilted: shadow.","wrong":{"0":"There is only one Sun. One Sun makes different shadows because the ground is curved.","2":"A short stick still casts a shadow. No shadow means the Sun is right overhead. The curve changes the sun's tilt.","3":"A near Sun could do that. But the Sun is very far, so rays are side by side. Then different shadows mean a curve."},"pic":{"type":"scene","items":[{"e":"☀️","t":"Same day, noon"},{"e":"🏛️","t":"Syene: no shadow"},{"e":"🏛️","t":"Alexandria: shadow"}]},"viz":{"type":"plot","x":[0.5,8.5],"y":[0.5,8.3],"h":352,"step":20,"fns":[{"f":"3.2 + sqrt(6.25 - (x-4.5)^2)","c":"b"},{"f":"3.2 - sqrt(6.25 - (x-4.5)^2)","c":"b"}],"segs":[{"x1":4.5,"y1":3.2,"x2":4.5,"y2":5.7,"dash":true},{"x1":4.5,"y1":3.2,"x2":5.75,"y2":5.365,"dash":true},{"x1":4.5,"y1":5.7,"x2":4.5,"y2":6.4,"c":"#1d2433"},{"x1":5.75,"y1":5.365,"x2":6.1,"y2":5.971,"c":"#1d2433"},{"x1":6.1,"y1":5.971,"x2":6.1,"y2":5.121,"c":"#f0a500","dash":true},{"x1":5.75,"y1":5.365,"x2":6.1,"y2":5.121,"c":"#1d2433","label":"shadow","lx":18,"ly":22},{"x1":4.79,"y1":4.3,"x2":4.79,"y2":4.3,"label":"7.2°","c":"a"},{"x1":6.1,"y1":6.25,"x2":6.1,"y2":6.25,"label":"7.2°","c":"a","lx":22},{"x1":2.2,"y1":8.1,"x2":2.2,"y2":8.1,"label":"☀️ Rays are parallel","c":"#b7791f"},{"x1":1.9,"y1":0.95,"x2":1.9,"y2":0.95,"label":"Angle drawn big","c":"#5a6478"}],"vecs":[{"from":[2.9,7.9],"x":2.9,"y":5.2,"c":"#f0a500"},{"from":[4.5,7.9],"x":4.5,"y":6.45,"c":"#f0a500"},{"from":[6.1,7.9],"x":6.1,"y":6.02,"c":"#f0a500"}],"pts":[{"x":4.5,"y":5.7,"label":"Syene","lx":-34,"ly":-4,"c":"b"},{"x":5.75,"y":5.365,"label":"Alexandria","lx":62,"ly":-4,"c":"b"},{"x":4.5,"y":3.2,"label":"Earth's center","ly":18,"c":"#1d2433"}]},"voc":[["noon","정오, 한낮"],["shadow","그림자"],["curved","굽은"],["flat","평평한"]]},
-{"id":"s_mathematicians_08","c":0,"q":"In Alexandria, the angle between the stick and the sunlight was 7.2 degrees. What fraction of a full circle (360 degrees) is that?","help":"angle = how far two lines open. fraction like 1/4 = 1 piece out of 4 equal pieces. 360 ÷ angle = number of pieces","a":["1/50","1/36","1/72","1/100"],"why":"How many 7.2-degree pieces make a full circle? 10 pieces make 72 degrees, and 5 groups of 72 make 360. 10 × 5 = 50 pieces, so 7.2 degrees is 1/50.","wrong":{"1":"1/36 means each piece is 10 degrees (360 ÷ 10 = 36). 7.2 degrees is smaller, so there are more pieces.","2":"1/72 means each piece is 5 degrees (360 ÷ 5 = 72). With 7.2 degrees there are 50 pieces.","3":"1/100 means each piece is 3.6 degrees. 7.2 is 2 times that, so there are 50 pieces."},"steps":["10 pieces of 7.2 make 72 degrees (7.2 × 10)","5 sets of 72 make 360 degrees (72 × 5)","5 sets of 10 = 50 pieces (10 × 5)","50 pieces of 7.2 = one circle → 1/50"],"pic":{"type":"plot","x":[-1.35,1.35],"y":[-1.35,1.35],"h":360,"step":100,"anim":false,"circle":1,"segs":[{"x1":0,"y1":0,"x2":0.707,"y2":0.707,"c":"a"},{"x1":0,"y1":0,"x2":0.613,"y2":0.79,"c":"a"},{"x1":0.8,"y1":0.98,"x2":0.8,"y2":0.98,"c":"a","label":"7.2°","lx":22},{"x1":0,"y1":-1.2,"x2":0,"y2":-1.2,"c":"#5a6478","label":"Full circle = 360°","lx":70}]},"viz":{"type":"table","head":["Angle of 1 piece","Pieces in a circle?"],"rows":[["90°","360 ÷ 90 = 4"],["10°","360 ÷ 10 = 36"],["7.2°","360 ÷ 7.2 = 50"],["5°","360 ÷ 5 = 72"]],"hi":2},"voc":[["angle","각"],["degree","(각도) 도"],["fraction","분수"],["full circle","원 한 바퀴"]]},
-{"id":"s_mathematicians_09","c":0,"q":"Two cities are 5,000 stadia apart. This distance is 1/50 of the way around Earth. How far is it all the way around?","help":"stadia = an old Greek unit of distance. 1/50 = 1 piece out of 50 equal pieces.","a":["250,000 stadia","100,000 stadia","50,000 stadia","500,000 stadia"],"why":"One piece is 5,000, and 50 pieces make a full trip around Earth. 5,000 × 50 = 250,000 stadia. It is said this was quite close to the real size.","wrong":{"1":"100,000 is 5,000 × 20. There are 50 pieces, so multiply by 50 to get 250,000.","2":"50,000 is 5,000 × 10. There are 50 pieces, so multiply by 50 to get 250,000.","3":"500,000 is 5,000 × 100. With 50 times, you get half of that: 250,000."},"steps":["50 pieces → 5,000 × 50","Split it: 50 = 10 × 5","5000 × 10 = 50000","50000 × 5 = 250000","250,000 stadia in all"],"need":"With angles and multiplying, we can measure distances too far to walk.","voc":[["apart","떨어져 있는"],["distance","거리"],["all the way around","한 바퀴 빙 둘러"]]},
-{"id":"s_mathematicians_10","c":3,"q":"You used the Sieve of Eratosthenes to keep only the primes from 1 to 20. How many primes are left?","help":"prime = a number divided only by 1 and itself. sieve = cross out 1, and numbers that 2 or 3 divide (but keep 2 and 3)","a":["7","9","10","8"],"why":"1 is not prime, so cross it out. Cross out even numbers except 2, and numbers 3 divides except 3 (9, 15). 10, 14, 15, 20 are already gone. Left: 2, 3, 5, 7, 11, 13, 17, 19. That is 8.","wrong":{"0":"You missed one. 2 is prime too! 2, 3, 5, 7, 11, 13, 17, 19 make 8.","1":"You counted 1. Only 1 number divides 1, so it is not prime. There are 8.","2":"You counted all 10 odd numbers. 1, 9, 15 are not prime, and even 2 is. 10 − 3 + 1 = 8."},"steps":["1 is not prime, so cross it out","Cross out 4, 6 … 20 (even, but not 2)","Cross out 9 and 15 (3 divides them)","10, 14, 15, 20 (by 5 or 7) are already out","Left: 2 3 5 7 11 13 17 19 → 8"],"pic":{"type":"table","rows":[["1","2","3","4","5"],["6","7","8","9","10"],["11","12","13","14","15"],["16","17","18","19","20"]]},"viz":{"type":"table","rows":[["1 ✗","2","3","4 ✗","5"],["6 ✗","7","8 ✗","9 ✗","10 ✗"],["11","12 ✗","13","14 ✗","15 ✗"],["16 ✗","17","18 ✗","19","20 ✗"]]},"voc":[["sieve","체"],["keep","남겨 두다"],["prime","소수"],["left","남은"]]}
+ {
+  "id": "s_greats1_01",
+  "c": 0,
+  "q": "Archimedes got into a bathtub and water spilled over. What did this help him find out?",
+  "help": "Archimedes = a Greek scientist from over 2,200 years ago. He had to check if a crown was pure gold.",
+  "a": [
+   "How to measure an object's size",
+   "The temperature where water boils",
+   "Which way water flows",
+   "How to lose body weight"
+  ],
+  "why": "Your body pushes water out of the way, so it spills. The water that spills = the size (volume) of the thing you put in. So you can put a bumpy crown in water and measure its volume.",
+  "wrong": {
+   "1": "The water spilled over. It did not boil. Your body takes up space and pushes water away, so this is about size (volume).",
+   "2": "The direction of the water does not matter. The amount that spills tells you the size (volume) of the thing.",
+   "3": "Spilled water tells you size (volume), not weight. You still weigh the same when you get in water."
+  },
+  "steps": [
+   "Your body goes into the water",
+   "It pushes water out, so water spills",
+   "Amount of spilled water = your volume (size)"
+  ],
+  "need": "You can measure the volume of a bumpy rock or toy this way too.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🧔",
+     "t": "Archimedes"
+    },
+    {
+     "e": "🛁",
+     "t": "Into the tub"
+    },
+    {
+     "e": "💦",
+     "t": "Water spills!"
+    }
+   ],
+   "cap": "What can spilled water tell us?"
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "👑",
+     "t": "Put the crown in water"
+    },
+    {
+     "e": "💦",
+     "t": "Water spills to match its size"
+    },
+    {
+     "e": "📏",
+     "t": "Spilled water = crown's volume"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "bathtub",
+    "욕조"
+   ],
+   [
+    "spill",
+    "넘치다"
+   ],
+   [
+    "measure",
+    "재다"
+   ],
+   [
+    "temperature",
+    "온도"
+   ],
+   [
+    "weight",
+    "무게"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_02",
+  "c": 2,
+  "q": "A 1 kg lump of gold and a 1 kg lump of silver weigh the same. At the same size, gold is almost 2 times heavier than silver. Which lump is bigger (has more volume)?",
+  "help": "kg (kilogram) = a unit of weight. 1 kg is like a big carton of milk. volume = how much space a thing takes up.",
+  "a": [
+   "The gold lump",
+   "They are the same size",
+   "The silver lump",
+   "The one with the darker color"
+  ],
+  "why": "At the same size, gold is almost 2 times heavier. So to make 1 kg, you need almost 2 times more silver. In fact, 1 kg of gold is about 52 mL and 1 kg of silver is about 95 mL (mL = a unit of volume).",
+  "wrong": {
+   "0": "Gold is precious, so it may seem bigger. But gold is very heavy for its size, so a small lump makes 1 kg.",
+   "1": "The same weight does not mean the same size. Think of 1 kg of cotton and 1 kg of iron. The cotton is much bigger!",
+   "3": "Size does not depend on color. It depends on how heavy the same-size piece is. Silver is lighter than gold, so 1 kg of it is bigger."
+  },
+  "steps": [
+   "Same-size piece: gold weighs 2, silver about 1",
+   "To reach weight 4, gold needs 4 ÷ 2 = 2 pieces",
+   "Silver needs 4 ÷ 1 = 4 pieces",
+   "More pieces means silver takes more space",
+   "So at 1 kg each, the silver lump is bigger"
+  ],
+  "need": "This difference helped him find out if silver was mixed into the crown.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🟡",
+     "t": "1 kg of gold"
+    },
+    {
+     "e": "⚖️",
+     "t": "Same weight"
+    },
+    {
+     "e": "⚪",
+     "t": "1 kg of silver"
+    }
+   ],
+   "cap": "Which one is bigger?"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🟨",
+     "n": 2,
+     "t": "Gold: 2 pieces = 4"
+    },
+    {
+     "e": "⬜",
+     "n": 4,
+     "t": "Silver: 4 pieces = 4",
+     "c": "a"
+    }
+   ],
+   "total": "Same weight, but silver takes 2× the space"
+  },
+  "voc": [
+   [
+    "lump",
+    "덩어리"
+   ],
+   [
+    "weigh",
+    "무게가 나가다"
+   ],
+   [
+    "heavier",
+    "더 무거운"
+   ],
+   [
+    "volume",
+    "부피"
+   ],
+   [
+    "silver",
+    "은"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_03",
+  "c": 1,
+  "q": "When you push a ball under water, the water pushes it back up. What is this force called?",
+  "help": "gravity comes from a word for 'heavy'. buoy = a float on the water. friction = from 'rub'. magnetic = about magnets.",
+  "a": [
+   "Gravity",
+   "Buoyant force",
+   "Friction",
+   "Magnetic force"
+  ],
+  "why": "A 'buoy' is something that floats. The force of water that pushes things up is called buoyant force. It is as big as the weight of the water the object pushes away.",
+  "wrong": {
+   "0": "Gravity is a force too, but it goes the other way. Gravity is Earth pulling things down.",
+   "2": "Friction is the force that slows things when they slide and rub. The upward push of water is buoyant force.",
+   "3": "Magnetic force is how magnets pull or push. The upward push of water is buoyant force."
+  },
+  "need": "Buoyant force is why swim tubes and life jackets keep us afloat.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🏊",
+     "t": "Push a ball down"
+    },
+    {
+     "e": "⬆️",
+     "t": "It pops back up"
+    },
+    {
+     "e": "❓",
+     "t": "Name this force?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "forces",
+   "obj": "🏐",
+   "arrows": [
+    {
+     "d": "d",
+     "v": 1,
+     "t": "Gravity (Earth pulls)"
+    },
+    {
+     "d": "u",
+     "v": 3,
+     "t": "Buoyancy (water pushes)"
+    }
+   ],
+   "result": "Buoyancy is bigger, so the ball rises!"
+  },
+  "voc": [
+   [
+    "push",
+    "밀다"
+   ],
+   [
+    "under water",
+    "물속에"
+   ],
+   [
+    "force",
+    "힘"
+   ],
+   [
+    "magnetic",
+    "자석의"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_04",
+  "c": 3,
+  "q": "An iron nail sinks in water, but a huge, hollow iron ship floats. Why does the ship float?",
+  "a": [
+   "Iron is lighter than water",
+   "The wind holds it up",
+   "The water holds on to it",
+   "It pushes away a lot of water"
+  ],
+  "why": "Water pushes up as much as the weight of the water pushed away (buoyant force). A hollow ship is very big, so it pushes away lots of water. When that water weighs as much as the ship, it floats.",
+  "wrong": {
+   "0": "At the same size, iron is about 8 times heavier than water, so the nail sinks. The ship floats because of its shape.",
+   "1": "A ship floats on days with no wind too. What holds it up is the water's upward push, buoyant force.",
+   "2": "Water does not grab the ship. It pushes it up. The more water the ship pushes away, the bigger that push."
+  },
+  "steps": [
+   "Say the iron ship weighs 1,000 kg",
+   "As it goes down, it pushes water aside",
+   "Water pushes up as much as that water weighs",
+   "At 1,000 kg of water, the ship stops and floats",
+   "Nail: weight 8, water pushed only 1 → sinks"
+  ],
+  "need": "Big ships and submarines are built using this idea.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🔩",
+     "t": "Iron nail: sinks"
+    },
+    {
+     "e": "🚢",
+     "t": "Iron ship: floats"
+    }
+   ],
+   "cap": "Both are iron. Why different?"
+  },
+  "viz": {
+   "type": "forces",
+   "obj": "🚢",
+   "arrows": [
+    {
+     "d": "d",
+     "v": 1,
+     "t": "Ship's weight"
+    },
+    {
+     "d": "u",
+     "v": 1,
+     "t": "Buoyancy"
+    }
+   ],
+   "result": "Buoyancy = weight, so it floats!"
+  },
+  "voc": [
+   [
+    "sink",
+    "가라앉다"
+   ],
+   [
+    "float",
+    "뜨다"
+   ],
+   [
+    "hollow",
+    "속이 빈"
+   ],
+   [
+    "iron",
+    "쇠, 철"
+   ],
+   [
+    "nail",
+    "못"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_05",
+  "c": 3,
+  "q": "You must move a heavy rock. You put a support under a long stick and push down on one end. Up goes the rock! What is this tool called?",
+  "help": "support = the thing that holds up the stick. scope = a tool for looking. meter = a tool for measuring.",
+  "a": [
+   "Telescope",
+   "Thermometer",
+   "Compass",
+   "Lever"
+  ],
+  "why": "On a seesaw, a light child at the end can lift an adult who sits near the middle. The farther from the support you push, the less force you need. This tool is a lever. Archimedes is said to have explained how it works.",
+  "wrong": {
+   "0": "A telescope makes faraway things look big. A stick on a support that saves force is a lever.",
+   "1": "A thermometer measures how hot or cold it is. A stick on a support that lifts things is a lever.",
+   "2": "A compass shows which way is north. A stick on a support that lifts heavy things is a lever."
+  },
+  "steps": [
+   "Rock: weight 3 × 1 space from support = 3",
+   "Hand: force 1 × 6 spaces from support = 6",
+   "6 is bigger than 3, so the hand side goes down",
+   "When the hand side goes down, the rock goes up",
+   "A force of 1 lifts a rock of weight 3!"
+  ],
+  "need": "Seesaws, bottle openers, and scissors work like levers too.",
+  "pic": {
+   "type": "lever",
+   "L": [
+    {
+     "w": 3,
+     "at": 1,
+     "e": "🪨"
+    }
+   ],
+   "R": [
+    {
+     "w": 1,
+     "at": 6,
+     "e": "👇"
+    }
+   ],
+   "n": 6,
+   "say": "Push far from the support, and up it goes!"
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Push with force 1 at",
+    "Force × spaces",
+    "Rock (3)?"
+   ],
+   "rows": [
+    [
+     "1 space away",
+     "1 × 1 = 1",
+     "Won't move"
+    ],
+    [
+     "3 spaces away",
+     "1 × 3 = 3",
+     "It balances"
+    ],
+    [
+     "6 spaces away",
+     "1 × 6 = 6",
+     "Up it goes!"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "heavy",
+    "무거운"
+   ],
+   [
+    "support",
+    "받침"
+   ],
+   [
+    "push down",
+    "아래로 누르다"
+   ],
+   [
+    "tool",
+    "도구"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_06",
+  "c": 1,
+  "q": "In 1610, Galileo watched Jupiter (a huge planet) through a telescope for several nights. What did he find next to it?",
+  "help": "Galileo = an Italian scientist from about 400 years ago. moon = a smaller ball that circles a planet. alien = a living thing from outside Earth.",
+  "a": [
+   "A new moon circling Earth",
+   "4 moons circling Jupiter",
+   "Aliens living on Jupiter",
+   "A blue sea on Jupiter"
+  ],
+  "why": "Small dots by Jupiter changed places each night but never left it. They were moons going around Jupiter, and there were 4. This showed the old idea 'everything circles Earth' was wrong.",
+  "wrong": {
+   "0": "People already knew about Earth's Moon long ago. What Galileo newly saw were moons going around Jupiter.",
+   "2": "A telescope like his could not show living things. He saw bright dots moving next to Jupiter.",
+   "3": "Jupiter is a giant planet made of gas, so it has no blue sea. He saw moons circling it."
+  },
+  "steps": [
+   "Small bright dots appear next to Jupiter",
+   "They move each night but stay by Jupiter",
+   "They go around it → Jupiter's moons",
+   "Count them: 4 in all!"
+  ],
+  "need": "Thanks to telescopes, we can now see faraway stars and planets.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🔭",
+     "t": "Telescope"
+    },
+    {
+     "e": "🪐",
+     "t": "Jupiter"
+    },
+    {
+     "e": "✨",
+     "t": "Little dots?"
+    }
+   ],
+   "cap": "He watched for several nights"
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Night",
+    "Dots ✦ by Jupiter 🪐 (example)"
+   ],
+   "rows": [
+    [
+     "First night",
+     "✦  ✦  🪐  ✦"
+    ],
+    [
+     "Next night",
+     "🪐  ✦  ✦  ✦"
+    ],
+    [
+     "Days later",
+     "✦  🪐  ✦  ✦  ✦"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "telescope",
+    "망원경"
+   ],
+   [
+    "Jupiter",
+    "목성"
+   ],
+   [
+    "circle",
+    "주위를 돌다"
+   ],
+   [
+    "moon",
+    "달, 위성"
+   ],
+   [
+    "alien",
+    "외계 생물"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_07",
+  "c": 3,
+  "q": "Long ago, people believed the Moon was very smooth. What did Galileo see when he looked through his telescope?",
+  "help": "Galileo = an Italian scientist from about 400 years ago. telescope = a tube that makes faraway things look big.",
+  "a": [
+   "A smooth, shiny ball",
+   "It was all covered in water",
+   "A fireball making its own light",
+   "It had mountains and holes"
+  ],
+  "why": "Galileo drew tall mountains and deep holes on the Moon, with mountain shadows too. The old idea that things in the sky are smooth and perfect was wrong.",
+  "wrong": {
+   "0": "That is what people thought long ago. Through a telescope, he saw bumpy mountains and holes.",
+   "1": "We call the dark parts of the Moon 'seas', but there is no water there. They are just flat land that looks dark.",
+   "2": "The Moon does not make its own light. It bounces sunlight back, and its surface has mountains and holes."
+  },
+  "steps": [
+   "The Sun lights the Moon from one side",
+   "Look closely where light meets dark",
+   "High places catch light and cast shadows",
+   "Shadows mean → there are mountains and holes"
+  ],
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🔭",
+     "t": "Telescope"
+    },
+    {
+     "e": "🌙",
+     "t": "Night-sky Moon"
+    }
+   ],
+   "cap": "What if we look up close?"
+  },
+  "viz": {
+   "type": "vs",
+   "L": {
+    "t": "🤔 Old idea",
+    "items": [
+     "The Moon is smooth"
+    ]
+   },
+   "R": {
+    "t": "🔭 Through a telescope",
+    "items": [
+     "Mountains and holes",
+     "Mountain shadows"
+    ]
+   }
+  },
+  "voc": [
+   [
+    "smooth",
+    "매끈한"
+   ],
+   [
+    "shiny",
+    "반짝이는"
+   ],
+   [
+    "covered",
+    "덮인"
+   ],
+   [
+    "own",
+    "자기 자신의"
+   ],
+   [
+    "hole",
+    "구덩이"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_08",
+  "c": 2,
+  "q": "From the Leaning Tower of Pisa, you drop a heavy ball and a light ball of about the same size at the same time. What happens?",
+  "help": "Leaning Tower of Pisa = a tall, tilted tower in Italy. It is said Galileo dropped balls there.",
+  "a": [
+   "The heavy ball lands first",
+   "The light ball lands first",
+   "They land at almost the same time",
+   "It changes with the height"
+  ],
+  "why": "Earth pulls a 2-times heavier ball 2 times harder, but it is also 2 times harder to move. 2 ÷ 2 = 1, the same as the light ball (1 ÷ 1 = 1). With little air drag, they fall together. Galileo learned this with balls on ramps.",
+  "wrong": {
+   "0": "People long ago believed this too. But tests showed that weight does not change the falling speed.",
+   "1": "Things like feathers fall late because air catches them. But two balls of the same size land almost together.",
+   "3": "Height only changes how long the fall takes. From any height, the two balls land almost together."
+  },
+  "steps": [
+   "A 2× heavier ball is pulled 2× harder",
+   "But it is also 2× harder to move",
+   "Speeding up = pull ÷ how hard it is to move",
+   "Heavy ball 2 ÷ 2 = 1, light ball 1 ÷ 1 = 1",
+   "Same speed-up → about 5 m in 1 second for both"
+  ],
+  "need": "We use this rule to work out how rockets and satellites move.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🗼",
+     "t": "Tall tower"
+    },
+    {
+     "e": "⚫",
+     "t": "Heavy ball"
+    },
+    {
+     "e": "⚪",
+     "t": "Light ball"
+    }
+   ],
+   "cap": "Let go at the same time?"
+  },
+  "viz": {
+   "type": "plot",
+   "x": [
+    0,
+    3.4
+   ],
+   "y": [
+    0,
+    52
+   ],
+   "step": 1,
+   "stepY": 10,
+   "fns": [
+    {
+     "f": "5x^2"
+    }
+   ],
+   "pts": [
+    {
+     "x": 1,
+     "y": 5,
+     "label": "1 s: 5 m",
+     "lx": 46,
+     "ly": 2
+    },
+    {
+     "x": 2,
+     "y": 20,
+     "label": "2 s: 20 m",
+     "lx": 52,
+     "ly": 8
+    },
+    {
+     "x": 3,
+     "y": 45,
+     "label": "3 s: 45 m",
+     "lx": -44,
+     "ly": -4
+    }
+   ],
+   "segs": [
+    {
+     "x1": 2.75,
+     "y1": 10,
+     "x2": 2.75,
+     "y2": 10,
+     "label": "heavy = light",
+     "c": "a"
+    }
+   ],
+   "xl": "Time falling (seconds)",
+   "yl": "Distance fallen (m)"
+  },
+  "voc": [
+   [
+    "drop",
+    "떨어뜨리다"
+   ],
+   [
+    "at the same time",
+    "동시에"
+   ],
+   [
+    "land",
+    "땅에 닿다"
+   ],
+   [
+    "height",
+    "높이"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_09",
+  "c": 2,
+  "q": "Galileo watched a lamp swinging in a church. He timed each back-and-forth swing with his pulse. What did he find?",
+  "help": "pulse = the thump-thump you feel on your wrist. one swing = going over and coming back to the start.",
+  "a": [
+   "Big swings take longer",
+   "Heavier things swing faster",
+   "Big or small, the time is the same",
+   "It swings only when windy"
+  ],
+  "why": "A big swing has a longer path, but it comes down from higher, so it goes faster. With a path 2 times longer, the speed is about 2 times too, so the time stays almost the same. This led to the pendulum clock.",
+  "wrong": {
+   "0": "A big swing goes farther, but it also moves faster. So one swing takes almost the same time.",
+   "1": "Changing the weight hardly changes the swing time. What changes it is the length of the string.",
+   "3": "It swings after one push, even with no wind. The key point is that each swing takes about the same time."
+  },
+  "steps": [
+   "Ex: a small swing on a 1 m string, path 40 cm",
+   "At 20 cm per second: 40 ÷ 20 = 2 seconds",
+   "Big swing: path 80 cm, faster at 40 cm per second",
+   "80 ÷ 40 = 2 seconds → the same time!"
+  ],
+  "need": "A wall pendulum clock keeps time by counting swings that take the same time.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "⛪",
+     "t": "Church"
+    },
+    {
+     "e": "🏮",
+     "t": "Swinging lamp"
+    },
+    {
+     "e": "⏱️",
+     "t": "Timed by pulse"
+    }
+   ],
+   "cap": "He compared big and small swings"
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Swing",
+    "Time per swing"
+   ],
+   "rows": [
+    [
+     "1 m string, small",
+     "About 2 s"
+    ],
+    [
+     "1 m string, bigger",
+     "About 2 s"
+    ],
+    [
+     "4 m string (longer)",
+     "About 4 s"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "swing",
+    "흔들리다"
+   ],
+   [
+    "church",
+    "교회, 성당"
+   ],
+   [
+    "pulse",
+    "맥박"
+   ],
+   [
+    "take longer",
+    "더 오래 걸리다"
+   ],
+   [
+    "windy",
+    "바람 부는"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_10",
+  "c": 1,
+  "q": "It is said that Newton saw an apple drop from a tree. What idea came to him then?",
+  "help": "Newton = an English scientist from about 360 years ago.",
+  "a": [
+   "Ripe apples fall by themselves",
+   "The ground pulls it down",
+   "The tree throws the apple",
+   "The air pushes down from above"
+  ],
+  "why": "An apple never falls sideways or up. It always goes to the ground. Newton thought Earth pulls things. This force is gravity. It is said Newton told the apple story himself.",
+  "wrong": {
+   "0": "Ripe apples do fall, but why always 'down'? Because the ground (Earth) pulls them.",
+   "2": "A tree does not throw apples. When the stem breaks, Earth pulls the apple to the ground.",
+   "3": "The air is not pushing it. Things fall on the Moon too, where there is no air. The pull is gravity."
+  },
+  "need": "Because we know about gravity, we can now launch rockets into space.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🌳",
+     "t": "Apple tree"
+    },
+    {
+     "e": "🍎",
+     "t": "Plop!"
+    },
+    {
+     "e": "🤔",
+     "t": "Why always down?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "forces",
+   "obj": "🍎",
+   "arrows": [
+    {
+     "d": "d",
+     "v": 1,
+     "t": "Gravity (Earth pulls)"
+    }
+   ],
+   "result": "So apples always fall down"
+  },
+  "voc": [
+   [
+    "idea",
+    "생각"
+   ],
+   [
+    "ripe",
+    "익은"
+   ],
+   [
+    "force",
+    "힘"
+   ],
+   [
+    "pull",
+    "당기다"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_11",
+  "c": 2,
+  "q": "Newton thought Earth's pull (gravity) reaches all the way to the Moon. But the Moon is moving sideways very fast. So what does the Moon do?",
+  "help": "Newton = an English scientist from over 360 years ago. He thought of gravity after seeing an apple fall.",
+  "a": [
+   "It falls down onto Earth",
+   "It gets farther and farther away",
+   "It goes around Earth",
+   "It stays still in one spot"
+  ],
+  "why": "Spin a ball on a string. The string pulls, but the ball moves sideways, so it circles and does not hit your hand. The Moon moves sideways fast, and Earth pulls like a string, so it goes around Earth.",
+  "wrong": {
+   "0": "With only a pull, it would fall. But the Moon moves sideways fast, so its path just bends and goes around.",
+   "1": "Earth pulls it, so it cannot fly far away. Without gravity, it would fly off into space.",
+   "3": "The Moon never stops moving. Gravity does not hold it still. It shapes its path around Earth."
+  },
+  "steps": [
+   "The Moon moves sideways very fast",
+   "Earth keeps pulling it",
+   "Its path bends toward Earth",
+   "→ It goes around and around Earth"
+  ],
+  "need": "Satellites circle Earth in the very same way.",
+  "pic": {
+   "type": "plot",
+   "x": [
+    0,
+    10
+   ],
+   "y": [
+    0,
+    8
+   ],
+   "step": 100,
+   "anim": false,
+   "pts": [
+    {
+     "x": 5,
+     "y": 1.6,
+     "label": "🌍 Earth",
+     "c": "b",
+     "ly": 22
+    },
+    {
+     "x": 5,
+     "y": 6,
+     "label": "🌕 Moon",
+     "lx": -34,
+     "ly": -4
+    }
+   ],
+   "vecs": [
+    {
+     "from": [
+      5,
+      6
+     ],
+     "x": 8.5,
+     "y": 6,
+     "label": "Zooms sideways",
+     "c": "a"
+    },
+    {
+     "from": [
+      5,
+      6
+     ],
+     "x": 5,
+     "y": 3.8,
+     "label": "Earth pulls",
+     "c": "b",
+     "lx": 46,
+     "ly": 10
+    }
+   ]
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🌕",
+     "t": "The Moon moves sideways fast"
+    },
+    {
+     "e": "🌍",
+     "t": "Earth keeps pulling it"
+    },
+    {
+     "e": "🔄",
+     "t": "Its path bends around Earth"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "gravity",
+    "중력"
+   ],
+   [
+    "sideways",
+    "옆으로"
+   ],
+   [
+    "farther",
+    "더 멀리"
+   ],
+   [
+    "spot",
+    "자리"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_12",
+  "c": 1,
+  "q": "Newton let white sunlight pass through a prism. What happened to the light after it went through?",
+  "help": "Newton = an English scientist from over 360 years ago. prism = clear glass shaped like a triangle block. Light bends when it goes through.",
+  "a": [
+   "Only one color was left",
+   "It split into bands of colors",
+   "It turned black and dark",
+   "It got even whiter and brighter"
+  ],
+  "why": "White sunlight is really many colors of light mixed. In a prism, each color bends by a different amount. So they spread out into bands: red, orange, yellow, green, blue, indigo, violet.",
+  "wrong": {
+   "0": "A prism does not pick one color to keep. It spreads out the many colors mixed in white light.",
+   "2": "It is clear glass, so the light does not disappear. It just splits into colors as it passes.",
+   "3": "It does not get whiter. It splits apart. Many colors were mixed inside the white light."
+  },
+  "steps": [
+   "White sunlight = many colors mixed",
+   "Light bends when it passes through glass",
+   "Red bends a little, violet bends a lot",
+   "Different bending → colors split into bands"
+  ],
+  "need": "A rainbow forms when raindrops split sunlight like a prism.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "☀️",
+     "t": "White sunlight"
+    },
+    {
+     "e": "➡️"
+    },
+    {
+     "e": "🔺",
+     "t": "Prism (glass)"
+    },
+    {
+     "e": "➡️"
+    },
+    {
+     "e": "❓",
+     "t": "What happens?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "☀️",
+     "t": "White sunlight"
+    },
+    {
+     "e": "🔺",
+     "t": "Each color bends differently"
+    },
+    {
+     "e": "🌈",
+     "t": "Bands of rainbow colors"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "sunlight",
+    "햇빛"
+   ],
+   [
+    "pass through",
+    "통과하다"
+   ],
+   [
+    "split",
+    "나뉘다"
+   ],
+   [
+    "band",
+    "띠"
+   ],
+   [
+    "brighter",
+    "더 밝은"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_13",
+  "c": 1,
+  "q": "Even if you throw a ball high into the sky, it comes back to the ground. Why?",
+  "a": [
+   "The ball's force runs out",
+   "Earth pulls it",
+   "The sky pushes it down",
+   "The air presses on it"
+  ],
+  "why": "Earth pulls everything toward itself (gravity). A thrown ball is pulled down the whole way up. It slows, stops at the top, and then falls back down.",
+  "wrong": {
+   "0": "There is no force stored in the ball that runs out. Gravity pulls down all the time and slows it.",
+   "2": "The sky does not push anything. Earth, below, pulls the ball.",
+   "3": "The air is not pressing it down. Throw a ball on the Moon with no air, and it still comes down."
+  },
+  "steps": [
+   "Start: throw it up at 20 m per second",
+   "Gravity takes away about 10 each second",
+   "After 1 second: 20 − 10 = 10",
+   "After 2 seconds: 10 − 10 = 0 → stops at the top",
+   "Then it falls, getting faster"
+  ],
+  "need": "In a basketball shot, the ball goes up and gravity brings it down into the hoop.",
+  "pic": {
+   "type": "plot",
+   "x": [
+    0,
+    5.2
+   ],
+   "y": [
+    0,
+    24
+   ],
+   "step": 1,
+   "stepY": 5,
+   "fns": [
+    {
+     "f": "20x-5x^2"
+    }
+   ],
+   "xl": "Time passed (seconds)",
+   "yl": "Ball height (m)",
+   "anim": false
+  },
+  "viz": {
+   "type": "plot",
+   "x": [
+    0,
+    5.2
+   ],
+   "y": [
+    0,
+    26
+   ],
+   "step": 1,
+   "stepY": 5,
+   "fns": [
+    {
+     "f": "20x-5x^2"
+    }
+   ],
+   "pts": [
+    {
+     "x": 1,
+     "y": 15,
+     "label": "↑ slowing",
+     "lx": 44,
+     "ly": 16
+    },
+    {
+     "x": 2,
+     "y": 20,
+     "label": "Top: stops briefly",
+     "ly": -14
+    },
+    {
+     "x": 3,
+     "y": 15,
+     "label": "↓ speeding up",
+     "lx": 38,
+     "ly": -4
+    }
+   ],
+   "xl": "Time passed (seconds)",
+   "yl": "Ball height (m)"
+  },
+  "voc": [
+   [
+    "throw",
+    "던지다"
+   ],
+   [
+    "ground",
+    "땅"
+   ],
+   [
+    "force",
+    "힘"
+   ],
+   [
+    "press",
+    "누르다"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_14",
+  "c": 0,
+  "q": "In 1441, in King Sejong's time, when Jang Yeong-sil was working, the cheugugi was made. What does it measure?",
+  "help": "King Sejong = the Joseon king who made Hangeul (the Korean alphabet). Jang Yeong-sil = a scientist of that time. cheugugi = a round metal container.",
+  "a": [
+   "How much rain fell",
+   "How strong the wind is",
+   "How warm the ground is",
+   "What time the sun rises"
+  ],
+  "why": "The cheugugi caught rain in a round container, and people measured the depth with a ruler. Writing down the numbers helped farmers get ready for droughts and floods.",
+  "wrong": {
+   "1": "People watched flags to check the wind. The cheugugi measures the depth of rain in a container.",
+   "2": "We measure temperature with a thermometer. The cheugugi measures how deep the rainwater is.",
+   "3": "People told time with sundials or water clocks. The cheugugi measures how much rain fell."
+  },
+  "need": "Today, weather offices still measure rain in mm (millimeters).",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🪣",
+     "t": "Cheugugi (pot)"
+    },
+    {
+     "e": "🪨",
+     "t": "On a stone base"
+    }
+   ],
+   "cap": "What does it measure?"
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🌧️",
+     "t": "It rains"
+    },
+    {
+     "e": "🪣",
+     "t": "Rain collects in the cheugugi"
+    },
+    {
+     "e": "📏",
+     "t": "Measure the depth with a ruler"
+    },
+    {
+     "e": "📜",
+     "t": "Write it down and report it"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "measure",
+    "재다"
+   ],
+   [
+    "strong",
+    "센"
+   ],
+   [
+    "ground",
+    "땅"
+   ],
+   [
+    "rise",
+    "(해가) 뜨다"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_15",
+  "c": 0,
+  "q": "The angbuilgu is a bowl-shaped clock made in King Sejong's time. What does it use to show the time?",
+  "help": "angbuilgu = a clock shaped like a pot, facing the sky. Inside are marks and a pointed needle. It sat by the road for all to see.",
+  "a": [
+   "Where the sun's shadow is",
+   "How much water has dripped",
+   "The color of the stars",
+   "The sound of the wind"
+  ],
+  "why": "The angbuilgu is a sundial. As the Sun crosses the sky, the needle's shadow moves across the marks. You read the mark at the tip of the shadow to know the time.",
+  "wrong": {
+   "1": "Dripping water is how a water clock (jagyeongnu) works. The angbuilgu reads the sun's shadow.",
+   "2": "Star colors cannot tell the time. The angbuilgu uses the needle's shadow in the daytime.",
+   "3": "Wind sounds have nothing to do with time. It uses the shadow, which moves as the Sun moves."
+  },
+  "steps": [
+   "The Sun moves from east to west",
+   "The needle's shadow moves too",
+   "The mark under the shadow = the time now"
+  ],
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🥣",
+     "t": "Bowl-like clock"
+    },
+    {
+     "e": "📍",
+     "t": "Pointed needle"
+    },
+    {
+     "e": "🕰️",
+     "t": "Time marks inside"
+    }
+   ]
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "☀️",
+     "t": "The Sun crosses the sky"
+    },
+    {
+     "e": "📍",
+     "t": "The needle's shadow moves"
+    },
+    {
+     "e": "🕰️",
+     "t": "Shadow tip = the time now"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "bowl-shaped",
+    "그릇 모양의"
+   ],
+   [
+    "shadow",
+    "그림자"
+   ],
+   [
+    "drip",
+    "똑똑 떨어지다"
+   ],
+   [
+    "star",
+    "별"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_16",
+  "c": 3,
+  "q": "Which clock made by Jang Yeong-sil could tell the time even at night or on cloudy days?",
+  "help": "Jang Yeong-sil = a scientist who made many tools in King Sejong's time. cheugugi = a round metal pot. geojunggi = a machine that lifts stones.",
+  "a": [
+   "Angbuilgu (sundial)",
+   "Cheugugi",
+   "Geojunggi",
+   "Jagyeongnu (water clock)"
+  ],
+  "why": "The jagyeongnu measures time with water that flows steadily. Water flows without the Sun, so it works at night. At set times, figures hit a bell and a drum. It was an automatic clock.",
+  "wrong": {
+   "0": "The angbuilgu reads the sun's shadow, so it cannot work at night or on cloudy days.",
+   "1": "The cheugugi is not a clock. It is a container that measures rainfall.",
+   "2": "The geojunggi is a machine Jeong Yak-yong used to lift heavy stones for Suwon Hwaseong Fortress. It is not a clock."
+  },
+  "steps": [
+   "Water flows at a steady speed into a tank",
+   "The water height shows how much time passed",
+   "At set heights, figures hit a bell and drum"
+  ],
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🌙",
+     "t": "Night"
+    },
+    {
+     "e": "☁️",
+     "t": "Cloudy day"
+    },
+    {
+     "e": "⏰",
+     "t": "What time is it?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "vs",
+   "L": {
+    "t": "☀️ Angbuilgu (sundial)",
+    "items": [
+     "Uses sun shadows",
+     "No night or clouds"
+    ]
+   },
+   "R": {
+    "t": "💧 Jagyeongnu (water)",
+    "items": [
+     "Uses flowing water",
+     "Works day and night"
+    ]
+   }
+  },
+  "voc": [
+   [
+    "clock",
+    "시계"
+   ],
+   [
+    "even",
+    "~조차"
+   ],
+   [
+    "cloudy",
+    "흐린"
+   ],
+   [
+    "tell the time",
+    "시각을 알려 주다"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_17",
+  "c": 0,
+  "q": "Jang Yeong-sil was born into a low-class family, but he became a government official. Why was that possible?",
+  "help": "class = a rank set at birth. official = a person who does the country's work. gwageo = a test to pick officials in old Korea.",
+  "a": [
+   "Thanks to his great talent",
+   "He was a rich family's son",
+   "He was first on the gwageo test",
+   "He was the king's relative"
+  ],
+  "why": "Jang Yeong-sil was very good at making machines. King Sejong looked at talent, not class, and made him an official. Jang made tools like the jagyeongnu.",
+  "wrong": {
+   "1": "It is said he came from a low-class family, not a rich one. He was chosen for his talent.",
+   "2": "He was not picked by the gwageo test. King Sejong noticed his skill with machines.",
+   "3": "He was not related to the king. His great skill caught King Sejong's eye."
+  },
+  "need": "Anyone who works on their talent can do great things.",
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🔧",
+     "t": "Jang Yeong-sil had great skill"
+    },
+    {
+     "e": "👑",
+     "t": "King Sejong saw his talent"
+    },
+    {
+     "e": "⏰",
+     "t": "As an official, he made clocks"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "low-class",
+    "신분이 낮은"
+   ],
+   [
+    "official",
+    "관리"
+   ],
+   [
+    "talent",
+    "재주"
+   ],
+   [
+    "relative",
+    "친척"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_18",
+  "c": 2,
+  "q": "In early light bulbs, the thin thread inside burned out very fast. What did Edison keep changing in his tests?",
+  "help": "Edison = an American inventor from about 150 years ago. When electricity flows through the thin thread in a bulb, it gets hot and glows.",
+  "a": [
+   "The color of the glass",
+   "The outside shape of the bulb",
+   "The material of the glowing thread",
+   "The length of the wire"
+  ],
+  "why": "The problem was that the thin thread burned out fast. Edison's team tested many materials, like cotton, paper, and bamboo. A burnt bamboo thread glowed for about 1,200 hours!",
+  "wrong": {
+   "0": "Glass color does not change how long the light lasts. The problem was the thread burning out.",
+   "1": "A new shape does not help if the thread still burns out. So they tried new thread materials.",
+   "3": "The wire length was not the point. The thin thread inside the bulb had to last long."
+  },
+  "steps": [
+   "Problem: the thin thread burns out fast",
+   "Change the material and test again",
+   "Burnt bamboo thread → about 1,200 hours!",
+   "1,200 ÷ 24 = 50 → it glows about 50 days"
+  ],
+  "need": "If it does not work at first, change something and try again. That is how scientists work.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "💡",
+     "t": "Light bulb"
+    },
+    {
+     "e": "🔥",
+     "t": "Thread burns out"
+    },
+    {
+     "e": "🔁",
+     "t": "Change what?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🔥",
+     "t": "The thin thread burns out fast"
+    },
+    {
+     "e": "🔁",
+     "t": "Try new thread materials"
+    },
+    {
+     "e": "🎋",
+     "t": "Found burnt bamboo thread"
+    },
+    {
+     "e": "💡",
+     "t": "It glows about 1,200 hours!"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "light bulb",
+    "전구"
+   ],
+   [
+    "thread",
+    "실"
+   ],
+   [
+    "burned out",
+    "타서 끊어졌다"
+   ],
+   [
+    "material",
+    "재료"
+   ],
+   [
+    "length",
+    "길이"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_19",
+  "c": 3,
+  "q": "When electricity flows through the very thin thread (filament) in a light bulb, what happens to the thread?",
+  "a": [
+   "It gets cold and freezes",
+   "It rings with a sound",
+   "Water drops form on it",
+   "It gets hot and gives off light"
+  ],
+  "why": "A very thin thread is like a narrow road for electricity. Squeezing through makes heat, like rubbing your hands. When very hot, it glows red, then white. The air is taken out so the thread does not burn.",
+  "wrong": {
+   "0": "Fridges use electricity to get cold, so it is easy to mix up. A fridge moves heat outside. This thread gets hot.",
+   "1": "Some machines hum with electricity, but a bulb's thin thread gets hot and gives off light instead.",
+   "2": "No water drops form. The air is taken out of the bulb, and the thread gets hot and glows."
+  },
+  "steps": [
+   "Electricity crowds through a very thin thread",
+   "The path is narrow and hard to pass → heat",
+   "As it heats: it glows red → yellow → white",
+   "With no air in the bulb, the thread won't burn"
+  ],
+  "need": "The red wires in a toaster or heater also get hot from electricity.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🔌",
+     "t": "Electricity flows"
+    },
+    {
+     "e": "➰",
+     "t": "Thin filament"
+    },
+    {
+     "e": "❓",
+     "t": "What happens?"
+    }
+   ]
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🔌",
+     "t": "Electricity goes through"
+    },
+    {
+     "e": "🔥",
+     "t": "It makes heat and gets very hot"
+    },
+    {
+     "e": "💡",
+     "t": "The hot thread glows brightly"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "electricity",
+    "전기"
+   ],
+   [
+    "thin",
+    "가는"
+   ],
+   [
+    "freeze",
+    "얼다"
+   ],
+   [
+    "light",
+    "빛"
+   ]
+  ]
+ },
+ {
+  "id": "s_greats1_20",
+  "c": 0,
+  "q": "Sound is shaking air. In 1877, Edison made the phonograph. How did it store sound?",
+  "help": "Edison = an American inventor from about 150 years ago. phonograph = a machine that saves sound and plays it again.",
+  "a": [
+   "By carving it as marks",
+   "By keeping it in a bottle",
+   "By turning it into light",
+   "By writing it down in letters"
+  ],
+  "why": "Sound shakes the air, and that shakes a needle. The needle presses little dents into thin metal foil on a turning tube. Later, the needle follows the dents, shakes the same way, and the sound comes back.",
+  "wrong": {
+   "1": "Sound is not a thing you can trap in a bottle. The shaking was saved as marks and turned back into shaking.",
+   "2": "The phonograph did not use light. A shaking needle cut marks that held the sound.",
+   "3": "Written letters cannot play your real voice. The shape of the shaking was carved as marks."
+  },
+  "steps": [
+   "Sound = shaking air",
+   "The shaking moves a needle",
+   "The needle cuts marks on a turning tube",
+   "To play: the needle shakes along the marks",
+   "Shaking needle shakes the air → sound again!"
+  ],
+  "need": "Records and today's music apps started from this idea of saving and replaying sound.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🗣️",
+     "t": "Make a sound"
+    },
+    {
+     "e": "📯",
+     "t": "Horn and needle"
+    },
+    {
+     "e": "🛢️",
+     "t": "Turning tube"
+    }
+   ],
+   "cap": "How can we save sound?"
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🗣️",
+     "t": "Sound = shaking air"
+    },
+    {
+     "e": "📍",
+     "t": "The shaking moves a needle"
+    },
+    {
+     "e": "〰️",
+     "t": "It presses dents into the tube"
+    },
+    {
+     "e": "🔊",
+     "t": "Needle follows them → sound"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "sound",
+    "소리"
+   ],
+   [
+    "store",
+    "저장하다"
+   ],
+   [
+    "carve",
+    "새기다"
+   ],
+   [
+    "mark",
+    "자국"
+   ],
+   [
+    "bottle",
+    "병"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_01",
+  "c": 1,
+  "q": "In a right triangle, the two sides next to the right angle are 3 and 4. How long is the longest side (the hypotenuse)?",
+  "help": "right angle = a square corner, like an L. Rule: multiply each short side by itself and add = hypotenuse × hypotenuse",
+  "a": [
+   "7",
+   "5",
+   "6",
+   "12"
+  ],
+  "why": "Put 4 of these triangles in the corners of a square with sides 3 + 4 = 7. The middle square's side is the hypotenuse. 7 × 7 = 49, minus 24 for triangles, leaves 25. 5 × 5 = 25, so it is 5.",
+  "wrong": {
+   "0": "3 + 4 = 7 is the walk along both short sides. The straight side is shorter. The middle is 25 = 5 × 5, so it is 5.",
+   "2": "6 is a guess. 6 × 6 = 36 is bigger than the middle square of 25. 5 × 5 = 25, so it is 5.",
+   "3": "3 × 4 = 12 is the area of a rectangle made of 2 triangles. The middle square is 25, so the side is 5."
+  },
+  "steps": [
+   "Board: 7 × 7 = 49 squares",
+   "2 triangles = a 3 × 4 rectangle = 12",
+   "4 triangles: 12 × 2 = 24",
+   "Middle: 49 − 24 = 25",
+   "5 × 5 = 25 → hypotenuse is 5"
+  ],
+  "need": "Carpenters use lengths 3, 4, 5 to check that a corner is square.",
+  "pic": {
+   "type": "plot",
+   "x": [
+    0,
+    6
+   ],
+   "y": [
+    0,
+    5
+   ],
+   "step": 1,
+   "anim": false,
+   "segs": [
+    {
+     "x1": 1,
+     "y1": 1,
+     "x2": 5,
+     "y2": 1,
+     "c": "b",
+     "label": "4",
+     "ly": 14
+    },
+    {
+     "x1": 5,
+     "y1": 1,
+     "x2": 5,
+     "y2": 4,
+     "c": "c",
+     "label": "3",
+     "lx": 16
+    },
+    {
+     "x1": 1,
+     "y1": 1,
+     "x2": 5,
+     "y2": 4,
+     "c": "a",
+     "label": "longest = ?",
+     "lx": -34,
+     "ly": -12
+    },
+    {
+     "x1": 4.6,
+     "y1": 1,
+     "x2": 4.6,
+     "y2": 1.4,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 4.6,
+     "y1": 1.4,
+     "x2": 5,
+     "y2": 1.4,
+     "c": "#1d2433"
+    }
+   ]
+  },
+  "viz": {
+   "type": "plot",
+   "x": [
+    -0.5,
+    7.5
+   ],
+   "y": [
+    -0.5,
+    7.5
+   ],
+   "h": 360,
+   "step": 1,
+   "segs": [
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 7,
+     "y2": 0,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 7,
+     "y1": 0,
+     "x2": 7,
+     "y2": 7,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 7,
+     "y1": 7,
+     "x2": 0,
+     "y2": 7,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 0,
+     "y1": 7,
+     "x2": 0,
+     "y2": 0,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 3,
+     "y1": 0,
+     "x2": 7,
+     "y2": 3,
+     "c": "a"
+    },
+    {
+     "x1": 7,
+     "y1": 3,
+     "x2": 4,
+     "y2": 7,
+     "c": "a"
+    },
+    {
+     "x1": 4,
+     "y1": 7,
+     "x2": 0,
+     "y2": 4,
+     "c": "a"
+    },
+    {
+     "x1": 0,
+     "y1": 4,
+     "x2": 3,
+     "y2": 0,
+     "c": "a",
+     "label": "longest",
+     "lx": 14,
+     "ly": 4
+    },
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 3,
+     "y2": 0,
+     "c": "b",
+     "label": "3",
+     "ly": -12
+    },
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 0,
+     "y2": 4,
+     "c": "c",
+     "label": "4",
+     "lx": 20
+    },
+    {
+     "x1": 3.5,
+     "y1": 3.5,
+     "x2": 3.5,
+     "y2": 3.5,
+     "label": "middle: 25",
+     "c": "a"
+    },
+    {
+     "x1": 0,
+     "y1": 7,
+     "x2": 7,
+     "y2": 7,
+     "c": "#1d2433",
+     "label": "3 + 4 = 7",
+     "ly": -12
+    }
+   ]
+  },
+  "voc": [
+   [
+    "right triangle",
+    "직각삼각형"
+   ],
+   [
+    "side",
+    "변"
+   ],
+   [
+    "right angle",
+    "직각"
+   ],
+   [
+    "hypotenuse",
+    "빗변"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_02",
+  "c": 1,
+  "q": "A right triangle has sides 5 and 12 next to the right angle. How long is the hypotenuse (the longest side)?",
+  "help": "right angle = a square corner, like an L. Rule: multiply each short side by itself and add = hypotenuse × hypotenuse",
+  "a": [
+   "17",
+   "13",
+   "7",
+   "60"
+  ],
+  "why": "Put 4 triangles in a big square and the middle is the hypotenuse square. Move them, and a 5 × 5 and a 12 × 12 square are left. The empty space is equal: 25 + 144 = 169. 13 × 13 = 169, so it is 13.",
+  "wrong": {
+   "0": "5 + 12 = 17 is the walk along both short sides. The straight side is shorter. 25 + 144 = 169 = 13 × 13.",
+   "2": "12 − 5 = 7 is a subtraction. The longest side must be longer than 12. The answer is 13.",
+   "3": "5 × 12 = 60 is a rectangle made of 2 triangles. The side of the 25 + 144 = 169 square is 13."
+  },
+  "steps": [
+   "Move the 4 triangles; 2 squares are left",
+   "5 × 5 = 25",
+   "12 × 12 = 144",
+   "25 + 144 = 169",
+   "13 × 13 = 169 → hypotenuse 13"
+  ],
+  "pic": {
+   "type": "plot",
+   "x": [
+    -1,
+    14
+   ],
+   "y": [
+    -1,
+    7
+   ],
+   "h": 220,
+   "step": 100,
+   "anim": false,
+   "segs": [
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 12,
+     "y2": 0,
+     "c": "b",
+     "label": "12",
+     "ly": 14
+    },
+    {
+     "x1": 12,
+     "y1": 0,
+     "x2": 12,
+     "y2": 5,
+     "c": "c",
+     "label": "5",
+     "lx": 16
+    },
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 12,
+     "y2": 5,
+     "c": "a",
+     "label": "longest = ?",
+     "lx": -34,
+     "ly": -12
+    },
+    {
+     "x1": 11.4,
+     "y1": 0,
+     "x2": 11.4,
+     "y2": 0.6,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 11.4,
+     "y1": 0.6,
+     "x2": 12,
+     "y2": 0.6,
+     "c": "#1d2433"
+    }
+   ]
+  },
+  "viz": {
+   "type": "plot",
+   "x": [
+    -1.5,
+    18
+   ],
+   "y": [
+    -1.5,
+    18
+   ],
+   "h": 360,
+   "step": 100,
+   "anim": false,
+   "segs": [
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 17,
+     "y2": 0,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 17,
+     "y1": 0,
+     "x2": 17,
+     "y2": 17,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 17,
+     "y1": 17,
+     "x2": 0,
+     "y2": 17,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 0,
+     "y1": 17,
+     "x2": 0,
+     "y2": 0,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 0,
+     "y1": 5,
+     "x2": 5,
+     "y2": 5,
+     "c": "c"
+    },
+    {
+     "x1": 5,
+     "y1": 0,
+     "x2": 5,
+     "y2": 5,
+     "c": "c"
+    },
+    {
+     "x1": 5,
+     "y1": 5,
+     "x2": 17,
+     "y2": 5,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 5,
+     "x2": 5,
+     "y2": 17,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 0,
+     "x2": 17,
+     "y2": 5,
+     "c": "a",
+     "dash": true
+    },
+    {
+     "x1": 0,
+     "y1": 5,
+     "x2": 5,
+     "y2": 17,
+     "c": "a",
+     "dash": true
+    },
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 5,
+     "y2": 0,
+     "c": "c",
+     "label": "5",
+     "ly": 14
+    },
+    {
+     "x1": 5,
+     "y1": 0,
+     "x2": 17,
+     "y2": 0,
+     "c": "b",
+     "label": "12",
+     "ly": 14
+    },
+    {
+     "x1": 2.5,
+     "y1": 2.5,
+     "x2": 2.5,
+     "y2": 2.5,
+     "c": "c",
+     "label": "25"
+    },
+    {
+     "x1": 11,
+     "y1": 11,
+     "x2": 11,
+     "y2": 11,
+     "c": "b",
+     "label": "12 × 12 = 144"
+    },
+    {
+     "x1": 11,
+     "y1": 1.6,
+     "x2": 11,
+     "y2": 1.6,
+     "c": "a",
+     "label": "2 triangles"
+    },
+    {
+     "x1": 2.5,
+     "y1": 11,
+     "x2": 2.5,
+     "y2": 11,
+     "c": "a",
+     "label": "2 triangles"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "right triangle",
+    "직각삼각형"
+   ],
+   [
+    "side",
+    "변"
+   ],
+   [
+    "next to",
+    "~ 옆의"
+   ],
+   [
+    "hypotenuse",
+    "빗변"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_03",
+  "c": 2,
+  "q": "You pluck a tight string, like on a guitar. Then you make the string half as long. What happens to the sound?",
+  "help": "octave = the step from a low 'do' to a high 'do'. It is the same note, but higher or lower.",
+  "a": [
+   "It goes one octave lower",
+   "It makes no sound",
+   "It goes one octave higher",
+   "It only gets quieter"
+  ],
+  "why": "Flick a ruler over a desk edge. A shorter end shakes faster and sounds higher. A string half as long shakes 2 times faster, one octave higher. The followers of Pythagoras (a Greek about 2,500 years ago) are said to have studied this.",
+  "wrong": {
+   "0": "Long is low and short is high. It goes one octave lower when the string is 2 times longer.",
+   "1": "A short, tight string still shakes, so it makes sound. It shakes faster and sounds higher.",
+   "3": "How hard you pluck sets how loud it is. The length changes how high or low it is."
+  },
+  "steps": [
+   "A string shakes fast and makes sound",
+   "Shorter rulers or strings shake faster",
+   "Half the length → shakes 2 times faster",
+   "2 times faster = the 'do' one octave up"
+  ],
+  "need": "On a guitar or violin, fingers change the string length to make notes.",
+  "pic": {
+   "type": "plot",
+   "x": [
+    0,
+    9.5
+   ],
+   "y": [
+    0,
+    3.4
+   ],
+   "h": 170,
+   "step": 100,
+   "anim": false,
+   "segs": [
+    {
+     "x1": 0.6,
+     "y1": 2.3,
+     "x2": 8.6,
+     "y2": 2.3,
+     "c": "#1d2433",
+     "label": "🎸 First string",
+     "ly": -14
+    },
+    {
+     "x1": 0.6,
+     "y1": 0.9,
+     "x2": 4.6,
+     "y2": 0.9,
+     "c": "a",
+     "label": "✂️ Half as long",
+     "lx": 30,
+     "ly": -14
+    },
+    {
+     "x1": 4.6,
+     "y1": 0.9,
+     "x2": 8.6,
+     "y2": 0.9,
+     "c": "#b9c2d6",
+     "dash": true
+    }
+   ],
+   "pts": [
+    {
+     "x": 0.6,
+     "y": 2.3,
+     "c": "#1d2433"
+    },
+    {
+     "x": 8.6,
+     "y": 2.3,
+     "c": "#1d2433"
+    },
+    {
+     "x": 0.6,
+     "y": 0.9,
+     "c": "a"
+    },
+    {
+     "x": 4.6,
+     "y": 0.9,
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "String length",
+    "Shaking",
+    "Sound"
+   ],
+   "rows": [
+    [
+     "First length",
+     "1× speed",
+     "Low do"
+    ],
+    [
+     "Cut to half",
+     "2× speed",
+     "High do"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "pluck",
+    "(줄을) 튕기다"
+   ],
+   [
+    "string",
+    "줄"
+   ],
+   [
+    "tight",
+    "팽팽한"
+   ],
+   [
+    "octave",
+    "옥타브"
+   ],
+   [
+    "quieter",
+    "더 작게 들리는"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_04",
+  "c": 2,
+  "q": "In his book 'Elements', how did Euclid show that math rules are always true?",
+  "help": "Euclid = a Greek mathematician from about 2,300 years ago. Elements = his math book in 13 parts. estimate = to make a rough guess",
+  "a": [
+   "He had people memorize pictures",
+   "He had people test with rulers",
+   "He reasoned from agreed facts",
+   "He estimated each time"
+  ],
+  "why": "Euclid began with a few facts everyone accepts (like: a straight line can join two points). Step by step he showed things are 'always true' (proof). A ruler checks one shape, but reasoning works for all shapes.",
+  "wrong": {
+   "0": "Pictures are only helpers. Euclid explained step by step, in words, why things are true.",
+   "1": "A ruler test checks just that one shape. Euclid reasoned to show it is true for every shape.",
+   "3": "Estimates can be wrong. Euclid used proofs that check everything carefully."
+  },
+  "need": "A proven rule is always true, so we can trust it to build houses or measure land.",
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "📜",
+     "t": "A few facts everyone accepts"
+    },
+    {
+     "e": "🧩",
+     "t": "Prove things one by one"
+    },
+    {
+     "e": "🏛️",
+     "t": "Build big rules like bricks"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "rule",
+    "규칙"
+   ],
+   [
+    "memorize",
+    "외우다"
+   ],
+   [
+    "ruler",
+    "자"
+   ],
+   [
+    "reason",
+    "논리적으로 따지다"
+   ],
+   [
+    "estimate",
+    "어림하다"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_05",
+  "c": 0,
+  "q": "What fact about prime numbers did Euclid prove?",
+  "help": "prime number = a number divided only by 1 and itself (2, 3, 5, 7…, not 0.5). prove = to show it is always true",
+  "a": [
+   "Primes never end",
+   "There is a biggest prime",
+   "Primes are only odd numbers",
+   "There are only 100 primes"
+  ],
+  "why": "Multiply the primes you have and add 1. 2 × 3 × 5 + 1 = 31 leaves 1 when divided by 2, 3, or 5. So it is a new prime or has a new prime factor (see the table). There is always another one.",
+  "wrong": {
+   "1": "However big a prime you find, multiply them all and add 1. None of them divides it, so there is a new prime.",
+   "2": "2 is even, but only 1 and 2 divide it, so it is prime. Not only odd numbers are prime.",
+   "3": "Multiply 100 primes and add 1, and you still get a new prime. So they do not stop at 100."
+  },
+  "steps": [
+   "2 × 3 = 6",
+   "6 × 5 = 30",
+   "30 + 1 = 31",
+   "31 ÷ 2, 31 ÷ 3, 31 ÷ 5 → all leave 1",
+   "→ A new prime besides 2, 3, 5 (31)"
+  ],
+  "need": "Very big primes keep online bank and message secrets safe. Primes never run out, so bigger ones can always be found.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "Primes we have",
+    "Multiply all + 1",
+    "New primes"
+   ],
+   "rows": [
+    [
+     "2, 3",
+     "6 + 1 = 7",
+     "7"
+    ],
+    [
+     "2, 3, 5",
+     "30 + 1 = 31",
+     "31"
+    ],
+    [
+     "2, 3, 5, 7",
+     "210 + 1 = 211",
+     "211"
+    ],
+    [
+     "6 primes, 2 to 13",
+     "30030 + 1 = 30031",
+     "59 × 509 → 59, 509"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "prime number",
+    "소수"
+   ],
+   [
+    "prove",
+    "증명하다"
+   ],
+   [
+    "odd number",
+    "홀수"
+   ],
+   [
+    "end",
+    "끝나다"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_06",
+  "c": 2,
+  "q": "Let's try Euclid's method. Multiply the primes 2, 3, and 5, then add 1. What do you get?",
+  "help": "Euclid = a Greek mathematician from about 2,300 years ago. prime number = a number divided only by 1 and itself (not one like 0.5)",
+  "a": [
+   "30",
+   "35",
+   "31",
+   "33"
+  ],
+  "why": "First multiply: 2 × 3 = 6 and 6 × 5 = 30. Add 1 to get 31. Dividing 31 by 2, 3, or 5 leaves 1, so only a new prime (here 31) divides it. So primes never end!",
+  "wrong": {
+   "0": "30 is only the multiplying part. Add 1 at the end to get 31.",
+   "1": "35 is 30 plus 5. You add only 1, so it is 31.",
+   "3": "33 is 30 plus 3. 30 + 1 = 31 is right."
+  },
+  "steps": [
+   "2 × 3 = 6",
+   "6 × 5 = 30",
+   "30 + 1 = 31"
+  ],
+  "need": "Since primes never end, people use very big primes to make internet codes.",
+  "voc": [
+   [
+    "method",
+    "방법"
+   ],
+   [
+    "multiply",
+    "곱하다"
+   ],
+   [
+    "add",
+    "더하다"
+   ],
+   [
+    "prime",
+    "소수"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_07",
+  "c": 1,
+  "q": "Eratosthenes noticed this: at noon on the same day, a stick had no shadow in Syene, but it had one in Alexandria. Why?",
+  "help": "Eratosthenes = a Greek scholar in Alexandria, Egypt, about 2,200 years ago. Syene = a city in southern Egypt",
+  "a": [
+   "Each city has its own sun",
+   "The ground is curved and round",
+   "One stick is shorter",
+   "Earth is flat and the Sun is near"
+  ],
+  "why": "The Sun is very far, so its rays come side by side. Stick two toothpicks in a ball and they point different ways. The Syene stick points right at the Sun: no shadow. The Alexandria stick is tilted: shadow.",
+  "wrong": {
+   "0": "There is only one Sun. One Sun makes different shadows because the ground is curved.",
+   "2": "A short stick still casts a shadow. No shadow means the Sun is right overhead. The curve changes the sun's tilt.",
+   "3": "A near Sun could do that. But the Sun is very far, so rays are side by side. Then different shadows mean a curve."
+  },
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "☀️",
+     "t": "Same day, noon"
+    },
+    {
+     "e": "🏛️",
+     "t": "Syene: no shadow"
+    },
+    {
+     "e": "🏛️",
+     "t": "Alexandria: shadow"
+    }
+   ]
+  },
+  "viz": {
+   "type": "plot",
+   "x": [
+    0.5,
+    8.5
+   ],
+   "y": [
+    0.5,
+    8.3
+   ],
+   "h": 352,
+   "step": 20,
+   "fns": [
+    {
+     "f": "3.2 + sqrt(6.25 - (x-4.5)^2)",
+     "c": "b"
+    },
+    {
+     "f": "3.2 - sqrt(6.25 - (x-4.5)^2)",
+     "c": "b"
+    }
+   ],
+   "segs": [
+    {
+     "x1": 4.5,
+     "y1": 3.2,
+     "x2": 4.5,
+     "y2": 5.7,
+     "dash": true
+    },
+    {
+     "x1": 4.5,
+     "y1": 3.2,
+     "x2": 5.75,
+     "y2": 5.365,
+     "dash": true
+    },
+    {
+     "x1": 4.5,
+     "y1": 5.7,
+     "x2": 4.5,
+     "y2": 6.4,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 5.75,
+     "y1": 5.365,
+     "x2": 6.1,
+     "y2": 5.971,
+     "c": "#1d2433"
+    },
+    {
+     "x1": 6.1,
+     "y1": 5.971,
+     "x2": 6.1,
+     "y2": 5.121,
+     "c": "#f0a500",
+     "dash": true
+    },
+    {
+     "x1": 5.75,
+     "y1": 5.365,
+     "x2": 6.1,
+     "y2": 5.121,
+     "c": "#1d2433",
+     "label": "shadow",
+     "lx": 18,
+     "ly": 22
+    },
+    {
+     "x1": 4.79,
+     "y1": 4.3,
+     "x2": 4.79,
+     "y2": 4.3,
+     "label": "7.2°",
+     "c": "a"
+    },
+    {
+     "x1": 6.1,
+     "y1": 6.25,
+     "x2": 6.1,
+     "y2": 6.25,
+     "label": "7.2°",
+     "c": "a",
+     "lx": 22
+    },
+    {
+     "x1": 2.2,
+     "y1": 8.1,
+     "x2": 2.2,
+     "y2": 8.1,
+     "label": "☀️ Rays are parallel",
+     "c": "#b7791f"
+    },
+    {
+     "x1": 1.9,
+     "y1": 0.95,
+     "x2": 1.9,
+     "y2": 0.95,
+     "label": "Angle drawn big",
+     "c": "#5a6478"
+    }
+   ],
+   "vecs": [
+    {
+     "from": [
+      2.9,
+      7.9
+     ],
+     "x": 2.9,
+     "y": 5.2,
+     "c": "#f0a500"
+    },
+    {
+     "from": [
+      4.5,
+      7.9
+     ],
+     "x": 4.5,
+     "y": 6.45,
+     "c": "#f0a500"
+    },
+    {
+     "from": [
+      6.1,
+      7.9
+     ],
+     "x": 6.1,
+     "y": 6.02,
+     "c": "#f0a500"
+    }
+   ],
+   "pts": [
+    {
+     "x": 4.5,
+     "y": 5.7,
+     "label": "Syene",
+     "lx": -34,
+     "ly": -4,
+     "c": "b"
+    },
+    {
+     "x": 5.75,
+     "y": 5.365,
+     "label": "Alexandria",
+     "lx": 62,
+     "ly": -4,
+     "c": "b"
+    },
+    {
+     "x": 4.5,
+     "y": 3.2,
+     "label": "Earth's center",
+     "ly": 18,
+     "c": "#1d2433"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "noon",
+    "정오, 한낮"
+   ],
+   [
+    "shadow",
+    "그림자"
+   ],
+   [
+    "curved",
+    "굽은"
+   ],
+   [
+    "flat",
+    "평평한"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_08",
+  "c": 0,
+  "q": "In Alexandria, the angle between the stick and the sunlight was 7.2 degrees. What fraction of a full circle (360 degrees) is that?",
+  "help": "angle = how far two lines open. fraction like 1/4 = 1 piece out of 4 equal pieces. 360 ÷ angle = number of pieces",
+  "a": [
+   "1/50",
+   "1/36",
+   "1/72",
+   "1/100"
+  ],
+  "why": "How many 7.2-degree pieces make a full circle? 10 pieces make 72 degrees, and 5 groups of 72 make 360. 10 × 5 = 50 pieces, so 7.2 degrees is 1/50.",
+  "wrong": {
+   "1": "1/36 means each piece is 10 degrees (360 ÷ 10 = 36). 7.2 degrees is smaller, so there are more pieces.",
+   "2": "1/72 means each piece is 5 degrees (360 ÷ 5 = 72). With 7.2 degrees there are 50 pieces.",
+   "3": "1/100 means each piece is 3.6 degrees. 7.2 is 2 times that, so there are 50 pieces."
+  },
+  "steps": [
+   "10 pieces of 7.2 make 72 degrees (7.2 × 10)",
+   "5 sets of 72 make 360 degrees (72 × 5)",
+   "5 sets of 10 = 50 pieces (10 × 5)",
+   "50 pieces of 7.2 = one circle → 1/50"
+  ],
+  "pic": {
+   "type": "plot",
+   "x": [
+    -1.35,
+    1.35
+   ],
+   "y": [
+    -1.35,
+    1.35
+   ],
+   "h": 360,
+   "step": 100,
+   "anim": false,
+   "circle": 1,
+   "segs": [
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 0.707,
+     "y2": 0.707,
+     "c": "a"
+    },
+    {
+     "x1": 0,
+     "y1": 0,
+     "x2": 0.613,
+     "y2": 0.79,
+     "c": "a"
+    },
+    {
+     "x1": 0.8,
+     "y1": 0.98,
+     "x2": 0.8,
+     "y2": 0.98,
+     "c": "a",
+     "label": "7.2°",
+     "lx": 22
+    },
+    {
+     "x1": 0,
+     "y1": -1.2,
+     "x2": 0,
+     "y2": -1.2,
+     "c": "#5a6478",
+     "label": "Full circle = 360°",
+     "lx": 70
+    }
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Angle of 1 piece",
+    "Pieces in a circle?"
+   ],
+   "rows": [
+    [
+     "90°",
+     "360 ÷ 90 = 4"
+    ],
+    [
+     "10°",
+     "360 ÷ 10 = 36"
+    ],
+    [
+     "7.2°",
+     "360 ÷ 7.2 = 50"
+    ],
+    [
+     "5°",
+     "360 ÷ 5 = 72"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "angle",
+    "각"
+   ],
+   [
+    "degree",
+    "(각도) 도"
+   ],
+   [
+    "fraction",
+    "분수"
+   ],
+   [
+    "full circle",
+    "원 한 바퀴"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_09",
+  "c": 0,
+  "q": "Two cities are 5,000 stadia apart. This distance is 1/50 of the way around Earth. How far is it all the way around?",
+  "help": "stadia = an old Greek unit of distance. 1/50 = 1 piece out of 50 equal pieces.",
+  "a": [
+   "250,000 stadia",
+   "100,000 stadia",
+   "50,000 stadia",
+   "500,000 stadia"
+  ],
+  "why": "One piece is 5,000, and 50 pieces make a full trip around Earth. 5,000 × 50 = 250,000 stadia. It is said this was quite close to the real size.",
+  "wrong": {
+   "1": "100,000 is 5,000 × 20. There are 50 pieces, so multiply by 50 to get 250,000.",
+   "2": "50,000 is 5,000 × 10. There are 50 pieces, so multiply by 50 to get 250,000.",
+   "3": "500,000 is 5,000 × 100. With 50 times, you get half of that: 250,000."
+  },
+  "steps": [
+   "50 pieces → 5,000 × 50",
+   "Split it: 50 = 10 × 5",
+   "5000 × 10 = 50000",
+   "50000 × 5 = 250000",
+   "250,000 stadia in all"
+  ],
+  "need": "With angles and multiplying, we can measure distances too far to walk.",
+  "voc": [
+   [
+    "apart",
+    "떨어져 있는"
+   ],
+   [
+    "distance",
+    "거리"
+   ],
+   [
+    "all the way around",
+    "한 바퀴 빙 둘러"
+   ]
+  ]
+ },
+ {
+  "id": "s_mathematicians_10",
+  "c": 3,
+  "q": "You used the Sieve of Eratosthenes to keep only the primes from 1 to 20. How many primes are left?",
+  "help": "prime = a number divided only by 1 and itself. sieve = cross out 1, and numbers that 2 or 3 divide (but keep 2 and 3)",
+  "a": [
+   "7",
+   "9",
+   "10",
+   "8"
+  ],
+  "why": "1 is not prime, so cross it out. Cross out even numbers except 2, and numbers 3 divides except 3 (9, 15). 10, 14, 15, 20 are already gone. Left: 2, 3, 5, 7, 11, 13, 17, 19. That is 8.",
+  "wrong": {
+   "0": "You missed one. 2 is prime too! 2, 3, 5, 7, 11, 13, 17, 19 make 8.",
+   "1": "You counted 1. Only 1 number divides 1, so it is not prime. There are 8.",
+   "2": "You counted all 10 odd numbers. 1, 9, 15 are not prime, and even 2 is. 10 − 3 + 1 = 8."
+  },
+  "steps": [
+   "1 is not prime, so cross it out",
+   "Cross out 4, 6 … 20 (even, but not 2)",
+   "Cross out 9 and 15 (3 divides them)",
+   "10, 14, 15, 20 (by 5 or 7) are already out",
+   "Left: 2 3 5 7 11 13 17 19 → 8"
+  ],
+  "pic": {
+   "type": "table",
+   "rows": [
+    [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    [
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    [
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    [
+     "16",
+     "17",
+     "18",
+     "19",
+     "20"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "rows": [
+    [
+     "1 ✗",
+     "2",
+     "3",
+     "4 ✗",
+     "5"
+    ],
+    [
+     "6 ✗",
+     "7",
+     "8 ✗",
+     "9 ✗",
+     "10 ✗"
+    ],
+    [
+     "11",
+     "12 ✗",
+     "13",
+     "14 ✗",
+     "15 ✗"
+    ],
+    [
+     "16 ✗",
+     "17",
+     "18 ✗",
+     "19",
+     "20 ✗"
+    ]
+   ]
+  },
+  "voc": [
+   [
+    "sieve",
+    "체"
+   ],
+   [
+    "keep",
+    "남겨 두다"
+   ],
+   [
+    "prime",
+    "소수"
+   ],
+   [
+    "left",
+    "남은"
+   ]
+  ]
+ }
 ]

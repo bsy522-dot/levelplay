@@ -1,36 +1,2139 @@
 [
-{"id":"cm_m_count_1","c":0,"q":"Your friend only said, 'There are a lot of Poké Balls!' If you count them one by one, what will you find out?","a":["The exact number","Whose they are","What color they are","How heavy they are"],"why":"'A lot' is just a feeling, so it is different for each person. When you count one by one, you get an exact number like 7. Then you can share or compare.","wrong":{"1":"A name tag can tell you whose they are, but counting can't. Counting tells you 'how many.'","2":"You can see colors with your eyes. Counting does not tell the color. It tells 'how many.'","3":"To find weight, you use a scale. Counting is a way to find 'how many.'"},"steps":["'A lot' = only a rough feeling","Touch each one: 1, 2, 3 … 7","Last number is 7 → exactly 7 balls"],"need":"You use it to share snacks, count game points, and buy things at a store.","pic":{"type":"count","n":7},"viz":{"type":"count","n":7,"label":true},"voc":[["count","세다"],["exact","정확한"],["heavy","무거운"]]},
-{"id":"cm_m_count_2","c":1,"q":"You counted Poké Balls: 'one, two, three, four, five.' What does the last word, 'five,' tell you?","a":["The number of the first ball","How many balls there are in all","The number that comes next","The name of the last ball"],"why":"Each time you count one more, your total goes up by one. So if you counted to 'five,' there are 5 balls in all.","wrong":{"0":"The first ball you count is always 'one.' The last number you say tells how many there are in all.","2":"The next number, 'six,' has not been counted yet. 'Five,' the last one you said, is the total.","3":"You can call it 'the fifth ball.' But after counting, 'five' means all the balls together."},"steps":["'One' = 1 ball so far","'Two' = 2 balls so far","… 'Five' = 5 balls so far","So there are 5 balls in all!"],"need":"You use it to find how many friends are in line, or how many cards or Badges you have.","pic":{"type":"count","n":5},"viz":{"type":"icons","rows":[{"e":"🔴","n":5,"t":"1, 2, 3, 4, 5"}],"total":"Last number 5 = 5 balls in all"},"voc":[["last","마지막의"],["in all","모두"],["next","다음의"]]},
-{"id":"cm_m_count_3","c":3,"q":"There are many Potions in your bag. What is the best way to count them and find the exact number?","help":"Potion = medicine that heals a hurt Pokémon","a":["Take one look and guess","Count only the big Potions","Say 10 if it looks like a lot","Touch each one as you count"],"why":"When you touch each one, you can tell which ones are counted. You don't skip any or count one twice. The last number you say is the real total.","wrong":{"0":"One quick look seems fast, but you may skip one or count it twice. Touch each one as you count.","1":"Big ones are easy to see, but a small Potion is one, too. Count every one, big or small.","2":"Saying 10 because it looks like a lot is just a guess. Count them one by one to get the real number."},"steps":["Touch the first Potion and say 'one'","Touch the next one and say 'two' …","Slide the counted ones to the side","The last number you say = all of them"],"need":"You use it to check what is left or to pack your supplies.","pic":{"type":"icons","rows":[{"e":"🧴","n":7}]},"viz":{"type":"icons","rows":[{"e":"🧴","n":7,"t":"Touch and count: 1 to 7"}],"total":"7 in all"},"voc":[["guess","짐작하다"],["touch","짚다, 만지다"],["each","하나하나"]]},
-{"id":"cm_m_compare10_1","c":3,"q":"You have 5 berries. Your friend has 3. What can you find out from the words '5 is greater than 3'?","a":["Who is heavier","Who counted first","Whose writing is bigger","Who has more"],"why":"Match the berries in pairs. You can make 3 pairs, and 2 of your berries are left over. So '5 is greater than 3' means you have more berries.","wrong":{"0":"You thought 'greater' was about weight. A greater number means more things, not more weight.","1":"Counting first does not make a number bigger. 5 is still 5, and 3 is still 3.","2":"Writing size does not matter. Even if you write it small, 5 is greater than 3. The 5 has 2 extra."},"steps":["You have 5, your friend has 3","Match them one to one: 3 pairs","2 of your berries have no partner","5 is greater = you have more"],"need":"You use it to compare game scores and to see who has more.","pic":{"type":"icons","rows":[{"e":"🌰","n":5,"t":"You: 5"},{"e":"🌰","n":3,"t":"Friend: 3","c":"a"}]},"viz":{"type":"icons","rows":[{"e":"🌰","n":5,"t":"You: 5"},{"e":"🌰","n":3,"t":"Friend: 3","c":"a"}],"total":"2 left over → you have more"},"voc":[["greater than","~보다 큰"],["berry","열매"],["heavier","더 무거운"]]},
-{"id":"cm_m_compare10_2","c":1,"q":"You count 1, 2, 3, 4… After 3 comes 4. What kind of number is one that comes later, compared with the one before it?","a":["A number you can't compare","A bigger number, going up by ones","A smaller number, going down by ones","The same number as the one before"],"why":"Each time you count, you add 1. 2 is one more than 1, and 3 is one more than 2. So the number that comes later is bigger.","wrong":{"0":"You can always compare two different numbers. The one that comes later when you count is bigger.","2":"You were thinking of counting backward (5, 4, 3…). Counting forward goes up by one.","3":"Each count moves to a new number, so it is not the same. It goes up by one and gets bigger."},"steps":["1 → 2: one more","2 → 3: one more again","The later it comes, the bigger it is"],"need":"You use it to read ranks and line numbers, and to compare height or age.","viz":{"type":"icons","rows":[{"e":"🟦","n":1,"t":"1"},{"e":"🟦","n":2,"t":"2"},{"e":"🟦","n":3,"t":"3"},{"e":"🟦","n":4,"t":"4"}],"total":"Later numbers mean more!"},"voc":[["later","더 나중에"],["compare","비교하다"],["before","앞의"]]},
-{"id":"cm_m_compare10_3","c":0,"q":"There are 6 Pidgey and 9 Rattata. How can you find out which group has more?","a":["Find the greater of the two numbers","Add 6 and 9","Pick 6 because it came first","Put 6 and 9 side by side"],"why":"Match one Pidgey with one Rattata. 3 Rattata have no partner, so there are more Rattata. 9 is also greater than 6. So just find the greater number.","wrong":{"1":"Adding tells you how many there are in all. To see which has more, find the greater of 6 and 9.","2":"Being said first does not mean more. The group with the greater number, 6 or 9, has more.","3":"Putting 6 and 9 together makes 69, a very different number. Keep them apart and see which is greater."},"steps":["6 Pidgey, 9 Rattata","Match them one to one: 6 pairs","3 Rattata have no partner","More = the greater number, 9"],"need":"You always use it to compare two things, like scores, amounts, or ages.","pic":{"type":"icons","rows":[{"e":"🐦","n":6,"t":"6 Pidgey"},{"e":"🐭","n":9,"t":"9 Rattata","c":"a"}]},"viz":{"type":"icons","rows":[{"e":"🐦","n":6,"t":"6 Pidgey"},{"e":"🐭","n":9,"t":"9 Rattata","c":"a"}],"total":"3 left over → more Rattata"},"voc":[["greater","더 큰"],["add","더하다"],["side by side","나란히"]]},
-{"id":"cm_m_add10_1","c":3,"q":"You had 3 berries and got 2 more. What becomes easier when you know addition (+)?","help":"Addition (+): math like 3 + 2. Read it as '3 plus 2.'","a":["You can share them equally","You can tell how many are left","You can tell who has more","You don't have to count all over again"],"why":"Without addition, you must count 1, 2, 3, 4, 5 from the start again. With addition, you know right away that 3 + 2 = 5.","wrong":{"0":"Sharing equally is division, which you learn later. Addition tells the total right away.","1":"To find what is left, you use subtraction, which takes away. Addition gives the total.","2":"To see who has more, you compare the sizes of numbers. Addition tells how many when you put them together."},"steps":["Count all: 1, 2, 3, 4, 5","Add: start after 3 → 4, 5","3 + 2 = 5, all done fast!"],"need":"You use it when you get more snacks, collect points, or put money together.","pic":{"type":"icons","rows":[{"e":"🌰","n":3,"t":"First: 3"},{"e":"🌰","n":2,"t":"2 more","c":"a"}]},"viz":{"type":"hops","from":0,"to":10,"start":3,"hops":[1,1]},"voc":[["addition","덧셈"],["more","더"],["equally","똑같이"]]},
-{"id":"cm_m_add10_2","c":2,"q":"Look at the expression '3 + 2.' What does it tell you to do?","help":"expression = math written with numbers and signs (+, −), like 3 + 2. Read '3 + 2' as '3 plus 2.'","a":["Compare 3 things and 2 things","Change 3 things into 2 things","Put 3 things and 2 things together","Take 2 things away from 3 things"],"why":"The + sign means 'put together.' 3 + 2 means put 2 more next to 3 and count them all. You get 5.","wrong":{"0":"You saw two numbers and thought of comparing. Comparing finds which is bigger. + means put together.","1":"Nothing gets changed. The 3 stay, and you add 2 more on to make 5.","3":"Taking away is the minus sign (−). The plus sign (+) puts together and makes more."},"steps":["Put down 3","Put 2 more next to them","Count them all: 5 → 3 + 2 = 5"],"need":"You use it when you put more things in a cart or your score goes up.","viz":{"type":"dots","a":3,"b":2,"op":"+"},"voc":[["expression","식"],["compare","비교하다"],["change","바꾸다"]]},
-{"id":"cm_m_add10_3","c":0,"q":"There were 4 Pidgey, and 3 more flew in. How do you find how many there are in all?","a":["Add 4 and 3","Subtract 3 from 4","Compare 4 and 3","Pick the greater of 4 and 3"],"why":"3 more joined the 4, so the group got bigger. When things join and grow, you add! Count on from 4: 5, 6, 7. There are 7 in all.","wrong":{"1":"Use subtraction when some fly away. This time more flew in, so you add.","2":"Comparing only tells which of 4 and 3 is greater. To find the total, put them together.","3":"If you pick only 4, you leave out the 3 new ones. You have to put both groups together."},"steps":["More came = it grew → add","4 + 3 = ?","Count on 3 from 4: 5, 6, 7","7 in all!"],"need":"You use it when more friends come, your score goes up, or you get more money.","pic":{"type":"icons","rows":[{"e":"🐦","n":4,"t":"4 Pidgey here"},{"e":"🐦","n":3,"t":"3 flew in","c":"a"}]},"viz":{"type":"hops","from":0,"to":10,"start":4,"hops":[1,1,1]},"voc":[["flew","날아왔다"],["subtract","빼다"],["compare","비교하다"]]},
-{"id":"cm_m_sub10_1","c":0,"q":"You threw 2 of your 5 Poké Balls. What becomes easier when you know subtraction (−)?","help":"Subtraction (−): math like 5 − 2. Read it as '5 minus 2.'","a":["You don't need to recount what is left","You can tell who has more","You can get more Poké Balls","You can find the total put together"],"why":"Without subtraction, you must dump out your bag and count again. With subtraction, you know right away: 5 − 2 = 3, so 3 are left.","wrong":{"1":"To see who has more, you compare two numbers. Subtraction tells how many are left.","2":"Getting more is addition. Subtraction tells how many are left after some are gone.","3":"You find a total by adding. Subtraction tells how many are left after you take away."},"steps":["You threw some: fewer → subtract","5 − 2 = ?","Count back 2 from 5: 4, 3","3 are left!"],"need":"You use it to see what is left after using things or spending money.","pic":{"type":"icons","rows":[{"e":"🔴","n":5,"x":2,"t":"You threw 2 of your 5 Poké Balls"}]},"viz":{"type":"hops","from":0,"to":10,"start":5,"hops":[-1,-1]},"voc":[["subtraction","뺄셈"],["threw","던졌다"],["left","남은"]]},
-{"id":"cm_m_sub10_2","c":3,"q":"Look at the expression '5 − 2.' What does it tell you to do?","help":"expression = math written with numbers and signs (+, −), like 5 − 2. Read '5 − 2' as '5 minus 2.'","a":["Compare 5 things and 2 things","Put 5 things and 2 things together","Take 5 things away from 2 things","Take 2 things away from 5 things"],"why":"The − sign means 'take away.' 5 − 2 means start with 5, take 2 away, and count what is left. 3 are left.","wrong":{"0":"You saw two numbers and thought of comparing. − does not compare. It means take away.","1":"Putting together is addition (+). Subtraction (−) takes away and makes less.","2":"The order is switched. The first number, 5, is what you start with. You can't take 5 from only 2."},"steps":["Put down 5","Cross out 2","Count what is left: 3 → 5 − 2 = 3"],"need":"You use it to count snacks left after eating or money left after spending.","viz":{"type":"dots","a":5,"b":2,"op":"-"},"voc":[["expression","식"],["compare","비교하다"],["together","함께"]]},
-{"id":"cm_m_sub10_3","c":2,"q":"You had 7 berries and ate 3. How do you find how many berries are left?","a":["Add 7 and 3","Compare 7 and 3","Subtract 3 from 7","Subtract 7 from 3"],"why":"Eating makes you have fewer berries. To find what is left, you subtract. Take the 3 you ate from the 7: 7 − 3 = 4. So 4 are left.","wrong":{"0":"Eating makes the number go down, but adding gives more than 7. Going down means subtract.","1":"Comparing only tells which of 7 and 3 is greater. To find what is left, you subtract.","3":"The numbers are in the wrong order. Take the 3 you ate from your 7. You can't take 7 from 3."},"steps":["You ate some: fewer → subtract","Start number goes first: 7 − 3","Count back 3 from 7: 6, 5, 4","4 berries are left!"],"need":"You use it when you need to know what is left after using or eating things.","pic":{"type":"icons","rows":[{"e":"🌰","n":7,"x":3,"t":"Had 7, ate 3 of them"}]},"viz":{"type":"hops","from":0,"to":10,"start":7,"hops":[-1,-1,-1]},"voc":[["ate","먹었다"],["left","남은"],["subtract","빼다"]]},
-{"id":"cm_m_make10_1","c":0,"q":"You put Poké Balls into boxes, 10 in each box. Why does this make counting easier?","a":["You can count each box as 10","It is the same as counting one by one","Boxing them makes more balls","Boxing them makes fewer balls"],"why":"With groups of 10, you can count each box as '10.' Three boxes are 10, 20, 30! That is much faster than counting 30 times.","wrong":{"1":"One by one, you count 30 times. With tens, you just say '10, 20, 30.' That is different.","2":"The balls stay the same in a box. The number does not grow. Only the counting gets easier.","3":"No balls go away when you box them. It is easy because you count 10 as one group."},"steps":["One by one: 1, 2, 3 … 30 (30 counts)","By boxes: 10, 20, 30 (3 counts)","Same 30, counted much faster!"],"need":"You use it when things are sold in groups, like a carton of 10 eggs.","pic":{"type":"icons","rows":[{"e":"🔴","n":30,"per":10,"t":"3 boxes of 10"}]},"viz":{"type":"icons","rows":[{"e":"🔴","n":30,"per":10,"t":"10 in each box"}],"total":"10, 20, 30 → 30 balls"},"voc":[["each","각각의"],["easier","더 쉬운"],["fewer","더 적은"]]},
-{"id":"cm_m_make10_2","c":3,"q":"What does it mean to say 'You can make 10 with 3 and 7'?","a":["3 minus 7 is 10","The greater of 3 and 7 is 10","3 and 7 are the same number","3 and 7 put together make 10"],"why":"Put 3 and 7 together and count them all. You get 10. That is why we say '3 and 7 make 10.' 3 + 7 = 10.","wrong":{"0":"Subtracting makes a number smaller. Taking 7 from 3 can't give 10. Put 3 and 7 together.","1":"The greater of 3 and 7 is 7. You get 10 when you put 3 and 7 together.","2":"3 and 7 are different numbers. They are different, but they are partners that make 10."},"steps":["Put down 3","Put 7 next to them","Count them all: 10 → 3 + 7 = 10"],"need":"You use it to fill a ten frame, count change, and get ready to add big numbers.","pic":{"type":"icons","rows":[{"e":"🔴","n":3,"t":"3 balls"},{"e":"🔵","n":7,"t":"7 balls","c":"b"}]},"viz":{"type":"tenframe","a":3,"b":7},"voc":[["mean","뜻하다"],["same","같은"],["put together","합치다"]]},
-{"id":"cm_m_make10_3","c":2,"q":"A 10-space box has 6 Poké Balls in it. How many more do you need to fill every space?","help":"10-space box = a box that holds 10 balls, one in each space","a":["10 more balls","6 more balls","4 more balls","5 more balls"],"why":"6 of the 10 spaces are full, so 10 − 6 = 4 spaces are empty. Put in 4 and you get 6 + 4 = 10. Full!","wrong":{"0":"You picked 10 because the box has 10 spaces. It already has 6, so 10 more would spill over.","1":"You picked the 6 already inside. 6 more makes 6 + 6 = 12, too many. Count the empty spaces.","3":"That is one too many. 6 + 5 = 11, so one ball does not fit. Count the empty spaces one by one."},"steps":["The box has 10 spaces","6 spaces are full","Empty spaces: 10 − 6 = 4","Check: 6 + 4 = 10"],"need":"You use it to pack things in tens and to give change.","viz":{"type":"tenframe","a":6,"b":4},"voc":[["space","칸"],["fill","채우다"],["hold","담다"]]},
-{"id":"cm_m_add_carry1_1","c":1,"q":"To solve 9 + 6, you took 1 from the 6 and added it to 9 first to make 10. Why does this make it easier?","a":["You don't have to add the big number","Ten is one full group","We only have 10 fingers","The answer is always 10"],"why":"9 + 6 may not pop into your head. But give 1 from the 6 to the 9, and it becomes 10 + 5. That is fifteen (15), right away! Ten is one full group.","wrong":{"0":"You still add the big number. Making 10 first just turns it into 'ten plus the rest.'","2":"People say we group by tens because of our fingers. But it is easy because 10 + 5 is a simple sum.","3":"10 is only a step in the middle. You still add the 5 that is left. The answer is 15."},"steps":["10 − 9 = 1 → 9 needs 1 to be 10","6 − 1 = 5 → split 6 into 1 and 5","9 + 1 = 10 (one full ten)","10 + 5 = 15 (fifteen)"],"need":"You use it to add prices and anywhere you count in groups of ten.","pic":{"type":"icons","rows":[{"e":"🔴","n":9,"t":"9"},{"e":"🔵","n":6,"t":"6","c":"b"}],"op":"+"},"viz":{"type":"tenframe2","a":9,"b":6},"voc":[["solve","풀다"],["group","묶음"],["finger","손가락"]]},
-{"id":"cm_m_add_carry1_2","c":1,"q":"To solve 9 + 6, you split the 6 into 1 and 5. Why did you split it this way?","help":"split = break one number into two numbers. It is not the same as division (÷).","a":["To change 6 into 9","To turn 9 into 10","To change adding into subtracting","To make the answer 5"],"why":"Adding to 10 is easy: 10 + 5 is fifteen (15). 9 needs just 1 more to be 10, so give it 1 from the 6. 9 + 1 = 10, and 10 + 5 = 15.","wrong":{"0":"Even split, 1 + 5 is still 6. The total stays the same. You give the 1 to 9 to make 10.","2":"It is still adding after you split. 9 + 6 becomes 9 + 1 + 5, which is just easier to add.","3":"5 is what is left after making 10. Add that 5 to 10, and the answer is 15."},"steps":["10 − 9 = 1 → 9 needs just 1 more","9 + 1 = 10 (one full ten)","6 − 1 = 5 → 5 is left","10 + 5 = 15"],"need":"You use it to add in your head quickly, like when you go shopping.","pic":{"type":"icons","rows":[{"e":"🔴","n":9,"t":"9"},{"e":"🔵","n":1,"t":"1 taken from 6","c":"b"},{"e":"🔵","n":5,"t":"5 left","c":"b"}]},"viz":{"type":"hops","from":0,"to":16,"start":9,"hops":[1,5]},"voc":[["split","가르다"],["change","바꾸다"],["answer","답"]]},
-{"id":"cm_m_add_carry1_3","c":3,"q":"You want to know how many 8 Pidgey and 5 Rattata make in all. Which way is easy and correct?","a":["Write 8 and 5 together and say 85","Count only the big number, 8","Subtract 5 from 8","Take 2 from 5 to make 8 into 10"],"why":"Adding to 10 is easy: 10 + 3 is 13. So make 8 into 10 first. Split 5 into 2 and 3. 8 + 2 = 10, and 10 + 3 = 13. There are 13 in all.","wrong":{"0":"Writing the digits side by side gives 85, a very different number. To find the total, you add.","1":"If you count only the big number, you leave out 5 Rattata. Put both groups together.","2":"Subtracting makes it smaller. You are putting two groups together, so you add."},"steps":["10 − 8 = 2 → 8 needs 2 to be 10","5 − 2 = 3 → split 5 into 2 and 3","8 + 2 = 10 (one full ten)","10 + 3 = 13 → 13 in all"],"need":"You use it to quickly add numbers in your head when the sum is more than 10.","pic":{"type":"icons","rows":[{"e":"🐦","n":8,"t":"8 Pidgey"},{"e":"🐭","n":5,"t":"5 Rattata","c":"a"}],"op":"+"},"viz":{"type":"tenframe2","a":8,"b":5},"voc":[["correct","맞는"],["together","함께"],["subtract","빼다"]]},
-{"id":"cm_m_sub_borrow1_1","c":3,"q":"To solve 15 − 8, you think of 15 as '1 ten and 5 ones.' Why do you do that?","help":"ten = 10 things bundled together. ones = single things not in a bundle. tens place = the left spot, where the 1 is in 15","a":["To switch 5 and 8 and do 8 − 5","To erase the 1 in the tens place","To change 15 into a smaller number","Because you can't take 8 from 5 ones"],"why":"There are only 5 ones, but you must take away 8. So open the ten and take 8 from 10 (10 − 8 = 2). Add the 5 ones that are left: 2 + 5 = 7.","wrong":{"0":"If you flip it to 8 − 5 = 3, you get 13. Check: 13 + 8 = 21, not 15! Take 8 from 10, then add 5.","1":"The 1 in the tens place is 1 ten, which is 10. Don't erase it. Open it and take 8 from that 10.","2":"10 + 5 = 15, so the number stays the same. You split it so you can take 8 from the 10."},"steps":["15 = 1 ten + 5 ones","You can't take 8 from 5 ones","Open the ten: 10 − 8 = 2","2 left + 5 ones = 7","Check: 7 + 8 = 15 ✅"],"need":"You use it to count change, or pages or things that are left.","pic":{"type":"icons","rows":[{"e":"🍪","n":10,"per":10,"t":"1 group of ten"},{"e":"🍪","n":5,"t":"5 ones","c":"a"}],"total":"Take 8 away from these"},"viz":{"type":"borrow","a":15,"b":8},"voc":[["ones","낱개, 일"],["switch","서로 바꾸다"],["erase","지우다"]]},
-{"id":"cm_m_sub_borrow1_2","c":0,"q":"To solve 15 − 8, you split 15 into 10 and 5. What should you do first to solve it easily?","help":"split = you set 15 apart as one group of 10 and 5 ones. ones = things not in a group","a":["Subtract 8 from 10","Add to make a bigger answer","Read 15 backward as 51","Subtract 8 from 5 right away"],"why":"You can't take 8 from 5, but you can take it from the ten. 10 − 8 = 2. Add the 5 that is left: 2 + 5 = 7. So 15 − 8 = 7.","wrong":{"1":"This is subtraction. Adding gives 15 + 8 = 23, which is bigger. The answer must be less than 15.","2":"Reading 15 as 51 makes a very different number. You split it to take 8 from 10 easily.","3":"You split because you can't take 8 from 5. Take 8 from 10 to get 2, then add 5 to get 7."},"steps":["15 = 10 + 5","Can't take 8 from 5 → use the 10","10 − 8 = 2","2 + the 5 left = 7","Check: 7 + 8 = 15 ✅"],"need":"You use it to subtract in your head, like 15 − 8, or to count change.","pic":{"type":"icons","rows":[{"e":"🥚","n":10,"per":10,"t":"Group of ten → 10"},{"e":"🥚","n":5,"t":"Ones → 5","c":"a"}],"total":"15 − 8 = ?"},"viz":{"type":"icons","rows":[{"e":"🥚","n":10,"per":10,"t":"Take 8 from 10","x":8},{"e":"🥚","n":5,"t":"5 ones left","c":"a"}],"total":"2 + 5 = 7"},"voc":[["first","먼저"],["backward","거꾸로"],["right away","바로"]]},
-{"id":"cm_m_sub_borrow1_3","c":3,"q":"You used 8 of your 15 Potions (1 box of 10 and 5 singles). You can't get 8 from the 5 singles. How do you find how many are left?","help":"Potion = medicine that fills up a Pokémon's HP. singles = items not in a box","a":["Erase the 1 in 15 and do 5 − 8","Add 5 and 8","Put a 10 next to 8 − 5 = 3","Take 8 from 10, then add 5"],"why":"15 is one box of 10 and 5 singles. The singles are not enough, so open the box and use 8: 10 − 8 = 2. The 5 singles are still there: 2 + 5 = 7 left.","wrong":{"0":"The 1 in 15 is 1 box, or 10. Erase it and 10 are gone, and you can't take 8 from 5. Open the box.","1":"Adding gives 13. You used some, so what is left must be less than 15. You need to subtract.","2":"8 − 5 is backward, so you get 13. Check: 13 + 8 = 21, not 15! 10 − 8 = 2 and 2 + 5 = 7 is right."},"steps":["15 = one box (10) + 5 singles","Can't get 8 from 5 singles","Open the box: 10 − 8 = 2","2 + 5 singles = 7 → 7 left","Check: 7 + 8 = 15 ✅"],"need":"You use it to count what is left, or to find score gaps and money.","pic":{"type":"icons","rows":[{"e":"🧴","n":10,"per":10,"t":"1 box of 10"},{"e":"🧴","n":5,"t":"5 singles","c":"a"}],"total":"Use 8. How many are left?"},"viz":{"type":"borrow","a":15,"b":8},"voc":[["used","썼다"],["single","낱개"],["left","남은"]]},
-{"id":"cm_m_place2_1","c":1,"q":"There are only 10 digits, 0 to 9. But when we put two side by side, like 23 or 57, we can write big numbers. Why?","help":"digit = a symbol for writing numbers: 0 1 2 … 9. place = where a digit sits (left or right)","a":["We add the two digits to read them","Each place has a different value","We make a new digit for each big number","We write the digits bigger"],"why":"Say you have 2 boxes of 10 eggs and 3 more eggs. Write 2 on the left and 3 on the right: 23. The left 2 means 20, and the right 3 means 3. Each place has its own value.","wrong":{"0":"If you read it as 2 + 3 = 5, then 23 and 32 would both be 5. In 23, the 2 means 20.","2":"A new symbol for every number would never end. Roman numerals kept needing new ones: I, X, C.","3":"A big 2 is still 2. The same digit gets a different value from the place it is in."},"steps":["23 = 2 boxes of 10 + 3 ones","Left 2 → 2 tens = 20","Right 3 → 3 ones = 3","20 + 3 = 23","In 32, 3 means 30, so it differs"],"need":"You use it anywhere you read numbers: phone numbers, price tags, scoreboards.","pic":{"type":"scene","items":[{"e":"🔢","t":"Only 10 digits"},{"e":"❓"},{"e":"📝","t":"23, 57, 99…"}],"cap":"How do 10 digits write big numbers?"},"viz":{"type":"icons","rows":[{"e":"🥚","n":20,"per":10,"t":"Left 2 → 2 boxes of 10 = 20"},{"e":"🥚","n":3,"t":"Right 3 → 3 ones = 3","c":"a"}],"total":"20 + 3 = 23"},"voc":[["digit","숫자"],["place","자리"],["value","값"]]},
-{"id":"cm_m_place2_2","c":0,"q":"In the number 35, what does the digit 3 on the left stand for?","help":"35 = a number with the digits 3 and 5 side by side. stand for = show how much","a":["It means 3 tens","It means to add 3 and 5","It means 3 hundreds","It means 3 ones"],"why":"With 3 boxes of 10 eggs and 5 more eggs, you write 3 on the left and 5 on the right: 35. So the left 3 means 3 tens (10 + 10 + 10 = 30).","wrong":{"1":"3 + 5 = 8 would give 8, not 35. 35 is 30 and 5 together, so the 3 means 3 tens.","2":"3 hundreds is 300, a number with three digits. 35 has two, so the left 3 means 3 tens, or 30.","3":"It would mean 3 ones if the 3 were on the right, as in 53. In 35, the 3 is on the left."},"steps":["Left place = number of tens","3 → 3 boxes","10 + 10 + 10 = 30","Right 5 → 5 ones","30 + 5 = 35 ✅"],"need":"You use it to count egg boxes and loose eggs, and to read numbers.","pic":{"type":"scene","items":[{"e":"3️⃣","t":"Left digit: 3"},{"e":"5️⃣","t":"Right digit: 5"}],"cap":"What does the 3 in 35 mean?"},"viz":{"type":"icons","rows":[{"e":"🥚","n":30,"per":10,"t":"3 → 3 boxes of 10 = 30"},{"e":"🥚","n":5,"t":"5 → 5 ones = 5","c":"a"}],"total":"30 + 5 = 35"},"voc":[["digit","숫자"],["stand for","나타내다"],["left","왼쪽"]]},
-{"id":"cm_m_place2_3","c":2,"q":"There are 4 rods made of 10 little squares each, and 2 single squares. How do you write this number?","help":"tens place = the left spot in a two-digit number. ones place = the right spot. single = not in a rod","a":["2 in the tens place, 4 in the ones place","402, with a 0 in the middle","4 in the tens place, 2 in the ones place","6, by adding 4 and 2"],"why":"4 rods are 10, 20, 30, 40, and the singles are 2. Write the number of tens on the left and the number of ones on the right. So it is 42.","wrong":{"0":"Switching places gives 24. That means 2 rods and 4 singles. 4 rods means 4 in the tens place.","1":"402 has 4 hundreds, so it is far too big. 4 rods and 2 singles need just two digits: 42.","3":"Adding gives 6, which shrinks 4 rods (40) down to 4. 40 and 2 together make 42."},"steps":["4 rods: 10, 20, 30, 40","2 singles = 2","40 + 2 = 42","Tens place 4, ones place 2"],"need":"You use it to count egg cartons and loose eggs, or to write ticket numbers.","pic":{"type":"icons","rows":[{"e":"🟦","n":40,"per":10,"t":"4 rods of 10"},{"e":"🟩","n":2,"t":"2 singles","c":"a"}]},"viz":{"type":"table","head":["Tens","Ones","Number"],"rows":[["4 rods → 4","2 singles → 2","42"]],"hi":0},"voc":[["rod","막대"],["square","네모"],["single","낱개"]]},
-{"id":"cm_m_add2d1d_1","c":0,"q":"27 is 2 tens and 7 ones. To do 27 + 5, you add the 5 to the 7, not to the 2. Why?","help":"ten = 10 things bundled together. ones = things not bundled. tens place = the left spot, where the 2 is in 27","a":["Because the 5 means 5 ones","Because the 7 in 27 is bigger than 5","Because the tens place is harder","Because the 5 means 5 tens"],"why":"The 5 is like 5 loose candies, not in bags. So put them with the 7 ones: 7 + 5 = 12. Bag 10 of them. Now you have 3 bags and 2 candies: 32.","wrong":{"1":"Size is not the reason. In 23 + 5, the 3 is less than 5, but you still add them. The 5 is ones.","2":"It is not about being hard. Adding 5 to the 2 gives 7 tens, or 77, which is wrong.","3":"The 5 is not 5 tens. It is 5 ones. If it were 5 tens, it would be 50."},"steps":["5 = 5 loose ones","Ones with ones: 7 + 5 = 12","12 = 10 + 2 → new bag of 10","Tens: 2 + 1 = 3","Answer: 32"],"need":"You use it when you get a little more money or go up a few levels.","pic":{"type":"icons","rows":[{"e":"🍬","n":20,"per":10,"t":"2 in 27 → 2 bags"},{"e":"🍬","n":7,"t":"7 in 27 → 7 ones","c":"b"},{"e":"🍬","n":5,"t":"5 to add","c":"a"}]},"viz":{"type":"col","a":27,"b":5,"op":"+"},"voc":[["tens","십 (10묶음)"],["ones","일 (낱개)"],["harder","더 어려운"]]},
-{"id":"cm_m_add2d1d_2","c":2,"q":"In 27 + 5, adding the ones gives 7 + 5 = 12. Where do 10 of those ones go?","help":"ones place: counts ones. tens place: counts tens. hundreds place: counts hundreds (from the right)","a":["Throw them away","Up to the hundreds place","Up to the tens place","Write 12 in the ones place"],"why":"Put 10 ones in a bag, and you get 1 ten. Tens are written in the tens place, so it moves up there. Tens: 2 + 1 = 3. Ones: 2. That makes 32.","wrong":{"0":"If you throw 10 away, you get 22, and 10 candies are lost. Move them up to the tens place: 32.","1":"The hundreds place is for hundreds. 10 ones make just 1 ten, so it goes to the tens place.","3":"Each place takes one digit. Writing 12 there makes 212. Write 2 and move the ten up."},"steps":["Ones: 7 + 5 = 12","12 = 10 + 2","10 ones = 1 bag of ten","The bag goes to tens: 2 + 1 = 3","2 ones stay → answer: 32"],"need":"You use it when 10 of something become one group, like trading 10 coins for a bigger one.","pic":{"type":"icons","rows":[{"e":"🍬","n":20,"per":10,"t":"2 bags of 10"},{"e":"🍬","n":12,"t":"Ones: 7 + 5 = 12","c":"a"}]},"viz":{"type":"icons","rows":[{"e":"🍬","n":20,"per":10,"t":"2 bags from before"},{"e":"🍬","n":10,"per":10,"t":"10 ones → 1 new bag (to tens)","c":"a"},{"e":"🍬","n":2,"t":"2 ones left","c":"b"}],"total":"3 bags + 2 ones = 32"},"voc":[["throw","버리다"],["hundreds","백 (100묶음)"],["place","자리"]]},
-{"id":"cm_m_add2d1d_3","c":2,"q":"Pikachu was level 38 and went up 6 levels. How do you find the new level?","help":"38 = 3 tens + 8 ones. regroup = trade 10 ones for 1 ten","a":["Subtract 6 from 38","Add 3 + 8 + 6 all together","Add the ones and regroup the 10","Stick a 6 on the end of 38"],"why":"The level went up, so it is 38 + 6. Ones: 8 + 6 = 14. Trade 10 ones for 1 ten and write 4. Tens: 3 + 1 = 4. So it is level 44!","wrong":{"0":"The level went 'up,' so you add. Subtracting gives 32, which is a lower level.","1":"The 3 means 3 tens, or 30. Don't mix it up like 3 + 8 + 6 = 17. Line up the places.","3":"Sticking them together gives level 386, way too big. Add the ones and regroup to get 44."},"steps":["It went up, so add: 38 + 6","Ones: 8 + 6 = 14","14 = 10 + 4 → the 10 is 1 ten","Tens: 3 + 1 = 4","Answer: level 44"],"need":"You use it to add a small number to a two-digit number, like levels, money, or age.","pic":{"type":"icons","rows":[{"e":"⚡","n":30,"per":10,"t":"3 in 38 → 3 tens"},{"e":"⚡","n":8,"t":"8 in 38 → 8 ones","c":"b"},{"e":"⚡","n":6,"t":"Up 6 levels","c":"a"}]},"viz":{"type":"col","a":38,"b":6,"op":"+"},"voc":[["went up","올랐다"],["regroup","받아올림하다"],["subtract","빼다"]]},
-{"id":"cm_m_clock_half_1","c":0,"q":"Many old clocks had only a short hand, so people read 'about 2 o'clock.' What more can you know with a long hand too?","help":"minute = one of 60 equal parts of an hour. date = the calendar day (1st, 2nd…). day of the week = Monday, Tuesday…","a":["The hour and the minutes","Today's date","The day of the week","Whether it is day or night"],"why":"The short hand moves just one number in an hour, so it only shows a rough time. The long hand goes all around in an hour. It splits the hour into 60 minutes, so you can read 2:30.","wrong":{"1":"A calendar tells the date. The long hand tells how many minutes it is now.","2":"You also use a calendar for the day of the week. The long hand lets you read minutes.","3":"You can tell day or night by looking at the sun and sky. The long hand shows the minutes."},"steps":["Short hand: one number per hour","So it only shows 'about 2'","Long hand: one full turn per hour","A full turn is cut into 60 minutes","So you can read exactly 2:30"],"need":"Thanks to the long hand, you can say 'Meet me at 2:30.' You use it for school and TV times too.","pic":{"type":"scene","items":[{"e":"⚙️","t":"Old: short hand only"},{"e":"⏰","t":"Now: two hands"}]},"viz":{"type":"clock","h":2,"m":30,"explain":true},"voc":[["minute","분"],["hand","(시계)바늘"],["date","날짜"]]},
-{"id":"cm_m_clock_half_2","c":1,"q":"The long hand started at 12 and moved to 6. That is exactly half a turn. How much time passed?","help":"When the long hand (the long blue hand) goes all the way around, 60 minutes (1 hour) pass.","a":["6 minutes","30 minutes","12 minutes","60 minutes"],"why":"A full turn of the long hand is 60 minutes. From 12 to 6 is half a turn. Half of 60 is 60 ÷ 2 = 30 minutes.","wrong":{"0":"You read the number 6 as it is. With the long hand at 6, it means 30 minutes, half of 60.","2":"12 is just the number where the long hand started. It made half a turn, so 30 minutes passed.","3":"60 minutes is one full turn. Half a turn is half of that: 30 minutes."},"steps":["One full turn = 60 minutes","12 → 6 is half a turn","60 ÷ 2 = 30 → 30 minutes"],"need":"You use it to plan things by half hours or to keep class times.","pic":{"type":"clock","h":3,"m":0},"viz":{"type":"clock","h":3,"m":30,"explain":true},"voc":[["half","절반"],["turn","바퀴"],["passed","(시간이) 지났다"]]},
-{"id":"cm_m_clock_half_3","c":1,"q":"The picture shows 8 o'clock. At 8:30, when you go to school, which number will the long hand point to?","help":"long hand = the long blue hand. It starts at 12. One full turn takes 60 minutes.","a":["The number 8","The number 6","The number 12","The number 3"],"why":"A full turn of the long hand is 60 minutes. 30 minutes is 60 ÷ 2, or half a turn. Half a turn from 12 lands on 6 at the bottom. So at 8:30 it points to 6.","wrong":{"0":"8 is the hour, so that is the short hand's job (it sits between 8 and 9). The long hand is at 6.","2":"With the long hand at 12, it is exactly 8 o'clock. 8:30 is half a turn more, at 6.","3":"At 3, it is a quarter turn: 60 ÷ 4 = 15 minutes. 30 minutes is half a turn, at 6."},"steps":["One full long-hand turn = 60 minutes","30 minutes = 60 ÷ 2 → half a turn","Half a turn from 12 = 6","Short hand between 8 and 9 → 8","Answer: at 8:30, long hand is on 6"],"need":"You use it to read a clock for a meeting time or to set an alarm.","pic":{"type":"clock","h":8,"m":0,"explain":true},"viz":{"type":"clock","h":8,"m":30,"explain":true},"voc":[["point","가리키다"],["picture","그림"],["number","숫자"]]},
-{"id":"cm_m_add2d2d_1","c":2,"q":"For a big sum like 47 + 38, why is it good to add each place by itself?","help":"each place = ones with ones, tens with tens. regroup = when you get 10, send 1 to the next place","a":["The big numbers turn into small ones","The answer comes out by itself","It breaks into small, easy sums","You never have to regroup"],"why":"Counting on 38 times from 47 takes long, and mistakes are easy. By place, you only do small sums: 7 + 8 = 15 and 40 + 30 = 70. Then 70 + 15 = 85!","wrong":{"0":"The numbers don't change. 47 and 38 stay the same. You just add them place by place.","1":"It does not come by itself. You still do 7 + 8 and 40 + 30, but that keeps it clear.","3":"Even by place, when the ones pass 10, like 7 + 8 = 15, you must regroup."},"steps":["Split: 47 = 40 + 7, 38 = 30 + 8","Ones: 7 + 8 = 15","Tens: 40 + 30 = 70","Put together: 70 + 15 = 85"],"need":"You use it to add two-digit numbers in your head, like money, points, or shopping.","pic":{"type":"table","head":["Number","Tens","Ones"],"rows":[["47","4 (40)","7"],["38","3 (30)","8"]]},"viz":{"type":"col","a":47,"b":38,"op":"+"},"voc":[["sum","덧셈, 합"],["place","자리"],["regroup","받아올림하다"]]},
-{"id":"cm_m_add2d2d_2","c":1,"q":"In 47 + 38, adding the ones gives 7 + 8 = 15. What does the digit '1' in 15 mean?","help":"digit '1' = the left one of the two digits in 15 (1 and 5). ones = single things, not bundled","a":["There is 1 new hundred","There is 1 new ten","There is 1 new one","Change the 4 in 47 into 1"],"why":"Bag 10 of the 15 candies, and you get 1 bag of ten and 5 ones. So the left '1' means 1 ten. Move it to the tens: 4 + 3 + 1 = 8 → 85.","wrong":{"0":"10 ones make 1 ten. To get 100, you would need 10 whole tens.","2":"If it were just 1 one, you would have 1 + 5 = 6. You have 15 candies, so the left 1 is a ten.","3":"You don't change the 4 into 1. You add 1 to it. Tens: 4 + 3 + 1 = 8."},"steps":["Ones: 7 + 8 = 15","15 = 10 + 5","'1' = 1 bag of ten","Write 5 in ones, carry the 1","Tens: 4 + 3 + 1 = 8 → 85"],"need":"You use it to count money or add up a shopping cart without a calculator.","pic":{"type":"icons","rows":[{"e":"🍬","n":7,"t":"7 ones from 47"},{"e":"🍬","n":8,"t":"8 ones from 38","c":"a"}],"op":"+","total":"15 ones in all"},"viz":{"type":"icons","rows":[{"e":"🍬","n":10,"per":10,"t":"1 group of ten → '1'"},{"e":"🍬","n":5,"t":"5 ones → '5'","c":"a"}],"total":"15 = 10 + 5"},"voc":[["digit","숫자"],["hundred","백"],["mean","뜻하다"]]},
-{"id":"cm_m_add2d2d_3","c":3,"q":"Put together 57 won (five 10-won coins and seven 1-won coins) and 26 won (two 10-won and six 1-won). How do you do it?","help":"tens place = the spot for the number of 10-won coins. regroup = trade 10 ones for 1 ten","a":["Take the small one from the big one","Stick 57 and 26 together","Add only the tens and stop","Add the ones first and regroup"],"why":"Start with 1-won coins: 7 + 6 = 13. Trade ten of them for one 10-won coin and write 3. 10-won coins: 5 + 2 + 1 = 8. So it is 83 won!","wrong":{"0":"Putting together means adding. 57 − 26 = 31 only shows the difference.","1":"Sticking them together gives 5,726 won, way too big. Add the same places together.","2":"Tens only gives 70 won and leaves out 13 won. Add the ones and regroup the new ten, too."},"steps":["1-won coins: 7 + 6 = 13","13 = 10 + 3 → write 3","Trade 10 ones for one 10-won coin","10-won coins: 5 + 2 + 1 = 8","Answer: 83 won"],"need":"You use it to add up allowance, points, or ticket prices.","pic":{"type":"table","head":["Money","10-won","1-won"],"rows":[["57 won","5","7"],["26 won","2","6"]]},"viz":{"type":"col","a":57,"b":26,"op":"+"},"voc":[["coin","동전"],["regroup","받아올림하다"],["won","원 (한국 돈)"]]},
-{"id":"cm_m_sub2d2d_1","c":1,"q":"52 is 5 tens and 2 ones. In 52 − 27, you can't do 2 − 7, so you rewrite 52 as '40 and 12.' Why is it still 52?","help":"ten = 10 things made into one group. one = a single thing","a":["Because 12 is bigger than 2","Because 1 ten = 10 ones","Because 5 tens went down to 4 tens","Because you can change numbers freely"],"why":"Open one ten and you get 10 ones. So you have 4 tens (40) and 2 + 10 = 12 ones. 40 + 12 = 52, the same. It is like trading a 10-won coin for ten 1-won coins.","wrong":{"0":"12 is bigger than 2, so now you can take away 7. But it is still 52 because a ten became 10 ones.","2":"One ten is gone, yes. But 10 ones were added (2 → 12). The 10 lost and 10 gained match.","3":"Changing freely changes the value (30 and 12 is 42). You must trade 1 ten for 10 ones."},"steps":["52 = 5 tens + 2 ones","Open 1 ten: you get 10 ones","4 tens left = 40","Ones: 2 + 10 = 12","40 + 12 = 52 (same value!)"],"need":"You use this idea when you trade a 10-won coin for 1-won coins to give change.","pic":{"type":"icons","rows":[{"e":"🔟","n":5,"t":"5 tens"},{"e":"🟡","n":2,"t":"2 ones","c":"a"}],"total":"52 in all"},"viz":{"type":"icons","rows":[{"e":"🔟","n":5,"x":1,"t":"Open 1 ten"},{"e":"🟡","n":12,"t":"Ones: 2 + 10 = 12","c":"a"}],"total":"40 + 12 = 52"},"voc":[["rewrite","다시 쓰다"],["still","여전히"],["freely","마음대로"]]}
+ {
+  "id": "cm_m_count_1",
+  "c": 0,
+  "q": "Your friend only said, 'There are a lot of Poké Balls!' If you count them one by one, what will you find out?",
+  "a": [
+   "The exact number",
+   "Whose they are",
+   "What color they are",
+   "How heavy they are"
+  ],
+  "why": "'A lot' is just a feeling, so it is different for each person. When you count one by one, you get an exact number like 7. Then you can share or compare.",
+  "wrong": {
+   "1": "A name tag can tell you whose they are, but counting can't. Counting tells you 'how many.'",
+   "2": "You can see colors with your eyes. Counting does not tell the color. It tells 'how many.'",
+   "3": "To find weight, you use a scale. Counting is a way to find 'how many.'"
+  },
+  "steps": [
+   "'A lot' = only a rough feeling",
+   "Touch each one: 1, 2, 3 … 7",
+   "Last number is 7 → exactly 7 balls"
+  ],
+  "need": "You use it to share snacks, count game points, and buy things at a store.",
+  "pic": {
+   "type": "count",
+   "n": 7
+  },
+  "viz": {
+   "type": "count",
+   "n": 7,
+   "label": true
+  },
+  "voc": [
+   [
+    "count",
+    "세다"
+   ],
+   [
+    "exact",
+    "정확한"
+   ],
+   [
+    "heavy",
+    "무거운"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_count_2",
+  "c": 1,
+  "q": "You counted Poké Balls: 'one, two, three, four, five.' What does the last word, 'five,' tell you?",
+  "a": [
+   "The number of the first ball",
+   "How many balls there are in all",
+   "The number that comes next",
+   "The name of the last ball"
+  ],
+  "why": "Each time you count one more, your total goes up by one. So if you counted to 'five,' there are 5 balls in all.",
+  "wrong": {
+   "0": "The first ball you count is always 'one.' The last number you say tells how many there are in all.",
+   "2": "The next number, 'six,' has not been counted yet. 'Five,' the last one you said, is the total.",
+   "3": "You can call it 'the fifth ball.' But after counting, 'five' means all the balls together."
+  },
+  "steps": [
+   "'One' = 1 ball so far",
+   "'Two' = 2 balls so far",
+   "… 'Five' = 5 balls so far",
+   "So there are 5 balls in all!"
+  ],
+  "need": "You use it to find how many friends are in line, or how many cards or Badges you have.",
+  "pic": {
+   "type": "count",
+   "n": 5
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 5,
+     "t": "1, 2, 3, 4, 5"
+    }
+   ],
+   "total": "Last number 5 = 5 balls in all"
+  },
+  "voc": [
+   [
+    "last",
+    "마지막의"
+   ],
+   [
+    "in all",
+    "모두"
+   ],
+   [
+    "next",
+    "다음의"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_count_3",
+  "c": 3,
+  "q": "There are many Potions in your bag. What is the best way to count them and find the exact number?",
+  "help": "Potion = medicine that heals a hurt Pokémon",
+  "a": [
+   "Take one look and guess",
+   "Count only the big Potions",
+   "Say 10 if it looks like a lot",
+   "Touch each one as you count"
+  ],
+  "why": "When you touch each one, you can tell which ones are counted. You don't skip any or count one twice. The last number you say is the real total.",
+  "wrong": {
+   "0": "One quick look seems fast, but you may skip one or count it twice. Touch each one as you count.",
+   "1": "Big ones are easy to see, but a small Potion is one, too. Count every one, big or small.",
+   "2": "Saying 10 because it looks like a lot is just a guess. Count them one by one to get the real number."
+  },
+  "steps": [
+   "Touch the first Potion and say 'one'",
+   "Touch the next one and say 'two' …",
+   "Slide the counted ones to the side",
+   "The last number you say = all of them"
+  ],
+  "need": "You use it to check what is left or to pack your supplies.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🧴",
+     "n": 7
+    }
+   ]
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🧴",
+     "n": 7,
+     "t": "Touch and count: 1 to 7"
+    }
+   ],
+   "total": "7 in all"
+  },
+  "voc": [
+   [
+    "guess",
+    "짐작하다"
+   ],
+   [
+    "touch",
+    "짚다, 만지다"
+   ],
+   [
+    "each",
+    "하나하나"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_compare10_1",
+  "c": 3,
+  "q": "You have 5 berries. Your friend has 3. What can you find out from the words '5 is greater than 3'?",
+  "a": [
+   "Who is heavier",
+   "Who counted first",
+   "Whose writing is bigger",
+   "Who has more"
+  ],
+  "why": "Match the berries in pairs. You can make 3 pairs, and 2 of your berries are left over. So '5 is greater than 3' means you have more berries.",
+  "wrong": {
+   "0": "You thought 'greater' was about weight. A greater number means more things, not more weight.",
+   "1": "Counting first does not make a number bigger. 5 is still 5, and 3 is still 3.",
+   "2": "Writing size does not matter. Even if you write it small, 5 is greater than 3. The 5 has 2 extra."
+  },
+  "steps": [
+   "You have 5, your friend has 3",
+   "Match them one to one: 3 pairs",
+   "2 of your berries have no partner",
+   "5 is greater = you have more"
+  ],
+  "need": "You use it to compare game scores and to see who has more.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🌰",
+     "n": 5,
+     "t": "You: 5"
+    },
+    {
+     "e": "🌰",
+     "n": 3,
+     "t": "Friend: 3",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🌰",
+     "n": 5,
+     "t": "You: 5"
+    },
+    {
+     "e": "🌰",
+     "n": 3,
+     "t": "Friend: 3",
+     "c": "a"
+    }
+   ],
+   "total": "2 left over → you have more"
+  },
+  "voc": [
+   [
+    "greater than",
+    "~보다 큰"
+   ],
+   [
+    "berry",
+    "열매"
+   ],
+   [
+    "heavier",
+    "더 무거운"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_compare10_2",
+  "c": 1,
+  "q": "You count 1, 2, 3, 4… After 3 comes 4. What kind of number is one that comes later, compared with the one before it?",
+  "a": [
+   "A number you can't compare",
+   "A bigger number, going up by ones",
+   "A smaller number, going down by ones",
+   "The same number as the one before"
+  ],
+  "why": "Each time you count, you add 1. 2 is one more than 1, and 3 is one more than 2. So the number that comes later is bigger.",
+  "wrong": {
+   "0": "You can always compare two different numbers. The one that comes later when you count is bigger.",
+   "2": "You were thinking of counting backward (5, 4, 3…). Counting forward goes up by one.",
+   "3": "Each count moves to a new number, so it is not the same. It goes up by one and gets bigger."
+  },
+  "steps": [
+   "1 → 2: one more",
+   "2 → 3: one more again",
+   "The later it comes, the bigger it is"
+  ],
+  "need": "You use it to read ranks and line numbers, and to compare height or age.",
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🟦",
+     "n": 1,
+     "t": "1"
+    },
+    {
+     "e": "🟦",
+     "n": 2,
+     "t": "2"
+    },
+    {
+     "e": "🟦",
+     "n": 3,
+     "t": "3"
+    },
+    {
+     "e": "🟦",
+     "n": 4,
+     "t": "4"
+    }
+   ],
+   "total": "Later numbers mean more!"
+  },
+  "voc": [
+   [
+    "later",
+    "더 나중에"
+   ],
+   [
+    "compare",
+    "비교하다"
+   ],
+   [
+    "before",
+    "앞의"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_compare10_3",
+  "c": 0,
+  "q": "There are 6 Pidgey and 9 Rattata. How can you find out which group has more?",
+  "a": [
+   "Find the greater of the two numbers",
+   "Add 6 and 9",
+   "Pick 6 because it came first",
+   "Write 6 and 9 together as 69"
+  ],
+  "why": "Match one Pidgey with one Rattata. 3 Rattata have no partner, so there are more Rattata. 9 is also greater than 6. So just find the greater number.",
+  "wrong": {
+   "1": "Adding tells you how many there are in all. To see which has more, find the greater of 6 and 9.",
+   "2": "Being said first does not mean more. The group with the greater number, 6 or 9, has more.",
+   "3": "Putting 6 and 9 together makes 69, a very different number. Keep them apart and see which is greater."
+  },
+  "steps": [
+   "6 Pidgey, 9 Rattata",
+   "Match them one to one: 6 pairs",
+   "3 Rattata have no partner",
+   "More = the greater number, 9"
+  ],
+  "need": "You always use it to compare two things, like scores, amounts, or ages.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🐦",
+     "n": 6,
+     "t": "6 Pidgey"
+    },
+    {
+     "e": "🐭",
+     "n": 9,
+     "t": "9 Rattata",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🐦",
+     "n": 6,
+     "t": "6 Pidgey"
+    },
+    {
+     "e": "🐭",
+     "n": 9,
+     "t": "9 Rattata",
+     "c": "a"
+    }
+   ],
+   "total": "3 left over → more Rattata"
+  },
+  "voc": [
+   [
+    "greater",
+    "더 큰"
+   ],
+   [
+    "add",
+    "더하다"
+   ],
+   [
+    "side by side",
+    "나란히"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add10_1",
+  "c": 3,
+  "q": "You had 3 berries and got 2 more. What becomes easier when you know addition (+)?",
+  "help": "Addition (+): math like 3 + 2. Read it as '3 plus 2.'",
+  "a": [
+   "You can share them equally",
+   "You can tell how many are left",
+   "You can tell who has more",
+   "You don't have to count all over again"
+  ],
+  "why": "Without addition, you must count 1, 2, 3, 4, 5 from the start again. With addition, you know right away that 3 + 2 = 5.",
+  "wrong": {
+   "0": "Sharing equally is division, which you learn later. Addition tells the total right away.",
+   "1": "To find what is left, you use subtraction, which takes away. Addition gives the total.",
+   "2": "To see who has more, you compare the sizes of numbers. Addition tells how many when you put them together."
+  },
+  "steps": [
+   "Count all: 1, 2, 3, 4, 5",
+   "Add: start after 3 → 4, 5",
+   "3 + 2 = 5, all done fast!"
+  ],
+  "need": "You use it when you get more snacks, collect points, or put money together.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🌰",
+     "n": 3,
+     "t": "First: 3"
+    },
+    {
+     "e": "🌰",
+     "n": 2,
+     "t": "2 more",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "hops",
+   "from": 0,
+   "to": 10,
+   "start": 3,
+   "hops": [
+    1,
+    1
+   ]
+  },
+  "voc": [
+   [
+    "addition",
+    "덧셈"
+   ],
+   [
+    "more",
+    "더"
+   ],
+   [
+    "equally",
+    "똑같이"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add10_2",
+  "c": 2,
+  "q": "Look at the expression '3 + 2.' What does it tell you to do?",
+  "help": "expression = math written with numbers and signs (+, −), like 3 + 2. Read '3 + 2' as '3 plus 2.'",
+  "a": [
+   "Compare 3 things and 2 things",
+   "Change 3 things into 2 things",
+   "Put 3 things and 2 things together",
+   "Take 2 things away from 3 things"
+  ],
+  "why": "The + sign means 'put together.' 3 + 2 means put 2 more next to 3 and count them all. You get 5.",
+  "wrong": {
+   "0": "You saw two numbers and thought of comparing. Comparing finds which is bigger. + means put together.",
+   "1": "Nothing gets changed. The 3 stay, and you add 2 more on to make 5.",
+   "3": "Taking away is the minus sign (−). The plus sign (+) puts together and makes more."
+  },
+  "steps": [
+   "Put down 3",
+   "Put 2 more next to them",
+   "Count them all: 5 → 3 + 2 = 5"
+  ],
+  "need": "You use it when you put more things in a cart or your score goes up.",
+  "viz": {
+   "type": "dots",
+   "a": 3,
+   "b": 2,
+   "op": "+"
+  },
+  "voc": [
+   [
+    "expression",
+    "식"
+   ],
+   [
+    "compare",
+    "비교하다"
+   ],
+   [
+    "change",
+    "바꾸다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add10_3",
+  "c": 0,
+  "q": "There were 4 Pidgey, and 3 more flew in. How do you find how many there are in all?",
+  "a": [
+   "Add 4 and 3",
+   "Subtract 3 from 4",
+   "Compare 4 and 3",
+   "Pick the greater of 4 and 3"
+  ],
+  "why": "3 more joined the 4, so the group got bigger. When things join and grow, you add! Count on from 4: 5, 6, 7. There are 7 in all.",
+  "wrong": {
+   "1": "Use subtraction when some fly away. This time more flew in, so you add.",
+   "2": "Comparing only tells which of 4 and 3 is greater. To find the total, put them together.",
+   "3": "If you pick only 4, you leave out the 3 new ones. You have to put both groups together."
+  },
+  "steps": [
+   "More came = it grew → add",
+   "4 + 3 = ?",
+   "Count on 3 from 4: 5, 6, 7",
+   "7 in all!"
+  ],
+  "need": "You use it when more friends come, your score goes up, or you get more money.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🐦",
+     "n": 4,
+     "t": "4 Pidgey here"
+    },
+    {
+     "e": "🐦",
+     "n": 3,
+     "t": "3 flew in",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "hops",
+   "from": 0,
+   "to": 10,
+   "start": 4,
+   "hops": [
+    1,
+    1,
+    1
+   ]
+  },
+  "voc": [
+   [
+    "flew",
+    "날아왔다"
+   ],
+   [
+    "subtract",
+    "빼다"
+   ],
+   [
+    "compare",
+    "비교하다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub10_1",
+  "c": 0,
+  "q": "You threw 2 of your 5 Poké Balls. What becomes easier when you know subtraction (−)?",
+  "help": "Subtraction (−): math like 5 − 2. Read it as '5 minus 2.'",
+  "a": [
+   "You don't need to recount what is left",
+   "You can tell who has more",
+   "You can get more Poké Balls",
+   "You can find the total put together"
+  ],
+  "why": "Without subtraction, you must dump out your bag and count again. With subtraction, you know right away: 5 − 2 = 3, so 3 are left.",
+  "wrong": {
+   "1": "To see who has more, you compare two numbers. Subtraction tells how many are left.",
+   "2": "Getting more is addition. Subtraction tells how many are left after some are gone.",
+   "3": "You find a total by adding. Subtraction tells how many are left after you take away."
+  },
+  "steps": [
+   "You threw some: fewer → subtract",
+   "5 − 2 = ?",
+   "Count back 2 from 5: 4, 3",
+   "3 are left!"
+  ],
+  "need": "You use it to see what is left after using things or spending money.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 5,
+     "x": 2,
+     "t": "You threw 2 of your 5 Poké Balls"
+    }
+   ]
+  },
+  "viz": {
+   "type": "hops",
+   "from": 0,
+   "to": 10,
+   "start": 5,
+   "hops": [
+    -1,
+    -1
+   ]
+  },
+  "voc": [
+   [
+    "subtraction",
+    "뺄셈"
+   ],
+   [
+    "threw",
+    "던졌다"
+   ],
+   [
+    "left",
+    "남은"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub10_2",
+  "c": 3,
+  "q": "Look at the expression '5 − 2.' What does it tell you to do?",
+  "help": "expression = math written with numbers and signs (+, −), like 5 − 2. Read '5 − 2' as '5 minus 2.'",
+  "a": [
+   "Compare 5 things and 2 things",
+   "Put 5 things and 2 things together",
+   "Take 5 things away from 2 things",
+   "Take 2 things away from 5 things"
+  ],
+  "why": "The − sign means 'take away.' 5 − 2 means start with 5, take 2 away, and count what is left. 3 are left.",
+  "wrong": {
+   "0": "You saw two numbers and thought of comparing. − does not compare. It means take away.",
+   "1": "Putting together is addition (+). Subtraction (−) takes away and makes less.",
+   "2": "The order is switched. The first number, 5, is what you start with. You can't take 5 from only 2."
+  },
+  "steps": [
+   "Put down 5",
+   "Cross out 2",
+   "Count what is left: 3 → 5 − 2 = 3"
+  ],
+  "need": "You use it to count snacks left after eating or money left after spending.",
+  "viz": {
+   "type": "dots",
+   "a": 5,
+   "b": 2,
+   "op": "-"
+  },
+  "voc": [
+   [
+    "expression",
+    "식"
+   ],
+   [
+    "compare",
+    "비교하다"
+   ],
+   [
+    "together",
+    "함께"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub10_3",
+  "c": 2,
+  "q": "You had 7 berries and ate 3. How do you find how many berries are left?",
+  "a": [
+   "Add 7 and 3",
+   "Compare 7 and 3",
+   "Subtract 3 from 7",
+   "Subtract 7 from 3"
+  ],
+  "why": "Eating makes you have fewer berries. To find what is left, you subtract. Take the 3 you ate from the 7: 7 − 3 = 4. So 4 are left.",
+  "wrong": {
+   "0": "Eating makes the number go down, but adding gives more than 7. Going down means subtract.",
+   "1": "Comparing only tells which of 7 and 3 is greater. To find what is left, you subtract.",
+   "3": "The numbers are in the wrong order. Take the 3 you ate from your 7. You can't take 7 from 3."
+  },
+  "steps": [
+   "You ate some: fewer → subtract",
+   "Start number goes first: 7 − 3",
+   "Count back 3 from 7: 6, 5, 4",
+   "4 berries are left!"
+  ],
+  "need": "You use it when you need to know what is left after using or eating things.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🌰",
+     "n": 7,
+     "x": 3,
+     "t": "Had 7, ate 3 of them"
+    }
+   ]
+  },
+  "viz": {
+   "type": "hops",
+   "from": 0,
+   "to": 10,
+   "start": 7,
+   "hops": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  "voc": [
+   [
+    "ate",
+    "먹었다"
+   ],
+   [
+    "left",
+    "남은"
+   ],
+   [
+    "subtract",
+    "빼다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_make10_1",
+  "c": 0,
+  "q": "You put Poké Balls into boxes, 10 in each box. Why does this make counting easier?",
+  "a": [
+   "You can count each box as 10",
+   "It is the same as counting one by one",
+   "Boxing them makes more balls",
+   "Boxing them makes fewer balls"
+  ],
+  "why": "With groups of 10, you can count each box as '10.' Three boxes are 10, 20, 30! That is much faster than counting 30 times.",
+  "wrong": {
+   "1": "One by one, you count 30 times. With tens, you just say '10, 20, 30.' That is different.",
+   "2": "The balls stay the same in a box. The number does not grow. Only the counting gets easier.",
+   "3": "No balls go away when you box them. It is easy because you count 10 as one group."
+  },
+  "steps": [
+   "One by one: 1, 2, 3 … 30 (30 counts)",
+   "By boxes: 10, 20, 30 (3 counts)",
+   "Same 30, counted much faster!"
+  ],
+  "need": "You use it when things are sold in groups, like a carton of 10 eggs.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 30,
+     "per": 10,
+     "t": "3 boxes of 10"
+    }
+   ]
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 30,
+     "per": 10,
+     "t": "10 in each box"
+    }
+   ],
+   "total": "10, 20, 30 → 30 balls"
+  },
+  "voc": [
+   [
+    "each",
+    "각각의"
+   ],
+   [
+    "easier",
+    "더 쉬운"
+   ],
+   [
+    "fewer",
+    "더 적은"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_make10_2",
+  "c": 3,
+  "q": "What does it mean to say 'You can make 10 with 3 and 7'?",
+  "a": [
+   "3 minus 7 is 10",
+   "The greater of 3 and 7 is 10",
+   "3 and 7 are the same number",
+   "3 and 7 put together make 10"
+  ],
+  "why": "Put 3 and 7 together and count them all. You get 10. That is why we say '3 and 7 make 10.' 3 + 7 = 10.",
+  "wrong": {
+   "0": "Subtracting makes a number smaller. Taking 7 from 3 can't give 10. Put 3 and 7 together.",
+   "1": "The greater of 3 and 7 is 7. You get 10 when you put 3 and 7 together.",
+   "2": "3 and 7 are different numbers. They are different, but they are partners that make 10."
+  },
+  "steps": [
+   "Put down 3",
+   "Put 7 next to them",
+   "Count them all: 10 → 3 + 7 = 10"
+  ],
+  "need": "You use it to fill a ten frame, count change, and get ready to add big numbers.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 3,
+     "t": "3 balls"
+    },
+    {
+     "e": "🔵",
+     "n": 7,
+     "t": "7 balls",
+     "c": "b"
+    }
+   ]
+  },
+  "viz": {
+   "type": "tenframe",
+   "a": 3,
+   "b": 7
+  },
+  "voc": [
+   [
+    "mean",
+    "뜻하다"
+   ],
+   [
+    "same",
+    "같은"
+   ],
+   [
+    "put together",
+    "합치다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_make10_3",
+  "c": 2,
+  "q": "A 10-space box has 6 Poké Balls in it. How many more do you need to fill every space?",
+  "help": "10-space box = a box that holds 10 balls, one in each space",
+  "a": [
+   "10 more balls",
+   "6 more balls",
+   "4 more balls",
+   "5 more balls"
+  ],
+  "why": "6 of the 10 spaces are full, so 10 − 6 = 4 spaces are empty. Put in 4 and you get 6 + 4 = 10. Full!",
+  "wrong": {
+   "0": "You picked 10 because the box has 10 spaces. It already has 6, so 10 more would spill over.",
+   "1": "You picked the 6 already inside. 6 more makes 6 + 6 = 12, too many. Count the empty spaces.",
+   "3": "That is one too many. 6 + 5 = 11, so one ball does not fit. Count the empty spaces one by one."
+  },
+  "steps": [
+   "The box has 10 spaces",
+   "6 spaces are full",
+   "Empty spaces: 10 − 6 = 4",
+   "Check: 6 + 4 = 10"
+  ],
+  "need": "You use it to pack things in tens and to give change.",
+  "viz": {
+   "type": "tenframe",
+   "a": 6,
+   "b": 4
+  },
+  "voc": [
+   [
+    "space",
+    "칸"
+   ],
+   [
+    "fill",
+    "채우다"
+   ],
+   [
+    "hold",
+    "담다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add_carry1_1",
+  "c": 1,
+  "q": "To solve 9 + 6, you took 1 from the 6 and added it to 9 first to make 10. Why does this make it easier?",
+  "a": [
+   "You don't have to add the big number",
+   "Ten is one full group",
+   "We only have 10 fingers",
+   "The answer is always 10"
+  ],
+  "why": "9 + 6 may not pop into your head. But give 1 from the 6 to the 9, and it becomes 10 + 5. That is fifteen (15), right away! Ten is one full group.",
+  "wrong": {
+   "0": "You still add the big number. Making 10 first just turns it into 'ten plus the rest.'",
+   "2": "People say we group by tens because of our fingers. But it is easy because 10 + 5 is a simple sum.",
+   "3": "10 is only a step in the middle. You still add the 5 that is left. The answer is 15."
+  },
+  "steps": [
+   "10 − 9 = 1 → 9 needs 1 to be 10",
+   "6 − 1 = 5 → split 6 into 1 and 5",
+   "9 + 1 = 10 (one full ten)",
+   "10 + 5 = 15 (fifteen)"
+  ],
+  "need": "You use it to add prices and anywhere you count in groups of ten.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 9,
+     "t": "9"
+    },
+    {
+     "e": "🔵",
+     "n": 6,
+     "t": "6",
+     "c": "b"
+    }
+   ],
+   "op": "+"
+  },
+  "viz": {
+   "type": "tenframe2",
+   "a": 9,
+   "b": 6
+  },
+  "voc": [
+   [
+    "solve",
+    "풀다"
+   ],
+   [
+    "group",
+    "묶음"
+   ],
+   [
+    "finger",
+    "손가락"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add_carry1_2",
+  "c": 1,
+  "q": "To solve 9 + 6, you split the 6 into 1 and 5. Why did you split it this way?",
+  "help": "split = break one number into two numbers. It is not the same as division (÷).",
+  "a": [
+   "To change 6 into 9",
+   "To turn 9 into 10",
+   "To change adding into subtracting",
+   "To make the answer 5"
+  ],
+  "why": "Adding to 10 is easy: 10 + 5 is fifteen (15). 9 needs just 1 more to be 10, so give it 1 from the 6. 9 + 1 = 10, and 10 + 5 = 15.",
+  "wrong": {
+   "0": "Even split, 1 + 5 is still 6. The total stays the same. You give the 1 to 9 to make 10.",
+   "2": "It is still adding after you split. 9 + 6 becomes 9 + 1 + 5, which is just easier to add.",
+   "3": "5 is what is left after making 10. Add that 5 to 10, and the answer is 15."
+  },
+  "steps": [
+   "10 − 9 = 1 → 9 needs just 1 more",
+   "9 + 1 = 10 (one full ten)",
+   "6 − 1 = 5 → 5 is left",
+   "10 + 5 = 15"
+  ],
+  "need": "You use it to add in your head quickly, like when you go shopping.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔴",
+     "n": 9,
+     "t": "9"
+    },
+    {
+     "e": "🔵",
+     "n": 1,
+     "t": "1 taken from 6",
+     "c": "b"
+    },
+    {
+     "e": "🔵",
+     "n": 5,
+     "t": "5 left",
+     "c": "b"
+    }
+   ]
+  },
+  "viz": {
+   "type": "hops",
+   "from": 0,
+   "to": 16,
+   "start": 9,
+   "hops": [
+    1,
+    5
+   ]
+  },
+  "voc": [
+   [
+    "split",
+    "가르다"
+   ],
+   [
+    "change",
+    "바꾸다"
+   ],
+   [
+    "answer",
+    "답"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add_carry1_3",
+  "c": 3,
+  "q": "You want to know how many 8 Pidgey and 5 Rattata make in all. Which way is easy and correct?",
+  "a": [
+   "Write 8 and 5 together and say 85",
+   "Count only the big number, 8",
+   "Subtract 5 from 8",
+   "Take 2 from 5 to make 8 into 10"
+  ],
+  "why": "Adding to 10 is easy: 10 + 3 is 13. So make 8 into 10 first. Split 5 into 2 and 3. 8 + 2 = 10, and 10 + 3 = 13. There are 13 in all.",
+  "wrong": {
+   "0": "Writing the digits side by side gives 85, a very different number. To find the total, you add.",
+   "1": "If you count only the big number, you leave out 5 Rattata. Put both groups together.",
+   "2": "Subtracting makes it smaller. You are putting two groups together, so you add."
+  },
+  "steps": [
+   "10 − 8 = 2 → 8 needs 2 to be 10",
+   "5 − 2 = 3 → split 5 into 2 and 3",
+   "8 + 2 = 10 (one full ten)",
+   "10 + 3 = 13 → 13 in all"
+  ],
+  "need": "You use it to quickly add numbers in your head when the sum is more than 10.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🐦",
+     "n": 8,
+     "t": "8 Pidgey"
+    },
+    {
+     "e": "🐭",
+     "n": 5,
+     "t": "5 Rattata",
+     "c": "a"
+    }
+   ],
+   "op": "+"
+  },
+  "viz": {
+   "type": "tenframe2",
+   "a": 8,
+   "b": 5
+  },
+  "voc": [
+   [
+    "correct",
+    "맞는"
+   ],
+   [
+    "together",
+    "함께"
+   ],
+   [
+    "subtract",
+    "빼다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub_borrow1_1",
+  "c": 3,
+  "q": "To solve 15 − 8, you think of 15 as '1 ten and 5 ones.' Why do you do that?",
+  "help": "ten = 10 things bundled together. ones = single things not in a bundle. tens place = the left spot, where the 1 is in 15",
+  "a": [
+   "To switch 5 and 8 and do 8 − 5",
+   "To erase the 1 in the tens place",
+   "To change 15 into a smaller number",
+   "Because you can't take 8 from 5 ones"
+  ],
+  "why": "There are only 5 ones, but you must take away 8. So open the ten and take 8 from 10 (10 − 8 = 2). Add the 5 ones that are left: 2 + 5 = 7.",
+  "wrong": {
+   "0": "If you flip it to 8 − 5 = 3, you get 13. Check: 13 + 8 = 21, not 15! Take 8 from 10, then add 5.",
+   "1": "The 1 in the tens place is 1 ten, which is 10. Don't erase it. Open it and take 8 from that 10.",
+   "2": "10 + 5 = 15, so the number stays the same. You split it so you can take 8 from the 10."
+  },
+  "steps": [
+   "15 = 1 ten + 5 ones",
+   "You can't take 8 from 5 ones",
+   "Open the ten: 10 − 8 = 2",
+   "2 left + 5 ones = 7",
+   "Check: 7 + 8 = 15 ✅"
+  ],
+  "need": "You use it to count change, or pages or things that are left.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍪",
+     "n": 10,
+     "per": 10,
+     "t": "1 group of ten"
+    },
+    {
+     "e": "🍪",
+     "n": 5,
+     "t": "5 ones",
+     "c": "a"
+    }
+   ],
+   "total": "Take 8 away from these"
+  },
+  "viz": {
+   "type": "borrow",
+   "a": 15,
+   "b": 8
+  },
+  "voc": [
+   [
+    "ones",
+    "낱개, 일"
+   ],
+   [
+    "switch",
+    "서로 바꾸다"
+   ],
+   [
+    "erase",
+    "지우다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub_borrow1_2",
+  "c": 0,
+  "q": "To solve 15 − 8, you split 15 into 10 and 5. What should you do first to solve it easily?",
+  "help": "split = you set 15 apart as one group of 10 and 5 ones. ones = things not in a group",
+  "a": [
+   "Subtract 8 from 10",
+   "Add to make a bigger answer",
+   "Read 15 backward as 51",
+   "Subtract 8 from 5 right away"
+  ],
+  "why": "You can't take 8 from 5, but you can take it from the ten. 10 − 8 = 2. Add the 5 that is left: 2 + 5 = 7. So 15 − 8 = 7.",
+  "wrong": {
+   "1": "This is subtraction. Adding gives 15 + 8 = 23, which is bigger. The answer must be less than 15.",
+   "2": "Reading 15 as 51 makes a very different number. You split it to take 8 from 10 easily.",
+   "3": "You split because you can't take 8 from 5. Take 8 from 10 to get 2, then add 5 to get 7."
+  },
+  "steps": [
+   "15 = 10 + 5",
+   "Can't take 8 from 5 → use the 10",
+   "10 − 8 = 2",
+   "2 + the 5 left = 7",
+   "Check: 7 + 8 = 15 ✅"
+  ],
+  "need": "You use it to subtract in your head, like 15 − 8, or to count change.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🥚",
+     "n": 10,
+     "per": 10,
+     "t": "Group of ten → 10"
+    },
+    {
+     "e": "🥚",
+     "n": 5,
+     "t": "Ones → 5",
+     "c": "a"
+    }
+   ],
+   "total": "15 − 8 = ?"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🥚",
+     "n": 10,
+     "per": 10,
+     "t": "Take 8 from 10",
+     "x": 8
+    },
+    {
+     "e": "🥚",
+     "n": 5,
+     "t": "5 ones left",
+     "c": "a"
+    }
+   ],
+   "total": "2 + 5 = 7"
+  },
+  "voc": [
+   [
+    "first",
+    "먼저"
+   ],
+   [
+    "backward",
+    "거꾸로"
+   ],
+   [
+    "right away",
+    "바로"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub_borrow1_3",
+  "c": 3,
+  "q": "You used 8 of your 15 Potions (1 box of 10 and 5 singles). You can't get 8 from the 5 singles. How do you find how many are left?",
+  "help": "Potion = medicine that fills up a Pokémon's HP. singles = items not in a box",
+  "a": [
+   "Erase the 1 in 15 and do 5 − 8",
+   "Add 5 and 8",
+   "Put a 10 next to 8 − 5 = 3",
+   "Take 8 from 10, then add 5"
+  ],
+  "why": "15 is one box of 10 and 5 singles. The singles are not enough, so open the box and use 8: 10 − 8 = 2. The 5 singles are still there: 2 + 5 = 7 left.",
+  "wrong": {
+   "0": "The 1 in 15 is 1 box, or 10. Erase it and 10 are gone, and you can't take 8 from 5. Open the box.",
+   "1": "Adding gives 13. You used some, so what is left must be less than 15. You need to subtract.",
+   "2": "8 − 5 is backward, so you get 13. Check: 13 + 8 = 21, not 15! 10 − 8 = 2 and 2 + 5 = 7 is right."
+  },
+  "steps": [
+   "15 = one box (10) + 5 singles",
+   "Can't get 8 from 5 singles",
+   "Open the box: 10 − 8 = 2",
+   "2 + 5 singles = 7 → 7 left",
+   "Check: 7 + 8 = 15 ✅"
+  ],
+  "need": "You use it to count what is left, or to find score gaps and money.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🧴",
+     "n": 10,
+     "per": 10,
+     "t": "1 box of 10"
+    },
+    {
+     "e": "🧴",
+     "n": 5,
+     "t": "5 singles",
+     "c": "a"
+    }
+   ],
+   "total": "Use 8. How many are left?"
+  },
+  "viz": {
+   "type": "borrow",
+   "a": 15,
+   "b": 8
+  },
+  "voc": [
+   [
+    "used",
+    "썼다"
+   ],
+   [
+    "single",
+    "낱개"
+   ],
+   [
+    "left",
+    "남은"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_place2_1",
+  "c": 1,
+  "q": "There are only 10 digits, 0 to 9. But when we put two side by side, like 23 or 57, we can write big numbers. Why?",
+  "help": "digit = a symbol for writing numbers: 0 1 2 … 9. place = where a digit sits (left or right)",
+  "a": [
+   "We add the two digits to read them",
+   "Each place has a different value",
+   "We make a new digit for each big number",
+   "We write the digits bigger"
+  ],
+  "why": "Say you have 2 boxes of 10 eggs and 3 more eggs. Write 2 on the left and 3 on the right: 23. The left 2 means 20, and the right 3 means 3. Each place has its own value.",
+  "wrong": {
+   "0": "If you read it as 2 + 3 = 5, then 23 and 32 would both be 5. In 23, the 2 means 20.",
+   "2": "A new symbol for every number would never end. Roman numerals kept needing new ones: I, X, C.",
+   "3": "A big 2 is still 2. The same digit gets a different value from the place it is in."
+  },
+  "steps": [
+   "23 = 2 boxes of 10 + 3 ones",
+   "Left 2 → 2 tens = 20",
+   "Right 3 → 3 ones = 3",
+   "20 + 3 = 23",
+   "In 32, 3 means 30, so it differs"
+  ],
+  "need": "You use it anywhere you read numbers: phone numbers, price tags, scoreboards.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🔢",
+     "t": "Only 10 digits"
+    },
+    {
+     "e": "❓"
+    },
+    {
+     "e": "📝",
+     "t": "23, 57, 99…"
+    }
+   ],
+   "cap": "How do 10 digits write big numbers?"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🥚",
+     "n": 20,
+     "per": 10,
+     "t": "Left 2 → 2 boxes of 10 = 20"
+    },
+    {
+     "e": "🥚",
+     "n": 3,
+     "t": "Right 3 → 3 ones = 3",
+     "c": "a"
+    }
+   ],
+   "total": "20 + 3 = 23"
+  },
+  "voc": [
+   [
+    "digit",
+    "숫자"
+   ],
+   [
+    "place",
+    "자리"
+   ],
+   [
+    "value",
+    "값"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_place2_2",
+  "c": 0,
+  "q": "In the number 35, what does the digit 3 on the left stand for?",
+  "help": "35 = a number with the digits 3 and 5 side by side. stand for = show how much",
+  "a": [
+   "It means 3 tens",
+   "It means to add 3 and 5",
+   "It means 3 hundreds",
+   "It means 3 ones"
+  ],
+  "why": "With 3 boxes of 10 eggs and 5 more eggs, you write 3 on the left and 5 on the right: 35. So the left 3 means 3 tens (10 + 10 + 10 = 30).",
+  "wrong": {
+   "1": "3 + 5 = 8 would give 8, not 35. 35 is 30 and 5 together, so the 3 means 3 tens.",
+   "2": "3 hundreds is 300, a number with three digits. 35 has two, so the left 3 means 3 tens, or 30.",
+   "3": "It would mean 3 ones if the 3 were on the right, as in 53. In 35, the 3 is on the left."
+  },
+  "steps": [
+   "Left place = number of tens",
+   "3 → 3 boxes",
+   "10 + 10 + 10 = 30",
+   "Right 5 → 5 ones",
+   "30 + 5 = 35 ✅"
+  ],
+  "need": "You use it to count egg boxes and loose eggs, and to read numbers.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "3️⃣",
+     "t": "Left digit: 3"
+    },
+    {
+     "e": "5️⃣",
+     "t": "Right digit: 5"
+    }
+   ],
+   "cap": "What does the 3 in 35 mean?"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🥚",
+     "n": 30,
+     "per": 10,
+     "t": "3 → 3 boxes of 10 = 30"
+    },
+    {
+     "e": "🥚",
+     "n": 5,
+     "t": "5 → 5 ones = 5",
+     "c": "a"
+    }
+   ],
+   "total": "30 + 5 = 35"
+  },
+  "voc": [
+   [
+    "digit",
+    "숫자"
+   ],
+   [
+    "stand for",
+    "나타내다"
+   ],
+   [
+    "left",
+    "왼쪽"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_place2_3",
+  "c": 2,
+  "q": "There are 4 rods made of 10 little squares each, and 2 single squares. How do you write this number?",
+  "help": "tens place = the left spot in a two-digit number. ones place = the right spot. single = not in a rod",
+  "a": [
+   "2 in the tens place, 4 in the ones place",
+   "402, with a 0 in the middle",
+   "4 in the tens place, 2 in the ones place",
+   "6, by adding 4 and 2"
+  ],
+  "why": "4 rods are 10, 20, 30, 40, and the singles are 2. Write the number of tens on the left and the number of ones on the right. So it is 42.",
+  "wrong": {
+   "0": "Switching places gives 24. That means 2 rods and 4 singles. 4 rods means 4 in the tens place.",
+   "1": "402 has 4 hundreds, so it is far too big. 4 rods and 2 singles need just two digits: 42.",
+   "3": "Adding gives 6, which shrinks 4 rods (40) down to 4. 40 and 2 together make 42."
+  },
+  "steps": [
+   "4 rods: 10, 20, 30, 40",
+   "2 singles = 2",
+   "40 + 2 = 42",
+   "Tens place 4, ones place 2"
+  ],
+  "need": "You use it to count egg cartons and loose eggs, or to write ticket numbers.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🟦",
+     "n": 40,
+     "per": 10,
+     "t": "4 rods of 10"
+    },
+    {
+     "e": "🟩",
+     "n": 2,
+     "t": "2 singles",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Tens",
+    "Ones",
+    "Number"
+   ],
+   "rows": [
+    [
+     "4 rods → 4",
+     "2 singles → 2",
+     "42"
+    ]
+   ],
+   "hi": 0
+  },
+  "voc": [
+   [
+    "rod",
+    "막대"
+   ],
+   [
+    "square",
+    "네모"
+   ],
+   [
+    "single",
+    "낱개"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d1d_1",
+  "c": 0,
+  "q": "27 is 2 tens and 7 ones. To do 27 + 5, you add the 5 to the 7, not to the 2. Why?",
+  "help": "ten = 10 things bundled together. ones = things not bundled. tens place = the left spot, where the 2 is in 27",
+  "a": [
+   "Because the 5 means 5 ones",
+   "Because the 7 in 27 is bigger than 5",
+   "Because the tens place is harder",
+   "Because the 5 means 5 tens"
+  ],
+  "why": "The 5 is like 5 loose candies, not in bags. So put them with the 7 ones: 7 + 5 = 12. Bag 10 of them. Now you have 3 bags and 2 candies: 32.",
+  "wrong": {
+   "1": "Size is not the reason. In 23 + 5, the 3 is less than 5, but you still add them. The 5 is ones.",
+   "2": "It is not about being hard. Adding 5 to the 2 gives 7 tens, or 77, which is wrong.",
+   "3": "The 5 is not 5 tens. It is 5 ones. If it were 5 tens, it would be 50."
+  },
+  "steps": [
+   "5 = 5 loose ones",
+   "Ones with ones: 7 + 5 = 12",
+   "12 = 10 + 2 → new bag of 10",
+   "Tens: 2 + 1 = 3",
+   "Answer: 32"
+  ],
+  "need": "You use it when you get a little more money or go up a few levels.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍬",
+     "n": 20,
+     "per": 10,
+     "t": "2 in 27 → 2 bags"
+    },
+    {
+     "e": "🍬",
+     "n": 7,
+     "t": "7 in 27 → 7 ones",
+     "c": "b"
+    },
+    {
+     "e": "🍬",
+     "n": 5,
+     "t": "5 to add",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "col",
+   "a": 27,
+   "b": 5,
+   "op": "+"
+  },
+  "voc": [
+   [
+    "tens",
+    "십 (10묶음)"
+   ],
+   [
+    "ones",
+    "일 (낱개)"
+   ],
+   [
+    "harder",
+    "더 어려운"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d1d_2",
+  "c": 2,
+  "q": "In 27 + 5, adding the ones gives 7 + 5 = 12. Where do 10 of those ones go?",
+  "help": "ones place: counts ones. tens place: counts tens. hundreds place: counts hundreds (from the right)",
+  "a": [
+   "Throw them away",
+   "Up to the hundreds place",
+   "Up to the tens place",
+   "Write 12 in the ones place"
+  ],
+  "why": "Put 10 ones in a bag, and you get 1 ten. Tens are written in the tens place, so it moves up there. Tens: 2 + 1 = 3. Ones: 2. That makes 32.",
+  "wrong": {
+   "0": "If you throw 10 away, you get 22, and 10 candies are lost. Move them up to the tens place: 32.",
+   "1": "The hundreds place is for hundreds. 10 ones make just 1 ten, so it goes to the tens place.",
+   "3": "Each place takes one digit. Writing 12 there makes 212. Write 2 and move the ten up."
+  },
+  "steps": [
+   "Ones: 7 + 5 = 12",
+   "12 = 10 + 2",
+   "10 ones = 1 bag of ten",
+   "The bag goes to tens: 2 + 1 = 3",
+   "2 ones stay → answer: 32"
+  ],
+  "need": "You use it when 10 of something become one group, like trading 10 coins for a bigger one.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍬",
+     "n": 20,
+     "per": 10,
+     "t": "2 bags of 10"
+    },
+    {
+     "e": "🍬",
+     "n": 12,
+     "t": "Ones: 7 + 5 = 12",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍬",
+     "n": 20,
+     "per": 10,
+     "t": "2 bags from before"
+    },
+    {
+     "e": "🍬",
+     "n": 10,
+     "per": 10,
+     "t": "10 ones → 1 new bag (to tens)",
+     "c": "a"
+    },
+    {
+     "e": "🍬",
+     "n": 2,
+     "t": "2 ones left",
+     "c": "b"
+    }
+   ],
+   "total": "3 bags + 2 ones = 32"
+  },
+  "voc": [
+   [
+    "throw",
+    "버리다"
+   ],
+   [
+    "hundreds",
+    "백 (100묶음)"
+   ],
+   [
+    "place",
+    "자리"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d1d_3",
+  "c": 2,
+  "q": "Pikachu was level 38 and went up 6 levels. How do you find the new level?",
+  "help": "38 = 3 tens + 8 ones. regroup = trade 10 ones for 1 ten",
+  "a": [
+   "Subtract 6 from 38",
+   "Add 3 + 8 + 6 all together",
+   "Add the ones and regroup the 10",
+   "Stick a 6 on the end of 38"
+  ],
+  "why": "The level went up, so it is 38 + 6. Ones: 8 + 6 = 14. Trade 10 ones for 1 ten and write 4. Tens: 3 + 1 = 4. So it is level 44!",
+  "wrong": {
+   "0": "The level went 'up,' so you add. Subtracting gives 32, which is a lower level.",
+   "1": "The 3 means 3 tens, or 30. Don't mix it up like 3 + 8 + 6 = 17. Line up the places.",
+   "3": "Sticking them together gives level 386, way too big. Add the ones and regroup to get 44."
+  },
+  "steps": [
+   "It went up, so add: 38 + 6",
+   "Ones: 8 + 6 = 14",
+   "14 = 10 + 4 → the 10 is 1 ten",
+   "Tens: 3 + 1 = 4",
+   "Answer: level 44"
+  ],
+  "need": "You use it to add a small number to a two-digit number, like levels, money, or age.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "⚡",
+     "n": 30,
+     "per": 10,
+     "t": "3 in 38 → 3 tens"
+    },
+    {
+     "e": "⚡",
+     "n": 8,
+     "t": "8 in 38 → 8 ones",
+     "c": "b"
+    },
+    {
+     "e": "⚡",
+     "n": 6,
+     "t": "Up 6 levels",
+     "c": "a"
+    }
+   ]
+  },
+  "viz": {
+   "type": "col",
+   "a": 38,
+   "b": 6,
+   "op": "+"
+  },
+  "voc": [
+   [
+    "went up",
+    "올랐다"
+   ],
+   [
+    "regroup",
+    "받아올림하다"
+   ],
+   [
+    "subtract",
+    "빼다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_clock_half_1",
+  "c": 0,
+  "q": "Many old clocks had only a short hand, so people read 'about 2 o'clock.' What more can you know with a long hand too?",
+  "help": "minute = one of 60 equal parts of an hour. date = the calendar day (1st, 2nd…). day of the week = Monday, Tuesday…",
+  "a": [
+   "The hour and the minutes",
+   "Today's date",
+   "The day of the week",
+   "Whether it is day or night"
+  ],
+  "why": "The short hand moves just one number in an hour, so it only shows a rough time. The long hand goes all around in an hour. It splits the hour into 60 minutes, so you can read 2:30.",
+  "wrong": {
+   "1": "A calendar tells the date. The long hand tells how many minutes it is now.",
+   "2": "You also use a calendar for the day of the week. The long hand lets you read minutes.",
+   "3": "You can tell day or night by looking at the sun and sky. The long hand shows the minutes."
+  },
+  "steps": [
+   "Short hand: one number per hour",
+   "So it only shows 'about 2'",
+   "Long hand: one full turn per hour",
+   "A full turn is cut into 60 minutes",
+   "So you can read exactly 2:30"
+  ],
+  "need": "Thanks to the long hand, you can say 'Meet me at 2:30.' You use it for school and TV times too.",
+  "pic": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "⚙️",
+     "t": "Old: short hand only"
+    },
+    {
+     "e": "⏰",
+     "t": "Now: two hands"
+    }
+   ]
+  },
+  "viz": {
+   "type": "clock",
+   "h": 2,
+   "m": 30,
+   "explain": true
+  },
+  "voc": [
+   [
+    "minute",
+    "분"
+   ],
+   [
+    "hand",
+    "(시계)바늘"
+   ],
+   [
+    "date",
+    "날짜"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_clock_half_2",
+  "c": 1,
+  "q": "The long hand started at 12 and moved to 6. That is exactly half a turn. How much time passed?",
+  "help": "When the long hand (the long blue hand) goes all the way around, 60 minutes (1 hour) pass.",
+  "a": [
+   "6 minutes",
+   "30 minutes",
+   "12 minutes",
+   "60 minutes"
+  ],
+  "why": "A full turn of the long hand is 60 minutes. From 12 to 6 is half a turn. Half of 60 is 60 ÷ 2 = 30 minutes.",
+  "wrong": {
+   "0": "You read the number 6 as it is. With the long hand at 6, it means 30 minutes, half of 60.",
+   "2": "12 is just the number where the long hand started. It made half a turn, so 30 minutes passed.",
+   "3": "60 minutes is one full turn. Half a turn is half of that: 30 minutes."
+  },
+  "steps": [
+   "One full turn = 60 minutes",
+   "12 → 6 is half a turn",
+   "60 ÷ 2 = 30 → 30 minutes"
+  ],
+  "need": "You use it to plan things by half hours or to keep class times.",
+  "pic": {
+   "type": "clock",
+   "h": 3,
+   "m": 0
+  },
+  "viz": {
+   "type": "clock",
+   "h": 3,
+   "m": 30,
+   "explain": true
+  },
+  "voc": [
+   [
+    "half",
+    "절반"
+   ],
+   [
+    "turn",
+    "바퀴"
+   ],
+   [
+    "passed",
+    "(시간이) 지났다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_clock_half_3",
+  "c": 1,
+  "q": "The picture shows 8 o'clock. At 8:30, when you go to school, which number will the long hand point to?",
+  "help": "long hand = the long blue hand. It starts at 12. One full turn takes 60 minutes.",
+  "a": [
+   "The number 8",
+   "The number 6",
+   "The number 12",
+   "The number 3"
+  ],
+  "why": "A full turn of the long hand is 60 minutes. 30 minutes is 60 ÷ 2, or half a turn. Half a turn from 12 lands on 6 at the bottom. So at 8:30 it points to 6.",
+  "wrong": {
+   "0": "8 is the hour, so that is the short hand's job (it sits between 8 and 9). The long hand is at 6.",
+   "2": "With the long hand at 12, it is exactly 8 o'clock. 8:30 is half a turn more, at 6.",
+   "3": "At 3, it is a quarter turn: 60 ÷ 4 = 15 minutes. 30 minutes is half a turn, at 6."
+  },
+  "steps": [
+   "One full long-hand turn = 60 minutes",
+   "30 minutes = 60 ÷ 2 → half a turn",
+   "Half a turn from 12 = 6",
+   "Short hand between 8 and 9 → 8",
+   "Answer: at 8:30, long hand is on 6"
+  ],
+  "need": "You use it to read a clock for a meeting time or to set an alarm.",
+  "pic": {
+   "type": "clock",
+   "h": 8,
+   "m": 0,
+   "explain": true
+  },
+  "viz": {
+   "type": "clock",
+   "h": 8,
+   "m": 30,
+   "explain": true
+  },
+  "voc": [
+   [
+    "point",
+    "가리키다"
+   ],
+   [
+    "picture",
+    "그림"
+   ],
+   [
+    "number",
+    "숫자"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d2d_1",
+  "c": 2,
+  "q": "For a big sum like 47 + 38, why is it good to add each place by itself?",
+  "help": "each place = ones with ones, tens with tens. regroup = when you get 10, send 1 to the next place",
+  "a": [
+   "The big numbers turn into small ones",
+   "The answer comes out by itself",
+   "It breaks into small, easy sums",
+   "You never have to regroup"
+  ],
+  "why": "Counting on 38 times from 47 takes long, and mistakes are easy. By place, you only do small sums: 7 + 8 = 15 and 40 + 30 = 70. Then 70 + 15 = 85!",
+  "wrong": {
+   "0": "The numbers don't change. 47 and 38 stay the same. You just add them place by place.",
+   "1": "It does not come by itself. You still do 7 + 8 and 40 + 30, but that keeps it clear.",
+   "3": "Even by place, when the ones pass 10, like 7 + 8 = 15, you must regroup."
+  },
+  "steps": [
+   "Split: 47 = 40 + 7, 38 = 30 + 8",
+   "Ones: 7 + 8 = 15",
+   "Tens: 40 + 30 = 70",
+   "Put together: 70 + 15 = 85"
+  ],
+  "need": "You use it to add two-digit numbers in your head, like money, points, or shopping.",
+  "pic": {
+   "type": "table",
+   "head": [
+    "Number",
+    "Tens",
+    "Ones"
+   ],
+   "rows": [
+    [
+     "47",
+     "4 (40)",
+     "7"
+    ],
+    [
+     "38",
+     "3 (30)",
+     "8"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "col",
+   "a": 47,
+   "b": 38,
+   "op": "+"
+  },
+  "voc": [
+   [
+    "sum",
+    "덧셈, 합"
+   ],
+   [
+    "place",
+    "자리"
+   ],
+   [
+    "regroup",
+    "받아올림하다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d2d_2",
+  "c": 1,
+  "q": "In 47 + 38, adding the ones gives 7 + 8 = 15. What does the digit '1' in 15 mean?",
+  "help": "digit '1' = the left one of the two digits in 15 (1 and 5). ones = single things, not bundled",
+  "a": [
+   "There is 1 new hundred",
+   "There is 1 new ten",
+   "There is 1 new one",
+   "Change the 4 in 47 into 1"
+  ],
+  "why": "Bag 10 of the 15 candies, and you get 1 bag of ten and 5 ones. So the left '1' means 1 ten. Move it to the tens: 4 + 3 + 1 = 8 → 85.",
+  "wrong": {
+   "0": "10 ones make 1 ten. To get 100, you would need 10 whole tens.",
+   "2": "If it were just 1 one, you would have 1 + 5 = 6. You have 15 candies, so the left 1 is a ten.",
+   "3": "You don't change the 4 into 1. You add 1 to it. Tens: 4 + 3 + 1 = 8."
+  },
+  "steps": [
+   "Ones: 7 + 8 = 15",
+   "15 = 10 + 5",
+   "'1' = 1 bag of ten",
+   "Write 5 in ones, carry the 1",
+   "Tens: 4 + 3 + 1 = 8 → 85"
+  ],
+  "need": "You use it to count money or add up a shopping cart without a calculator.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍬",
+     "n": 7,
+     "t": "7 ones from 47"
+    },
+    {
+     "e": "🍬",
+     "n": 8,
+     "t": "8 ones from 38",
+     "c": "a"
+    }
+   ],
+   "op": "+",
+   "total": "15 ones in all"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🍬",
+     "n": 10,
+     "per": 10,
+     "t": "1 group of ten → '1'"
+    },
+    {
+     "e": "🍬",
+     "n": 5,
+     "t": "5 ones → '5'",
+     "c": "a"
+    }
+   ],
+   "total": "15 = 10 + 5"
+  },
+  "voc": [
+   [
+    "digit",
+    "숫자"
+   ],
+   [
+    "hundred",
+    "백"
+   ],
+   [
+    "mean",
+    "뜻하다"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_add2d2d_3",
+  "c": 3,
+  "q": "Put together 57 won (five 10-won coins and seven 1-won coins) and 26 won (two 10-won and six 1-won). How do you do it?",
+  "help": "tens place = the spot for the number of 10-won coins. regroup = trade 10 ones for 1 ten",
+  "a": [
+   "Take the small one from the big one",
+   "Stick 57 and 26 together",
+   "Add only the tens and stop",
+   "Add the ones first and regroup"
+  ],
+  "why": "Start with 1-won coins: 7 + 6 = 13. Trade ten of them for one 10-won coin and write 3. 10-won coins: 5 + 2 + 1 = 8. So it is 83 won!",
+  "wrong": {
+   "0": "Putting together means adding. 57 − 26 = 31 only shows the difference.",
+   "1": "Sticking them together gives 5,726 won, way too big. Add the same places together.",
+   "2": "Tens only gives 70 won and leaves out 13 won. Add the ones and regroup the new ten, too."
+  },
+  "steps": [
+   "1-won coins: 7 + 6 = 13",
+   "13 = 10 + 3 → write 3",
+   "Trade 10 ones for one 10-won coin",
+   "10-won coins: 5 + 2 + 1 = 8",
+   "Answer: 83 won"
+  ],
+  "need": "You use it to add up allowance, points, or ticket prices.",
+  "pic": {
+   "type": "table",
+   "head": [
+    "Money",
+    "10-won",
+    "1-won"
+   ],
+   "rows": [
+    [
+     "57 won",
+     "5",
+     "7"
+    ],
+    [
+     "26 won",
+     "2",
+     "6"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "col",
+   "a": 57,
+   "b": 26,
+   "op": "+"
+  },
+  "voc": [
+   [
+    "coin",
+    "동전"
+   ],
+   [
+    "regroup",
+    "받아올림하다"
+   ],
+   [
+    "won",
+    "원 (한국 돈)"
+   ]
+  ]
+ },
+ {
+  "id": "cm_m_sub2d2d_1",
+  "c": 1,
+  "q": "52 is 5 tens and 2 ones. In 52 − 27, you can't do 2 − 7, so you rewrite 52 as '40 and 12.' Why is it still 52?",
+  "help": "ten = 10 things made into one group. one = a single thing",
+  "a": [
+   "Because 12 is bigger than 2",
+   "Because 1 ten = 10 ones",
+   "Because 5 tens went down to 4 tens",
+   "Because you can change numbers freely"
+  ],
+  "why": "Open one ten and you get 10 ones. So you have 4 tens (40) and 2 + 10 = 12 ones. 40 + 12 = 52, the same. It is like trading a 10-won coin for ten 1-won coins.",
+  "wrong": {
+   "0": "12 is bigger than 2, so now you can take away 7. But it is still 52 because a ten became 10 ones.",
+   "2": "One ten is gone, yes. But 10 ones were added (2 → 12). The 10 lost and 10 gained match.",
+   "3": "Changing freely changes the value (30 and 12 is 42). You must trade 1 ten for 10 ones."
+  },
+  "steps": [
+   "52 = 5 tens + 2 ones",
+   "Open 1 ten: you get 10 ones",
+   "4 tens left = 40",
+   "Ones: 2 + 10 = 12",
+   "40 + 12 = 52 (same value!)"
+  ],
+  "need": "You use this idea when you trade a 10-won coin for 1-won coins to give change.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔟",
+     "n": 5,
+     "t": "5 tens"
+    },
+    {
+     "e": "🟡",
+     "n": 2,
+     "t": "2 ones",
+     "c": "a"
+    }
+   ],
+   "total": "52 in all"
+  },
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔟",
+     "n": 5,
+     "x": 1,
+     "t": "Open 1 ten"
+    },
+    {
+     "e": "🟡",
+     "n": 12,
+     "t": "Ones: 2 + 10 = 12",
+     "c": "a"
+    }
+   ],
+   "total": "40 + 12 = 52"
+  },
+  "voc": [
+   [
+    "rewrite",
+    "다시 쓰다"
+   ],
+   [
+    "still",
+    "여전히"
+   ],
+   [
+    "freely",
+    "마음대로"
+   ]
+  ]
+ }
 ]

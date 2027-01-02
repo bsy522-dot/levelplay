@@ -1,32 +1,3068 @@
 [
-{"id":"s_chem_bond_01","c":1,"q":"Water (H₂O) is a molecule: 1 oxygen atom and 2 hydrogen atoms holding hands. How are they stuck together?","help":"atom = a tiny bit of matter. electron = a − bit around an atom, proton = a + bit in the center of an atom","a":["One side steals all electrons","They share electrons","They share protons","They are just mixed, not stuck"],"why":"An atom is happy when its outer shell has 8 electrons (2 for hydrogen). Oxygen has 6 and needs 2. Hydrogen has 1 and needs 1. Each side counts the shared electrons as its own, so all get full. This is a covalent bond.","wrong":{"0":"That is an 'ionic bond,' like in salt. In water, oxygen and hydrogen share electrons (covalent bond).","2":"Protons are packed tight in the center (nucleus) and can't be shared. Atoms share outer electrons.","3":"Water isn't just a mix. The atoms hold on tightly as one unit, one molecule called H₂O."},"steps":["Oxygen is full at 8: 8 − 6 = needs 2","Hydrogen is small, full at 2: 2 − 1 = needs 1","Each side counts shared electrons as its own","Oxygen: own 6 + shared 2 = 8 → full","Hydrogen: own 1 + shared 1 = 2 → full"],"viz":{"type":"scene","items":[{"e":"⚪","t":"Hydrogen H"},{"e":"🔴","t":"Oxygen O"},{"e":"⚪","t":"Hydrogen H"}],"cap":"Shared electrons: O gets 6+2=8, H gets 1+1=2"},"voc":[["atom","원자"],["electron","전자"],["share","함께 쓰다"],["stuck","붙은"]]},
-{"id":"s_chem_bond_02","c":3,"q":"Salt forms when a sodium ion (Na⁺) sticks to a chloride ion (Cl⁻, from chlorine gas). What force holds them?","help":"ion = an atom that lost or gained electrons (− bits). ⁺ = plus charge, ⁻ = minus charge. gravity = the pull between objects","a":["The force of a magnet","The force of sharing electrons","Gravity","The pull between + and −"],"why":"Sodium gives away 1 electron and turns +. Chlorine takes it and turns −. Like hair sticking to a rubbed balloon, + and − pull each other. So they stick tight and become salt.","wrong":{"0":"'Pull' may make you think of magnets. But it is an electric force: + and − charges pull each other.","1":"Sharing electrons is a 'covalent bond,' like in water. In salt, electrons move, and + and − pull.","2":"Gravity feels strong only with huge things like Earth or stars. Between atoms it is far too weak."},"steps":["Sodium: 11 plus bits and 11 electrons (−)","Na gives 1 electron to Cl: 11 − 1 = 10","11 plus, 10 minus → 1 extra + → Na⁺","Cl gains 1 electron, has extra − → Cl⁻","+ and − pull together → salt"],"need":"Salt is made of ions, so it melts easily into water and makes soup salty.","viz":{"type":"icons","rows":[{"e":"🔵","n":7,"t":"Chlorine's 7 outer electrons"},{"e":"🔴","n":1,"t":"1 electron from sodium","c":"a"}],"op":"+","total":"7 + 1 = 8, full!"},"voc":[["salt","소금"],["sodium","나트륨"],["force","힘"],["pull","끌어당기다"]]},
-{"id":"s_chem_bond_03","c":2,"q":"The oxygen we breathe is written O₂. O is an oxygen atom, and the small ₂ means '2.' What kind of stuff is O₂?","help":"molecule = atoms holding hands. compound = different kinds of atoms joined. mixture = things mixed without joining","a":["A compound of two kinds of atoms","A single atom","A molecule of one kind of atom","A mixture of many things"],"why":"O is an oxygen atom, and the small ₂ means there are 2. Two oxygen atoms hold hands, so it is a molecule made of just one kind of atom (oxygen).","wrong":{"0":"2 atoms doesn't mean 2 kinds. Both are oxygen. A compound joins different kinds of atoms.","1":"The small ₂ means 2 atoms. It is a molecule of 2 oxygen atoms holding hands.","3":"A mixture is many things mixed, like air. O₂ is one thing: 2 oxygen atoms holding hands."},"steps":["O = an oxygen atom","₂ = 2 of them","Oxygen + oxygen → molecule of one kind"],"viz":{"type":"table","head":["Stuff","Atoms inside","What kind?"],"rows":[["O₂ oxygen","2 oxygen","one-kind molecule"],["H₂O water","2 H + 1 O","compound (2 kinds)"],["Air","many things","mixture"]],"hi":0},"voc":[["breathe","숨 쉬다"],["molecule","분자"],["compound","화합물"],["mixture","혼합물"]]},
-{"id":"s_chem_bond_04","c":3,"q":"Diamond sparkles and is very hard, but charcoal is black and breaks easily. Why are they so different?","help":"element = a basic kind of stuff. carbon = an element that is common in charcoal and pencil lead","a":["They are different elements","Someone colored them","Diamond has no carbon in it","Their carbon is joined differently"],"why":"Lego blocks snapped tight are strong, but loosely stuck ones break. Diamond and charcoal are both carbon atoms. In diamond, each carbon holds tight with 4 hands on all sides. In charcoal, they are joined loosely.","wrong":{"0":"They look different, so you may think so. But both are carbon. Only the way atoms join is different.","1":"No paint here. The carbon atoms join in a different shape, so hardness and color differ.","2":"Diamond is carbon too. If you heat it a lot, it burns like charcoal into carbon dioxide."},"steps":["Diamond and charcoal are both made of carbon","Carbon has 4 hands (bonds)","Diamond: all 4 hands hold tight → hard","Charcoal: loose, gappy joins → breaks easily"],"need":"Changing how atoms join makes a very different material. That is a secret of new materials.","viz":{"type":"plot","x":[0,10],"y":[0,5],"h":250,"step":100,"segs":[{"x1":1,"y1":1.5,"x2":2,"y2":1.5,"c":"ink"},{"x1":2,"y1":1.5,"x2":3,"y2":1.5,"c":"ink"},{"x1":1,"y1":2.5,"x2":2,"y2":2.5,"c":"ink"},{"x1":2,"y1":2.5,"x2":3,"y2":2.5,"c":"ink"},{"x1":1,"y1":3.5,"x2":2,"y2":3.5,"c":"ink"},{"x1":2,"y1":3.5,"x2":3,"y2":3.5,"c":"ink"},{"x1":1,"y1":1.5,"x2":1,"y2":2.5,"c":"ink"},{"x1":1,"y1":2.5,"x2":1,"y2":3.5,"c":"ink"},{"x1":2,"y1":1.5,"x2":2,"y2":2.5,"c":"ink"},{"x1":2,"y1":2.5,"x2":2,"y2":3.5,"c":"ink"},{"x1":3,"y1":1.5,"x2":3,"y2":2.5,"c":"ink"},{"x1":3,"y1":2.5,"x2":3,"y2":3.5,"c":"ink"},{"x1":0.55,"y1":1.5,"x2":1,"y2":1.5,"c":"ink","dash":true},{"x1":0.55,"y1":2.5,"x2":1,"y2":2.5,"c":"ink","dash":true},{"x1":0.55,"y1":3.5,"x2":1,"y2":3.5,"c":"ink","dash":true},{"x1":3,"y1":1.5,"x2":3.45,"y2":1.5,"c":"ink","dash":true},{"x1":3,"y1":2.5,"x2":3.45,"y2":2.5,"c":"ink","dash":true},{"x1":3,"y1":3.5,"x2":3.45,"y2":3.5,"c":"ink","dash":true},{"x1":1,"y1":1.05,"x2":1,"y2":1.5,"c":"ink","dash":true},{"x1":2,"y1":1.05,"x2":2,"y2":1.5,"c":"ink","dash":true},{"x1":3,"y1":1.05,"x2":3,"y2":1.5,"c":"ink","dash":true},{"x1":1,"y1":3.5,"x2":1,"y2":3.95,"c":"ink","dash":true},{"x1":2,"y1":3.5,"x2":2,"y2":3.95,"c":"ink","dash":true},{"x1":3,"y1":3.5,"x2":3,"y2":3.95,"c":"ink","dash":true},{"x1":5.9,"y1":1.5,"x2":6.8,"y2":2,"c":"ink"},{"x1":6.8,"y1":2,"x2":7.5,"y2":2.6,"c":"ink"},{"x1":8.3,"y1":1.4,"x2":9.1,"y2":2.1,"c":"ink"},{"x1":6.2,"y1":3.1,"x2":7.3,"y2":3.5,"c":"ink"},{"x1":7.3,"y1":3.5,"x2":8.7,"y2":3.3,"c":"ink"},{"x1":1,"y1":1.5,"x2":1,"y2":1.5,"c":"b","label":"●"},{"x1":2,"y1":1.5,"x2":2,"y2":1.5,"c":"b","label":"●"},{"x1":3,"y1":1.5,"x2":3,"y2":1.5,"c":"b","label":"●"},{"x1":1,"y1":2.5,"x2":1,"y2":2.5,"c":"b","label":"●"},{"x1":2,"y1":2.5,"x2":2,"y2":2.5,"c":"b","label":"●"},{"x1":3,"y1":2.5,"x2":3,"y2":2.5,"c":"b","label":"●"},{"x1":1,"y1":3.5,"x2":1,"y2":3.5,"c":"b","label":"●"},{"x1":2,"y1":3.5,"x2":2,"y2":3.5,"c":"b","label":"●"},{"x1":3,"y1":3.5,"x2":3,"y2":3.5,"c":"b","label":"●"},{"x1":5.9,"y1":1.5,"x2":5.9,"y2":1.5,"c":"b","label":"●"},{"x1":6.8,"y1":2,"x2":6.8,"y2":2,"c":"b","label":"●"},{"x1":7.5,"y1":2.6,"x2":7.5,"y2":2.6,"c":"b","label":"●"},{"x1":8.3,"y1":1.4,"x2":8.3,"y2":1.4,"c":"b","label":"●"},{"x1":9.1,"y1":2.1,"x2":9.1,"y2":2.1,"c":"b","label":"●"},{"x1":6.2,"y1":3.1,"x2":6.2,"y2":3.1,"c":"b","label":"●"},{"x1":7.3,"y1":3.5,"x2":7.3,"y2":3.5,"c":"b","label":"●"},{"x1":8.7,"y1":3.3,"x2":8.7,"y2":3.3,"c":"b","label":"●"},{"x1":2,"y1":4.5,"x2":2,"y2":4.5,"c":"ink","label":"💎 Diamond"},{"x1":7.6,"y1":4.5,"x2":7.6,"y2":4.5,"c":"ink","label":"⚫ Charcoal"},{"x1":2,"y1":0.55,"x2":2,"y2":0.55,"c":"ink","label":"4 hands, no gaps"},{"x1":7.6,"y1":0.55,"x2":7.6,"y2":0.55,"c":"ink","label":"loose and gappy"}]},"voc":[["diamond","다이아몬드"],["charcoal","숯"],["carbon","탄소"],["joined","이어진"]]},
-{"id":"s_chem_bond_05","c":3,"q":"Water is lots of H₂O molecules (3 atoms holding hands). Boil it to get steam; cool it to get water. What breaks in boiling?","help":"atom = a tiny bit that matter is made of. electron = an even tinier bit moving around an atom","a":["H and O hands inside a molecule","The atom's center (nucleus)","All the electrons around atoms","The pull between molecules"],"why":"Cool steam and you get water again! So H₂O molecules stay whole when boiling. Water molecules gather because they pull on each other a little. Boiling breaks only this pull, and they fly off one by one.","wrong":{"0":"You thought the molecules break apart. But cooled steam turns back into water, so H₂O stays whole.","1":"A nucleus is held super tight. The heat of boiling water (100 °C) can't budge it.","2":"Electrons stay around their atoms. Only the weak pull between molecules breaks."},"steps":["Cooled, it's water again → H₂O stays whole","Water: H₂O molecules pull together a little","With heat, molecules move fast","The pull between them breaks, and they scatter","The H₂O molecule itself stays the same!"],"need":"Collect steam and cool it to get water. That's how we can get drinking water from seawater.","viz":{"type":"flow","items":[{"e":"💧","t":"Water: molecules pull together a little"},{"e":"🔥","t":"Boiling breaks the pull"},{"e":"☁️","t":"Steam: whole H₂O scatters"}]},"voc":[["boil","끓이다"],["steam","수증기"],["molecule","분자"],["break","끊어지다"]]},
-{"id":"s_chem_bond_06","c":2,"q":"Squirtle put wires into salt water and a bulb lit up. But it doesn't light in sugar water. Why?","help":"wire = a line that electricity goes through. bulb = a small lamp that shines when electricity flows","a":["Sugar never melts into water","Salt bits are heavier","Salt turns into charged bits","Sugar hates electricity"],"why":"For current to flow, charged bits must move. In water, salt splits into + sodium and − chloride bits (ions) that float and carry electricity. Sugar melts in too, but its bits have no charge.","wrong":{"0":"Sugar melts into water well. But it doesn't split into charged bits, so it can't carry electricity.","1":"Weight doesn't matter. Salt splits into + and − bits (ions) that carry the electricity.","3":"Stuff has no likes or dislikes. Sugar water has no ions to carry electricity."},"steps":["Electricity = charged bits moving in a line","Salt water: + and − bits move → 💡","Sugar water: only no-charge bits → no light"],"need":"Don't touch electric things with wet hands. Ions in sweat and water carry electricity.","viz":{"type":"table","head":["Thing","Moving charged bits","Bulb"],"rows":[["🧂 Salt water","+sodium, −chloride","On 💡"],["🍬 Sugar water","none","Off ❌"]],"hi":0},"voc":[["wire","전선"],["bulb","전구"],["charged","전기를 띤"],["heavier","더 무거운"]]},
-{"id":"s_chem_bond_07","c":3,"q":"Water and oil are made of molecules. Shake them hard in a cup, and they soon split into two layers again. Why?","a":["Oil is lighter","Water hates oil","Their temperatures differ","Their pulls are different"],"why":"A water molecule is a bit + on one side and a bit − on the other, so water molecules cling together. Oil molecules have almost no charge, so water doesn't pull them. That is why they gather apart.","wrong":{"0":"Lighter oil does float on top. But they don't mix because the pull between molecules is different.","1":"Stuff has no feelings. Water molecules just pull each other strongly and hardly pull oil.","2":"At the same temperature, they still don't mix. Their different pulls keep them apart."},"steps":["In water, oxygen pulls shared electrons harder","Water: O side a bit −, H side a bit +","+ and − pull, so water sticks to water","Oil molecules have no charge, so can't join","Water clumps up, and oil gathers apart"],"need":"That's why we wash oily dishes with soap. Soap grabs both water and oil.","viz":{"type":"scene","items":[{"e":"💧","t":"Water molecules cling"},{"e":"🟡","t":"Oil drops can't join"}],"cap":"Water sticks to water, so oil makes a layer"},"voc":[["oil","기름"],["shake","흔들다"],["layer","층"],["pull","끌리는 힘"]]},
-{"id":"s_chem_bond_08","c":2,"q":"A carbon atom has 4 electrons in its outer shell. 8 makes it full. If it makes one hand (bond) per missing one, how many?","help":"electron = a tiny − bit that moves around an atom. shell = a layer where electrons move","a":["1","2","4","8"],"why":"Carbon has 4 outer electrons. To fill up to 8, it needs 8 − 4 = 4 more. So it makes 4 hands, each sharing an electron with another atom.","wrong":{"0":"1 hand is hydrogen. Its tiny shell is full at 2, so 2 − 1 = 1. Carbon needs 8 − 4 = 4.","1":"2 hands is oxygen, with 6 outer electrons (8 − 6 = 2). Carbon has 4, so it makes 4 hands.","3":"8 is the number in a full shell. Carbon is missing 4, so it has 8 − 4 = 4 hands."},"steps":["Carbon's outer electrons: 4","It needs 8 to be full","8 − 4 = 4 missing","One hand for each missing one → 4"],"need":"With 4 hands, carbon links into chains and rings that make sugar, plastic and even our bodies.","viz":{"type":"table","head":["Atom","Outer electrons","Missing = hands"],"rows":[["H (full at 2)","1","2 − 1 = 1"],["Oxygen O","6","8 − 6 = 2"],["Carbon C","4","8 − 4 = 4"]],"hi":2},"voc":[["carbon","탄소"],["shell","껍질"],["bond","결합"],["missing","모자란"]]},
-{"id":"s_chem_bond_09","c":2,"q":"A metal spoon has atoms, with electrons (− bits) around them. Pikachu's electricity flows well through it. Why?","help":"atom = a tiny bit that matter is made of. ion = an atom that lost or gained electrons and has a charge","a":["The metal is an ion","Metal atoms travel around","Electrons move around freely","The metal is cold"],"why":"Electric current means charged bits moving in a line. In metal, the outer electrons don't stick to one atom. They roam freely between atoms, so metal carries electricity well.","wrong":{"0":"In salt water, floating ions carry electricity. In metal, atoms stay put and free electrons carry it.","1":"Metal atoms stay in their places. Electrons moving freely between them carry the electricity.","3":"It's not the cold. Warm metal carries electricity too, thanks to its many free electrons."},"need":"So wires have metal like copper inside, wrapped in rubber or plastic that blocks electricity.","viz":{"type":"scene","items":[{"e":"⚡","t":"Pikachu's zap"},{"e":"🥄","t":"Metal spoon"},{"e":"🔵","t":"Free electrons"}],"cap":"Metal atoms stay put; only electrons move"},"voc":[["metal","금속"],["spoon","숟가락"],["flow","흐르다"],["freely","자유롭게"]]},
-{"id":"s_chem_bond_10","c":1,"q":"Sodium (Na) has just 1 electron in its outer shell. An outer shell with 8 is full. What is the easiest thing to do?","help":"electron = − bit around the atom (blue dot); shells hold 2, 8, 1. protons (+) and neutrons = bits in the center","a":["Take in 7 more electrons","Give away 1 electron","Stay as it is","Give away a proton"],"why":"Sodium's shells hold 2, 8 and 1 from the inside. If it gives away the outer 1, the full shell of 8 becomes the outside one. That is much easier than taking 7, so it becomes Na⁺.","wrong":{"0":"Taking 7 would make 8 too. But giving away 1 is far easier than taking 7. So it gives away 1.","2":"Having just 1 outer electron is not stable. That's why sodium reacts very easily.","3":"Protons are stuck tight in the nucleus and aren't given away. Atoms give away outer electrons."},"steps":["Sodium's electrons: 2 + 8 + 1 = 11","Give away the outer 1: 2 + 8","8 on the outside → full!","It lost one −, so 1 extra + → Na⁺"],"need":"Sodium gives away its electron easily, so when it meets chlorine, it makes salt.","pic":{"type":"atom","p":11,"n":12,"shells":[2,8,1],"label":"Sodium: 2, 8, and 1 outside"},"viz":{"type":"table","head":["Way","Electrons moved","How is it?"],"rows":[["Give 1","1","😀 easy"],["Take 7","7","😵 hard"]],"hi":0},"voc":[["outer","바깥의"],["shell","껍질"],["easy","쉬운"],["give away","내놓다"]]},
-{"id":"s_reaction_01","c":3,"q":"Water and air are made of molecules, which are atoms holding hands. In a chemical reaction, what stays the same?","help":"chemical reaction = stuff turns into new stuff (charcoal burns, iron rusts). property = what stuff is like","a":["The kinds of molecules","The color of the stuff","The properties of the stuff","The kinds and number of atoms"],"why":"In a chemical reaction, atoms swap partners. Molecules change shape, like rebuilt Lego, but atoms don't vanish or appear. So their kinds and number stay the same.","wrong":{"0":"Molecules are groups of atoms, so they change. Hydrogen and oxygen molecules turn into water.","1":"Color can change. Shiny iron turns reddish brown when it rusts. The atoms stay the same.","2":"New stuff has new properties. Hydrogen catches fire, but water puts fire out."},"steps":["Before: 2 hydrogen molecules + 1 oxygen one","Atoms: hydrogen 2 + 2 = 4, oxygen 2","After: 2 water molecules (each H 2, O 1)","Atoms: H 2 + 2 = 4, O 1 + 1 = 2","Partners change, but atom numbers don't"],"viz":{"type":"table","head":["","Before","After"],"rows":[["What?","hydrogen + oxygen","water"],["Molecules","2 H₂ and 1 O₂","2 water"],["H atoms","4","4"],["O atoms","2","2"]],"hi":2},"voc":[["chemical reaction","화학 반응"],["stay","그대로 있다"],["property","성질"],["number","개수"]]},
-{"id":"s_reaction_02","c":0,"q":"Charmander burned charcoal, and only a little light ash was left. Why did the charcoal get so much lighter?","help":"ash = powder left after burning. gas = stuff that spreads unseen, like air. mass = amount of matter. carbon = what charcoal is made of","a":["A gas flew away","Mass just vanished","Ash is heavier","The carbon stopped existing"],"why":"The carbon in charcoal joined oxygen in the air and became carbon dioxide (a gas you breathe out), which flew away. Burn it in a tightly shut box, and the total weight, gas and all, stays the same.","wrong":{"1":"It shrinks before your eyes, I know. But mass doesn't vanish. It just flew off as a gas.","2":"The ash is much lighter than the charcoal was. The rest flew away as carbon dioxide gas.","3":"Atoms don't disappear. The carbon paired with oxygen and is in the carbon dioxide gas."},"steps":["Charcoal = mostly carbon","12 g of carbon meets 32 g of oxygen in the air","12 + 32 = 44 g of carbon dioxide gas forms","The gas flies away unseen","Look only at the ash, and it seems lighter"],"need":"So burning wood or coal adds more carbon dioxide to the air.","viz":{"type":"balance","L":"12g+32g","R":"44g","steps":[{"L":"12g+32g","R":"44g","say":"Left: carbon + oxygen. Right: gas"},{"L":"44g","R":"44g","say":"12 + 32 = 44, the same!"}]},"voc":[["ash","재"],["burn","태우다"],["lighter","더 가벼운"],["vanish","사라지다"]]},
-{"id":"s_reaction_03","c":0,"q":"Hydrogen and oxygen make water. The atom count must match before and after. What goes in □ for 2H₂ + O₂ → □?","help":"H = hydrogen, O = oxygen. small number = atoms in a group (none = 1). big number in front = groups. → = turns into","a":["2H₂O","H₂O₂","H₂O","2HO"],"why":"On the left there are 2 × 2 = 4 H atoms and 2 O atoms. One H₂O has 2 H and 1 O. Two waters have 4 H and 2 O, a perfect match. So it is 2H₂O!","wrong":{"1":"H₂O₂ is a different thing, hydrogen peroxide (for cleaning cuts). Water is H₂O, and we get 2: 2H₂O.","2":"One H₂O has only 2 hydrogens. To use all 4 from the left, you need 2 waters: 2H₂O.","3":"There is no water molecule called HO. Water is always H₂O (2 H + 1 O), and we get 2 of them."},"steps":["Left hydrogen: 2H₂ → 2 × 2 = 4","Left oxygen: O₂ → 2","2H₂O: H 2 × 2 = 4, O 2 × 1 = 2","Both sides have 4 and 2 ✅"],"need":"Balancing an equation tells us ahead of time how much of each material we need.","pic":{"type":"icons","rows":[{"e":"⚪","n":4,"per":2,"t":"2H₂: 2 groups of 2 hydrogens"},{"e":"🔴","n":2,"per":2,"t":"O₂: 1 group of 2 oxygens","c":"a"}],"op":"+","total":"→ □ = ?"},"viz":{"type":"table","head":["Atom","Left (2H₂ + O₂)","Right (2H₂O)"],"rows":[["Hydrogen H","2 × 2 = 4","2 × 2 = 4"],["Oxygen O","1 × 2 = 2","2 × 1 = 2"]]},"voc":[["hydrogen","수소"],["oxygen","산소"],["atom","원자"],["match","맞다"]]},
-{"id":"s_reaction_04","c":1,"q":"An iron nail got rusty. If you collect it all, rust too, how does the weight compare to before it rusted?","help":"rust = reddish brown stuff that forms on iron","a":["Less, as all the iron is gone","More, as oxygen joined it","No change at all","Less, as rust falls off"],"why":"Rust is iron oxide, made when oxygen in the air joins iron. If 3 g of oxygen joins 7 g of iron, the rust is 7 + 3 = 10 g. It gets heavier by the oxygen that joined.","wrong":{"0":"Rusty iron looks ruined, I know. But the iron isn't gone. It joins oxygen and becomes rust.","2":"Oxygen from the air stuck to the iron, so it gets heavier. 7 g of iron can become 10 g of rust.","3":"Collect the fallen rust too, and it's heavier than the iron was, because oxygen joined it."},"steps":["7 g of iron meets oxygen in the air","3 g of oxygen joins the iron","7 + 3 = 10 g of rust","10 − 7 = 3 g heavier!"],"need":"So we paint the iron on bridges and ships to keep oxygen from touching it.","viz":{"type":"icons","rows":[{"e":"🔩","n":7,"t":"7 g of iron"},{"e":"💨","n":3,"t":"3 g of oxygen from air","c":"a"}],"op":"+","total":"10 g of rust → heavier than at first!"},"voc":[["nail","못"],["rust","녹"],["weight","무게"],["iron","철"]]},
-{"id":"s_reaction_05","c":3,"q":"Charmander's flame spread faster on sawdust than on a thick log. Why does sawdust burn faster?","help":"sawdust = tiny bits of wood made when you cut wood with a saw","a":["Sawdust is heavier","Sawdust cannot burn","There is no oxygen in sawdust","More of it touches the air"],"why":"Wood starts burning on the outside, where it meets oxygen. Cut it small, and hidden insides become outsides. The surface area (all the outside added up) gets much bigger, so it catches fire and burns fast.","wrong":{"0":"Sawdust is actually light. Its tiny bits touch the air in many places, so it burns fast.","1":"Sawdust is wood like a log, so it burns. It burns even faster because more of it touches air.","2":"The oxygen is in the air, not inside sawdust. Tiny bits have more surface touching that oxygen."},"steps":["Big cube (2 cm side), one face: 2 × 2 = 4","6 faces: 6 × 4 = 24","Cut in halves: 2 × 2 × 2 = 8 small cubes","Each small face is 1: 8 cubes × 6 faces = 48","24 → 48, 2 times! Smaller bits, more surface"],"need":"So flour mills are careful with flying flour. Flour dust in the air can catch fire very fast.","viz":{"type":"plot","x":[0,12.2],"y":[0,4.6],"h":171,"step":100,"segs":[{"x1":0.6,"y1":1.2,"x2":2.6,"y2":1.2,"c":"a"},{"x1":2.6,"y1":1.2,"x2":2.6,"y2":3.2,"c":"a"},{"x1":2.6,"y1":3.2,"x2":0.6,"y2":3.2,"c":"a"},{"x1":0.6,"y1":3.2,"x2":0.6,"y2":1.2,"c":"a"},{"x1":0.6,"y1":3.2,"x2":1.6,"y2":4,"c":"a"},{"x1":2.6,"y1":3.2,"x2":3.6,"y2":4,"c":"a"},{"x1":2.6,"y1":1.2,"x2":3.6,"y2":2,"c":"a"},{"x1":1.6,"y1":4,"x2":3.6,"y2":4,"c":"a"},{"x1":3.6,"y1":4,"x2":3.6,"y2":2,"c":"a"},{"x1":5,"y1":1,"x2":6,"y2":1,"c":"b"},{"x1":6,"y1":1,"x2":6,"y2":2,"c":"b"},{"x1":6,"y1":2,"x2":5,"y2":2,"c":"b"},{"x1":5,"y1":2,"x2":5,"y2":1,"c":"b"},{"x1":5,"y1":2,"x2":5.5,"y2":2.4,"c":"b"},{"x1":6,"y1":2,"x2":6.5,"y2":2.4,"c":"b"},{"x1":6,"y1":1,"x2":6.5,"y2":1.4,"c":"b"},{"x1":5.5,"y1":2.4,"x2":6.5,"y2":2.4,"c":"b"},{"x1":6.5,"y1":2.4,"x2":6.5,"y2":1.4,"c":"b"},{"x1":6.75,"y1":1,"x2":7.75,"y2":1,"c":"b"},{"x1":7.75,"y1":1,"x2":7.75,"y2":2,"c":"b"},{"x1":7.75,"y1":2,"x2":6.75,"y2":2,"c":"b"},{"x1":6.75,"y1":2,"x2":6.75,"y2":1,"c":"b"},{"x1":6.75,"y1":2,"x2":7.25,"y2":2.4,"c":"b"},{"x1":7.75,"y1":2,"x2":8.25,"y2":2.4,"c":"b"},{"x1":7.75,"y1":1,"x2":8.25,"y2":1.4,"c":"b"},{"x1":7.25,"y1":2.4,"x2":8.25,"y2":2.4,"c":"b"},{"x1":8.25,"y1":2.4,"x2":8.25,"y2":1.4,"c":"b"},{"x1":8.5,"y1":1,"x2":9.5,"y2":1,"c":"b"},{"x1":9.5,"y1":1,"x2":9.5,"y2":2,"c":"b"},{"x1":9.5,"y1":2,"x2":8.5,"y2":2,"c":"b"},{"x1":8.5,"y1":2,"x2":8.5,"y2":1,"c":"b"},{"x1":8.5,"y1":2,"x2":9,"y2":2.4,"c":"b"},{"x1":9.5,"y1":2,"x2":10,"y2":2.4,"c":"b"},{"x1":9.5,"y1":1,"x2":10,"y2":1.4,"c":"b"},{"x1":9,"y1":2.4,"x2":10,"y2":2.4,"c":"b"},{"x1":10,"y1":2.4,"x2":10,"y2":1.4,"c":"b"},{"x1":10.25,"y1":1,"x2":11.25,"y2":1,"c":"b"},{"x1":11.25,"y1":1,"x2":11.25,"y2":2,"c":"b"},{"x1":11.25,"y1":2,"x2":10.25,"y2":2,"c":"b"},{"x1":10.25,"y1":2,"x2":10.25,"y2":1,"c":"b"},{"x1":10.25,"y1":2,"x2":10.75,"y2":2.4,"c":"b"},{"x1":11.25,"y1":2,"x2":11.75,"y2":2.4,"c":"b"},{"x1":11.25,"y1":1,"x2":11.75,"y2":1.4,"c":"b"},{"x1":10.75,"y1":2.4,"x2":11.75,"y2":2.4,"c":"b"},{"x1":11.75,"y1":2.4,"x2":11.75,"y2":1.4,"c":"b"},{"x1":5,"y1":2.75,"x2":6,"y2":2.75,"c":"b"},{"x1":6,"y1":2.75,"x2":6,"y2":3.75,"c":"b"},{"x1":6,"y1":3.75,"x2":5,"y2":3.75,"c":"b"},{"x1":5,"y1":3.75,"x2":5,"y2":2.75,"c":"b"},{"x1":5,"y1":3.75,"x2":5.5,"y2":4.15,"c":"b"},{"x1":6,"y1":3.75,"x2":6.5,"y2":4.15,"c":"b"},{"x1":6,"y1":2.75,"x2":6.5,"y2":3.15,"c":"b"},{"x1":5.5,"y1":4.15,"x2":6.5,"y2":4.15,"c":"b"},{"x1":6.5,"y1":4.15,"x2":6.5,"y2":3.15,"c":"b"},{"x1":6.75,"y1":2.75,"x2":7.75,"y2":2.75,"c":"b"},{"x1":7.75,"y1":2.75,"x2":7.75,"y2":3.75,"c":"b"},{"x1":7.75,"y1":3.75,"x2":6.75,"y2":3.75,"c":"b"},{"x1":6.75,"y1":3.75,"x2":6.75,"y2":2.75,"c":"b"},{"x1":6.75,"y1":3.75,"x2":7.25,"y2":4.15,"c":"b"},{"x1":7.75,"y1":3.75,"x2":8.25,"y2":4.15,"c":"b"},{"x1":7.75,"y1":2.75,"x2":8.25,"y2":3.15,"c":"b"},{"x1":7.25,"y1":4.15,"x2":8.25,"y2":4.15,"c":"b"},{"x1":8.25,"y1":4.15,"x2":8.25,"y2":3.15,"c":"b"},{"x1":8.5,"y1":2.75,"x2":9.5,"y2":2.75,"c":"b"},{"x1":9.5,"y1":2.75,"x2":9.5,"y2":3.75,"c":"b"},{"x1":9.5,"y1":3.75,"x2":8.5,"y2":3.75,"c":"b"},{"x1":8.5,"y1":3.75,"x2":8.5,"y2":2.75,"c":"b"},{"x1":8.5,"y1":3.75,"x2":9,"y2":4.15,"c":"b"},{"x1":9.5,"y1":3.75,"x2":10,"y2":4.15,"c":"b"},{"x1":9.5,"y1":2.75,"x2":10,"y2":3.15,"c":"b"},{"x1":9,"y1":4.15,"x2":10,"y2":4.15,"c":"b"},{"x1":10,"y1":4.15,"x2":10,"y2":3.15,"c":"b"},{"x1":10.25,"y1":2.75,"x2":11.25,"y2":2.75,"c":"b"},{"x1":11.25,"y1":2.75,"x2":11.25,"y2":3.75,"c":"b"},{"x1":11.25,"y1":3.75,"x2":10.25,"y2":3.75,"c":"b"},{"x1":10.25,"y1":3.75,"x2":10.25,"y2":2.75,"c":"b"},{"x1":10.25,"y1":3.75,"x2":10.75,"y2":4.15,"c":"b"},{"x1":11.25,"y1":3.75,"x2":11.75,"y2":4.15,"c":"b"},{"x1":11.25,"y1":2.75,"x2":11.75,"y2":3.15,"c":"b"},{"x1":10.75,"y1":4.15,"x2":11.75,"y2":4.15,"c":"b"},{"x1":11.75,"y1":4.15,"x2":11.75,"y2":3.15,"c":"b"},{"x1":2.1,"y1":0.5,"x2":2.1,"y2":0.5,"c":"a","label":"1 big: surface 24"},{"x1":8.4,"y1":0.45,"x2":8.4,"y2":0.45,"c":"b","label":"8 small: surface 48"}],"vecs":[{"from":[3.85,2.6],"x":4.75,"y":2.6,"c":"c","label":"cut","ly":-12,"lx":-11}]},"voc":[["sawdust","톱밥"],["log","장작"],["spread","번지다"],["thick","굵은"]]},
-{"id":"s_reaction_06","c":1,"q":"In a chemical reaction, what does a 'catalyst' do?","help":"chemical reaction = stuff turns into new stuff (like iron rusting)","a":["It gets all used up","It helps but stays unchanged","It changes what is made","It stops the reaction"],"why":"A catalyst is like a tunnel through a tall mountain. It opens an easier, faster way for the reaction. It stays the same afterward and can be used again. Digestive enzymes in your body are catalysts.","wrong":{"0":"You add it, so it seems used up. But a catalyst stays after the reaction and can be used again.","2":"The same stuff is made. A catalyst just helps that reaction happen faster.","3":"What slows or stops a reaction is an 'inhibitor.' A catalyst does the opposite: it helps."},"steps":["Reaction = materials turn into new stuff","A catalyst makes it easier and faster","After the reaction, the catalyst is still there","So it can be used again and again"],"need":"Cars have a catalyst inside a part that makes their exhaust gas cleaner.","viz":{"type":"flow","items":[{"e":"🧪","t":"Material A + material B"},{"e":"🧑‍🔧","t":"The catalyst helps it go fast"},{"e":"✨","t":"New stuff + same catalyst"}]},"voc":[["catalyst","촉매"],["used up","다 쓰인"],["unchanged","변하지 않은"],["reaction","반응"]]},
-{"id":"s_reaction_07","c":0,"q":"Raising the temperature usually makes a chemical reaction faster. Why?","help":"particle = a piece of matter too tiny to see. chemical reaction = stuff turns into new stuff","a":["They crash more often and harder","Many more particles appear","The particles freeze","The stuff gets lighter"],"why":"A reaction happens when particles bump into each other. When it is hot, they move fast and crash more often and harder. So the reaction speeds up.","wrong":{"1":"Heating doesn't add particles. The same ones move faster and bump more often.","2":"Freezing slows them down. As it gets warmer, particles move faster.","3":"Heating doesn't change the weight. Fast particles just bump more often."},"steps":["Reaction = particles crash and swap partners","Heat makes particles move faster","They crash more often and harder","So the reaction speeds up!"],"need":"That's why food goes in the fridge. Cold slows the reactions that spoil food.","viz":{"type":"scene","items":[{"e":"🧊","t":"Cold: slow, slow"},{"e":"🔥","t":"Hot: zoom, zoom"}],"cap":"Faster bits crash more often and harder"},"voc":[["temperature","온도"],["particle","알갱이"],["crash","부딪치다"],["freeze","얼다"]]},
-{"id":"s_reaction_08","c":2,"q":"When stuff meets oxygen and blazes, like a campfire, it's called 'combustion.' What happens to the energy?","help":"energy = what lets things heat up, move and shine. It is in food, fuel and electricity.","a":["It soaks up heat","Energy does not change","It comes out as heat and light","The energy disappears"],"why":"In combustion, stuff quickly joins with oxygen and lets out its hidden energy as heat and light. That is why it is warm and bright by a campfire.","wrong":{"0":"If it soaked up heat, it would get cold nearby. A campfire is warm, so it gives out heat.","1":"With no change, the fire wouldn't be warm or bright. Burning gives heat and light.","3":"Energy doesn't vanish; it changes form. Stored energy comes out as heat and light."},"need":"Gas stoves, car engines and coal power plants all get energy from combustion.","viz":{"type":"flow","items":[{"e":"🪵","t":"Wood + oxygen"},{"e":"🔥","t":"They join fast (combustion)"},{"e":"♨️","t":"Heat and light come out"}]},"voc":[["campfire","모닥불"],["combustion","연소"],["energy","에너지"],["heat","열"]]},
-{"id":"s_reaction_09","c":2,"q":"In a tightly closed bottle, vinegar and baking soda react and make bubbles (gas). What about the whole bottle's weight?","help":"baking soda = a white powder used to make bread puff up","a":["It gets lighter","It gets heavier","It stays the same","It drops to half"],"why":"Atoms (tiny bits of matter) don't vanish in a reaction. The bubbles (carbon dioxide) are trapped in the bottle, so the total weight stays the same. Only an open bottle gets lighter, as gas escapes.","wrong":{"0":"Gas forms, so it may seem lighter. But the lid is shut, so the gas can't leave. Same weight.","1":"Puffy bubbles may seem heavy, but no new atoms appear. The total weight stays the same.","3":"Nothing disappears to make it half. The atoms are all there, so the weight is the same."},"steps":["Before: bottle + vinegar + soda = 100 g","Reaction: bubbles (gas) form","The lid is shut, so gas can't get out","After the reaction, still 100 g"],"need":"A shut bottle can burst from gas. Use a balloon on top and do it with a grown-up!","viz":{"type":"plot","x":[0,5],"y":[96,101],"fns":[{"f":"100","label":"closed bottle: still 100 g","lx":2.5},{"f":"98+2*exp(-x)","label":"open bottle: lighter","lx":3.6}],"xl":"time (minutes)","yl":"total weight (g)","step":1},"voc":[["closed","닫힌"],["vinegar","식초"],["bubble","거품"],["weight","무게"]]},
-{"id":"s_reaction_10","c":1,"q":"In the reaction where iron rusts, what was there before the reaction (the reactants)?","help":"rust = reddish brown stuff that forms on iron. iron oxide = another name for rust","a":["Rust (iron oxide)","Iron and oxygen","Iron and rust","Oxygen and rust"],"why":"Rust forms when iron meets oxygen in the air. So the stuff before the reaction (reactants) is iron and oxygen. The new rust is the product.","wrong":{"0":"Rust is what forms at the end (the product). Before that, there were iron and oxygen.","2":"Rust forms after the reaction, so it wasn't there before. The reactants are iron and oxygen.","3":"Rust is the result of the reaction. What was there first was iron and oxygen."},"steps":["Equation: iron + oxygen → rust (iron oxide)","Left of the arrow = before = reactants","Right of the arrow = after = products"],"need":"Knowing the reactants helps us stop rust. Block oxygen, and less rust forms.","viz":{"type":"table","head":["Left of → (before)","Right of → (after)"],"rows":[["🔩 iron + 💨 oxygen","🟤 rust"],["reactants","product"]],"hi":1},"voc":[["rust","녹"],["iron","철"],["before","~전에"],["reactant","반응물"]]},
-{"id":"s_genetics_01","c":0,"q":"What shape is DNA, the blueprint of our body?","help":"DNA = a tiny blueprint telling how to build your body. It is in almost every cell (a tiny room in your body).","a":["A twisted ladder","One straight line","A round ball","A square box"],"why":"DNA is like a twisted ladder, with two strands (thread-like lines) facing each other. Watson and Crick, scientists working in England, found this shape in 1953. Each rung holds blueprint letters.","wrong":{"1":"You may think the letters run in one line. In fact two strands face each other in a twisted ladder.","2":"Maybe you mixed it up with the round nucleus in a cell. DNA inside it is a twisted ladder.","3":"A blueprint may make you think of papers in a box. But DNA is a twisted ladder."},"need":"Knowing DNA's shape lets us find causes of illness and make medicines.","viz":{"type":"plot","x":[0.2,12.9],"y":[0.2,4.2],"step":100,"fns":[{"f":"2+sin(x)","label":"strand ①","lx":7.85,"c":"a"},{"f":"2-sin(x)","label":"strand ②","lx":4.71,"c":"b"}],"segs":[{"x1":0.6,"y1":2.565,"x2":0.6,"y2":1.435},{"x1":1,"y1":2.841,"x2":1,"y2":1.159},{"x1":1.4,"y1":2.985,"x2":1.4,"y2":1.015},{"x1":1.8,"y1":2.974,"x2":1.8,"y2":1.026},{"x1":2.2,"y1":2.808,"x2":2.2,"y2":1.192},{"x1":2.6,"y1":2.516,"x2":2.6,"y2":1.484},{"x1":3.8,"y1":1.388,"x2":3.8,"y2":2.612},{"x1":4.2,"y1":1.128,"x2":4.2,"y2":2.872},{"x1":4.6,"y1":1.006,"x2":4.6,"y2":2.994},{"x1":5,"y1":1.041,"x2":5,"y2":2.959},{"x1":5.4,"y1":1.227,"x2":5.4,"y2":2.773},{"x1":5.8,"y1":1.535,"x2":5.8,"y2":2.465},{"x1":6.6,"y1":2.312,"x2":6.6,"y2":1.688},{"x1":7,"y1":2.657,"x2":7,"y2":1.343},{"x1":7.4,"y1":2.899,"x2":7.4,"y2":1.101},{"x1":7.8,"y1":2.999,"x2":7.8,"y2":1.001},{"x1":8.2,"y1":2.941,"x2":8.2,"y2":1.059},{"x1":8.6,"y1":2.734,"x2":8.6,"y2":1.266},{"x1":9,"y1":2.412,"x2":9,"y2":1.588},{"x1":9.8,"y1":1.634,"x2":9.8,"y2":2.366},{"x1":10.2,"y1":1.3,"x2":10.2,"y2":2.7},{"x1":10.6,"y1":1.077,"x2":10.6,"y2":2.923},{"x1":11,"y1":1,"x2":11,"y2":3},{"x1":11.4,"y1":1.081,"x2":11.4,"y2":2.919},{"x1":11.8,"y1":1.306,"x2":11.8,"y2":2.694},{"x1":12.2,"y1":1.642,"x2":12.2,"y2":2.358},{"x1":6.55,"y1":0.2,"x2":6.55,"y2":0.2,"c":"ink","label":"Letters on each rung (A, T, G, C)","ly":-21},{"x1":0.2,"y1":3.75,"x2":0.2,"y2":3.75,"c":"ink","label":"Two strands twist (double helix)","lx":152}]},"voc":[["blueprint","설계도"],["shape","모양"],["twisted","꼬인"],["ladder","사다리"]]},
-{"id":"s_genetics_02","c":0,"q":"DNA writes the body's blueprint in 'letters.' How many kinds of letters are there?","help":"DNA = the blueprint telling how to build your body. It is a twisted ladder with letters on each rung.","a":["4 kinds","2 kinds","10 kinds","26 kinds"],"why":"DNA has only 4 letters: A, T, G and C (first letters of the 4 pieces that make the rungs). Strung together, they can write a lot. Pairs make 4 × 4 = 16 words, and groups of 3 make 16 × 4 = 64.","wrong":{"1":"The ladder has 2 strands, so you may have said 2. But the rungs use 4 letters: A, T, G, C.","2":"You may think of 0 to 9. DNA uses only A, T, G and C, strung into long lines.","3":"You thought of the 26 letters of the alphabet. DNA uses just 4: A, T, G and C."},"steps":["Letter kinds: A, T, G, C → 4","After A: AA, AT, AG, AC → 4","4 first letters × 4 each: 4 × 4 = 16","Groups of 3: 16 × 4 = 64"],"need":"Doctors read these 4 letters to learn about disease risks early.","viz":{"type":"table","head":["Letters in a group","Words you can make"],"rows":[["1","4 words"],["2","4 × 4 = 16 words"],["3","16 × 4 = 64 words"]],"hi":2},"voc":[["letter","글자"],["kind","종류"],["blueprint","설계도"]]},
-{"id":"s_genetics_03","c":0,"q":"What do we call a part of DNA that decides one trait, like Pikachu's yellow fur?","help":"DNA = a very long text that is the body's blueprint. cell = a tiny room that makes up the body","a":["A gene (passed down)","A cell membrane (cell skin)","All the protein (body stuff)","Blood (flows in the body)"],"why":"If DNA is a cookbook, a gene is one recipe page. It tells how to make one trait, like fur color. People have about 20,000 genes.","wrong":{"1":"The cell membrane is a thin skin around a cell. The blueprint part for a trait is a gene.","2":"Protein is body stuff made by following genes. It is the cooked dish, not the recipe (the gene).","3":"People say 'it's in the blood,' so it's tricky. Blood just flows. Genes in DNA set traits."},"need":"Knowing which gene sets which trait helps find genes that cause illness, so we can take care.","viz":{"type":"table","head":["In a cookbook","In the body"],"rows":[["the whole text","DNA"],["one recipe page","a gene (one trait)"],["the cooked dish","fur and eye color"]],"hi":1},"voc":[["trait","특징"],["gene","유전자"],["fur","털"],["decide","정하다"]]},
-{"id":"s_genetics_04","c":3,"q":"Peas have 2 shape cards and give each child 1. A purebred round pea (RR) crosses a wrinkled one (rr). The children are?","help":"cross = pair up to get seeds. purebred = 2 same cards. R = round card (1 is enough to be round), r = wrinkled card","a":["All wrinkled","Half round, half wrinkled","An in-between shape","All round"],"why":"The round pea can only give R, and the wrinkled one only r. So every child is Rr. R does the work of making the pea round, and r can't. So even one R makes it round (dominant). All are round.","wrong":{"0":"They got the wrinkle card r too, but it hides. Even one R shows as round. That is 'dominant.'","1":"You thought a child gets cards from one parent. It gets 1 from each, so all are Rr and round.","2":"You thought they mix like paint. Cards don't mix. With an R, it is simply a round pea."},"steps":["The round pea (RR) gives card: R","The wrinkled pea (rr) gives card: r","Child: one R + one r → Rr","R works to make it round; r can't","One R is enough → all children are round"],"pic":{"type":"table","head":["","r from wrinkled","r from wrinkled"],"rows":[["R from round","?","?"],["R from round","?","?"]]},"viz":{"type":"table","head":["","r from wrinkled","r from wrinkled"],"rows":[["R from round","Rr round","Rr round"],["R from round","Rr round","Rr round"]]},"voc":[["pea","완두콩"],["round","둥근"],["wrinkled","주름진"],["cross","교배하다"]]},
-{"id":"s_genetics_05","c":1,"q":"In Bulbasaur's garden, two Rr round peas (one R + one r) are crossed. What is the ratio of round to wrinkled peas?","help":"cross = pair up. R = round card (1 is enough to be round), r = wrinkled card. 4 : 1 = 1 of the second for every 4 of the first","a":["Round 1 : wrinkled 1","Round 3 : wrinkled 1","Round 1 : wrinkled 3","Round 2 : wrinkled 1"],"why":"Each pea gives R or r. Fill the 4 boxes of the table: RR, Rr, Rr, rr. The 3 boxes with R are round peas, and only the 1 rr box is wrinkled. So it is round 3 : wrinkled 1.","wrong":{"0":"You may expect half and half. But 3 of the 4 boxes have an R, so it is 3 : 1.","2":"You counted backwards. Any R makes it round: 3 round boxes and 1 wrinkled box.","3":"You counted only the 2 Rr boxes. RR is round too. 2 + 1 = 3, so it is 3 : 1."},"steps":["Each pea gives R or r (equally often)","Boxes in the table: 2 rows × 2 = 4","Fill them: RR, Rr, Rr, rr","Boxes with R: RR 1 + Rr 2 = 3 → round","rr 1 box → wrinkled. So 3 : 1"],"need":"With this math, a farmer can guess ahead how many of each pea will come out.","pic":{"type":"table","head":["","R from pea A","r from pea A"],"rows":[["R from pea B","?","?"],["r from pea B","?","?"]]},"viz":{"type":"table","head":["","R from pea A","r from pea A"],"rows":[["R from pea B","RR round","Rr round"],["r from pea B","Rr round","rr wrinkled"]]},"voc":[["pea","완두콩"],["ratio","비(몇 대 몇)"],["round","둥근"],["wrinkled","주름진"]]},
-{"id":"s_genetics_06","c":1,"q":"Children look like their mom and dad. Is it the genes, or living together? What is the biggest reason?","help":"gene = a card in the body's blueprint that sets traits like hair color and eye shape","a":["Same food while growing up","Half the genes from each","Living in the same house","Having similar names"],"why":"A child gets half of the gene cards from mom and half from dad. So traits from both show up. That is why children look like their parents even if raised apart.","wrong":{"0":"Food can change height or weight. But looking alike comes from the genes passed down.","2":"Living together can make people talk alike. But looks match even when apart, because of genes.","3":"People pick names, so names don't change looks. It's the genes, half from each."},"viz":{"type":"scene","items":[{"e":"👩","t":"Half from mom"},{"e":"➕"},{"e":"👨","t":"Half from dad"},{"e":"🟰"},{"e":"🧒","t":"Looks like both"}]},"voc":[["look like","닮다"],["gene","유전자"],["reason","까닭"],["similar","비슷한"]]},
-{"id":"s_genetics_07","c":3,"q":"If a person's sex chromosomes are one X and one Y (XY), what is their sex?","help":"sex chromosome = a chromosome (blueprint bundle) that decides male or female. There are two kinds, X and Y.","a":["Female","Could be either","It is not decided","Male"],"why":"The Y chromosome has a gene that says 'grow a male body.' So with a Y (XY) it's a male, and without it (XX) a female. Mom always gives an X, so if dad gives a Y, the baby is a boy.","wrong":{"0":"You may be thinking of XX. Two X's (XX) is female, and X with Y (XY) is male.","1":"One X and one Y may seem like both. But even one Y grows a male body. XY is male.","2":"It is already set by the sex chromosomes from mom and dad. XY, with a Y, is male."},"need":"Long ago people wrongly thought mom decided boy or girl. In fact, dad's X or Y decides it.","pic":{"type":"table","head":["","Dad gives X","Dad gives Y"],"rows":[["Mom: always X","XX → ?","XY → ?"]]},"viz":{"type":"table","head":["","Dad gives X","Dad gives Y"],"rows":[["Mom: always X","XX → female","XY → male"]]},"voc":[["sex","성별"],["chromosome","염색체"],["male","남성"],["female","여성"]]},
-{"id":"s_genetics_08","c":3,"q":"One human cell, like a skin cell, has 23 pairs of chromosomes. A pair is 2. How many chromosomes are there in all?","help":"chromosome = a bundle of long DNA wound up like thread. cell = a tiny room that makes up the body","a":["23","92","10","46"],"why":"You get 23 from mom and 23 from dad, and matching ones pair up. That makes 23 pairs. Each pair has 2, so 23 × 2 = 46.","wrong":{"0":"23 is the number of pairs. Each pair has 2, so 23 × 2 = 46.","1":"You doubled one time too many. Stop at 23 × 2 = 46. 46 × 2 = 92 is too many.","2":"23 pairs means more than 23. 10 is far too few. 23 × 2 = 46."},"steps":["1 pair = 2 chromosomes","23 pairs = 23 sets of 2 → 23 × 2","23 × 2 = 46","Check: mom 23 + dad 23 = 46"],"need":"A child gets 23 from each parent, so it takes after both, half and half.","viz":{"type":"icons","rows":[{"e":"📕","n":23,"t":"23 from mom"},{"e":"📘","n":23,"t":"23 from dad"}],"op":"+","total":"46 in all (23 pairs)"},"voc":[["cell","세포"],["pair","쌍"],["chromosome","염색체"],["skin","피부"]]},
-{"id":"s_genetics_09","c":0,"q":"Two Eevee twins have almost the same DNA. What kind of twins are they?","help":"cell = a tiny room that makes up the body. first cell = a baby's very first cell, made when mom's and dad's cells join","a":["Identical (from 1 first cell)","Fraternal (from 2 first cells)","DNA only as alike as siblings","No such twins (all differ)"],"why":"When a cell splits in two, it copies its DNA exactly. If 1 first cell splits and grows into two babies, they are identical twins. They came from the same cell, so their DNA is almost the same.","wrong":{"1":"Fraternal twins grow from 2 first cells. So their DNA differs about as much as siblings'.","2":"DNA as different as siblings' means fraternal. Almost the same DNA means identical.","3":"There are such twins! Identical twins come from the same cell, so their DNA is almost the same."},"viz":{"type":"flow","items":[{"e":"🥚","t":"1 first cell"},{"e":"✂️","t":"It splits in two"},{"e":"👯","t":"Twins with the same DNA"}]},"voc":[["twin","쌍둥이"],["identical","일란성의"],["fraternal","이란성의"],["sibling","형제자매"]]},
-{"id":"s_genetics_10","c":1,"q":"While a cell was copying DNA, one letter changed by chance, and a new trait appeared. What is this called?","help":"DNA letters = the 4 letters A, T, G, C that write the body's blueprint. cell = a tiny room of the body","a":["Crossing (pairing for babies)","Mutation (a sudden change)","Adaptation (fitting a home)","Digestion (breaking down food)"],"why":"When a cell copies DNA, sometimes a letter changes (say, C to G). This sudden change is called a mutation. It can be harmful, helpful, or have no effect at all.","wrong":{"0":"Crossing means pairing two living things to get babies. A copying change is a mutation.","2":"You thought it changed on purpose to fit a home. Letters change by chance. That's mutation.","3":"Digestion breaks food into small bits. A change in DNA letters is a mutation."},"need":"Over a very long time, new traits from mutations add up and living things slowly change (evolve).","viz":{"type":"table","head":["","DNA letters"],"rows":[["Before","A T G C A T"],["After","A T G G A T (C → G)"]],"hi":1},"voc":[["copy","베끼다"],["by chance","우연히"],["trait","특징"],["mutation","돌연변이"]]}
+ {
+  "id": "s_chem_bond_01",
+  "c": 1,
+  "q": "Water (H₂O) is a molecule: 1 oxygen atom and 2 hydrogen atoms holding hands. How are they stuck together?",
+  "help": "atom = a tiny bit of matter. electron = a − bit around an atom, proton = a + bit in the center of an atom",
+  "a": [
+   "One side steals all electrons",
+   "They share electrons",
+   "They share protons",
+   "They are just mixed, not stuck"
+  ],
+  "why": "An atom is happy when its outer shell has 8 electrons (2 for hydrogen). Oxygen has 6 and needs 2. Hydrogen has 1 and needs 1. Each side counts the shared electrons as its own, so all get full. This is a covalent bond.",
+  "wrong": {
+   "0": "That is an 'ionic bond,' like in salt. In water, oxygen and hydrogen share electrons (covalent bond).",
+   "2": "Protons are packed tight in the center (nucleus) and can't be shared. Atoms share outer electrons.",
+   "3": "Water isn't just a mix. The atoms hold on tightly as one unit, one molecule called H₂O."
+  },
+  "steps": [
+   "Oxygen is full at 8: 8 − 6 = needs 2",
+   "Hydrogen is small, full at 2: 2 − 1 = needs 1",
+   "Each side counts shared electrons as its own",
+   "Oxygen: own 6 + shared 2 = 8 → full",
+   "Hydrogen: own 1 + shared 1 = 2 → full"
+  ],
+  "viz": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "⚪",
+     "t": "Hydrogen H"
+    },
+    {
+     "e": "🔴",
+     "t": "Oxygen O"
+    },
+    {
+     "e": "⚪",
+     "t": "Hydrogen H"
+    }
+   ],
+   "cap": "Shared electrons: O gets 6+2=8, H gets 1+1=2"
+  },
+  "voc": [
+   [
+    "atom",
+    "원자"
+   ],
+   [
+    "electron",
+    "전자"
+   ],
+   [
+    "share",
+    "함께 쓰다"
+   ],
+   [
+    "stuck",
+    "붙은"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_02",
+  "c": 3,
+  "q": "Salt forms when a sodium ion (Na⁺) sticks to a chloride ion (Cl⁻, from chlorine gas). What force holds them?",
+  "help": "ion = an atom that lost or gained electrons (− bits). ⁺ = plus charge, ⁻ = minus charge. gravity = the pull between objects",
+  "a": [
+   "The force of a magnet",
+   "The force of sharing electrons",
+   "Gravity",
+   "The pull between + and −"
+  ],
+  "why": "Sodium gives away 1 electron and turns +. Chlorine takes it and turns −. Like hair sticking to a rubbed balloon, + and − pull each other. So they stick tight and become salt.",
+  "wrong": {
+   "0": "'Pull' may make you think of magnets. But it is an electric force: + and − charges pull each other.",
+   "1": "Sharing electrons is a 'covalent bond,' like in water. In salt, electrons move, and + and − pull.",
+   "2": "Gravity feels strong only with huge things like Earth or stars. Between atoms it is far too weak."
+  },
+  "steps": [
+   "Sodium: 11 plus bits and 11 electrons (−)",
+   "Na gives 1 electron to Cl: 11 − 1 = 10",
+   "11 plus, 10 minus → 1 extra + → Na⁺",
+   "Cl gains 1 electron, has extra − → Cl⁻",
+   "+ and − pull together → salt"
+  ],
+  "need": "Salt is made of ions, so it melts easily into water and makes soup salty.",
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔵",
+     "n": 7,
+     "t": "Chlorine's 7 outer electrons"
+    },
+    {
+     "e": "🔴",
+     "n": 1,
+     "t": "1 electron from sodium",
+     "c": "a"
+    }
+   ],
+   "op": "+",
+   "total": "7 + 1 = 8, full!"
+  },
+  "voc": [
+   [
+    "salt",
+    "소금"
+   ],
+   [
+    "sodium",
+    "나트륨"
+   ],
+   [
+    "force",
+    "힘"
+   ],
+   [
+    "pull",
+    "끌어당기다"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_03",
+  "c": 2,
+  "q": "The oxygen we breathe is written O₂. O is an oxygen atom, and the small ₂ means '2.' What kind of stuff is O₂?",
+  "help": "molecule = atoms holding hands. compound = different kinds of atoms joined. mixture = things mixed without joining",
+  "a": [
+   "A compound of two kinds of atoms",
+   "A single atom",
+   "A molecule of one kind of atom",
+   "A mixture of many things"
+  ],
+  "why": "O is an oxygen atom, and the small ₂ means there are 2. Two oxygen atoms hold hands, so it is a molecule made of just one kind of atom (oxygen).",
+  "wrong": {
+   "0": "2 atoms doesn't mean 2 kinds. Both are oxygen. A compound joins different kinds of atoms.",
+   "1": "The small ₂ means 2 atoms. It is a molecule of 2 oxygen atoms holding hands.",
+   "3": "A mixture is many things mixed, like air. O₂ is one thing: 2 oxygen atoms holding hands."
+  },
+  "steps": [
+   "O = an oxygen atom",
+   "₂ = 2 of them",
+   "Oxygen + oxygen → molecule of one kind"
+  ],
+  "viz": {
+   "type": "table",
+   "head": [
+    "Stuff",
+    "Atoms inside",
+    "What kind?"
+   ],
+   "rows": [
+    [
+     "O₂ oxygen",
+     "2 oxygen",
+     "one-kind molecule"
+    ],
+    [
+     "H₂O water",
+     "2 H + 1 O",
+     "compound (2 kinds)"
+    ],
+    [
+     "Air",
+     "many things",
+     "mixture"
+    ]
+   ],
+   "hi": 0
+  },
+  "voc": [
+   [
+    "breathe",
+    "숨 쉬다"
+   ],
+   [
+    "molecule",
+    "분자"
+   ],
+   [
+    "compound",
+    "화합물"
+   ],
+   [
+    "mixture",
+    "혼합물"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_04",
+  "c": 3,
+  "q": "Diamond sparkles and is very hard, but charcoal is black and breaks easily. Why are they so different?",
+  "help": "element = a basic kind of stuff. carbon = an element that is common in charcoal and pencil lead",
+  "a": [
+   "They are different elements",
+   "Someone colored them",
+   "Diamond has no carbon in it",
+   "Their carbon is joined differently"
+  ],
+  "why": "Lego blocks snapped tight are strong, but loosely stuck ones break. Diamond and charcoal are both carbon atoms. In diamond, each carbon holds tight with 4 hands on all sides. In charcoal, they are joined loosely.",
+  "wrong": {
+   "0": "They look different, so you may think so. But both are carbon. Only the way atoms join is different.",
+   "1": "No paint here. The carbon atoms join in a different shape, so hardness and color differ.",
+   "2": "Diamond is carbon too. If you heat it a lot, it burns like charcoal into carbon dioxide."
+  },
+  "steps": [
+   "Diamond and charcoal are both made of carbon",
+   "Carbon has 4 hands (bonds)",
+   "Diamond: all 4 hands hold tight → hard",
+   "Charcoal: loose, gappy joins → breaks easily"
+  ],
+  "need": "Changing how atoms join makes a very different material. That is a secret of new materials.",
+  "viz": {
+   "type": "plot",
+   "x": [
+    0,
+    10
+   ],
+   "y": [
+    0,
+    5
+   ],
+   "h": 250,
+   "step": 100,
+   "segs": [
+    {
+     "x1": 1,
+     "y1": 1.5,
+     "x2": 2,
+     "y2": 1.5,
+     "c": "ink"
+    },
+    {
+     "x1": 2,
+     "y1": 1.5,
+     "x2": 3,
+     "y2": 1.5,
+     "c": "ink"
+    },
+    {
+     "x1": 1,
+     "y1": 2.5,
+     "x2": 2,
+     "y2": 2.5,
+     "c": "ink"
+    },
+    {
+     "x1": 2,
+     "y1": 2.5,
+     "x2": 3,
+     "y2": 2.5,
+     "c": "ink"
+    },
+    {
+     "x1": 1,
+     "y1": 3.5,
+     "x2": 2,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 2,
+     "y1": 3.5,
+     "x2": 3,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 1,
+     "y1": 1.5,
+     "x2": 1,
+     "y2": 2.5,
+     "c": "ink"
+    },
+    {
+     "x1": 1,
+     "y1": 2.5,
+     "x2": 1,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 2,
+     "y1": 1.5,
+     "x2": 2,
+     "y2": 2.5,
+     "c": "ink"
+    },
+    {
+     "x1": 2,
+     "y1": 2.5,
+     "x2": 2,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 3,
+     "y1": 1.5,
+     "x2": 3,
+     "y2": 2.5,
+     "c": "ink"
+    },
+    {
+     "x1": 3,
+     "y1": 2.5,
+     "x2": 3,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 0.55,
+     "y1": 1.5,
+     "x2": 1,
+     "y2": 1.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 0.55,
+     "y1": 2.5,
+     "x2": 1,
+     "y2": 2.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 0.55,
+     "y1": 3.5,
+     "x2": 1,
+     "y2": 3.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 3,
+     "y1": 1.5,
+     "x2": 3.45,
+     "y2": 1.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 3,
+     "y1": 2.5,
+     "x2": 3.45,
+     "y2": 2.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 3,
+     "y1": 3.5,
+     "x2": 3.45,
+     "y2": 3.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 1,
+     "y1": 1.05,
+     "x2": 1,
+     "y2": 1.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 2,
+     "y1": 1.05,
+     "x2": 2,
+     "y2": 1.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 3,
+     "y1": 1.05,
+     "x2": 3,
+     "y2": 1.5,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 1,
+     "y1": 3.5,
+     "x2": 1,
+     "y2": 3.95,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 2,
+     "y1": 3.5,
+     "x2": 2,
+     "y2": 3.95,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 3,
+     "y1": 3.5,
+     "x2": 3,
+     "y2": 3.95,
+     "c": "ink",
+     "dash": true
+    },
+    {
+     "x1": 5.9,
+     "y1": 1.5,
+     "x2": 6.8,
+     "y2": 2,
+     "c": "ink"
+    },
+    {
+     "x1": 6.8,
+     "y1": 2,
+     "x2": 7.5,
+     "y2": 2.6,
+     "c": "ink"
+    },
+    {
+     "x1": 8.3,
+     "y1": 1.4,
+     "x2": 9.1,
+     "y2": 2.1,
+     "c": "ink"
+    },
+    {
+     "x1": 6.2,
+     "y1": 3.1,
+     "x2": 7.3,
+     "y2": 3.5,
+     "c": "ink"
+    },
+    {
+     "x1": 7.3,
+     "y1": 3.5,
+     "x2": 8.7,
+     "y2": 3.3,
+     "c": "ink"
+    },
+    {
+     "x1": 1,
+     "y1": 1.5,
+     "x2": 1,
+     "y2": 1.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 2,
+     "y1": 1.5,
+     "x2": 2,
+     "y2": 1.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 3,
+     "y1": 1.5,
+     "x2": 3,
+     "y2": 1.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 1,
+     "y1": 2.5,
+     "x2": 1,
+     "y2": 2.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 2,
+     "y1": 2.5,
+     "x2": 2,
+     "y2": 2.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 3,
+     "y1": 2.5,
+     "x2": 3,
+     "y2": 2.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 1,
+     "y1": 3.5,
+     "x2": 1,
+     "y2": 3.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 2,
+     "y1": 3.5,
+     "x2": 2,
+     "y2": 3.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 3,
+     "y1": 3.5,
+     "x2": 3,
+     "y2": 3.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 5.9,
+     "y1": 1.5,
+     "x2": 5.9,
+     "y2": 1.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 6.8,
+     "y1": 2,
+     "x2": 6.8,
+     "y2": 2,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 7.5,
+     "y1": 2.6,
+     "x2": 7.5,
+     "y2": 2.6,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 8.3,
+     "y1": 1.4,
+     "x2": 8.3,
+     "y2": 1.4,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 9.1,
+     "y1": 2.1,
+     "x2": 9.1,
+     "y2": 2.1,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 6.2,
+     "y1": 3.1,
+     "x2": 6.2,
+     "y2": 3.1,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 7.3,
+     "y1": 3.5,
+     "x2": 7.3,
+     "y2": 3.5,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 8.7,
+     "y1": 3.3,
+     "x2": 8.7,
+     "y2": 3.3,
+     "c": "b",
+     "label": "●"
+    },
+    {
+     "x1": 2,
+     "y1": 4.5,
+     "x2": 2,
+     "y2": 4.5,
+     "c": "ink",
+     "label": "💎 Diamond"
+    },
+    {
+     "x1": 7.6,
+     "y1": 4.5,
+     "x2": 7.6,
+     "y2": 4.5,
+     "c": "ink",
+     "label": "⚫ Charcoal"
+    },
+    {
+     "x1": 2,
+     "y1": 0.55,
+     "x2": 2,
+     "y2": 0.55,
+     "c": "ink",
+     "label": "4 hands, no gaps"
+    },
+    {
+     "x1": 7.6,
+     "y1": 0.55,
+     "x2": 7.6,
+     "y2": 0.55,
+     "c": "ink",
+     "label": "loose and gappy"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "diamond",
+    "다이아몬드"
+   ],
+   [
+    "charcoal",
+    "숯"
+   ],
+   [
+    "carbon",
+    "탄소"
+   ],
+   [
+    "joined",
+    "이어진"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_05",
+  "c": 3,
+  "q": "Water is lots of H₂O molecules (3 atoms holding hands). Boil it to get steam; cool it to get water. What breaks in boiling?",
+  "help": "atom = a tiny bit that matter is made of. electron = an even tinier bit moving around an atom",
+  "a": [
+   "H and O hands inside a molecule",
+   "The atom's center (nucleus)",
+   "All the electrons around atoms",
+   "The pull between molecules"
+  ],
+  "why": "Cool steam and you get water again! So H₂O molecules stay whole when boiling. Water molecules gather because they pull on each other a little. Boiling breaks only this pull, and they fly off one by one.",
+  "wrong": {
+   "0": "You thought the molecules break apart. But cooled steam turns back into water, so H₂O stays whole.",
+   "1": "A nucleus is held super tight. The heat of boiling water (100 °C) can't budge it.",
+   "2": "Electrons stay around their atoms. Only the weak pull between molecules breaks."
+  },
+  "steps": [
+   "Cooled, it's water again → H₂O stays whole",
+   "Water: H₂O molecules pull together a little",
+   "With heat, molecules move fast",
+   "The pull between them breaks, and they scatter",
+   "The H₂O molecule itself stays the same!"
+  ],
+  "need": "Collect steam and cool it to get water. That's how we can get drinking water from seawater.",
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "💧",
+     "t": "Water: molecules pull together a little"
+    },
+    {
+     "e": "🔥",
+     "t": "Boiling breaks the pull"
+    },
+    {
+     "e": "☁️",
+     "t": "Steam: whole H₂O scatters"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "boil",
+    "끓이다"
+   ],
+   [
+    "steam",
+    "수증기"
+   ],
+   [
+    "molecule",
+    "분자"
+   ],
+   [
+    "break",
+    "끊어지다"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_06",
+  "c": 2,
+  "q": "Squirtle put wires into salt water and a bulb lit up. But it doesn't light in sugar water. Why?",
+  "help": "wire = a line that electricity goes through. bulb = a small lamp that shines when electricity flows",
+  "a": [
+   "Sugar never melts into water",
+   "Salt bits are heavier",
+   "Salt turns into charged bits",
+   "Sugar hates electricity"
+  ],
+  "why": "For current to flow, charged bits must move. In water, salt splits into + sodium and − chloride bits (ions) that float and carry electricity. Sugar melts in too, but its bits have no charge.",
+  "wrong": {
+   "0": "Sugar melts into water well. But it doesn't split into charged bits, so it can't carry electricity.",
+   "1": "Weight doesn't matter. Salt splits into + and − bits (ions) that carry the electricity.",
+   "3": "Stuff has no likes or dislikes. Sugar water has no ions to carry electricity."
+  },
+  "steps": [
+   "Electricity = charged bits moving in a line",
+   "Salt water: + and − bits move → 💡",
+   "Sugar water: only no-charge bits → no light"
+  ],
+  "need": "Don't touch electric things with wet hands. Ions in sweat and water carry electricity.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "Thing",
+    "Moving charged bits",
+    "Bulb"
+   ],
+   "rows": [
+    [
+     "🧂 Salt water",
+     "+sodium, −chloride",
+     "On 💡"
+    ],
+    [
+     "🍬 Sugar water",
+     "none",
+     "Off ❌"
+    ]
+   ],
+   "hi": 0
+  },
+  "voc": [
+   [
+    "wire",
+    "전선"
+   ],
+   [
+    "bulb",
+    "전구"
+   ],
+   [
+    "charged",
+    "전기를 띤"
+   ],
+   [
+    "heavier",
+    "더 무거운"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_07",
+  "c": 3,
+  "q": "Water and oil are made of molecules. Shake them hard in a cup, and they soon split into two layers again. Why?",
+  "a": [
+   "Oil is lighter",
+   "Water hates oil",
+   "Their temperatures differ",
+   "Their molecules pull differently"
+  ],
+  "why": "A water molecule is a bit + on one side and a bit − on the other, so water molecules cling together. Oil molecules have almost no charge, so water doesn't pull them. That is why they gather apart.",
+  "wrong": {
+   "0": "Lighter oil does float on top. But they don't mix because the pull between molecules is different.",
+   "1": "Stuff has no feelings. Water molecules just pull each other strongly and hardly pull oil.",
+   "2": "At the same temperature, they still don't mix. Their different pulls keep them apart."
+  },
+  "steps": [
+   "In water, oxygen pulls shared electrons harder",
+   "Water: O side a bit −, H side a bit +",
+   "+ and − pull, so water sticks to water",
+   "Oil molecules have no charge, so can't join",
+   "Water clumps up, and oil gathers apart"
+  ],
+  "need": "That's why we wash oily dishes with soap. Soap grabs both water and oil.",
+  "viz": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "💧",
+     "t": "Water molecules cling"
+    },
+    {
+     "e": "🟡",
+     "t": "Oil drops can't join"
+    }
+   ],
+   "cap": "Water sticks to water, so oil makes a layer"
+  },
+  "voc": [
+   [
+    "oil",
+    "기름"
+   ],
+   [
+    "shake",
+    "흔들다"
+   ],
+   [
+    "layer",
+    "층"
+   ],
+   [
+    "pull",
+    "끌리는 힘"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_08",
+  "c": 2,
+  "q": "A carbon atom has 4 electrons in its outer shell. 8 makes it full. If it makes one hand (bond) per missing one, how many?",
+  "help": "electron = a tiny − bit that moves around an atom. shell = a layer where electrons move",
+  "a": [
+   "1",
+   "2",
+   "4",
+   "8"
+  ],
+  "why": "Carbon has 4 outer electrons. To fill up to 8, it needs 8 − 4 = 4 more. So it makes 4 hands, each sharing an electron with another atom.",
+  "wrong": {
+   "0": "1 hand is hydrogen. Its tiny shell is full at 2, so 2 − 1 = 1. Carbon needs 8 − 4 = 4.",
+   "1": "2 hands is oxygen, with 6 outer electrons (8 − 6 = 2). Carbon has 4, so it makes 4 hands.",
+   "3": "8 is the number in a full shell. Carbon is missing 4, so it has 8 − 4 = 4 hands."
+  },
+  "steps": [
+   "Carbon's outer electrons: 4",
+   "It needs 8 to be full",
+   "8 − 4 = 4 missing",
+   "One hand for each missing one → 4"
+  ],
+  "need": "With 4 hands, carbon links into chains and rings that make sugar, plastic and even our bodies.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "Atom",
+    "Outer electrons",
+    "Missing = hands"
+   ],
+   "rows": [
+    [
+     "H (full at 2)",
+     "1",
+     "2 − 1 = 1"
+    ],
+    [
+     "Oxygen O",
+     "6",
+     "8 − 6 = 2"
+    ],
+    [
+     "Carbon C",
+     "4",
+     "8 − 4 = 4"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "carbon",
+    "탄소"
+   ],
+   [
+    "shell",
+    "껍질"
+   ],
+   [
+    "bond",
+    "결합"
+   ],
+   [
+    "missing",
+    "모자란"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_09",
+  "c": 2,
+  "q": "A metal spoon has atoms, with electrons (− bits) around them. Pikachu's electricity flows well through it. Why?",
+  "help": "atom = a tiny bit that matter is made of. ion = an atom that lost or gained electrons and has a charge",
+  "a": [
+   "The metal is an ion",
+   "Metal atoms travel around",
+   "Electrons move around freely",
+   "The metal is cold"
+  ],
+  "why": "Electric current means charged bits moving in a line. In metal, the outer electrons don't stick to one atom. They roam freely between atoms, so metal carries electricity well.",
+  "wrong": {
+   "0": "In salt water, floating ions carry electricity. In metal, atoms stay put and free electrons carry it.",
+   "1": "Metal atoms stay in their places. Electrons moving freely between them carry the electricity.",
+   "3": "It's not the cold. Warm metal carries electricity too, thanks to its many free electrons."
+  },
+  "need": "So wires have metal like copper inside, wrapped in rubber or plastic that blocks electricity.",
+  "viz": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "⚡",
+     "t": "Pikachu's zap"
+    },
+    {
+     "e": "🥄",
+     "t": "Metal spoon"
+    },
+    {
+     "e": "🔵",
+     "t": "Free electrons"
+    }
+   ],
+   "cap": "Metal atoms stay put; only electrons move"
+  },
+  "voc": [
+   [
+    "metal",
+    "금속"
+   ],
+   [
+    "spoon",
+    "숟가락"
+   ],
+   [
+    "flow",
+    "흐르다"
+   ],
+   [
+    "freely",
+    "자유롭게"
+   ]
+  ]
+ },
+ {
+  "id": "s_chem_bond_10",
+  "c": 1,
+  "q": "Sodium (Na) has just 1 electron in its outer shell. An outer shell with 8 is full. What is the easiest thing to do?",
+  "help": "electron = − bit around the atom (blue dot); shells hold 2, 8, 1. protons (+) and neutrons = bits in the center",
+  "a": [
+   "Take in 7 more electrons",
+   "Give away 1 electron",
+   "Stay as it is",
+   "Give away a proton"
+  ],
+  "why": "Sodium's shells hold 2, 8 and 1 from the inside. If it gives away the outer 1, the full shell of 8 becomes the outside one. That is much easier than taking 7, so it becomes Na⁺.",
+  "wrong": {
+   "0": "Taking 7 would make 8 too. But giving away 1 is far easier than taking 7. So it gives away 1.",
+   "2": "Having just 1 outer electron is not stable. That's why sodium reacts very easily.",
+   "3": "Protons are stuck tight in the nucleus and aren't given away. Atoms give away outer electrons."
+  },
+  "steps": [
+   "Sodium's electrons: 2 + 8 + 1 = 11",
+   "Give away the outer 1: 2 + 8",
+   "8 on the outside → full!",
+   "It lost one −, so 1 extra + → Na⁺"
+  ],
+  "need": "Sodium gives away its electron easily, so when it meets chlorine, it makes salt.",
+  "pic": {
+   "type": "atom",
+   "p": 11,
+   "n": 12,
+   "shells": [
+    2,
+    8,
+    1
+   ],
+   "label": "Sodium: 2, 8, and 1 outside"
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Way",
+    "Electrons moved",
+    "How is it?"
+   ],
+   "rows": [
+    [
+     "Give 1",
+     "1",
+     "😀 easy"
+    ],
+    [
+     "Take 7",
+     "7",
+     "😵 hard"
+    ]
+   ],
+   "hi": 0
+  },
+  "voc": [
+   [
+    "outer",
+    "바깥의"
+   ],
+   [
+    "shell",
+    "껍질"
+   ],
+   [
+    "easy",
+    "쉬운"
+   ],
+   [
+    "give away",
+    "내놓다"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_01",
+  "c": 3,
+  "q": "Water and air are made of molecules, which are atoms holding hands. In a chemical reaction, what stays the same?",
+  "help": "chemical reaction = stuff turns into new stuff (charcoal burns, iron rusts). property = what stuff is like",
+  "a": [
+   "The kinds of molecules",
+   "The color of the stuff",
+   "The properties of the stuff",
+   "The kinds and number of atoms"
+  ],
+  "why": "In a chemical reaction, atoms swap partners. Molecules change shape, like rebuilt Lego, but atoms don't vanish or appear. So their kinds and number stay the same.",
+  "wrong": {
+   "0": "Molecules are groups of atoms, so they change. Hydrogen and oxygen molecules turn into water.",
+   "1": "Color can change. Shiny iron turns reddish brown when it rusts. The atoms stay the same.",
+   "2": "New stuff has new properties. Hydrogen catches fire, but water puts fire out."
+  },
+  "steps": [
+   "Before: 2 hydrogen molecules + 1 oxygen one",
+   "Atoms: hydrogen 2 + 2 = 4, oxygen 2",
+   "After: 2 water molecules (each H 2, O 1)",
+   "Atoms: H 2 + 2 = 4, O 1 + 1 = 2",
+   "Partners change, but atom numbers don't"
+  ],
+  "viz": {
+   "type": "table",
+   "head": [
+    "",
+    "Before",
+    "After"
+   ],
+   "rows": [
+    [
+     "What?",
+     "hydrogen + oxygen",
+     "water"
+    ],
+    [
+     "Molecules",
+     "2 H₂ and 1 O₂",
+     "2 water"
+    ],
+    [
+     "H atoms",
+     "4",
+     "4"
+    ],
+    [
+     "O atoms",
+     "2",
+     "2"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "chemical reaction",
+    "화학 반응"
+   ],
+   [
+    "stay",
+    "그대로 있다"
+   ],
+   [
+    "property",
+    "성질"
+   ],
+   [
+    "number",
+    "개수"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_02",
+  "c": 0,
+  "q": "Charmander burned charcoal, and only a little light ash was left. Why did the charcoal get so much lighter?",
+  "help": "ash = powder left after burning. gas = stuff that spreads unseen, like air. mass = amount of matter. carbon = what charcoal is made of",
+  "a": [
+   "A gas flew away",
+   "Mass just vanished",
+   "Ash is heavier",
+   "The carbon stopped existing"
+  ],
+  "why": "The carbon in charcoal joined oxygen in the air and became carbon dioxide (a gas you breathe out), which flew away. Burn it in a tightly shut box, and the total weight, gas and all, stays the same.",
+  "wrong": {
+   "1": "It shrinks before your eyes, I know. But mass doesn't vanish. It just flew off as a gas.",
+   "2": "The ash is much lighter than the charcoal was. The rest flew away as carbon dioxide gas.",
+   "3": "Atoms don't disappear. The carbon paired with oxygen and is in the carbon dioxide gas."
+  },
+  "steps": [
+   "Charcoal = mostly carbon",
+   "12 g of carbon meets 32 g of oxygen in the air",
+   "12 + 32 = 44 g of carbon dioxide gas forms",
+   "The gas flies away unseen",
+   "Look only at the ash, and it seems lighter"
+  ],
+  "need": "So burning wood or coal adds more carbon dioxide to the air.",
+  "viz": {
+   "type": "balance",
+   "L": "12g+32g",
+   "R": "44g",
+   "steps": [
+    {
+     "L": "12g+32g",
+     "R": "44g",
+     "say": "Left: carbon + oxygen. Right: gas"
+    },
+    {
+     "L": "44g",
+     "R": "44g",
+     "say": "12 + 32 = 44, the same!"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "ash",
+    "재"
+   ],
+   [
+    "burn",
+    "태우다"
+   ],
+   [
+    "lighter",
+    "더 가벼운"
+   ],
+   [
+    "vanish",
+    "사라지다"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_03",
+  "c": 0,
+  "q": "Hydrogen and oxygen make water. The atom count must match before and after. What goes in □ for 2H₂ + O₂ → □?",
+  "help": "H = hydrogen, O = oxygen. small number = atoms in a group (none = 1). big number in front = groups. → = turns into",
+  "a": [
+   "2H₂O",
+   "H₂O₂",
+   "H₂O",
+   "2HO"
+  ],
+  "why": "On the left there are 2 × 2 = 4 H atoms and 2 O atoms. One H₂O has 2 H and 1 O. Two waters have 4 H and 2 O, a perfect match. So it is 2H₂O!",
+  "wrong": {
+   "1": "H₂O₂ is a different thing, hydrogen peroxide (for cleaning cuts). Water is H₂O, and we get 2: 2H₂O.",
+   "2": "One H₂O has only 2 hydrogens. To use all 4 from the left, you need 2 waters: 2H₂O.",
+   "3": "There is no water molecule called HO. Water is always H₂O (2 H + 1 O), and we get 2 of them."
+  },
+  "steps": [
+   "Left hydrogen: 2H₂ → 2 × 2 = 4",
+   "Left oxygen: O₂ → 2",
+   "2H₂O: H 2 × 2 = 4, O 2 × 1 = 2",
+   "Both sides have 4 and 2 ✅"
+  ],
+  "need": "Balancing an equation tells us ahead of time how much of each material we need.",
+  "pic": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "⚪",
+     "n": 4,
+     "per": 2,
+     "t": "2H₂: 2 groups of 2 hydrogens"
+    },
+    {
+     "e": "🔴",
+     "n": 2,
+     "per": 2,
+     "t": "O₂: 1 group of 2 oxygens",
+     "c": "a"
+    }
+   ],
+   "op": "+",
+   "total": "→ □ = ?"
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "Atom",
+    "Left (2H₂ + O₂)",
+    "Right (2H₂O)"
+   ],
+   "rows": [
+    [
+     "Hydrogen H",
+     "2 × 2 = 4",
+     "2 × 2 = 4"
+    ],
+    [
+     "Oxygen O",
+     "1 × 2 = 2",
+     "2 × 1 = 2"
+    ]
+   ]
+  },
+  "voc": [
+   [
+    "hydrogen",
+    "수소"
+   ],
+   [
+    "oxygen",
+    "산소"
+   ],
+   [
+    "atom",
+    "원자"
+   ],
+   [
+    "match",
+    "맞다"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_04",
+  "c": 1,
+  "q": "An iron nail got rusty. If you collect it all, rust too, how does the weight compare to before it rusted?",
+  "help": "rust = reddish brown stuff that forms on iron",
+  "a": [
+   "Less, as all the iron is gone",
+   "More, as oxygen joined it",
+   "No change at all",
+   "Less, as rust falls off"
+  ],
+  "why": "Rust is iron oxide, made when oxygen in the air joins iron. If 3 g of oxygen joins 7 g of iron, the rust is 7 + 3 = 10 g. It gets heavier by the oxygen that joined.",
+  "wrong": {
+   "0": "Rusty iron looks ruined, I know. But the iron isn't gone. It joins oxygen and becomes rust.",
+   "2": "Oxygen from the air stuck to the iron, so it gets heavier. 7 g of iron can become 10 g of rust.",
+   "3": "Collect the fallen rust too, and it's heavier than the iron was, because oxygen joined it."
+  },
+  "steps": [
+   "7 g of iron meets oxygen in the air",
+   "3 g of oxygen joins the iron",
+   "7 + 3 = 10 g of rust",
+   "10 − 7 = 3 g heavier!"
+  ],
+  "need": "So we paint the iron on bridges and ships to keep oxygen from touching it.",
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "🔩",
+     "n": 7,
+     "t": "7 g of iron"
+    },
+    {
+     "e": "💨",
+     "n": 3,
+     "t": "3 g of oxygen from air",
+     "c": "a"
+    }
+   ],
+   "op": "+",
+   "total": "10 g of rust → heavier than at first!"
+  },
+  "voc": [
+   [
+    "nail",
+    "못"
+   ],
+   [
+    "rust",
+    "녹"
+   ],
+   [
+    "weight",
+    "무게"
+   ],
+   [
+    "iron",
+    "철"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_05",
+  "c": 3,
+  "q": "Charmander's flame spread faster on sawdust than on a thick log. Why does sawdust burn faster?",
+  "help": "sawdust = tiny bits of wood made when you cut wood with a saw",
+  "a": [
+   "Sawdust is heavier",
+   "Sawdust cannot burn",
+   "There is no oxygen in sawdust",
+   "More of it touches the air"
+  ],
+  "why": "Wood starts burning on the outside, where it meets oxygen. Cut it small, and hidden insides become outsides. The surface area (all the outside added up) gets much bigger, so it catches fire and burns fast.",
+  "wrong": {
+   "0": "Sawdust is actually light. Its tiny bits touch the air in many places, so it burns fast.",
+   "1": "Sawdust is wood like a log, so it burns. It burns even faster because more of it touches air.",
+   "2": "The oxygen is in the air, not inside sawdust. Tiny bits have more surface touching that oxygen."
+  },
+  "steps": [
+   "Big cube (2 cm side), one face: 2 × 2 = 4",
+   "6 faces: 6 × 4 = 24",
+   "Cut in halves: 2 × 2 × 2 = 8 small cubes",
+   "Each small face is 1: 8 cubes × 6 faces = 48",
+   "24 → 48, 2 times! Smaller bits, more surface"
+  ],
+  "need": "So flour mills are careful with flying flour. Flour dust in the air can catch fire very fast.",
+  "viz": {
+   "type": "plot",
+   "x": [
+    0,
+    12.2
+   ],
+   "y": [
+    0,
+    4.6
+   ],
+   "h": 171,
+   "step": 100,
+   "segs": [
+    {
+     "x1": 0.6,
+     "y1": 1.2,
+     "x2": 2.6,
+     "y2": 1.2,
+     "c": "a"
+    },
+    {
+     "x1": 2.6,
+     "y1": 1.2,
+     "x2": 2.6,
+     "y2": 3.2,
+     "c": "a"
+    },
+    {
+     "x1": 2.6,
+     "y1": 3.2,
+     "x2": 0.6,
+     "y2": 3.2,
+     "c": "a"
+    },
+    {
+     "x1": 0.6,
+     "y1": 3.2,
+     "x2": 0.6,
+     "y2": 1.2,
+     "c": "a"
+    },
+    {
+     "x1": 0.6,
+     "y1": 3.2,
+     "x2": 1.6,
+     "y2": 4,
+     "c": "a"
+    },
+    {
+     "x1": 2.6,
+     "y1": 3.2,
+     "x2": 3.6,
+     "y2": 4,
+     "c": "a"
+    },
+    {
+     "x1": 2.6,
+     "y1": 1.2,
+     "x2": 3.6,
+     "y2": 2,
+     "c": "a"
+    },
+    {
+     "x1": 1.6,
+     "y1": 4,
+     "x2": 3.6,
+     "y2": 4,
+     "c": "a"
+    },
+    {
+     "x1": 3.6,
+     "y1": 4,
+     "x2": 3.6,
+     "y2": 2,
+     "c": "a"
+    },
+    {
+     "x1": 5,
+     "y1": 1,
+     "x2": 6,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 1,
+     "x2": 6,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 2,
+     "x2": 5,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 2,
+     "x2": 5,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 2,
+     "x2": 5.5,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 2,
+     "x2": 6.5,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 1,
+     "x2": 6.5,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 5.5,
+     "y1": 2.4,
+     "x2": 6.5,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 6.5,
+     "y1": 2.4,
+     "x2": 6.5,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 1,
+     "x2": 7.75,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 1,
+     "x2": 7.75,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 2,
+     "x2": 6.75,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 2,
+     "x2": 6.75,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 2,
+     "x2": 7.25,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 2,
+     "x2": 8.25,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 1,
+     "x2": 8.25,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 7.25,
+     "y1": 2.4,
+     "x2": 8.25,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 8.25,
+     "y1": 2.4,
+     "x2": 8.25,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 1,
+     "x2": 9.5,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 1,
+     "x2": 9.5,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 2,
+     "x2": 8.5,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 2,
+     "x2": 8.5,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 2,
+     "x2": 9,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 2,
+     "x2": 10,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 1,
+     "x2": 10,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 9,
+     "y1": 2.4,
+     "x2": 10,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 10,
+     "y1": 2.4,
+     "x2": 10,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 1,
+     "x2": 11.25,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 1,
+     "x2": 11.25,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 2,
+     "x2": 10.25,
+     "y2": 2,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 2,
+     "x2": 10.25,
+     "y2": 1,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 2,
+     "x2": 10.75,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 2,
+     "x2": 11.75,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 1,
+     "x2": 11.75,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 10.75,
+     "y1": 2.4,
+     "x2": 11.75,
+     "y2": 2.4,
+     "c": "b"
+    },
+    {
+     "x1": 11.75,
+     "y1": 2.4,
+     "x2": 11.75,
+     "y2": 1.4,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 2.75,
+     "x2": 6,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 2.75,
+     "x2": 6,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 3.75,
+     "x2": 5,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 3.75,
+     "x2": 5,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 5,
+     "y1": 3.75,
+     "x2": 5.5,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 3.75,
+     "x2": 6.5,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 6,
+     "y1": 2.75,
+     "x2": 6.5,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 5.5,
+     "y1": 4.15,
+     "x2": 6.5,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 6.5,
+     "y1": 4.15,
+     "x2": 6.5,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 2.75,
+     "x2": 7.75,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 2.75,
+     "x2": 7.75,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 3.75,
+     "x2": 6.75,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 3.75,
+     "x2": 6.75,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 6.75,
+     "y1": 3.75,
+     "x2": 7.25,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 3.75,
+     "x2": 8.25,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 7.75,
+     "y1": 2.75,
+     "x2": 8.25,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 7.25,
+     "y1": 4.15,
+     "x2": 8.25,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 8.25,
+     "y1": 4.15,
+     "x2": 8.25,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 2.75,
+     "x2": 9.5,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 2.75,
+     "x2": 9.5,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 3.75,
+     "x2": 8.5,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 3.75,
+     "x2": 8.5,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 8.5,
+     "y1": 3.75,
+     "x2": 9,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 3.75,
+     "x2": 10,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 9.5,
+     "y1": 2.75,
+     "x2": 10,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 9,
+     "y1": 4.15,
+     "x2": 10,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 10,
+     "y1": 4.15,
+     "x2": 10,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 2.75,
+     "x2": 11.25,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 2.75,
+     "x2": 11.25,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 3.75,
+     "x2": 10.25,
+     "y2": 3.75,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 3.75,
+     "x2": 10.25,
+     "y2": 2.75,
+     "c": "b"
+    },
+    {
+     "x1": 10.25,
+     "y1": 3.75,
+     "x2": 10.75,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 3.75,
+     "x2": 11.75,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 11.25,
+     "y1": 2.75,
+     "x2": 11.75,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 10.75,
+     "y1": 4.15,
+     "x2": 11.75,
+     "y2": 4.15,
+     "c": "b"
+    },
+    {
+     "x1": 11.75,
+     "y1": 4.15,
+     "x2": 11.75,
+     "y2": 3.15,
+     "c": "b"
+    },
+    {
+     "x1": 2.1,
+     "y1": 0.5,
+     "x2": 2.1,
+     "y2": 0.5,
+     "c": "a",
+     "label": "1 big: surface 24"
+    },
+    {
+     "x1": 8.4,
+     "y1": 0.45,
+     "x2": 8.4,
+     "y2": 0.45,
+     "c": "b",
+     "label": "8 small: surface 48"
+    }
+   ],
+   "vecs": [
+    {
+     "from": [
+      3.85,
+      2.6
+     ],
+     "x": 4.75,
+     "y": 2.6,
+     "c": "c",
+     "label": "cut",
+     "ly": -12,
+     "lx": -11
+    }
+   ]
+  },
+  "voc": [
+   [
+    "sawdust",
+    "톱밥"
+   ],
+   [
+    "log",
+    "장작"
+   ],
+   [
+    "spread",
+    "번지다"
+   ],
+   [
+    "thick",
+    "굵은"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_06",
+  "c": 1,
+  "q": "In a chemical reaction, what does a 'catalyst' do?",
+  "help": "chemical reaction = stuff turns into new stuff (like iron rusting)",
+  "a": [
+   "It gets all used up",
+   "It helps but stays unchanged",
+   "It changes what is made",
+   "It stops the reaction"
+  ],
+  "why": "A catalyst is like a tunnel through a tall mountain. It opens an easier, faster way for the reaction. It stays the same afterward and can be used again. Digestive enzymes in your body are catalysts.",
+  "wrong": {
+   "0": "You add it, so it seems used up. But a catalyst stays after the reaction and can be used again.",
+   "2": "The same stuff is made. A catalyst just helps that reaction happen faster.",
+   "3": "What slows or stops a reaction is an 'inhibitor.' A catalyst does the opposite: it helps."
+  },
+  "steps": [
+   "Reaction = materials turn into new stuff",
+   "A catalyst makes it easier and faster",
+   "After the reaction, the catalyst is still there",
+   "So it can be used again and again"
+  ],
+  "need": "Cars have a catalyst inside a part that makes their exhaust gas cleaner.",
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🧪",
+     "t": "Material A + material B"
+    },
+    {
+     "e": "🧑‍🔧",
+     "t": "The catalyst helps it go fast"
+    },
+    {
+     "e": "✨",
+     "t": "New stuff + same catalyst"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "catalyst",
+    "촉매"
+   ],
+   [
+    "used up",
+    "다 쓰인"
+   ],
+   [
+    "unchanged",
+    "변하지 않은"
+   ],
+   [
+    "reaction",
+    "반응"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_07",
+  "c": 0,
+  "q": "Raising the temperature usually makes a chemical reaction faster. Why?",
+  "help": "particle = a piece of matter too tiny to see. chemical reaction = stuff turns into new stuff",
+  "a": [
+   "They crash more often and harder",
+   "Many more particles appear",
+   "The particles freeze",
+   "The stuff gets lighter"
+  ],
+  "why": "A reaction happens when particles bump into each other. When it is hot, they move fast and crash more often and harder. So the reaction speeds up.",
+  "wrong": {
+   "1": "Heating doesn't add particles. The same ones move faster and bump more often.",
+   "2": "Freezing slows them down. As it gets warmer, particles move faster.",
+   "3": "Heating doesn't change the weight. Fast particles just bump more often."
+  },
+  "steps": [
+   "Reaction = particles crash and swap partners",
+   "Heat makes particles move faster",
+   "They crash more often and harder",
+   "So the reaction speeds up!"
+  ],
+  "need": "That's why food goes in the fridge. Cold slows the reactions that spoil food.",
+  "viz": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "🧊",
+     "t": "Cold: slow, slow"
+    },
+    {
+     "e": "🔥",
+     "t": "Hot: zoom, zoom"
+    }
+   ],
+   "cap": "Faster bits crash more often and harder"
+  },
+  "voc": [
+   [
+    "temperature",
+    "온도"
+   ],
+   [
+    "particle",
+    "알갱이"
+   ],
+   [
+    "crash",
+    "부딪치다"
+   ],
+   [
+    "freeze",
+    "얼다"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_08",
+  "c": 2,
+  "q": "When stuff meets oxygen and blazes, like a campfire, it's called 'combustion.' What happens to the energy?",
+  "help": "energy = what lets things heat up, move and shine. It is in food, fuel and electricity.",
+  "a": [
+   "It soaks up heat",
+   "Energy does not change",
+   "It comes out as heat and light",
+   "The energy disappears"
+  ],
+  "why": "In combustion, stuff quickly joins with oxygen and lets out its hidden energy as heat and light. That is why it is warm and bright by a campfire.",
+  "wrong": {
+   "0": "If it soaked up heat, it would get cold nearby. A campfire is warm, so it gives out heat.",
+   "1": "With no change, the fire wouldn't be warm or bright. Burning gives heat and light.",
+   "3": "Energy doesn't vanish; it changes form. Stored energy comes out as heat and light."
+  },
+  "need": "Gas stoves, car engines and coal power plants all get energy from combustion.",
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🪵",
+     "t": "Wood + oxygen"
+    },
+    {
+     "e": "🔥",
+     "t": "They join fast (combustion)"
+    },
+    {
+     "e": "♨️",
+     "t": "Heat and light come out"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "campfire",
+    "모닥불"
+   ],
+   [
+    "combustion",
+    "연소"
+   ],
+   [
+    "energy",
+    "에너지"
+   ],
+   [
+    "heat",
+    "열"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_09",
+  "c": 2,
+  "q": "In a tightly closed bottle, vinegar and baking soda react and make bubbles (gas). What about the whole bottle's weight?",
+  "help": "baking soda = a white powder used to make bread puff up",
+  "a": [
+   "It gets lighter",
+   "It gets heavier",
+   "It stays the same",
+   "It drops to half"
+  ],
+  "why": "Atoms (tiny bits of matter) don't vanish in a reaction. The bubbles (carbon dioxide) are trapped in the bottle, so the total weight stays the same. Only an open bottle gets lighter, as gas escapes.",
+  "wrong": {
+   "0": "Gas forms, so it may seem lighter. But the lid is shut, so the gas can't leave. Same weight.",
+   "1": "Puffy bubbles may seem heavy, but no new atoms appear. The total weight stays the same.",
+   "3": "Nothing disappears to make it half. The atoms are all there, so the weight is the same."
+  },
+  "steps": [
+   "Before: bottle + vinegar + soda = 100 g",
+   "Reaction: bubbles (gas) form",
+   "The lid is shut, so gas can't get out",
+   "After the reaction, still 100 g"
+  ],
+  "need": "A shut bottle can burst from gas. Use a balloon on top and do it with a grown-up!",
+  "viz": {
+   "type": "plot",
+   "x": [
+    0,
+    5
+   ],
+   "y": [
+    96,
+    101
+   ],
+   "fns": [
+    {
+     "f": "100",
+     "label": "closed bottle: still 100 g",
+     "lx": 2.5
+    },
+    {
+     "f": "98+2*exp(-x)",
+     "label": "open bottle: lighter",
+     "lx": 3.6
+    }
+   ],
+   "xl": "time (minutes)",
+   "yl": "total weight (g)",
+   "step": 1
+  },
+  "voc": [
+   [
+    "closed",
+    "닫힌"
+   ],
+   [
+    "vinegar",
+    "식초"
+   ],
+   [
+    "bubble",
+    "거품"
+   ],
+   [
+    "weight",
+    "무게"
+   ]
+  ]
+ },
+ {
+  "id": "s_reaction_10",
+  "c": 1,
+  "q": "In the reaction where iron rusts, what was there before the reaction (the reactants)?",
+  "help": "rust = reddish brown stuff that forms on iron. iron oxide = another name for rust",
+  "a": [
+   "Rust (iron oxide)",
+   "Iron and oxygen",
+   "Iron and rust",
+   "Oxygen and rust"
+  ],
+  "why": "Rust forms when iron meets oxygen in the air. So the stuff before the reaction (reactants) is iron and oxygen. The new rust is the product.",
+  "wrong": {
+   "0": "Rust is what forms at the end (the product). Before that, there were iron and oxygen.",
+   "2": "Rust forms after the reaction, so it wasn't there before. The reactants are iron and oxygen.",
+   "3": "Rust is the result of the reaction. What was there first was iron and oxygen."
+  },
+  "steps": [
+   "Equation: iron + oxygen → rust (iron oxide)",
+   "Left of the arrow = before = reactants",
+   "Right of the arrow = after = products"
+  ],
+  "need": "Knowing the reactants helps us stop rust. Block oxygen, and less rust forms.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "Left of → (before)",
+    "Right of → (after)"
+   ],
+   "rows": [
+    [
+     "🔩 iron + 💨 oxygen",
+     "🟤 rust"
+    ],
+    [
+     "reactants",
+     "product"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "rust",
+    "녹"
+   ],
+   [
+    "iron",
+    "철"
+   ],
+   [
+    "before",
+    "~전에"
+   ],
+   [
+    "reactant",
+    "반응물"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_01",
+  "c": 0,
+  "q": "What shape is DNA, the blueprint of our body?",
+  "help": "DNA = a tiny blueprint telling how to build your body. It is in almost every cell (a tiny room in your body).",
+  "a": [
+   "A twisted ladder",
+   "One straight line",
+   "A round ball",
+   "A square box"
+  ],
+  "why": "DNA is like a twisted ladder, with two strands (thread-like lines) facing each other. Watson and Crick, scientists working in England, found this shape in 1953. Each rung holds blueprint letters.",
+  "wrong": {
+   "1": "You may think the letters run in one line. In fact two strands face each other in a twisted ladder.",
+   "2": "Maybe you mixed it up with the round nucleus in a cell. DNA inside it is a twisted ladder.",
+   "3": "A blueprint may make you think of papers in a box. But DNA is a twisted ladder."
+  },
+  "need": "Knowing DNA's shape lets us find causes of illness and make medicines.",
+  "viz": {
+   "type": "plot",
+   "x": [
+    0.2,
+    12.9
+   ],
+   "y": [
+    0.2,
+    4.2
+   ],
+   "step": 100,
+   "fns": [
+    {
+     "f": "2+sin(x)",
+     "label": "strand ①",
+     "lx": 7.85,
+     "c": "a"
+    },
+    {
+     "f": "2-sin(x)",
+     "label": "strand ②",
+     "lx": 4.71,
+     "c": "b"
+    }
+   ],
+   "segs": [
+    {
+     "x1": 0.6,
+     "y1": 2.565,
+     "x2": 0.6,
+     "y2": 1.435
+    },
+    {
+     "x1": 1,
+     "y1": 2.841,
+     "x2": 1,
+     "y2": 1.159
+    },
+    {
+     "x1": 1.4,
+     "y1": 2.985,
+     "x2": 1.4,
+     "y2": 1.015
+    },
+    {
+     "x1": 1.8,
+     "y1": 2.974,
+     "x2": 1.8,
+     "y2": 1.026
+    },
+    {
+     "x1": 2.2,
+     "y1": 2.808,
+     "x2": 2.2,
+     "y2": 1.192
+    },
+    {
+     "x1": 2.6,
+     "y1": 2.516,
+     "x2": 2.6,
+     "y2": 1.484
+    },
+    {
+     "x1": 3.8,
+     "y1": 1.388,
+     "x2": 3.8,
+     "y2": 2.612
+    },
+    {
+     "x1": 4.2,
+     "y1": 1.128,
+     "x2": 4.2,
+     "y2": 2.872
+    },
+    {
+     "x1": 4.6,
+     "y1": 1.006,
+     "x2": 4.6,
+     "y2": 2.994
+    },
+    {
+     "x1": 5,
+     "y1": 1.041,
+     "x2": 5,
+     "y2": 2.959
+    },
+    {
+     "x1": 5.4,
+     "y1": 1.227,
+     "x2": 5.4,
+     "y2": 2.773
+    },
+    {
+     "x1": 5.8,
+     "y1": 1.535,
+     "x2": 5.8,
+     "y2": 2.465
+    },
+    {
+     "x1": 6.6,
+     "y1": 2.312,
+     "x2": 6.6,
+     "y2": 1.688
+    },
+    {
+     "x1": 7,
+     "y1": 2.657,
+     "x2": 7,
+     "y2": 1.343
+    },
+    {
+     "x1": 7.4,
+     "y1": 2.899,
+     "x2": 7.4,
+     "y2": 1.101
+    },
+    {
+     "x1": 7.8,
+     "y1": 2.999,
+     "x2": 7.8,
+     "y2": 1.001
+    },
+    {
+     "x1": 8.2,
+     "y1": 2.941,
+     "x2": 8.2,
+     "y2": 1.059
+    },
+    {
+     "x1": 8.6,
+     "y1": 2.734,
+     "x2": 8.6,
+     "y2": 1.266
+    },
+    {
+     "x1": 9,
+     "y1": 2.412,
+     "x2": 9,
+     "y2": 1.588
+    },
+    {
+     "x1": 9.8,
+     "y1": 1.634,
+     "x2": 9.8,
+     "y2": 2.366
+    },
+    {
+     "x1": 10.2,
+     "y1": 1.3,
+     "x2": 10.2,
+     "y2": 2.7
+    },
+    {
+     "x1": 10.6,
+     "y1": 1.077,
+     "x2": 10.6,
+     "y2": 2.923
+    },
+    {
+     "x1": 11,
+     "y1": 1,
+     "x2": 11,
+     "y2": 3
+    },
+    {
+     "x1": 11.4,
+     "y1": 1.081,
+     "x2": 11.4,
+     "y2": 2.919
+    },
+    {
+     "x1": 11.8,
+     "y1": 1.306,
+     "x2": 11.8,
+     "y2": 2.694
+    },
+    {
+     "x1": 12.2,
+     "y1": 1.642,
+     "x2": 12.2,
+     "y2": 2.358
+    },
+    {
+     "x1": 6.55,
+     "y1": 0.2,
+     "x2": 6.55,
+     "y2": 0.2,
+     "c": "ink",
+     "label": "Letters on each rung (A, T, G, C)",
+     "ly": -21
+    },
+    {
+     "x1": 0.2,
+     "y1": 3.75,
+     "x2": 0.2,
+     "y2": 3.75,
+     "c": "ink",
+     "label": "Two strands twist (double helix)",
+     "lx": 152
+    }
+   ]
+  },
+  "voc": [
+   [
+    "blueprint",
+    "설계도"
+   ],
+   [
+    "shape",
+    "모양"
+   ],
+   [
+    "twisted",
+    "꼬인"
+   ],
+   [
+    "ladder",
+    "사다리"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_02",
+  "c": 0,
+  "q": "DNA writes the body's blueprint in 'letters.' How many kinds of letters are there?",
+  "help": "DNA = the blueprint telling how to build your body. It is a twisted ladder with letters on each rung.",
+  "a": [
+   "4 kinds",
+   "2 kinds",
+   "10 kinds",
+   "26 kinds"
+  ],
+  "why": "DNA has only 4 letters: A, T, G and C (first letters of the 4 pieces that make the rungs). Strung together, they can write a lot. Pairs make 4 × 4 = 16 words, and groups of 3 make 16 × 4 = 64.",
+  "wrong": {
+   "1": "The ladder has 2 strands, so you may have said 2. But the rungs use 4 letters: A, T, G, C.",
+   "2": "You may think of 0 to 9. DNA uses only A, T, G and C, strung into long lines.",
+   "3": "You thought of the 26 letters of the alphabet. DNA uses just 4: A, T, G and C."
+  },
+  "steps": [
+   "Letter kinds: A, T, G, C → 4",
+   "After A: AA, AT, AG, AC → 4",
+   "4 first letters × 4 each: 4 × 4 = 16",
+   "Groups of 3: 16 × 4 = 64"
+  ],
+  "need": "Doctors read these 4 letters to learn about disease risks early.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "Letters in a group",
+    "Words you can make"
+   ],
+   "rows": [
+    [
+     "1",
+     "4 words"
+    ],
+    [
+     "2",
+     "4 × 4 = 16 words"
+    ],
+    [
+     "3",
+     "16 × 4 = 64 words"
+    ]
+   ],
+   "hi": 2
+  },
+  "voc": [
+   [
+    "letter",
+    "글자"
+   ],
+   [
+    "kind",
+    "종류"
+   ],
+   [
+    "blueprint",
+    "설계도"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_03",
+  "c": 0,
+  "q": "What do we call a part of DNA that decides one trait, like Pikachu's yellow fur?",
+  "help": "DNA = a very long text that is the body's blueprint. cell = a tiny room that makes up the body",
+  "a": [
+   "A gene (passed down)",
+   "A cell membrane (cell skin)",
+   "All the protein (body stuff)",
+   "Blood (flows in the body)"
+  ],
+  "why": "If DNA is a cookbook, a gene is one recipe page. It tells how to make one trait, like fur color. People have about 20,000 genes.",
+  "wrong": {
+   "1": "The cell membrane is a thin skin around a cell. The blueprint part for a trait is a gene.",
+   "2": "Protein is body stuff made by following genes. It is the cooked dish, not the recipe (the gene).",
+   "3": "People say 'it's in the blood,' so it's tricky. Blood just flows. Genes in DNA set traits."
+  },
+  "need": "Knowing which gene sets which trait helps find genes that cause illness, so we can take care.",
+  "viz": {
+   "type": "table",
+   "head": [
+    "In a cookbook",
+    "In the body"
+   ],
+   "rows": [
+    [
+     "the whole text",
+     "DNA"
+    ],
+    [
+     "one recipe page",
+     "a gene (one trait)"
+    ],
+    [
+     "the cooked dish",
+     "fur and eye color"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "trait",
+    "특징"
+   ],
+   [
+    "gene",
+    "유전자"
+   ],
+   [
+    "fur",
+    "털"
+   ],
+   [
+    "decide",
+    "정하다"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_04",
+  "c": 3,
+  "q": "Peas have 2 shape cards and give each child 1. A purebred round pea (RR) crosses a wrinkled one (rr). The children are?",
+  "help": "cross = pair up to get seeds. purebred = 2 same cards. R = round card (1 is enough to be round), r = wrinkled card",
+  "a": [
+   "All wrinkled",
+   "Half round, half wrinkled",
+   "An in-between shape",
+   "All round"
+  ],
+  "why": "The round pea can only give R, and the wrinkled one only r. So every child is Rr. R does the work of making the pea round, and r can't. So even one R makes it round (dominant). All are round.",
+  "wrong": {
+   "0": "They got the wrinkle card r too, but it hides. Even one R shows as round. That is 'dominant.'",
+   "1": "You thought a child gets cards from one parent. It gets 1 from each, so all are Rr and round.",
+   "2": "You thought they mix like paint. Cards don't mix. With an R, it is simply a round pea."
+  },
+  "steps": [
+   "The round pea (RR) gives card: R",
+   "The wrinkled pea (rr) gives card: r",
+   "Child: one R + one r → Rr",
+   "R works to make it round; r can't",
+   "One R is enough → all children are round"
+  ],
+  "pic": {
+   "type": "table",
+   "head": [
+    "",
+    "r from wrinkled",
+    "r from wrinkled"
+   ],
+   "rows": [
+    [
+     "R from round",
+     "?",
+     "?"
+    ],
+    [
+     "R from round",
+     "?",
+     "?"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "",
+    "r from wrinkled",
+    "r from wrinkled"
+   ],
+   "rows": [
+    [
+     "R from round",
+     "Rr round",
+     "Rr round"
+    ],
+    [
+     "R from round",
+     "Rr round",
+     "Rr round"
+    ]
+   ]
+  },
+  "voc": [
+   [
+    "pea",
+    "완두콩"
+   ],
+   [
+    "round",
+    "둥근"
+   ],
+   [
+    "wrinkled",
+    "주름진"
+   ],
+   [
+    "cross",
+    "교배하다"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_05",
+  "c": 1,
+  "q": "In Bulbasaur's garden, two Rr round peas (one R + one r) are crossed. What is the ratio of round to wrinkled peas?",
+  "help": "cross = pair up. R = round card (1 is enough to be round), r = wrinkled card. 4 : 1 = 1 of the second for every 4 of the first",
+  "a": [
+   "Round 1 : wrinkled 1",
+   "Round 3 : wrinkled 1",
+   "Round 1 : wrinkled 3",
+   "Round 2 : wrinkled 1"
+  ],
+  "why": "Each pea gives R or r. Fill the 4 boxes of the table: RR, Rr, Rr, rr. The 3 boxes with R are round peas, and only the 1 rr box is wrinkled. So it is round 3 : wrinkled 1.",
+  "wrong": {
+   "0": "You may expect half and half. But 3 of the 4 boxes have an R, so it is 3 : 1.",
+   "2": "You counted backwards. Any R makes it round: 3 round boxes and 1 wrinkled box.",
+   "3": "You counted only the 2 Rr boxes. RR is round too. 2 + 1 = 3, so it is 3 : 1."
+  },
+  "steps": [
+   "Each pea gives R or r (equally often)",
+   "Boxes in the table: 2 rows × 2 = 4",
+   "Fill them: RR, Rr, Rr, rr",
+   "Boxes with R: RR 1 + Rr 2 = 3 → round",
+   "rr 1 box → wrinkled. So 3 : 1"
+  ],
+  "need": "With this math, a farmer can guess ahead how many of each pea will come out.",
+  "pic": {
+   "type": "table",
+   "head": [
+    "",
+    "R from pea A",
+    "r from pea A"
+   ],
+   "rows": [
+    [
+     "R from pea B",
+     "?",
+     "?"
+    ],
+    [
+     "r from pea B",
+     "?",
+     "?"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "",
+    "R from pea A",
+    "r from pea A"
+   ],
+   "rows": [
+    [
+     "R from pea B",
+     "RR round",
+     "Rr round"
+    ],
+    [
+     "r from pea B",
+     "Rr round",
+     "rr wrinkled"
+    ]
+   ]
+  },
+  "voc": [
+   [
+    "pea",
+    "완두콩"
+   ],
+   [
+    "ratio",
+    "비(몇 대 몇)"
+   ],
+   [
+    "round",
+    "둥근"
+   ],
+   [
+    "wrinkled",
+    "주름진"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_06",
+  "c": 1,
+  "q": "Children look like their mom and dad. Is it the genes, or living together? What is the biggest reason?",
+  "help": "gene = a card in the body's blueprint that sets traits like hair color and eye shape",
+  "a": [
+   "Same food while growing up",
+   "Half the genes from each",
+   "Living in the same house",
+   "Having similar names"
+  ],
+  "why": "A child gets half of the gene cards from mom and half from dad. So traits from both show up. That is why children look like their parents even if raised apart.",
+  "wrong": {
+   "0": "Food can change height or weight. But looking alike comes from the genes passed down.",
+   "2": "Living together can make people talk alike. But looks match even when apart, because of genes.",
+   "3": "People pick names, so names don't change looks. It's the genes, half from each."
+  },
+  "viz": {
+   "type": "scene",
+   "items": [
+    {
+     "e": "👩",
+     "t": "Half from mom"
+    },
+    {
+     "e": "➕"
+    },
+    {
+     "e": "👨",
+     "t": "Half from dad"
+    },
+    {
+     "e": "🟰"
+    },
+    {
+     "e": "🧒",
+     "t": "Looks like both"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "look like",
+    "닮다"
+   ],
+   [
+    "gene",
+    "유전자"
+   ],
+   [
+    "reason",
+    "까닭"
+   ],
+   [
+    "similar",
+    "비슷한"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_07",
+  "c": 3,
+  "q": "If a person's sex chromosomes are one X and one Y (XY), what is their sex?",
+  "help": "sex chromosome = a chromosome (blueprint bundle) that decides male or female. There are two kinds, X and Y.",
+  "a": [
+   "Female",
+   "Could be either",
+   "It is not decided",
+   "Male"
+  ],
+  "why": "The Y chromosome has a gene that says 'grow a male body.' So with a Y (XY) it's a male, and without it (XX) a female. Mom always gives an X, so if dad gives a Y, the baby is a boy.",
+  "wrong": {
+   "0": "You may be thinking of XX. Two X's (XX) is female, and X with Y (XY) is male.",
+   "1": "One X and one Y may seem like both. But even one Y grows a male body. XY is male.",
+   "2": "It is already set by the sex chromosomes from mom and dad. XY, with a Y, is male."
+  },
+  "need": "Long ago people wrongly thought mom decided boy or girl. In fact, dad's X or Y decides it.",
+  "pic": {
+   "type": "table",
+   "head": [
+    "",
+    "Dad gives X",
+    "Dad gives Y"
+   ],
+   "rows": [
+    [
+     "Mom: always X",
+     "XX → ?",
+     "XY → ?"
+    ]
+   ]
+  },
+  "viz": {
+   "type": "table",
+   "head": [
+    "",
+    "Dad gives X",
+    "Dad gives Y"
+   ],
+   "rows": [
+    [
+     "Mom: always X",
+     "XX → female",
+     "XY → male"
+    ]
+   ]
+  },
+  "voc": [
+   [
+    "sex",
+    "성별"
+   ],
+   [
+    "chromosome",
+    "염색체"
+   ],
+   [
+    "male",
+    "남성"
+   ],
+   [
+    "female",
+    "여성"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_08",
+  "c": 3,
+  "q": "One human cell, like a skin cell, has 23 pairs of chromosomes. A pair is 2. How many chromosomes are there in all?",
+  "help": "chromosome = a bundle of long DNA wound up like thread. cell = a tiny room that makes up the body",
+  "a": [
+   "23",
+   "92",
+   "10",
+   "46"
+  ],
+  "why": "You get 23 from mom and 23 from dad, and matching ones pair up. That makes 23 pairs. Each pair has 2, so 23 × 2 = 46.",
+  "wrong": {
+   "0": "23 is the number of pairs. Each pair has 2, so 23 × 2 = 46.",
+   "1": "You doubled one time too many. Stop at 23 × 2 = 46. 46 × 2 = 92 is too many.",
+   "2": "23 pairs means more than 23. 10 is far too few. 23 × 2 = 46."
+  },
+  "steps": [
+   "1 pair = 2 chromosomes",
+   "23 pairs = 23 sets of 2 → 23 × 2",
+   "23 × 2 = 46",
+   "Check: mom 23 + dad 23 = 46"
+  ],
+  "need": "A child gets 23 from each parent, so it takes after both, half and half.",
+  "viz": {
+   "type": "icons",
+   "rows": [
+    {
+     "e": "📕",
+     "n": 23,
+     "t": "23 from mom"
+    },
+    {
+     "e": "📘",
+     "n": 23,
+     "t": "23 from dad"
+    }
+   ],
+   "op": "+",
+   "total": "46 in all (23 pairs)"
+  },
+  "voc": [
+   [
+    "cell",
+    "세포"
+   ],
+   [
+    "pair",
+    "쌍"
+   ],
+   [
+    "chromosome",
+    "염색체"
+   ],
+   [
+    "skin",
+    "피부"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_09",
+  "c": 0,
+  "q": "Two Eevee twins have almost the same DNA. What kind of twins are they?",
+  "help": "cell = a tiny room that makes up the body. first cell = a baby's very first cell, made when mom's and dad's cells join",
+  "a": [
+   "Identical (from 1 first cell)",
+   "Fraternal (from 2 first cells)",
+   "DNA only as alike as siblings",
+   "No such twins (all differ)"
+  ],
+  "why": "When a cell splits in two, it copies its DNA exactly. If 1 first cell splits and grows into two babies, they are identical twins. They came from the same cell, so their DNA is almost the same.",
+  "wrong": {
+   "1": "Fraternal twins grow from 2 first cells. So their DNA differs about as much as siblings'.",
+   "2": "DNA as different as siblings' means fraternal. Almost the same DNA means identical.",
+   "3": "There are such twins! Identical twins come from the same cell, so their DNA is almost the same."
+  },
+  "viz": {
+   "type": "flow",
+   "items": [
+    {
+     "e": "🥚",
+     "t": "1 first cell"
+    },
+    {
+     "e": "✂️",
+     "t": "It splits in two"
+    },
+    {
+     "e": "👯",
+     "t": "Twins with the same DNA"
+    }
+   ]
+  },
+  "voc": [
+   [
+    "twin",
+    "쌍둥이"
+   ],
+   [
+    "identical",
+    "일란성의"
+   ],
+   [
+    "fraternal",
+    "이란성의"
+   ],
+   [
+    "sibling",
+    "형제자매"
+   ]
+  ]
+ },
+ {
+  "id": "s_genetics_10",
+  "c": 1,
+  "q": "While a cell was copying DNA, one letter changed by chance, and a new trait appeared. What is this called?",
+  "help": "DNA letters = the 4 letters A, T, G, C that write the body's blueprint. cell = a tiny room of the body",
+  "a": [
+   "Crossing (pairing for babies)",
+   "Mutation (a sudden change)",
+   "Adaptation (fitting a home)",
+   "Digestion (breaking down food)"
+  ],
+  "why": "When a cell copies DNA, sometimes a letter changes (say, C to G). This sudden change is called a mutation. It can be harmful, helpful, or have no effect at all.",
+  "wrong": {
+   "0": "Crossing means pairing two living things to get babies. A copying change is a mutation.",
+   "2": "You thought it changed on purpose to fit a home. Letters change by chance. That's mutation.",
+   "3": "Digestion breaks food into small bits. A change in DNA letters is a mutation."
+  },
+  "need": "Over a very long time, new traits from mutations add up and living things slowly change (evolve).",
+  "viz": {
+   "type": "table",
+   "head": [
+    "",
+    "DNA letters"
+   ],
+   "rows": [
+    [
+     "Before",
+     "A T G C A T"
+    ],
+    [
+     "After",
+     "A T G G A T (C → G)"
+    ]
+   ],
+   "hi": 1
+  },
+  "voc": [
+   [
+    "copy",
+    "베끼다"
+   ],
+   [
+    "by chance",
+    "우연히"
+   ],
+   [
+    "trait",
+    "특징"
+   ],
+   [
+    "mutation",
+    "돌연변이"
+   ]
+  ]
+ }
 ]

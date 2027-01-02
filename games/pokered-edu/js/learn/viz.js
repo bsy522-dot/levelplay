@@ -1,13 +1,16 @@
 /* 설명 그림: 문제/설명에 붙는 작은 그림을 캔버스로 그린다. 반환값은 <canvas>. */
 import { fixJosa } from './math.js';
+import { tr } from '../i18n.js';
 const C = { ink: '#1d2433', a: '#e3350d', b: '#3b6cd4', c: '#3fb950', soft: '#e8eefb', y: '#ffcb05', grey: '#b9c2d6', box: '#fff' };
 
 let RES = 0; // 크게 보기에서 더 또렷하게 그릴 때만
+let ENG = false; // 영어 문제의 그림: 그림이 스스로 쓰는 글(모두·남음·도착…)도 영어로
 function canvas(w, h) {
   const r = RES || Math.min(2, window.devicePixelRatio || 1);
   const cv = document.createElement('canvas');
   cv.width = w * r; cv.height = h * r; cv.style.width = w + 'px';
   const g = cv.getContext('2d');
+  g.__en = ENG;
   g.scale(r, r);
   g.lineJoin = 'round'; g.lineCap = 'round';
   g.font = '600 18px "Jua", "Gowun Dodum", sans-serif';
@@ -28,7 +31,7 @@ function rbox(g, x, y, w, h, r, fill, stroke) {
   if (fill) { g.fillStyle = fill; g.fill(); }
   if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }
 }
-function text(g, s, x, y, col = C.ink, size = 18) { g.fillStyle = col; g.font = `600 ${size}px "Jua", "Gowun Dodum", sans-serif`; g.fillText(s, x, y); }
+function text(g, s, x, y, col = C.ink, size = 18) { if (g.__en) s = tr(String(s)); g.fillStyle = col; g.font = `600 ${size}px "Jua", "Gowun Dodum", sans-serif`; g.fillText(s, x, y); }
 
 function tenFrame(g, x, y, filled, col, extra = 0, col2 = C.b, cell = 34) {
   for (let i = 0; i < 10; i++) {
@@ -309,6 +312,7 @@ const DRAW = {
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
 const col = (k) => C[k] || k || C.ink;
 function tx(g, s, x, y, { c = C.ink, size = 16, align = 'center', base = 'middle', w = 600, halo = false } = {}) {
+  if (g.__en) s = tr(String(s));
   g.fillStyle = col(c); g.font = `${w} ${size}px "Jua", "Gowun Dodum", sans-serif, ${EMOJI}`;
   g.textAlign = align; g.textBaseline = base;
   if (halo) { g.save(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, size / 3.5); g.lineJoin = 'round'; g.strokeText(String(s), x, y); g.restore(); } // 흰 테두리: 선 위에서도 읽히게
@@ -367,7 +371,7 @@ function animate(cv, dur, draw, loop = false) {
   raf = requestAnimationFrame(step);
   if (!loop) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'viz-replay'; b.textContent = '▶ 다시 보기';
+    b.type = 'button'; b.className = 'viz-replay'; b.textContent = ENG ? '▶ Replay' : '▶ 다시 보기';
     b.onclick = (e) => { e.stopPropagation(); cancelAnimationFrame(raf); t0 = null; born = performance.now(); raf = requestAnimationFrame(step); };
     box.append(b);
   }
@@ -953,6 +957,6 @@ export function vizProblems(spec) {
 
 export function drawViz(spec, { res = 0 } = {}) {
   if (!spec || !DRAW[spec.type]) return null;
-  RES = res;
-  try { return DRAW[spec.type](spec); } catch (e) { console.warn('viz', spec, e); return null; } finally { RES = 0; }
+  RES = res; ENG = !!spec._en;
+  try { return DRAW[spec.type](spec); } catch (e) { console.warn('viz', spec, e); return null; } finally { RES = 0; ENG = false; }
 }
