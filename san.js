@@ -86,9 +86,11 @@
   function gameOf(u) { try { var a = lpIndex().items; for (var i = 0; i < a.length; i++) if (a[i].kind === 'game' && a[i].g && a[i].g.u === u) return a[i].g; } catch (e) {} return null; }
   /* 악기 교실은 악기마다, 과학 실험실은 과목마다 제 이름으로(회장님 12/29 "기타나 다른 악기는 어딨어?" · "물리 전기 화학 이런식으로 나눠야좋지 않아?"). 주제에는 그 과목만 걸 수 있다: 'G주소?i=chem' */
   var PART = { 'games/akgi/index.html': [['바이올린', 'violin', 'akgi'], ['색소폰', 'sax', 'akgi_sax']], 'games/gwahak/index.html': [['물리 실험', 'phys', 'gwahak_phys'], ['전기 실험', 'elec', 'gwahak_elec'], ['화학 실험', 'chem', 'gwahak_chem']] };
+  /* 수학 모험은 산에는 하나로 두고, 주제에서는 그 주제로 바로 연다(회장님 12/29 "골라서 배우고 싶을때가 있어야") */
+  var PICK = { 'games/mohum/index.html': { sum: '덧셈 · 뺄셈', mul: '곱셈 · 나눗셈', pz: '도형 맞추기', area: '넓이와 각', comp: '자와 컴퍼스', eq: '문자와 식', sq: '피타고라스', calc: '미분 · 적분' } };
   function partsOf(u) {
     var w = (u.split('?i=')[1] || ''), g, p; u = u.split('?')[0]; g = gameOf(u); p = PART[u]; if (!g) return [];
-    if (!p) return [{ k: 'game', t: gameVN(g), id: 'G' + u, u: g.u, g: g, pic: g.th ? 'assets/thumbs/' + g.th + '.jpg' : '' }];
+    var c = PICK[u] && PICK[u][w]; if (!p) return [{ k: 'game', t: c || gameVN(g), id: 'G' + u + (w === 'sq' ? '#sq' : ''), u: c ? u + '?i=' + w : g.u, g: g, pic: g.th ? 'assets/thumbs/' + g.th + '.jpg' : '' }];
     return p.map(function (x, i) { return { k: 'game', t: x[0], id: 'G' + u + (i ? '#' + x[1] : ''), u: u + '?i=' + x[1], g: g, pic: 'assets/thumbs/' + x[2] + '.jpg', p: x[1] }; }).filter(function (x) { return !w || x.p === w; });
   }
   /* 한 과목의 게임 전부 — 주제마다 1개·2개로 흩어져 보이던 것을 산에 들어가면 한곳에, 늘 같은 수·같은 차례로(회장님 12/29) */

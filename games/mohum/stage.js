@@ -12,7 +12,7 @@ export const listen = (go = () => true) => { const c = $('cv'); let id = null; c
 /* 판 위 자리 → 화면 자리 */ export const scr = ([x, y]) => { const r = $('cv').getBoundingClientRect(); return [r.left + x, r.top + y]; };
 export const pat = (x, k, m) => { const p = pats[k] ||= IM[k] && IM[k].naturalWidth ? x.createPattern(IM[k], 'repeat') : null; if (!p) return { g1: '#dccfb8', g2: '#a04a22', g3: '#5c3d2c', g4: '#a3b083', g5: '#6481a8', g6: '#d3ad3f', paper: '#faf7ef' }[k]; p.setTransform(new DOMMatrix(m || [.5, 0, 0, .5, 0, 0])); return p; };
 export const path = (x, P) => { x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); }, rr = (x, a, b, w, h, r) => { x.beginPath(); if (w > 0 && h > 0) x.roundRect(a, b, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); };
-const SIDE = { g1: '#a08c6c', g2: '#5a2410', g3: '#2a1a12', g4: '#6c7a50', g5: '#364f73', g6: '#8d6d19' };
+const SIDE = { g1: '#a08c6c', g2: '#5a2410', g3: '#2a1a12', g4: '#6c7a50', g5: '#364f73', g6: '#8d6d19', g7: '#9a4f17', g8: '#2c5a55' };
 /* 두께 있는 나무 조각. P 는 화면 자리(시계 방향이든 아니든 됨), m 은 결의 자리·돌림 */
 export const board = (x, P, k, { lift = 0, th = 6, m = null, a = 1, hl = 1 } = {}) => {
   x.save(); x.globalAlpha = a; x.lineJoin = 'round'; const up = -lift; x.save(); x.shadowColor = 'rgba(38,22,8,.5)'; x.shadowBlur = (7 + lift * 1.3) * C.d; x.shadowOffsetY = (4 + lift * 1.1) * C.d; x.shadowOffsetX = (1 + lift * .3) * C.d; x.translate(0, th + up); path(x, P); x.fillStyle = SIDE[k]; x.fill(); x.restore();
