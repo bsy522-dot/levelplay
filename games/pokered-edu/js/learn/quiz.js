@@ -5,7 +5,7 @@ import { el, sleep } from '../util.js';
 import { Input } from '../input.js';
 import { root, portraitUrl, toast } from '../ui.js';
 import { sfx } from '../audio.js';
-import { drawViz } from './viz.js';
+import { picture, fitQuestion, pager, watch } from './fit.js';
 import { nextQuestion, record, expMult, skillTitle, skillNote, isNewSkill, MATH_ALL_BY, lessonResult, questionFor } from './tutor.js';
 import { openLecture } from './lecture.js';
 import { hasBatchim } from './math.js';
@@ -45,21 +45,28 @@ function showQuestion(q, opts) {
     const qq = el('div', { class: 'q' }, it.q);
     // 📖 낱말 풀이: 문제 속 처음 보는 말을 그 자리에서 풀어 준다 (병석님 10-23: "질문도 이해를 못하겠어")
     const help = it.help ? el('div', { class: 'help' }, el('b', {}, '📖 '), it.help) : null;
-    const pic = it.pic ? drawViz(it.pic) : null;
+    const pic = picture(it.pic);
     const btns = it.a.map((a, i) => el('button', { onclick: () => choose(i) }, el('span', { class: 'k' }, String(i + 1)), el('span', {}, a)));
     const ans = el('div', { class: 'ans' + (it.a.length === 3 ? ' three' : '') }, ...btns);
     const result = el('div', { class: 'result' });
     const lec = opts.noLecture ? null
       : el('button', { class: 'lec-btn' + (opts.pulse ? ' pulse' : ''), onclick: () => toLecture() }, '📺 모르겠으면 강의 보기 (2분)');
-    box.append(...[top, lead, qq, help, pic ? el('div', { class: 'pic' }, pic) : null, ans, lec, result].filter(Boolean));
+    const left = el('div', { class: 'ql' }, lead, qq, help, pic ? el('div', { class: 'pic' }, pic) : null);
+    const right = el('div', { class: 'qr' }, ans, lec);
+    const holder = el('div', { class: 'explain' });
+    const body = el('div', { class: 'qbody' }, left, right, holder);
+    const out = { box, result, body, holder, pic };
+    box.append(top, body);
     root().append(box);
     document.body.classList.add('in-quiz');
+    watch(box, () => { box.__level = fitQuestion(box, { body, left, item: it }); });
     if (opts.answered) {
       // 강의를 끝까지 본 뒤: 같은 문제를 정답 표시한 채로 보여 주고 맞힌 것으로 끝낸다
       btns.forEach((b) => { b.disabled = true; });
       btns[it.c].classList.add('ok');
       sfx('ok');
-      resolve({ ok: true, pick: it.c, box, result });
+      box.classList.add('keep-lead');
+      resolve({ ok: true, pick: it.c, ...out });
       return;
     }
     let sel = -1, done = false;
@@ -77,8 +84,7 @@ function showQuestion(q, opts) {
       if (sel < 0 && ['up', 'down', 'left', 'right'].includes(k)) { sel = 0; paint(); return; }
       if (k === 'left') sel = Math.max(0, sel - 1);
       else if (k === 'right') sel = Math.min(n - 1, sel + 1);
-      else if (k === 'up') sel = sel - 2 >= 0 ? sel - 2 : sel;
-      else if (k === 'down') sel = sel + 2 < n ? sel + 2 : sel;
+      else if (k === 'up' || k === 'down') { const c = box.classList.contains('cols2') ? 2 : 1, t = sel + (k === 'up' ? -c : c); if (t >= 0 && t < n) sel = t; }
       else if (k === 'a' && sel >= 0) { choose(sel); return; }
       else return;
       sfx('select'); paint();
@@ -98,7 +104,7 @@ function showQuestion(q, opts) {
       btns.forEach((b) => { b.disabled = true; });
       if (lec) lec.remove();
       sfx(ok ? 'ok' : 'no');
-      resolve({ ok, pick: i, box, result });
+      resolve({ ok, pick: i, ...out });
     }
   });
 }
@@ -114,33 +120,38 @@ async function ask(q, opts) {
   return { r: r2, q, lectured: true };
 }
 
-function button(label, box) {
-  return new Promise((resolve) => {
-    const b = el('button', { class: 'go sel', onclick: () => fin() }, label);
-    box.append(b);
-    b.scrollIntoView({ block: 'nearest' });
-    let gone = false;
-    const fin = () => { if (gone) return; gone = true; pop(); resolve(); };
-    const pop = Input.push((k) => { if (k === 'a' || k === 'b') fin(); });
-  });
+/** 답한 뒤 화면: 문제는 짧게, 보기는 고른 것 ✗ 과 정답 ✓ 만 남기고, 설명을 쪽으로 나눠 보여 준다 */
+async function after(r, blocks, label) {
+  r.box.classList.add('done');
+  await pager(r.box, { body: r.body, holder: r.holder, blocks: [r.result, ...blocks], label });
+  close(r.box);
+}
+const needBlock = (it, skill, head) => { const t = whyLearn(it, skill); return t ? el('div', { class: 'need' }, el('b', {}, head), t) : null; };
+/** 풀이 순서는 한 덩어리로 — 쪽 사이에서 1번만 따로 떨어지지 않게 */
+const stepBlock = (steps) => (steps && steps.length ? el('div', { class: 'steps' }, el('div', { class: 'lbl' }, '📝 풀이 순서'), ...steps.map((t, i) => el('div', { class: 'st' }, el('b', {}, String(i + 1)), el('span', {}, t)))) : null);
+/** 맞혔을 때: 결과 + 어디에 쓰일까 (문제 그림은 자리가 있으면) */
+function showRight(r, q, text, label) {
+  r.result.className = 'result ok'; r.result.textContent = text;
+  if (r.pic) r.pic.dataset.opt = '';
+  return after(r, [r.pic, needBlock(q.item, q.skill, '💡 어디에 쓰일까? ')], label);
+}
+/** 틀렸을 때: 왜 헷갈렸나 → 정답 → 풀이 순서 → 그림 → 왜 배울까 */
+function showWrong(r, q, text, title, label) {
+  r.result.className = 'result no'; r.result.textContent = text;
+  return after(r, explainBlocks(q.item, r.pick, title, q.skill), label);
 }
 
-function explainCard(it, pick, title, skill) {
+function explainBlocks(it, pick, title, skill) {
   const face = portraitUrl('oak');
-  const body = el('div', { class: 'body2' });
-  body.append(el('div', { class: 'lbl' }, title));
+  const first = el('div', { class: 'say' }, face ? el('div', { class: 'face', style: { backgroundImage: `url(${face})` } }) : null, el('div', { class: 'lbl' }, title));
   if (pick != null && it.wrong[pick]) {
     const txt = String(it.a[pick]); const frac = txt.match(/(\d+)\/\d+[^\d]*$/);
     const last = frac ? frac[1].slice(-1) : txt.replace(/[^가-힣0-9A-Za-z²³]+$/, '').slice(-1);
-    body.append(el('div', {}, `"${it.a[pick]}"${hasBatchim(last) ? '을' : '를'} 골랐구나. `, it.wrong[pick]));
+    first.append(el('div', {}, `"${it.a[pick]}"${hasBatchim(last) ? '을' : '를'} 골랐구나. `, it.wrong[pick]));
   }
-  body.append(el('div', { style: { marginTop: '.3em' } }, el('b', {}, '정답은 '), el('b', { style: { color: '#2fae5b' } }, it.a[it.c]), ' — ', it.why));
-  if (it.steps && it.steps.length) body.append(el('div', { class: 'steps' }, el('div', { class: 'lbl' }, '📝 풀이 순서'), el('ol', {}, ...it.steps.map((t) => el('li', {}, t)))));
-  const v = it.viz ? drawViz(it.viz) : it.pic ? drawViz(it.pic) : null;
-  if (v) body.append(v);
-  const need = whyLearn(it, skill);
-  if (need) body.append(el('div', { class: 'need' }, el('b', {}, '💡 이걸 왜 배울까? '), need));
-  return el('div', { class: 'explain' }, face ? el('div', { class: 'face', style: { backgroundImage: `url(${face})` } }) : null, body);
+  return [first,
+    el('div', { class: 'why' }, el('b', {}, '정답은 '), el('b', { style: { color: '#2fae5b' } }, it.a[it.c]), ' — ', it.why),
+    stepBlock(it.steps), picture(it.viz || it.pic), needBlock(it, skill, '💡 이걸 왜 배울까? ')];
 }
 
 function notifyFocus(f) {
@@ -164,36 +175,24 @@ export async function moveQuiz({ monName, moveName, moveType, story, lesson }) {
   if (r.ok) {
     r.result.className = 'result ok';
     r.result.textContent = (lectured ? '명중! 강의에서 본 그대로야. ' : '정답! ') + (q.item.why || '');
-    const need = whyLearn(q.item, q.skill);
-    if (need) r.box.append(el('div', { class: 'need' }, el('b', {}, '💡 어디에 쓰일까? '), need));
     if (rec.mastered) { toast(rec.leap ? `🦘 도약! '${q.title}' 통과, '${rec.leap}'도 건너뛰기 — 나중에 확인 문제가 나와!` : rec.fast ? `🚀 5연속 이상! '${q.title}' 통과 — 바로 다음 단계로!` : `⭐ '${q.title}' 익힘! 다음 단계로!`, 2400); sfx('levelup'); }
-    await sleep(350);
-    await button('공격! ▶', r.box);
-    close(r.box);
+    if (!lectured) await sleep(350); // 정답 칸이 초록으로 바뀌는 것을 잠깐 보여 준다
+    await showRight(r, q, r.result.textContent, '공격! ▶');
     return { hit: true, mastered: rec.mastered };
   }
-  r.result.className = 'result no';
-  r.result.textContent = '앗, 빗나갔어!';
-  r.box.append(explainCard(q.item, r.pick, '오박사의 설명', q.skill));
-  await button('비슷한 문제로 다시 해 볼래! ▶', r.box);
-  close(r.box);
+  await sleep(150);
+  await showWrong(r, q, '앗, 빗나갔어!', '오박사의 설명', '비슷한 문제로 다시 해 볼래! ▶');
   // 재도전: 묶음이 있으면 같은 가족의 더 쉬운 문제(보기 3개), 없으면 같은 주제 쉬운 문제
   const q2 = lesson ? nextQuestion({ lesson }) : questionFor(q.subj, q.skill, { three: true });
   const { r: r2, q: q2b, lectured: lec2 } = await ask(q2, { retry: true, lead: '이번엔 할 수 있어!', pulse: true });
   record(q2b, r2.ok, false, { lectured: lec2 });
   lessonResult(lesson, r2.ok, true);
+  if (!lec2) await sleep(150);
   if (r2.ok) {
-    r2.result.className = 'result ok';
     // 다시 도전에서 강의를 끝까지 봤으면 2분 기다린 대가로 명중
-    r2.result.textContent = (lec2 ? '명중! 강의 끝까지 본 보람이 있지? ' : '이해했구나! 👍 ') + (q2b.item.why || '');
-    if (lec2) { await button('공격! ▶', r2.box); close(r2.box); return { hit: true, mastered: false }; }
-  } else {
-    r2.result.className = 'result no';
-    r2.result.textContent = '괜찮아, 다음에 또 나올 거야. 모르겠으면 다음엔 📺 강의를 봐 봐!';
-    r2.box.append(explainCard(q2b.item, r2.pick, '다시 한 번 볼까?', q2b.skill));
-  }
-  await button('계속 ▶', r2.box);
-  close(r2.box);
+    await showRight(r2, q2b, (lec2 ? '명중! 강의 끝까지 본 보람이 있지? ' : '이해했구나! 👍 ') + (q2b.item.why || ''), lec2 ? '공격! ▶' : '계속 ▶');
+    if (lec2) return { hit: true, mastered: false };
+  } else await showWrong(r2, q2b, '괜찮아, 다음에 또 나올 거야. 모르겠으면 다음엔 📺 강의를 봐 봐!', '다시 한 번 볼까?', '계속 ▶');
   return { hit: false, stepDown: rec.stepDown };
 }
 
@@ -202,33 +201,29 @@ async function lessonCard(q, again) {
   const n = skillNote(q.skill);
   const lecWhy = (DB.lectures || {})[q.skill]?.why || '';
   const ex = (MATH_BY[q.skill] || {}).gen?.(false);
-  const box = el('div', { class: 'win quiz lesson' });
+  const box = el('div', { class: 'win quiz lesson done' });
   const face = portraitUrl('oak');
-  box.append(
-    el('div', { class: 'top' }, el('span', { class: 'tag', style: { background: '#f0a500' } }, again ? '다시 차근차근' : '새 주제!'), el('span', { class: 'skill' }, '오박사의 1분 강의')),
-    el('div', { class: 'q' }, n.t),
-    el('div', { class: 'explain' }, face ? el('div', { class: 'face', style: { backgroundImage: `url(${face})` } }) : null,
-      el('div', { class: 'body2' },
-        lecWhy ? el('div', { class: 'why2' }, el('b', {}, '📜 왜 생겼을까? '), lecWhy) : null,
-        n.idea ? el('div', {}, el('b', {}, '🔑 핵심: '), n.idea) : null,
-        n.need ? el('div', { class: 'need' }, el('b', {}, '💡 왜 필요할까? '), n.need) : null,
-        ex ? el('div', { style: { marginTop: '.5em' } }, el('b', {}, '📌 예시: '), ex.q, el('br'), el('b', { style: { color: '#2fae5b' } }, '→ ' + ex.a[ex.c]), ' — ', ex.why) : null,
-        ex && ex.steps ? el('ol', {}, ...ex.steps.map((t) => el('li', {}, t))) : null,
-        ex && ex.viz ? drawViz(ex.viz) : null)));
+  const holder = el('div', { class: 'explain' });
+  const body = el('div', { class: 'qbody' }, el('div', { class: 'ql' }, el('div', { class: 'q' }, n.t)), holder);
+  box.append(el('div', { class: 'top' }, face ? el('div', { class: 'face', style: { backgroundImage: `url(${face})` } }) : null, el('span', { class: 'tag', style: { background: '#f0a500' } }, again ? '다시 차근차근' : '새 주제!'), el('span', { class: 'skill' }, '오박사의 1분 강의')), body);
   root().append(box);
   document.body.classList.add('in-quiz');
-  await button(again ? '알겠어요! 다음엔 맞힐게요 ▶' : '알겠어요! 문제 풀기 ▶', box);
+  await pager(box, { body, holder, label: again ? '알겠어요! 다음엔 맞힐게요 ▶' : '알겠어요! 문제 풀기 ▶', blocks: [
+    lecWhy ? el('div', { class: 'why2' }, el('b', {}, '📜 왜 생겼을까? '), lecWhy) : null,
+    n.idea ? el('div', {}, el('b', {}, '🔑 핵심: '), n.idea) : null,
+    n.need ? el('div', { class: 'need' }, el('b', {}, '💡 왜 필요할까? '), n.need) : null,
+    ex ? el('div', {}, el('b', {}, '📌 예시: '), ex.q, el('br'), el('b', { style: { color: '#2fae5b' } }, '→ ' + ex.a[ex.c]), ' — ', ex.why) : null,
+    ex ? stepBlock(ex.steps) : null, ex ? picture(ex.viz) : null] });
   close(box);
 }
 
 /** 배치 고사 한 문제 (재도전 없이, 정답/설명만 짧게) */
 export async function placementQuiz(q, idx, total) {
   const r = await showQuestion(q, { head: `자격 시험 ${idx}/${total}`, lead: '오박사: 편하게 풀어 보렴!', noLecture: true });
-  if (r.ok) { r.result.className = 'result ok'; r.result.textContent = '정답!'; }
-  else { r.result.className = 'result no'; r.result.textContent = '괜찮아! 모르는 건 모험하면서 배우면 돼.'; }
+  r.result.className = r.ok ? 'result ok' : 'result no';
+  r.result.textContent = r.ok ? '정답!' : '괜찮아! 모르는 건 모험하면서 배우면 돼.';
   await sleep(250);
-  await button('다음 ▶', r.box);
-  close(r.box);
+  await after(r, [], '다음 ▶');
   return r.ok;
 }
 
@@ -238,4 +233,4 @@ function close(box) {
 }
 
 /* 화면 시험용 (_tools/lecshots.mjs): 원하는 문제를 띄우고 틀렸을 때 설명 카드를 본다 */
-export const __quizTest = { showQuestion, explainCard };
+export const __quizTest = { showQuestion, showWrong, showRight, lessonCard };

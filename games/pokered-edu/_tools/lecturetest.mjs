@@ -15,6 +15,8 @@ page.on('pageerror', (e) => errs.push(e.message));
 await page.clock.install();
 // 화면에 고정된 창(position:fixed)은 offsetParent 가 null 이라 크기로 판정한다
 const vis = (s) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; }, s);
+/* 설명이 여러 쪽이면 '다음'을 끝까지 넘긴 뒤 마지막 단추를 누른다 */
+const pressGo = async () => { for (let i = 0; i < 9 && await vis('.quiz .go[data-more]'); i++) { await page.click('.quiz .go'); await page.waitForTimeout(80); } await page.click('.quiz .go'); };
 const L = () => page.evaluate(() => window.__peLecture);
 
 await page.goto(URL);
@@ -85,7 +87,7 @@ await page.screenshot({ path: 'C:/Users/User/.claude/jobs/734d08b0/tmp/shots_lec
 const hist = await page.evaluate((id) => (window.__pe.G.s.learn.sk[id] || {}).hist, before.skill);
 ok('공부 기록(익힘)에는 반만(0.5) — 강의만 보고 단계가 오르지 않게', hist && hist[hist.length - 1] === 0.5, JSON.stringify(hist));
 // '공격!' → 실제로 명중해서 상대 체력이 준다
-await page.click('.quiz .go');
+await pressGo();
 let hp1 = hp0;
 for (let i = 0; i < 40 && hp1 === hp0; i++) { await page.waitForTimeout(150); hp1 = await hpW(); if (await vis('.bbox .msg')) await page.click('.bbox .msg').catch(() => {}); }
 ok('공격이 명중해 상대 체력이 줄어듦', hp0 != null && hp1 < hp0, JSON.stringify([hp0, hp1]));
@@ -101,7 +103,7 @@ for (let i = 0; i < 200; i++) { // 다음 턴의 문제 창까지
 const q1 = await page.evaluate(() => window.__peQ);
 await page.keyboard.press(String(((q1.c + 1) % q1.a.length) + 1)); // 일부러 틀림
 await page.waitForTimeout(300);
-await page.click('.quiz .go'); // 비슷한 문제로 다시 해 볼래!
+await pressGo(); // 비슷한 문제로 다시 해 볼래!
 await page.waitForTimeout(300);
 const isRetry = await page.evaluate(() => [...document.querySelectorAll('.quiz .tag')].some((t) => t.textContent.includes('다시 도전')));
 ok('틀린 뒤 다시 도전 문제가 나옴', isRetry);
@@ -114,7 +116,7 @@ await page.tap('.lec-done');
 await page.waitForTimeout(300);
 const resR = await page.evaluate(() => (document.querySelector('.quiz .result') || {}).textContent || '');
 ok('다시 도전에서도 강의 끝까지 보면 "명중"', resR.includes('명중'), resR.slice(0, 40));
-await page.click('.quiz .go');
+await pressGo();
 let hpR1 = hpR0;
 for (let i = 0; i < 40 && hpR1 === hpR0; i++) { await page.waitForTimeout(150); hpR1 = await hpW(); if (await vis('.bbox .msg')) await page.click('.bbox .msg').catch(() => {}); }
 ok('다시 도전 강의 뒤에도 상대 체력이 줄어듦', hpR0 != null && hpR1 < hpR0, JSON.stringify([hpR0, hpR1]));

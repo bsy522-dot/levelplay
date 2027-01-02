@@ -6,7 +6,7 @@ import { el } from '../util.js';
 import { Input } from '../input.js';
 import { root, portraitUrl } from '../ui.js';
 import { sfx } from '../audio.js';
-import { drawViz } from './viz.js';
+import { picture, fitSlide, watch } from './fit.js';
 import { DB } from '../data.js';
 import { skillNote, skillTitle, MATH_ALL_BY } from './tutor.js';
 
@@ -91,7 +91,7 @@ export async function openLecture(subj, skillId, { answer } = {}) {
       if (p.type === 'slide') {
         // kind: story(옛날 사람들의 골칫거리) · idea(생각해 낸 방법) · oops(흔한 실수) · now(지금 쓰이는 곳) → 색만 다르다
         const card = el('div', { class: 'lec-slide' + (p.big ? ' big' : '') + (p.kind ? ` k-${p.kind}` : '') }, el('div', { class: 'jua lec-h' }, p.h || ''), el('div', { class: 'lec-text' }, p.text || ''));
-        const v = p.viz ? drawViz(p.viz) : null;
+        const v = p.viz ? picture(p.viz) : null;
         if (v) card.append(v);
         if (p.steps && p.steps.length) card.append(el('ol', { class: 'lec-steps' }, ...p.steps.map((t) => el('li', {}, t))));
         if (p.tip) card.append(el('div', { class: 'lec-tip' }, '💡 ' + p.tip));
@@ -107,13 +107,13 @@ export async function openLecture(subj, skillId, { answer } = {}) {
         const it = p.it;
         const card = el('div', { class: 'lec-slide lec-answer' }, el('div', { class: 'jua lec-h' }, '📝 아까 그 문제의 정답'),
           el('div', { class: 'lec-text' }, it.q));
-        if (it.help) card.append(el('div', { class: 'lec-tip' }, '📖 ' + it.help));
-        const pv = it.pic ? drawViz(it.pic) : null;
-        if (pv) card.append(pv);
+        if (it.help) card.append(el('div', { class: 'lec-tip opt' }, '📖 ' + it.help));
+        const pv = it.pic ? picture(it.pic) : null;
+        if (pv) { if (it.viz) pv.classList.add('opt'); card.append(pv); }
         card.append(el('div', { class: 'jua lec-ans' }, '정답: ', el('b', {}, it.a[it.c])),
           el('div', { class: 'lec-text' }, it.why || ''));
         if (it.steps && it.steps.length) card.append(el('ol', {}, ...it.steps.map((t) => el('li', {}, t))));
-        const v = it.viz ? drawViz(it.viz) : null;
+        const v = it.viz ? picture(it.viz) : null;
         if (v) card.append(v);
         stage.append(card);
       }
@@ -121,9 +121,10 @@ export async function openLecture(subj, skillId, { answer } = {}) {
       pages.forEach((_, i) => dots.append(el('i', { class: i === page ? 'on' : '' })));
       prev.disabled = page === 0; next.disabled = page === pages.length - 1;
       stage.scrollTop = 0;
+      watch(stage, () => fitSlide(stage));
       // 글·그림이 칸보다 길면 '아래에 더 있어요' — 끝까지 내리면 사라진다
       requestAnimationFrame(() => {
-        if (stage.scrollHeight <= stage.clientHeight + 4 || pages[page].type === 'video') return;
+        if (stage.firstElementChild.offsetHeight <= stage.clientHeight + 4 || pages[page].type === 'video') return;
         const more = el('div', { class: 'lec-more' }, '⬇ 아래로 내리면 더 있어요');
         stage.append(more);
         const onScroll = () => { if (stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 30) { more.remove(); stage.removeEventListener('scroll', onScroll); } };

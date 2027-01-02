@@ -125,29 +125,26 @@ body.in-panel .choices { z-index: 28; }
 .moves button:disabled { opacity: .45; }
 
 /* 문제 */
-.quiz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; padding: 1em 1.1em 1.1em; z-index: 28; animation: pop .22s ease-out; }
+.quiz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: hidden; display: flex; flex-direction: column; font-size: calc(var(--fs) * var(--qf, 1)); padding: .8em 1em .9em; z-index: 28; animation: pop .22s ease-out; }
 @keyframes pop { from { transform: translate(-50%, -46%) scale(.94); opacity: 0; } }
-.quiz .top { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; font-size: .8em; margin-bottom: .5em; }
-.quiz .top .skill { opacity: .7; }
+.quiz .top { flex: none; display: flex; align-items: center; gap: .5em; font-size: .8em; margin-bottom: .5em; }
+.quiz .top .skill { opacity: .7; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz .top .tag, .quiz .top .streak { flex: none; white-space: nowrap; }
 .quiz .top .streak { margin-left: auto; font-family: 'Jua'; color: var(--red); }
 .quiz .q { font-family: 'Jua'; font-size: 1.28em; line-height: 1.45; word-break: keep-all; margin: .1em 0 .6em; }
 .quiz .pic { display: flex; justify-content: center; margin: .2em 0 .7em; }
-.quiz .pic canvas { max-width: 100%; height: auto; }
-.quiz .ans { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
-.quiz .ans button { border: 3px solid #c9d6f3; background: #fff; border-radius: 16px; padding: .6em .7em; font-family: 'Jua'; font-size: 1.12em; min-height: 3em; display: flex; align-items: center; gap: .5em; word-break: keep-all; text-align: left; }
+.quiz .ans { display: grid; grid-template-columns: 1fr; gap: .55em; }
+.quiz .ans button { border: 3px solid #c9d6f3; background: #fff; border-radius: 16px; padding: .6em .7em; font-family: 'Jua'; font-size: 1.12em; min-height: 2.7em; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: .5em; word-break: keep-all; text-align: left; }
 .quiz .ans button .k { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: #e6ecfa; font-size: .8em; }
 .quiz .ans button.sel { border-color: var(--blue); background: #e6eeff; }
 .quiz .ans button.ok { border-color: var(--ok); background: #dcf7e5; }
 .quiz .ans button.no { border-color: var(--no); background: #fde3e4; }
-.quiz .result { margin-top: .6em; font-family: 'Jua'; font-size: 1.1em; min-height: 1.4em; }
+.quiz .result { font-family: 'Jua'; font-size: 1.1em; line-height: 1.45; word-break: keep-all; }
 .quiz .result.ok { color: var(--ok); }
 .quiz .result.no { color: var(--no); }
-.explain { display: flex; gap: .8em; align-items: flex-start; margin-top: .6em; padding: .7em; background: #fff7dd; border-radius: 14px; border: 2px dashed #f0c64a; line-height: 1.55; }
-.explain .face { width: 4.4em; height: 4.4em; border-radius: 12px; background: #fff center bottom / cover no-repeat; flex: none; }
-.explain .body2 { flex: 1; word-break: keep-all; }
-.explain .body2 .lbl { font-family: 'Jua'; color: #b7791f; }
-.explain canvas { display: block; max-width: 100%; height: auto; margin: .4em auto 0; }
-.quiz .go { margin-top: .7em; width: 100%; border: 0; border-radius: 14px; padding: .65em; background: var(--blue); color: #fff; font-family: 'Jua'; font-size: 1.1em; }
+.explain .face { float: left; margin: 0 .6em .1em 0; width: 2.9em; height: 2.9em; border-radius: 12px; background: #fff center bottom / cover no-repeat; }
+.explain .lbl { font-family: 'Jua'; color: #b7791f; }
+.quiz .go { flex: 1; min-width: 0; border: 0; border-radius: 14px; padding: .65em; background: var(--blue); color: #fff; font-family: 'Jua'; font-size: 1.1em; }
 .quiz .go.sel { outline: 4px solid var(--accent); }
 
 /* 타이틀 */
@@ -207,7 +204,6 @@ body.in-panel .pad { display: none; }
   .bbox { flex-direction: column; }
   .bbox .cmds { min-width: 0; }
   .bhud { max-width: 62vw; }
-  .quiz .ans { grid-template-columns: 1fr; }
 }
 
 /* 다음 목표 안내판 */
@@ -217,11 +213,7 @@ body.in-panel .pad { display: none; }
 body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 @media (orientation: portrait) { .goal { top: calc(62px + env(safe-area-inset-top)); white-space: normal; text-align: center; word-break: keep-all; } }
 
-.explain .steps { margin-top: .4em; }
-.explain ol { margin: .2em 0 0 1.2em; padding: 0; }
-.explain ol li { margin: .1em 0; }
-.need { margin-top: .45em; padding: .35em .6em; background: #e9f7ee; border-radius: 10px; font-size: .92em; line-height: 1.5; }
-.quiz .need { margin-top: .5em; }
+.need { padding: .35em .6em; background: #e9f7ee; border-radius: 10px; font-size: .92em; line-height: 1.5; }
 /* ─────────────────────────────────────────────────────────────
    세이브 관리 화면 (슬롯 5개)
    ───────────────────────────────────────────────────────────── */
@@ -272,7 +264,7 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .lec-head .lbl { font-family: 'Jua'; color: #b7791f; font-size: .85em; }
 .lec-title { font-size: 1.2em; word-break: keep-all; }
 .lec-time { font-family: 'Jua'; color: #e3350d; white-space: nowrap; }
-.lec-stage { flex: 1; overflow: auto; min-height: 9em; touch-action: pan-y; }
+.lec-stage { font-size: calc(1em * var(--qf, 1)); flex: 1; overflow: auto; min-height: 9em; touch-action: pan-y; }
 .lec-slide { background: #fff7dd; border: 2px dashed #f0c64a; border-radius: 16px; padding: .9em 1em; line-height: 1.7; }
 .lec-slide.big { text-align: center; font-size: 1.2em; background: #e9f7ee; border-color: #7cc79a; }
 .lec-h { font-size: 1.15em; margin-bottom: .35em; }
@@ -280,7 +272,7 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .lec-slide canvas { display: block; max-width: 100%; height: auto; margin: .6em auto 0; }
 .lec-slide ol { margin: .4em 0 0 1.2em; padding: 0; }
 .lec-comic img { display: block; width: 100%; max-width: 560px; margin: 0 auto .4em; border-radius: 10px; }
-.lec-video { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+.lec-video { position: relative; width: 100%; margin: 0 auto; aspect-ratio: 16 / 9; }
 .lec-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
 .lec-bar { display: flex; align-items: center; justify-content: space-between; gap: .5em; }
 .lec-nav { border: 0; background: var(--line); color: #fff; border-radius: 12px; padding: .4em 1.1em; font-family: 'Jua'; font-size: 1.1em; }
@@ -288,7 +280,7 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .lec-dots { display: flex; gap: .3em; flex-wrap: wrap; justify-content: center; }
 .lec-dots i { width: .6em; height: .6em; border-radius: 50%; background: #c9d6f3; }
 .lec-dots i.on { background: #e3350d; }
-.lec-done:disabled { background: #9aa6c4; }
+.lecture .lec-done:disabled { background: #9aa6c4; }
 
 /* ── 쉬운 설명 개편 (2026-10-23): 움직이는 그림·이야기 장·한 단계씩·낱말 풀이 ── */
 .viz-anim { width: 100%; display: flex; flex-direction: column; align-items: center; margin: .5em auto 0; }
@@ -305,7 +297,6 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .lec-tip { margin-top: .55em; padding: .45em .7em; background: #fff; border-left: 5px solid #f0a500; border-radius: 10px; font-size: .97em; word-break: keep-all; }
 .lec-more { position: sticky; bottom: 0; margin-top: .3em; text-align: center; font-family: 'Jua'; font-size: .85em; color: #8a5a00; background: linear-gradient(transparent, #fff 45%); padding-top: .8em; pointer-events: none; animation: bob 1s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(3px); } }
-.quiz .pic canvas { max-height: 30vh; width: auto !important; max-width: 100%; }
 .quiz .pic .viz-anim { margin-top: 0; }
 .quiz .help { margin: -.2em 0 .6em; padding: .4em .65em; background: #eef4ff; border-radius: 10px; font-size: .92em; line-height: 1.5; word-break: keep-all; }
 .quiz .help b { color: #2d55b3; }
@@ -314,9 +305,78 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
   .lecture { padding-left: 4px; padding-right: 4px; }
   .lec-win { padding: .55em .45em; }
   .lec-slide { padding: .75em .55em; }
-  .explain { padding: .55em .45em; gap: .45em; }
-  .explain .face { width: 2.8em; height: 2.8em; }
-  .quiz { width: calc(100% - 8px); padding: .8em .6em .9em; }
+  .quiz { width: calc(100% - 8px); padding: .7em .6em .7em; }
 }
-.explain .why2 { margin-top: .45em; padding: .35em .6em; background: #fbefd9; border-radius: 10px; font-size: .92em; line-height: 1.5; }
+.explain .why2 { padding: .35em .6em; background: #fbefd9; border-radius: 10px; font-size: .92em; line-height: 1.5; }
 body.in-lecture .pad, body.in-lecture .goal { display: none; }
+
+/* 문제·설명을 한 화면에 (js/learn/fit.js 가 크기를 재서 class 와 --qf 를 정한다) */
+.quiz .qbody { flex: 0 1 auto; min-height: 0; overflow: hidden auto; touch-action: pan-y; }
+.quiz .ql, .quiz .qr { min-width: 0; }
+.quiz.cols2 .ans { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.quiz.wide { width: min(1180px, calc(100% - 20px)); }
+.quiz.wide .qbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1em; align-items: center; }
+.quiz.tight .jua { display: none; }
+.quiz.keep-lead .jua { display: block; }
+.quiz:not(.done) .explain { display: none; }
+.quiz .ans button { -webkit-tap-highlight-color: transparent; }
+.quiz.done .lec-btn, .quiz.done .help, .quiz.done .pic, .quiz.done:not(.keep-lead) .jua, .quiz.done .ans button:not(.ok):not(.no) { display: none; }
+.quiz.done .q { font-size: 1.08em; margin: 0 0 .35em; }
+.quiz.done .ans { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .45em; }
+.quiz.done .ans button { min-height: 0; padding: .2em .6em; font-size: .95em; border-width: 2px; border-radius: 12px; }
+.quiz.done .ans button .k { display: none; }
+.quiz.done .ans button.ok::before { content: '✓'; color: var(--ok); }
+.quiz.done .ans button.no::before { content: '✗'; color: var(--no); }
+.quiz.done.pg2 .ans, .quiz.done.pg2 .jua { display: none; }
+.quiz.done.pg2:not(.lesson) .q { font-size: .95em; opacity: .75; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.quiz .explain { padding: .55em .65em; background: #fff7dd; border-radius: 14px; border: 2px dashed #f0c64a; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pg[hidden], .gobar [hidden] { display: none !important; }
+.pg .pt > * { margin-top: .45em; }
+.pg .pt > :first-child { margin-top: 0; }
+.pg .st + .st { margin-top: .2em; }
+.pg .pt:not(:empty) + .pv:not(:empty) { margin-top: .5em; }
+.pg .say::after { content: ''; display: block; clear: both; }
+.pg .st { display: flex; gap: .5em; align-items: baseline; }
+.pg .st > b { flex: none; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; text-align: center; background: var(--blue); color: #fff; font-size: .8em; }
+.pg.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8em; align-items: center; }
+.pg.two .pt:not(:empty) + .pv:not(:empty) { margin-top: 0; }
+.gobar { flex: none; display: flex; gap: .5em; margin-top: .6em; padding: 4px; }
+.gobar .go-prev { flex: none; border: 0; border-radius: 14px; padding: 0 1em; background: #dfe7fa; color: var(--line); font-family: 'Jua'; font-size: 1.1em; }
+.quiz .top .face { flex: none; width: 1.9em; height: 1.9em; border-radius: 8px; background: #fff center bottom / cover no-repeat; }
+.vz { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; cursor: zoom-in; }
+.vz canvas { display: block; height: auto; margin: 0 auto; border-radius: 12px; }
+.vz .viz-anim { margin-top: 0; }
+.lec-slide .vz { margin-top: .5em; }
+.lec-slide .vz canvas { margin-top: 0; }
+.vz-zoom { position: absolute; right: 2px; top: 2px; width: 2em; height: 2em; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .8); font-size: .8em; line-height: 2em; }
+.vz-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6em; background: rgba(10, 18, 40, .9); color: #fff; cursor: zoom-out; }
+.vz-full canvas { display: block; height: auto; background: #fff; border-radius: 14px; }
+.lec-slide.lean .opt { display: none; }
+.lec-slide.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr; column-gap: 1em; }
+.lec-slide.two > * { grid-column: 1; }
+.lec-slide.two > .vz { grid-column: 2; grid-row: 1 / span 9; align-self: center; margin-top: 0; }
+.lec-slide.two > .vz + .vz, .lec-slide.two > .vz ~ .vz { grid-row: auto; grid-column: 1; }
+@media (orientation: landscape) { .lec-win { width: min(1180px, 100%); } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .lec-win { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; padding: .45em .6em; gap: .35em .6em; }
+  .lec-head, .lec-stage { grid-column: 1 / -1; }
+  .lec-head .face { width: 1.8em; height: 1.8em; }
+  .lec-head .lbl { display: none; }
+  .lec-win .go { padding: .35em; }
+  .lec-slide { padding: .45em .8em; line-height: 1.5; }
+}
+.lec-slide.two.lean > .vz ~ .vz { grid-column: 2; grid-row: 1 / span 9; }
+.lecture .go { width: 100%; border: 0; border-radius: 14px; padding: .6em; background: var(--blue); color: #fff; font-family: 'Jua'; font-size: 1.05em; }
+.lecture .go.sel { outline: 4px solid var(--accent); }
+.lec-slide.dense { line-height: 1.45; padding: .5em .7em; }
+.lec-slide.dense .lec-steps { margin-top: .25em; }
+.lec-slide.dense .lec-steps li { padding-top: .15em; padding-bottom: .15em; margin: .18em 0; line-height: 1.35; }
+.lec-slide.dense .lec-tip { margin-top: .3em; padding: .25em .6em; }
+.lec-slide.dense .vz { margin-top: .25em; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .lec-win { gap: .3em; }
+  .lec-head .face { width: 2em; height: 2em; }
+  .lec-head .lbl { display: none; }
+  .lec-win .go { padding: .4em; }
+  .lec-nav { padding: .25em 1.1em; }
+}

@@ -58,8 +58,7 @@ for (const qid of QS) {
   await page.evaluate(async () => {
     const { __quizTest } = await import('./js/learn/quiz.js');
     const r = window.__shotR, q = window.__shotQ;
-    r.result.className = 'result no'; r.result.textContent = '앗, 빗나갔어!';
-    r.box.append(__quizTest.explainCard(q.item, r.pick, '오박사의 설명', q.skill));
+    __quizTest.showWrong(r, q, '앗, 빗나갔어!', '오박사의 설명', '비슷한 문제로 다시 해 볼래! ▶');
   });
   await page.setViewportSize({ width: 360, height: 1500 });
   await page.waitForTimeout(WAIT);

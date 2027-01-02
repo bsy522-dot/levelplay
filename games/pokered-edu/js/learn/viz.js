@@ -2,8 +2,9 @@
 import { fixJosa } from './math.js';
 const C = { ink: '#1d2433', a: '#e3350d', b: '#3b6cd4', c: '#3fb950', soft: '#e8eefb', y: '#ffcb05', grey: '#b9c2d6', box: '#fff' };
 
+let RES = 0; // 크게 보기에서 더 또렷하게 그릴 때만
 function canvas(w, h) {
-  const r = Math.min(2, window.devicePixelRatio || 1);
+  const r = RES || Math.min(2, window.devicePixelRatio || 1);
   const cv = document.createElement('canvas');
   cv.width = w * r; cv.height = h * r; cv.style.width = w + 'px';
   const g = cv.getContext('2d');
@@ -950,7 +951,8 @@ export function vizProblems(spec) {
   return out;
 }
 
-export function drawViz(spec) {
+export function drawViz(spec, { res = 0 } = {}) {
   if (!spec || !DRAW[spec.type]) return null;
-  try { return DRAW[spec.type](spec); } catch (e) { console.warn('viz', spec, e); return null; }
+  RES = res;
+  try { return DRAW[spec.type](spec); } catch (e) { console.warn('viz', spec, e); return null; } finally { RES = 0; }
 }
