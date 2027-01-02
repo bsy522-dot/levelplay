@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gwahak_hand import Hand
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXS = ['cab', 'ice', 'gas', 'elec', 'float', 'pend', 'flame', 'mag', 'light', 'fall', 'chain', 'atom', 'scan']
-MIS = {'juice': 'tut', 'bulb': 'elec', 'para': 'elec', 'iron': 'mag', 'poles': 'mag', 'white': 'light', 'egg': 'float', 'fire3': 'flame', 'vac': 'fall', 'guess': 'ice', 'pickz': 'atom', 'half': 'pend', 'chain': 'chain'}
+EXS = ['cab', 'ice', 'gas', 'elec', 'float', 'pend', 'flame', 'mag', 'light', 'fall', 'chain', 'atom', 'scan', 'move', 'newton', 'work', 'crash', 'spin', 'lever', 'stat', 'emag', 'induc', 'wave', 'emw', 'pvt', 'kin', 'heat', 'steam', 'em', 'nuc', 'decay', 'photo', 'slit', 'fiss', 'semi', 'rela', 'vec', 'graph']
+MIS = {'juice': 'tut', 'bulb': 'elec', 'para': 'elec', 'iron': 'mag', 'poles': 'mag', 'white': 'light', 'egg': 'float', 'fire3': 'flame', 'vac': 'fall', 'guess': 'ice', 'pickz': 'atom', 'half': 'pend', 'chain': 'chain', 'lift': 'lever', 'loop': 'work', 'crane': 'emag', 'gen': 'induc', 'flags': 'vec', 'wheel': 'steam', 'helium': 'nuc', 'react': 'fiss', 'diode': 'semi'}
 PH = {'width': 340, 'height': 693}   # 회장님 폰에서 게임 창이 보이는 크기
 SHOT = os.environ.get('SHOTS') or os.environ.get('TEMP', '.')
 
@@ -42,7 +42,7 @@ def main():
             pg.mouse.move(*a); pg.mouse.down(); [pg.mouse.move(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n) for i in range(1, n + 1)]; pg.mouse.up(); pg.wait_for_timeout(400)
         enter()
         ok("첫 화면 글꼴", E("document.fonts.check('900 20px BB','과학 실험실')")); ok("첫 화면 = 첫 판 배우기 + 과목 셋(물리·전기·화학)", E("[...document.querySelectorAll('#menu [data-m]')].map(b=>b.dataset.m).join()") == "learn,phys,elec,chem")
-        ok("실험 열한 가지 + 원소 놀이 둘", sorted(E("[...__g.EX,...__g.EXA].map(x=>x.id)")) == sorted(EXS))
+        ok(f"실험 {len(EXS) - 2}가지 + 원소 놀이 둘", sorted(E("[...__g.EX,...__g.EXA].map(x=>x.id)")) == sorted(EXS))
         ND = E("Object.keys(__g.ND.ND)"); TR = E("__g.ND.TREE.flatMap(s=>s.B.flatMap(b=>b.L))"); ok(f"지도 칸 {len(ND)}개가 갈래에 빠짐없이 한 번씩, 만든 실험은 모두 지도에", sorted(ND) == sorted(TR) and not set(EXS) - set(ND))
         # ---- 처음 온 사람: 톡 누르기만 하면 대신 해 주지 않고, 진짜 손짓으로 하면 끝까지 간다 ----
         tap("[data-m=learn]"); pg.wait_for_timeout(1800); ok("첫 판 배우기 열림", E("__g.mode") == "lab"); c0 = json.loads(cue() or "{}")
@@ -86,9 +86,9 @@ def main():
         E("__g.home()"); pg.wait_for_timeout(600); tap("#home2"); pg.wait_for_timeout(1500); ok("나가기 단추 = 배움퀘스트 첫 화면으로", "games/gwahak" not in pg.url); pg.context.close()
         # ---- 미션: 과목별 목록 · 나갔다 와도 남음 · 예전에 받은 선물 옮기기 ----
         pg = b.new_context(viewport=PH, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:160])); E = pg.evaluate; enter()
-        ok("처음엔 미션 0 / 14 띠", "미션 0 / 14" in pg.inner_text("#msn")); E("__g.Q.hit('bulb')"); pg.wait_for_timeout(1200); enter(); ok("다시 열어도 깬 미션이 남음", E("__g.Q.done('bulb')") and "미션 1 / 14" in pg.inner_text("#msn"))
+        ok("처음엔 미션 0 / 23 띠", "미션 0 / 23" in pg.inner_text("#msn")); E("__g.Q.hit('bulb')"); pg.wait_for_timeout(1200); enter(); ok("다시 열어도 깬 미션이 남음", E("__g.Q.done('bulb')") and "미션 1 / 23" in pg.inner_text("#msn"))
         tap("#msn button"); pg.wait_for_timeout(500); T = E("[...document.querySelectorAll('.qx-l .tb button')].map(b=>b.textContent.replace(/\\s+/g,' '))"); ok(f"미션 목록 위에 과목 셋 {T}", len(T) == 3 and [t[:2] for t in T] == ["물리", "전기", "화학"])
-        for i, (n, w) in enumerate([(6, "달걀"), (4, "쇳가루"), (4, "보라 물")]): tap(f".qx-l .tb [data-t='{i}']"); pg.wait_for_timeout(250); ok(f"과목 {i} = 미션 {n}개, 다음 것에 '하러 가기'", E("[document.querySelectorAll('.qx-l .r').length,document.querySelectorAll('.qx-l .r.n em').length].join()") == f"{n},1" and w in pg.inner_text(".qx-l .r.n")); pg.screenshot(path=os.path.join(SHOT, f"gwahak_list{i}.png"))
+        for i, (n, w) in enumerate([(12, "달걀"), (7, "쇳가루"), (4, "보라 물")]): tap(f".qx-l .tb [data-t='{i}']"); pg.wait_for_timeout(250); ok(f"과목 {i} = 미션 {n}개, 다음 것에 '하러 가기'", E("[document.querySelectorAll('.qx-l .r').length,document.querySelectorAll('.qx-l .r.n em').length].join()") == f"{n},1" and w in pg.inner_text(".qx-l .r.n")); pg.screenshot(path=os.path.join(SHOT, f"gwahak_list{i}.png"))
         tap(".qx-l .tb [data-t='1']"); pg.wait_for_timeout(250); tap(".qx-l .r.n"); pg.wait_for_timeout(1800); ok("'하러 가기'를 누르면 자석 실험의 자석 놓기로", E("__g.A.ex.id") == "mag" and E("__g.A.at") == 1 and E("__g.mode") == "lab"); E("__g.home()"); pg.wait_for_timeout(500)
         enter(url + "?t=1"); E("localStorage.setItem('msn_gwahak',JSON.stringify({v:1,d:{juice:1,bulb:1,iron:1},p:{},g:{0:1},n:12}));localStorage.removeItem('msn_gwahak_r')"); enter()   # 예전 장(첫걸음)에서 번개 공을 받은 사람
         ok("예전에 깬 미션과 받은 번개 공이 새 과목(전기)으로 그대로 옮겨짐", E("__g.Q.done('juice')&&__g.Q.done('iron')") and E("[0,1,2].map(i=>__g.G3.gift(i).visible).join()") == "false,true,false"); enter(); ok("두 번 옮기지 않음", E("[0,1,2].map(i=>__g.G3.gift(i).visible).join()") == "false,true,false"); pg.context.close()
@@ -132,7 +132,7 @@ def main():
             E("__g.home()"); pg.wait_for_timeout(300)
         ok(f"미션 {len(MIS)}개 모두 하러 가기로 그 실험이 열림 {bad}", not bad and not errs)
         E("__g.go('ice')"); pg.wait_for_timeout(1200); ok("실험 중에는 숨은 첫 화면 미션 띠가 손가락을 가로채지 않음", E("(r=>!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest('#menu'))(document.getElementById('msn').getBoundingClientRect())")); E("__g.home()"); pg.wait_for_timeout(400)
-        for i, (ids, gn) in enumerate([(["egg", "vac", "white", "half", "guess", "chain"], "무지개 프리즘"), (["bulb", "iron", "para", "poles"], "번개 공"), (["juice", "fire3", "pickz", "memo"], "금빛 원자 트로피")]):
+        for i, (ids, gn) in enumerate([(["egg", "vac", "white", "half", "guess", "chain", "lift", "loop", "flags", "wheel", "helium", "react"], "무지개 프리즘"), (["bulb", "iron", "para", "poles", "crane", "gen", "diode"], "번개 공"), (["juice", "fire3", "pickz", "memo"], "금빛 원자 트로피")]):
             E(f"__g.Q.grant({json.dumps(ids[1:])}); __g.Q.best('{ids[0]}', 9)"); pg.wait_for_timeout(5200); on = E("!!document.querySelector('.qx-c.on')"); pg.screenshot(path=os.path.join(SHOT, f"gwahak_party{i}.png"))
             ok(f"{['물리', '전기', '화학'][i]} 미션을 다 깨면 축하와 선물 '{gn}'", on and gn in pg.inner_text(".qx-c") and E(f"__g.G3.gift({i}).visible"))
             if on: r = pg.locator(".qx-c .ok").bounding_box(); pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); pg.wait_for_timeout(1500)

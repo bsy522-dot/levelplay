@@ -38,7 +38,7 @@ function make(A, tut) {
   const strM = liqM('#d7ecff', { opacity: .5 }), stream = ms(new T.CylinderGeometry(.0035, .0045, 1, 10).translate(0, -.5, 0), strM, 0, 0, 0, G); stream.visible = false; stream.castShadow = false;
   const flow = (a, b, c, w = 1) => { stream.visible = true; stream.position.copy(a); stream.scale.set(w, Math.max(.001, a.y - b.y), w); strM.color.set(c); stream.position.x = a.x; };
   /* 카메라 */
-  const vMake = () => po ? A.look(V(-.247, BY + .07, .06), A.fitD(.385, .36), 0, .72) : A.look(V(-.26, BY + .06, .05), A.fitD(.54, .3), .1, .72), vCups = () => po ? A.look(V(-.168, BY + .06, .085), A.fitD(.305, .33), 0, .74) : A.look(V(.06, BY + .05, .05), A.fitD(.6, .26), 0, .72), vAll = () => po ? (set1 ? vCups() : A.look(V(-.17, BY + .06, .06), A.fitD(.5, .3), 0, .7)) : A.look(V(-.05, BY + .06, .06), A.fitD(.82, .3), 0, .7);
+  const vMake = () => po ? A.look(V(-.247, BY + .07, .06), A.fitD(.385, .36), 0, .72) : A.look(V(-.26, BY + .06, .05), A.fitD(.54, .3), .1, .72), vCups = () => po ? A.look(V(-.168, BY + .06, .085), A.fitD(.305, .33), 0, .74) : innerHeight < 420 ? /* 가로 폰: 스포이트 고무가 위 단추 뒤로 숨지 않게 */ A.look(V(.04, BY + .125, .05), A.fitD(.66, .4), 0, .62) : A.look(V(.06, BY + .05, .05), A.fitD(.6, .26), 0, .72), vAll = () => po ? (set1 ? vCups() : A.look(V(-.17, BY + .06, .06), A.fitD(.5, .3), 0, .7)) : A.look(V(-.05, BY + .06, .06), A.fitD(.82, .3), 0, .7);
   const P = (o, x = 0, y = 0, z = 0) => sc(o.localToWorld ? o.localToWorld(V(x, y, z)) : V(o.x + x, o.y + y, o.z + z));
   const bkTop = () => bk.top(V()), cupTop = i => cups[i].top(V()).add(V(0, .004, 0));
   /* ---------- 단계 ---------- */

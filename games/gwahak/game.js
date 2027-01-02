@@ -2,9 +2,9 @@
 import { T, $, V, PI, C, clamp, mix, R, ren, S, cam, W, H, BY, CU, snd, tweens, fx, poster, onsize, onRestore, toScreen, port, low } from './base.js';
 await Promise.all([document.fonts.load('900 40px BB', '가'), document.fonts.load('600 20px SB', '가')]).catch(() => 0);
 const ui = await import('./ui.js'), { ICO, toast, talk, hush, modal, shut, isOpen, V0, sheetOn, close: shClose } = ui, GD = await import('./guide.js'), L = await import('./lab.js'), { A, LV } = L, E = await import('./elems.js'), { EL, USE, FAM, famOf, cell } = E;
-const XS = await Promise.all(['ex_cab', 'ex_ice', 'ex_gas', 'ex_elec', 'ex_float', 'ex_pend', 'ex_flame', 'ex_mag', 'ex_light', 'ex_fall', 'ex_chain'].map(f => import(`./${f}.js?v=3`)));
+const XS = await Promise.all(['ex_cab', 'ex_ice', 'ex_gas', 'ex_elec', 'ex_float', 'ex_pend', 'ex_flame', 'ex_mag', 'ex_light', 'ex_fall', 'ex_chain', 'ex_move', 'ex_newton', 'ex_work', 'ex_crash', 'ex_spin', 'ex_lever', 'ex_stat', 'ex_emag', 'ex_induc', 'ex_wave', 'ex_emw', 'ex_pvt', 'ex_kin', 'ex_heat', 'ex_steam', 'ex_em', 'ex_nuc', 'ex_decay', 'ex_photo', 'ex_slit', 'ex_fiss', 'ex_semi', 'ex_rela', 'ex_vec', 'ex_graph'].map(f => import(`./${f}.js?v=4`)));
 const AT = await import('./atom.js?v=3'), EX = XS.map(m => m.default), TUT = XS[0].TUT, EXA = [AT.MAKE, AT.SCAN];
-const show = await import('./show.js?v=2'), M = await import('./mission.js?v=3'), ME = await import('./memo.js?v=1'), G3 = await import('./gift.js?v=2'), { autosave } = await import('../_common/quest.js?v=3'), MP = await import('./map.js?v=1'), ND = await import('./nodes.js?v=1');
+const show = await import('./show.js?v=2'), M = await import('./mission.js?v=4'), ME = await import('./memo.js?v=1'), G3 = await import('./gift.js?v=2'), { autosave } = await import('../_common/quest.js?v=3'), MP = await import('./map.js?v=1'), ND = await import('./nodes.js?v=1');
 const qs = new URLSearchParams(location.search), TEST = qs.has('t'), KEY = 'gwahakLab';
 /* ---------- 저장: 깨져 있어도 열린다 ---------- */
 const S0 = () => ({ v: 1, lv: 1, tut: 0, ex: {}, el: {}, sk: {}, gok: {}, voice: 1, snd: 1, cur: null, pr: {}, sub: '' });
@@ -46,7 +46,7 @@ $('home').innerHTML = ICO.back; $('home').onclick = () => { snd.on(); snd.pop();
 /* 뒤로: 실험 → 지도의 그 칸 → 첫 화면 */
 const out = () => { const x = A.ex; if (mode == 'lab' && x && x.id != 'tut') return map(null, x.id); home(); };
 window.lpBack = () => { if (Q.isOpen) { Q.shut(); return true; } if (MP.noteOn()) { MP.shutNote(); return true; } if (isOpen()) { shut(); return true; } if (mode != 'menu') { out(); return true; } return false; };
-MP.init({ SV, pv: 1, pics: ['cab', 'elec', 'fall', 'flame', 'float', 'gas', 'ice', 'light', 'mag', 'pend'] /* 실제 장면 사진(pic/<칸>.webp)이 있는 칸 */, ex: exOf, has: id => !!exOf(id) || id == 'table' || id == 'memo', done: id => id == 'table' ? Object.keys(SV.el).length >= 20 : id == 'memo' ? ME.learned() >= 10 : false, steps: stepsOf, go: (id, res) => go(exOf(id), 0, { res }), back: home, direct: { table: () => table(), memo: () => ME.open() } });
+MP.init({ SV, pv: 2, pics: ['cab', 'crash', 'decay', 'elec', 'em', 'emag', 'emw', 'fall', 'fiss', 'flame', 'float', 'gas', 'graph', 'heat', 'ice', 'induc', 'kin', 'lever', 'light', 'mag', 'move', 'newton', 'nuc', 'pend', 'photo', 'pvt', 'rela', 'semi', 'slit', 'spin', 'stat', 'steam', 'vec', 'wave', 'work'] /* 실제 장면 사진(pic/<칸>.webp)이 있는 칸 */, ex: exOf, has: id => !!exOf(id) || id == 'table' || id == 'memo', done: id => id == 'table' ? Object.keys(SV.el).length >= 20 : id == 'memo' ? ME.learned() >= 10 : false, steps: stepsOf, go: (id, res) => go(exOf(id), 0, { res }), back: home, direct: { table: () => table(), memo: () => ME.open() } });
 ME.init({ SV, save, Q: (id, v) => Q.best(id, v), back: () => map(null, 'memo') });
 /* 주기율표 */
 function table(z) {
