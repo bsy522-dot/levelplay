@@ -22,7 +22,7 @@ async function play(dir, store, fn, arg, cont = true) {
   });
   await ctx.addInitScript((s) => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, store);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.goto('http://save.test/'); await page.waitForSelector('.title .opts button', { timeout: 120000 });
+  await page.goto('http://save.test/', { timeout: 120000 }); await page.waitForSelector('.title .opts button', { timeout: 120000 });
   if (cont) { await page.keyboard.press('Space'); await page.waitForFunction(() => window.__pe.G.s && !document.querySelector('.title'), null, { timeout: 30000 }); await page.waitForTimeout(1200); }
   const out = await page.evaluate(fn, arg);
   const end = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));

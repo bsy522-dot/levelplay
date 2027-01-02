@@ -15,7 +15,19 @@ const WALK_MS = 185, RUN_MS = 110;
 // 예전 버그로만 들어갈 수 있던 '출구 없는 칸' → 켤 때 옮길 자리 (_tools/traptest.py 가 0칸이어야 정상)
 const STUCK_FIX = {
   Route15: { inside: (x, y) => y <= 2 || (y <= 6 && x <= 13), to: [6, 8, 'left'] }, // 관문 북서쪽 풀밭 → 관문 서쪽 문 앞
+  // 아래 둘은 '지고 나서 엉뚱한 바깥으로 나오던' 버그(outsideOf)로 떨어지던 자리. 걸어서는 못 들어가는 곳이다
+  Route6: { inside: (x, y) => y <= 1 && x <= 8, to: [10, 8, 'down'] }, // 관문 위 나무 사이 → 관문 남쪽 문 앞
+  Route2: { inside: (x, y) => y <= 21 && (x >= 10 || (x >= 5 && y >= 11)) && !!F.whyNot('cut') && !(G.s.cut || {}).Route2, to: [8, 2, 'up'] }, // 동쪽 풀밭(풀베기 전) → 회색시티 아래 길
 };
+
+/** 건물 문 밖이 어느 지도인지. 보통은 마지막에 걷던 바깥이지만, 배틀에서 져(또는 동굴탈출로프로) 먼 포켓몬센터로
+ *  돌아왔을 땐 그 바깥에 이 건물이 없다 → 이 건물의 문이 있는 바깥으로 (2027-01-02: 6번도로에서 지고 나오니 나무 사이에 섰다) */
+function outsideOf(id) {
+  const has = (o) => !!DB.maps[o] && DB.maps[o].warps.some((q) => q.to === id);
+  if (has(G.s.lastOutdoor)) return G.s.lastOutdoor;
+  const own = Object.values(DB.maps).find((o) => o.tileset === 'Overworld' && has(o.id));
+  return own ? own.id : G.s.lastOutdoor;
+}
 
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
@@ -292,7 +304,7 @@ export class WorldScene extends Phaser.Scene {
     const wi = m.warps.findIndex((w) => w.x === x && w.y === y);
     if (wi < 0) return;
     const w = m.warps[wi];
-    let dest = w.to || G.s.lastOutdoor;
+    let dest = w.to || outsideOf(m.id);
     if (!DB.maps[dest]) { W.busy = true; await EV.lockedDoor(dest); W.busy = false; this.bounceBack(); return; }
     const tw = DB.maps[dest].warps[w.toWarp] || DB.maps[dest].warps[0];
     W.busy = true; sfx('door');

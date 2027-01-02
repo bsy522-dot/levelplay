@@ -40,11 +40,17 @@ def exit_spot(dm, tx, ty):
     return tx, ty - 1
 
 
+def outside_of(mid, lo):
+    """overworld.js outsideOf 와 같은 규칙: 이 건물의 문이 있는 바깥."""
+    has = lambda o: o in M and any(q.get('to') == mid for q in M[o]['warps'])
+    return lo if has(lo) else next((o for o in M if M[o]['tileset'] == 'Overworld' and has(o)), lo)
+
+
 def warp_target(mid, wx, wy, last_outdoor):
     m = M[mid]
     for w in m['warps']:
         if w['x'] == wx and w['y'] == wy:
-            dest = w['to'] or last_outdoor
+            dest = w['to'] or outside_of(mid, last_outdoor)
             if dest not in M: return None
             dm = M[dest]
             tw = dm['warps'][w['toWarp']] if w['toWarp'] < len(dm['warps']) else dm['warps'][0]
