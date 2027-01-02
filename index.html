@@ -1313,6 +1313,7 @@ const GMS=[
 {nm:'빛줄기 스도쿠',em:'🔢',u:'games/bitsudoku/index.html',th:'bitsudoku',si:'i-grid',pc:'#8A4B22',d:'줄마다 한 번씩, 빛이 비켜 간 자리에 답이 있어요. 4×4부터 9×9 날개까지 예순 판과 끝없는 연습 판'},
 {nm:'피아노',em:'🎹',u:'games/piano/index.html',th:'piano',si:'i-music',pc:'#6D28D9',d:'손가락 번호부터 월광까지. 떨어지는 음표를 따라 88건반을 쳐요'},
 {nm:'기타와 우쿨렐레',em:'🎸',u:'games/gita/index.html',th:'gita',si:'i-note',pc:'#7A4A22',d:'여섯 줄을 쓸고 짚고 뜯는 진짜 기타. 첫 코드부터 노래 반주, 타브 가락, 조율까지'},
+{nm:'드럼',em:'🥁',u:'games/drum/index.html',th:'drum',si:'i-note',pc:'#7A1F26',d:'앉은 자리에서 내려다본 진짜 드럼 세트. 쿵 팍부터 노래 반주, 내 비트 만들기까지'},
 {nm:'악기 교실',em:'🎻',u:'games/akgi/index.html',th:'akgi',si:'i-note',pc:'#8C3A1D',d:'진짜 바이올린을 켜고 색소폰을 불어 보는 햇살 연습실. 첫 소리부터 미뉴에트까지'},
 {nm:'노래방',em:'🎤',u:'games/norae/index.html',th:'norae',si:'i-sound',pc:'#C2410C',d:'우리 동네 노래자랑 무대에서 16곡. 내 목소리가 은행잎이 되어 음을 따라가요'},
 {nm:'리듬 한마당',em:'🥁',u:'games/rideum/index.html',th:'rideum',si:'i-sound',pc:'#C2410C',d:'떡메·널뛰기·썰매·다듬이·장구까지, 설날 마당에서 박자를 손에 익혀요'},
@@ -4588,7 +4589,7 @@ function updateFontSizeButtons(){
 const LP_SAVE_RE=new RegExp('^(?:'+[
   'lp_user','lp_v3_data','lp_ui','bq_kid_v1','lp_math_workbook_\\w+',
   'animalFarm(?:Save|Audio|TutorialDone|Blocked|Guestbook)','animal_adventure_v1',
-  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','akgiRoom','gitaRoom','segyeTrip','dojangGym','koding1','taja1','bitsdk1','mohum1','tamsa1','malgeul1','siganTrip','giokMarket','saekkalHouse','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
+  'simcity_v3_\\w+','dosiCity','jipHouse','ujuTrip','gwahakLab','nongjangLife','yeongeoTrip','hangeulVillage','suhakTown','pianoHouse','noraeHall','rideumYard','akgiRoom','gitaRoom','drumRoom','segyeTrip','dojangGym','koding1','taja1','bitsdk1','mohum1','tamsa1','malgeul1','siganTrip','giokMarket','saekkalHouse','golfIsle','msn_\\w+','hb_v[34]_\\w+','civevo_\\w+','munmyeong','yeongung','boxingGym','cookingMaster','yoriwang',
   'violinV3_progress','violin_\\w+','piano-v3-[\\w-]+','saxmaster_v1','sv3_hs','sv4_\\w+',
   'boxingV5(?:_(?!seen_build)\\w+)?','gt_shots','golf(?:SwingSessions|Rounds|PracticeSessions|ClubDists)',
   'space-explorer(?:-tutorial-done)?','mathbattler\\.[\\w.]+','history-rpg-[\\w-]+',
@@ -4607,7 +4608,7 @@ function lpCollectGames(){
    - 되살리기는 폰에 이름표가 아예 없는 것만 채운다. 이미 있고 내용이 다른 것은(공부 기록도) 사람이 하나씩 모두 골라야 하고, 그전에는 아무것도 쓰지 않는다.
    - 바꾸기 전에 지금 기록의 사본을 기기 안(IndexedDB)에 두고 다시 읽어 같을 때만 바꾼다. 못 두면 멈춘다. */
 const LP_GAME_NAMES=[[/^lp(6$|_user|_v3)/,'공부 기록'],[/^lp_ui/,'화면 모양'],[/^bq_kid/,'꼬마 화면 스티커'],[/^lp_math/,'별볼이 워크북 옛판'],[/^animalFarm/,'동물농장'],[/^animal_/,'동물 공부 모험 옛판'],
-  [/^koding/,'코딩 섬'],[/^taja/,'타자 공방'],[/^bitsdk/,'빛줄기 스도쿠'],[/^mohum/,'수학 모험'],[/^tamsa/,'우리 땅 사진 탐사'],[/^malgeul/,'말 짓는 인쇄소'],[/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^akgiRoom/,'악기 교실'],[/^gitaRoom/,'기타와 우쿨렐레'],[/^segyeTrip/,'세계 여행'],[/^dojangGym/,'격투 도장'],[/^siganTrip/,'시간 여행'],[/^giokMarket/,'기억 시장'],[/^saekkalHouse/,'색깔 공방'],[/^sv\d/,'노래방 옛판'],
+  [/^koding/,'코딩 섬'],[/^taja/,'타자 공방'],[/^bitsdk/,'빛줄기 스도쿠'],[/^mohum/,'수학 모험'],[/^tamsa/,'우리 땅 사진 탐사'],[/^malgeul/,'말 짓는 인쇄소'],[/^dosiCity/,'우리 도시'],[/^simcity/,'도시 만들기 옛판'],[/^jipHouse/,'우리 집 짓기'],[/^hb_/,'집짓기 옛판'],[/^munmyeong/,'문명진화'],[/^yeongung/,'한국사 영웅전'],[/^civevo/,'문명진화 옛판'],[/^yoriwang/,'요리왕'],[/^cooking/,'요리왕 예전 기록'],[/^violin/,'바이올린'],[/^piano/,'피아노'],[/^sax/,'색소폰'],[/^noraeHall/,'노래방'],[/^rideumYard/,'리듬 한마당'],[/^akgiRoom/,'악기 교실'],[/^gitaRoom/,'기타와 우쿨렐레'],[/^drumRoom/,'드럼'],[/^segyeTrip/,'세계 여행'],[/^dojangGym/,'격투 도장'],[/^siganTrip/,'시간 여행'],[/^giokMarket/,'기억 시장'],[/^saekkalHouse/,'색깔 공방'],[/^sv\d/,'노래방 옛판'],
   [/^boxingGym/,'복싱'],[/^boxing/,'복싱 옛판'],[/^golfIsle/,'바닷가 골프'],[/^msn_/,'게임 미션과 메달'],[/^g(t_|olf)/,'골프 옛판'],[/^ujuTrip/,'우주 여행'],[/^gwahakLab/,'과학 실험실'],[/^nongjangLife/,'햇살 농장'],[/^yeongeoTrip/,'영어 여행'],[/^hangeulVillage/,'한글 마을'],[/^suhakTown/,'수학 마을'],[/^pianoHouse/,'피아노'],[/^space/,'우주 탐험 옛판'],[/^mathb/,'매스 배틀러 옛판'],[/^history/,'한국사 영웅전 옛판'],[/^color/,'색깔 맞히기'],[/^eng/,'영어 단어'],[/^hangul/,'한글 게임'],
   [/^math_/,'수학 퍼즐'],[/^memory/,'기억력 카드 옛판'],[/^periodic/,'주기율표'],[/^rhythm/,'리듬 게임 옛판'],[/^sent/,'영어 문장'],[/^sudoku/,'스도쿠 옛판'],[/^timeline/,'시간여행 옛판'],[/^typing/,'타이핑 게임 옛판'],
   [/^world/,'세계지도'],[/^wordcon/,'단어 연결 옛판'],[/^science/,'과학 실험']];

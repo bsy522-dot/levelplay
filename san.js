@@ -94,7 +94,7 @@
     return p.map(function (x, i) { return { k: 'game', t: x[0], id: 'G' + u + (i ? '#' + x[1] : ''), u: u + '?i=' + x[1], g: g, pic: 'assets/thumbs/' + x[2] + '.jpg', p: x[1] }; }).filter(function (x) { return !w || x.p === w; });
   }
   /* 한 과목의 게임 전부 — 주제마다 1개·2개로 흩어져 보이던 것을 산에 들어가면 한곳에, 늘 같은 수·같은 차례로(회장님 12/29) */
-  var FIRST = { music: ['piano', 'gita', 'akgi'] };
+  var FIRST = { music: ['piano', 'gita', 'drum', 'akgi'] };
   function gamesOf(m) {
     var o = [], h = {}; function put(u) { u = u.split('?')[0]; if (h[u]) return; h[u] = 1; o = o.concat(partsOf(u)); }
     (FIRST[m] || []).forEach(function (d) { put('games/' + d + '/index.html'); });
