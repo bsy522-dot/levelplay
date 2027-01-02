@@ -26,7 +26,7 @@ function basket(g) { add(new T.LatheGeometry([[0, -.06], [.09, -.06], [.13, .04]
 const WIDE = { arrow: .16, hay: .11, log: .2 };
 export const item = k => { const g = ITEM[k](); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
 /* 손에 들리기·내려놓기. 들고 있는 동안에는 무기를 등 뒤로 감춘다 */
-export const hold = (P, k) => { if (P.it) { P.body.remove(P.it); P.it = null; } if (k) { const g = P.it = item(k), w = WIDE[k] || .13; g.position.set(0, .2, .27); P.body.add(g); P.hands = [V(-w, .17, .25), V(w, .17, .25)]; } else P.hands = null; if (P.wp) P.wp.visible = !k; P.itk = k || null; };
+export const hold = (P, k) => { if (P.it) { P.it.parent && P.it.parent.remove(P.it); P.it = null; } if (k) { const g = P.it = item(k), w = WIDE[k] || .13; g.position.set(0, .2, .27); (P.box || P.body).add(g); P.hands = [V(-w, .17, .25), V(w, .17, .25)]; } else P.hands = null; if (P.wp) P.wp.visible = !k; P.itk = k || null; };
 /* 물건이 한 사람에게서 다른 사람에게로 */
 export const hand2 = (k, a, b) => new Promise(r => { const g = item(k), p = q => { const o = q.G.position, s = q.k || 1; return V(o.x + Math.sin(q.ry) * .3 * s, o.y + .78 * s, o.z + Math.cos(q.ry) * .3 * s); }, A = p(a), B = p(b); S.add(g); snd.pop(); tween(.5, t => { const e = sm(0, 1, t); g.position.set(mix(A.x, B.x, e), mix(A.y, B.y, e) + Math.sin(e * PI) * .22, mix(A.z, B.z, e)); g.rotation.y = e * 1.2; }, () => { S.remove(g); for (let i = 0; i < 9; i++) puff(V(B.x, B.y, B.z), { c: i % 2 ? '#fff3b0' : '#ffd06a', s: .045, v: [0, .5, 0], j: 1.1, l: .6, a: .95, gr: .6 }); snd.tone(784, .1, .22, 'sine', 1047); r(); }); });
 
