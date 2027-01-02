@@ -510,12 +510,13 @@ function objectiveBase() {
     if (/^Pewter/.test(map)) return { text: '회색시티 체육관(보라 지붕)에서 관장 웅을 이기자', detail: ['체육관 가이드에게 먼저 말을 걸면 선물을 줘!', '포켓몬이 지치면 포켓몬센터(빨간 지붕)에서 쉬자.'], dir: '', targets: map === 'PewterGym' ? [[4, 2, '웅 앞']] : map === 'PewterCity' ? [[16, 18, '체육관 문']] : null };
     return go('PewterCity', '상록숲을 지나 회색시티로!', ['상록시티 북쪽 → 2번도로 → 건물(숲 입구)로 들어가 상록숲을 통과하자.', '숲에서는 표지판을 읽으며 북쪽 출구를 찾자!']);
   }
-  if (!f('badge2')) {
+  // 블루시티까지 갔어도 거기서 안 쉬고 지면 산 서쪽 포켓몬센터로 돌아온다 → 그때도 산을 다시 넘는 길을 알려 준다 (2027-01-02)
+  if (!f('badge2') || (!f('badge3') && /^(Pewter|MtMoon|Route3$|Route4$)/.test(map))) {
     if (map === 'PewterCity' || map === 'PewterPokecenter' || map === 'PewterMart' || map === 'PewterGym') return { text: '회색시티 동쪽 3번도로로 가자', detail: ['회색시티 오른쪽(동쪽) 길로 나가면 3번도로야.'], dir: '→ 동쪽' };
     if (map === 'Route3') return { text: '3번도로 끝에서 위로 올라가 달맞이산으로', detail: ['트레이너들을 이기며 동쪽 끝까지 가서 위(북쪽)로!', '달맞이산 앞 포켓몬센터에서 꼭 회복하자.'], dir: '→ 동쪽 끝에서 ↑' };
     if (map === 'MtMoonPokecenter') return { text: '달맞이산 동굴 입구로 들어가자', detail: ['센터를 나와 오른쪽 바위산의 동굴 입구로!', '(잉어킹 파는 아저씨도 있어!)'], dir: '' };
     if (/^MtMoon[1B]/.test(map)) return mtMoonGoal(map);
-    if (map === 'Route4') return !f('fossil') && G.s.x < 22 ? { text: '달맞이산 동굴 입구로 들어가자', detail: ['바위산의 검은 입구로 들어가자.'], dir: '' } : { text: '동쪽으로 가면 블루시티!', detail: ['턱을 뛰어내리며 오른쪽으로 쭉!'], dir: '→ 동쪽' };
+    if (map === 'Route4') return G.s.x < 22 ? { text: '달맞이산 동굴 입구로 들어가자', detail: ['바위산의 검은 입구로 들어가자.'], dir: '' } : { text: '동쪽으로 가면 블루시티!', detail: ['턱을 뛰어내리며 오른쪽으로 쭉!'], dir: '→ 동쪽' };
     if (map === 'CeruleanGym') return { text: '체육관 맨 위의 관장 이슬에게 말을 걸자', detail: ['수영장 사이 길을 따라 위로!', '물 포켓몬에게는 피카츄의 전기 기술이 효과 굉장!'], dir: '', targets: [[4, 3, '이슬 앞']] };
     if (/^Cerulean/.test(map)) return { text: '블루시티 체육관에서 관장 이슬을 이기자', detail: map === 'CeruleanCity' ? ['체육관은 오른쪽 가운데쯤, 보라 지붕 건물이야.', '물 포켓몬에게는 피카츄의 전기 기술이 효과 굉장!'] : ['밖으로 나가 보라 지붕 체육관으로 가자.'], dir: '', targets: map === 'CeruleanCity' ? [[30, 20, '체육관 문']] : null };
     return { text: '회색시티를 지나 동쪽 3번도로로!', detail: ['회색시티 오른쪽 길 → 3번도로 → 달맞이산 → 블루시티.'], dir: '' };
@@ -845,9 +846,9 @@ export function navTargets(map, f) {
     case 'ViridianForestSouthGate': return [[4, 0, '숲으로'], [5, 0, '']];
     case 'ViridianForest': return [[1, 0, '숲 출구'], [2, 0, '']];
     case 'ViridianForestNorthGate': return [[4, 0, '2번도로로'], [5, 0, '']];
-    case 'PewterCity': return f.badge1 && !f.badge2 ? [[39, 16, '3번도로'], [39, 17, ''], [39, 18, ''], [39, 19, '']] : null;
-    case 'Route3': return f.badge1 && !f.badge2 ? [58, 59, 60, 61, 62, 63].map((x, i) => [x, 0, i ? '' : '4번도로(달맞이산)']) : null;
-    case 'Route4': return !f.badge2 ? (!f.fossil && s.x < 22 ? [[18, 6, '동굴 입구 앞']] : [[89, 4, '블루시티'], [89, 10, ''], [89, 11, '']]) : null;
+    case 'PewterCity': return f.badge1 && !f.badge3 ? [[39, 16, '3번도로'], [39, 17, ''], [39, 18, ''], [39, 19, '']] : null;
+    case 'Route3': return f.badge1 && !f.badge3 ? [58, 59, 60, 61, 62, 63].map((x, i) => [x, 0, i ? '' : '4번도로(달맞이산)']) : null;
+    case 'Route4': return !f.badge3 ? (s.x < 22 ? [[18, 6, '동굴 입구 앞']] : [[89, 4, '블루시티'], [89, 10, ''], [89, 11, '']]) : null;
     case 'CeruleanCity': return f.badge2 && !f.billSaved ? [[20, 0, '24번도로'], [21, 0, '']] : f.billSaved && !f.badge3 ? [[12, 35, '5번도로'], [13, 35, '']] : null;
     case 'Route24': return f.billSaved && !f.badge3 ? [[10, 35, '블루시티'], [11, 35, '']] : null;
     case 'Route25': return f.billSaved && !f.badge3 ? [[0, 8, '24번도로'], [0, 9, '']] : null;
