@@ -18,12 +18,14 @@ async function one([name, w, h], shard) {
     const { openLecture } = await import('./js/learn/lecture.js');
     const DB = window.__pe.DB; window.__pe.G.s = window.__pe.G.s || { learn: { streak: 0, sk: {} }, settings: {} };
     document.querySelector('.title')?.remove();
-    const S = (id) => ({ m: 'math', h: 'hum', a: 'art', j: 'job' })[id[0]] && id[1] === '_' ? { m: 'math', h: 'hum', a: 'art', j: 'job' }[id[0]] : 'sci';
+    const S = (id) => id.startsWith('t_') ? 'math' : ({ m: 'math', h: 'hum', a: 'art', j: 'job' })[id[0]] && id[1] === '_' ? { m: 'math', h: 'hum', a: 'art', j: 'job' }[id[0]] : 'sci';
     const qs = [...DB.science, ...DB.concept].map((item) => ({ item, skill: item.topic || item.skill }));
     for (const id of Object.keys(MATH_ALL_BY)) { const g = MATH_ALL_BY[id].gen; if (g) for (let i = 0; i < 6; i++) qs.push({ item: g(i % 2 === 1), skill: id }); }
+    const { THINK } = await import('./js/learn/think/index.js'), { questionFor } = await import('./js/learn/tutor.js'); // 🧩 사고력 문제: 종류마다 20개
+    for (const t of THINK) for (let i = 0; i < 20; i++) qs.push({ item: questionFor('math', t.id, { three: i % 5 === 4 }).item, skill: t.id });
     if (EN) { const I = await import('./js/i18n.js'); if (!(await I.loadEn())) throw new Error('영어 자료 없음'); for (let i = qs.length; i--;) if (!['math', 'sci'].includes(S(qs[i].skill))) qs.splice(i, 1); }
     const pics = new Set(); if (EN) { const F = CanvasRenderingContext2D.prototype, f = F.fillText; F.fillText = function (t, ...a) { if (/[가-힣]/.test(t) && document.querySelector('.quiz')) pics.add(String(t)); return f.call(this, t, ...a); }; }
-    const o = { n: 0, bad: [], lv: {}, pgW: {}, pgR: {}, lvW: {}, minFont: 99, slides: 0, slideOver: 0, slideBad: [] };
+    const o = { n: 0, bad: [], lv: {}, lvH: {}, pgW: {}, pgR: {}, lvW: {}, minFont: 99, slides: 0, slideOver: 0, slideBad: [] };
     const inc = (m, k) => { m[k] = (m[k] || 0) + 1; };
     const tick = () => new Promise((f) => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });
     const check = (tag, id) => {
@@ -42,6 +44,7 @@ async function one([name, w, h], shard) {
         let r = null; T.showQuestion(q, { lead: ['이상해씨의 덩굴채찍! 맞히면 명중!', 'Answer right and your move hits!'], head: ['🔥 12연속 · 경험치 ×1.6', '🔥 12 in a row · EXP ×1.6'] }).then((x) => { r = x; });
         const box = document.querySelector('.quiz');
         if (!ok) { check('문제', id); inc(o.lv, box.__level); }
+        if (!ok && item.hint) { box.querySelector('.hint-btn').click(); check('힌트', id); inc(o.lvH, box.__level); }
         box.querySelectorAll('.ans button')[ok ? item.c : item.a.findIndex((_, i) => i !== item.c)].click(); await tick();
         const p = ok ? T.showRight(r, q, ['정답! ', 'Correct! '], ['공격! ▶', 'Attack! ▶'], true) : T.showWrong(r, q, ['앗, 빗나갔어!', 'Oh no, it missed!'], ['오박사의 설명', 'Professor Oak explains'], ['비슷한 문제로 다시 해 볼래! ▶', 'Try a similar one! ▶']);
         if (!ok) inc(o.lvW, document.querySelector('.quiz').__fit.level);

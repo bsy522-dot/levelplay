@@ -30,6 +30,7 @@ export async function openMenu() {
         F.hasHM('fly') ? { label: '🕊 날아가기', value: 'fly' } : null,
         { label: '💡 힌트 (다음에 할 일)', value: 'hint' },
         { label: '📒 공부 기록', value: 'report' },
+        { label: '🧩 사고력 문제', value: 'think' },
         { label: `👤 ${G.s.name}`, value: 'card' },
         { label: '⚙ 설정 (어른용)', value: 'settings' },
         { label: '🔤 영어로 공부하기', value: 'lang' },
@@ -45,6 +46,7 @@ export async function openMenu() {
       else if (v === 'dex') await dexScreen();
       else if (v === 'bag') await bagScreen();
       else if (v === 'report') await reportScreen();
+      else if (v === 'think') await thinkTime();
       else if (v === 'hint') { W.busy = false; await W.showGoalDetail?.(); W.busy = true; }
       else if (v === 'card') await cardScreen();
       else if (v === 'settings') await settingsScreen();
@@ -359,7 +361,8 @@ export async function reportScreen() {
       r.focus ? el('div', { class: 'focusline' }, `🎯 지금 집중 중: ${r.focus.t} (최근 ${r.focus.n}문제 중 ${r.focus.ok}개 맞힘) — 같은 문제가 아니라 이 가족의 여러 문제를 더 풀어요`) : null,
       el('div', { class: 'sub setline' }, '⚙ 설정 — ', SUBJECTS.map((k) => setLine(k, r)).join(' / ')),
       el('h3', {}, `수학 — 지금 배우는 곳: ${r.math[r.fMath].t}`), ...skillRows(r.math, r.fMath),
-      el('h3', {}, `과학 — 지금 배우는 곳: ${r.sci[r.fSci].t}`), ...skillRows(r.sci, r.fSci)));
+      el('h3', {}, `과학 — 지금 배우는 곳: ${r.sci[r.fSci].t}`), ...skillRows(r.sci, r.fSci),
+      r.think.some((x) => x.n) ? el('h3', {}, '🧩 사고력 문제') : null, ...skillRows(r.think.filter((x) => x.n), -1)));
   });
 }
 
@@ -466,11 +469,15 @@ async function cardScreen() {
 /* ── 학교 연습 문제 ── */
 import { moveQuiz } from './learn/quiz.js';
 import { PRACTICE_REWARD, newLesson } from './learn/tutor.js';
-export async function practice(n) {
+/** 🧩 메뉴에서 바로 푸는 사고력 문제 3개 (그림이 있는 논술형). 상금은 학교 연습과 같다 */
+async function thinkTime() {
+  if (await ask(`🧩 그림을 보며 생각하는 사고력 문제 3개! 한 문제 맞힐 때마다 ${PRACTICE_REWARD}원. 풀어 볼래?`, { who: '오박사', face: 'oak' })) await practice(3, true);
+}
+export async function practice(n, think = false) {
   let ok = 0;
-  const lesson = newLesson(); // 연습 문제도 한 주제로: 원리 → 계산 → 응용
+  const lesson = think ? null : newLesson(); // 연습 문제도 한 주제로: 원리 → 계산 → 응용 (사고력은 매번 다른 종류)
   for (let i = 0; i < n; i++) {
-    const r = await moveQuiz({ monName: '연습', moveName: `${i + 1}번 문제`, moveType: null, lesson });
+    const r = await moveQuiz({ monName: think ? '사고력' : '연습', moveName: `${i + 1}번 문제`, moveType: null, lesson, think });
     if (r.hit) ok++;
   }
   const prize = ok * PRACTICE_REWARD;
@@ -479,7 +486,7 @@ export async function practice(n) {
   await say([
     `${n}문제 중 ${ok}문제를 처음에 맞혔어!`,
     ok ? `상금 ${prize}원을 받았다!` : '괜찮아, 틀린 문제에서 배운 게 제일 커!',
-  ], { who: '선생님', face: 'coolf' });
+  ], think ? { who: '오박사', face: 'oak' } : { who: '선생님', face: 'coolf' });
   save();
 }
 

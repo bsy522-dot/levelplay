@@ -160,6 +160,7 @@ const source = (id) => (DB.science || []).find((q) => q.id === id) || (DB.concep
 export function enView(it, src = source) {
   if (!EN || !it) return null;
   try {
+    if (it.think && it.en) return { ...it, ...it.en, pic: pict(it.en.pic), viz: pict(it.en.viz), voc: gloss([it.en.q, ...it.en.a].join(' ')) }; // 사고력 문제: 영어를 함께 만들어 둔다
     const b = it.id && EN.bank[it.id];
     if (b) {
       const o = src(it.id); if (!o) return null;

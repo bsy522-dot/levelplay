@@ -1,6 +1,9 @@
 /* 설명 그림: 문제/설명에 붙는 작은 그림을 캔버스로 그린다. 반환값은 <canvas>. */
 import { fixJosa } from './math.js';
 import { tr } from '../i18n.js';
+import { POKE } from './think/core.js';
+import { monArt } from '../data.js';
+import { thinkDraw, THINK_NEED } from './think/draw.js';
 const C = { ink: '#1d2433', a: '#e3350d', b: '#3b6cd4', c: '#3fb950', soft: '#e8eefb', y: '#ffcb05', grey: '#b9c2d6', box: '#fff' };
 
 let RES = 0; // 크게 보기에서 더 또렷하게 그릴 때만
@@ -311,7 +314,11 @@ const DRAW = {
  * 폭 360 기준으로 크게 그려 폰에서도 글씨가 읽힌다. 움직이는 그림은 처음에 한 번 움직이고 '▶ 다시 보기'로 또 본다. */
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
 const col = (k) => C[k] || k || C.ink;
+/* 사고력 문제에 나오는 포켓몬 그림. 미리 받아 두고, 아직 못 받았으면 이모지로 그린다 */
+const MON = Object.fromEntries(POKE.map((p) => { const id = p.m.slice(1), o = { e: p.e }; if (typeof Image !== 'undefined') { o.im = new Image(); o.im.src = monArt(id); } return [id, o]; }));
 function tx(g, s, x, y, { c = C.ink, size = 16, align = 'center', base = 'middle', w = 600, halo = false } = {}) {
+  const mon = typeof s === 'string' && s[0] === '@' && MON[s.slice(1)]; // '@25' = 그 포켓몬 그림
+  if (mon) { const im = mon.im, z = size * 1.5; if (im && im.complete && im.naturalWidth) { const k = z / Math.max(im.naturalWidth, im.naturalHeight), w2 = im.naturalWidth * k, h2 = im.naturalHeight * k; g.drawImage(im, x - w2 / 2, y - h2 / 2, w2, h2); return; } s = mon.e; }
   if (g.__en) s = tr(String(s));
   g.fillStyle = col(c); g.font = `${w} ${size}px "Jua", "Gowun Dodum", sans-serif, ${EMOJI}`;
   g.textAlign = align; g.textBaseline = base;
@@ -914,13 +921,16 @@ Object.assign(DRAW, {
         if (k > t * n * 1.1) return;
         const x = (W / n) * (k + 0.5);
         tx(g, it.e || '', x, 14 + size / 2, { size: it.s ? size * it.s : size });
-        if (it.t) wrap(g, it.t, W / n - 6, 13).slice(0, 2).forEach((ln, i) => tx(g, ln, x, size + 32 + i * 15, { size: 13, c: '#5a6478' }));
+        if (it.t) { let fs = 13; const word = () => { g.font = `600 ${fs}px "Jua", sans-serif`; return Math.max(...String(it.t).split(/\s/).map((w) => g.measureText(w).width)); }; while (fs > 9 && word() > W / n - 6) fs -= 0.5; // 긴 이름이 잘려 두 줄이 되지 않게
+          wrap(g, it.t, W / n - 6, fs).slice(0, 2).forEach((ln, i) => tx(g, ln, x, size + 32 + i * 15, { size: fs, c: '#5a6478' })); }
       });
       if (t > 0.8) capL.forEach((ln, i) => tx(g, ln, 180, size + 66 + i * 20, { size: 15, c: C.ink }));
     };
     return animate(cv, 400 + 350 * n, draw);
   },
 });
+
+Object.assign(DRAW, thinkDraw({ canvas2, tx, rbox, wrap, dot, animate, C })); // 🧩 사고력 문제 그림
 
 /* 그림 글(JSON)이 맞는 모양인지 — 브라우저 없이 검사할 때 쓴다 (_tools/vizcheck.mjs). [필수 칸들] */
 export const VIZ_NEED = {
@@ -929,7 +939,7 @@ export const VIZ_NEED = {
   frac: ['n', 'd'], fraccmp: ['a', 'b'], fracadd: ['a', 'b', 'd'], fracadd2: ['a', 'b'], decimal: ['o', 'k'], angle: ['deg'], tri: ['a', 'b'],
   bars: ['vals', 'avg'], seq: ['items'], compare: ['items'],
   plot: [], turn: [], balance: ['L', 'R'], hops: ['from', 'to', 'start', 'hops'], icons: ['rows'], flow: ['items'], table: ['rows'],
-  chart: ['bars'], wave: [], lever: ['L', 'R'], area4: ['a', 'b'], atom: ['p', 'shells'], forces: ['arrows'], timeline: ['ev'], vs: ['L', 'R'], scene: ['items'],
+  chart: ['bars'], wave: [], lever: ['L', 'R'], area4: ['a', 'b'], atom: ['p', 'shells'], forces: ['arrows'], timeline: ['ev'], vs: ['L', 'R'], scene: ['items'], ...THINK_NEED,
 };
 export function vizProblems(spec) {
   if (!spec) return [];

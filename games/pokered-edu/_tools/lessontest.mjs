@@ -76,7 +76,8 @@ for (let b = 0; b < BATTLES; b++) {
     const twice = seq.findIndex((q, i) => i && q.kind === 'principle' && seq[i - 1].kind === 'principle');
     ok(`배틀 ${b + 1}: 원리 문제가 연달아 나오지 않음`, twice < 0, String(twice));
     const hasP = await page.evaluate((id) => (window.__pe.DB.concept || []).some((q) => q.skill === id), seq[0].skill);
-    ok(`배틀 ${b + 1}: 첫 문제 종류 = ${hasP ? '원리' : '계산(원리 문제 준비 전)'}`, seq[0].kind === (hasP ? 'principle' : 'calc') || (!hasP && seq[0].kind === 'apply'), seq[0].kind);
+    if (seq[0].skill.startsWith('t_')) ok(`배틀 ${b + 1}: 🧩 사고력 묶음은 모두 사고력 문제`, seq.every((q) => q.kind === 'think' && q.skill.startsWith('t_')), JSON.stringify(seq.map((q) => q.kind)));
+    else ok(`배틀 ${b + 1}: 첫 문제 종류 = ${hasP ? '원리' : '계산(원리 문제 준비 전)'}`, seq[0].kind === (hasP ? 'principle' : 'calc') || (!hasP && seq[0].kind === 'apply'), seq[0].kind);
   }
 }
 ok('자바스크립트 오류 없음', errs.length === 0, errs.slice(0, 3).join(' || '));

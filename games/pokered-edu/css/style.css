@@ -131,7 +131,7 @@ body.in-panel .choices { z-index: 28; }
 .quiz .top .skill { opacity: .7; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quiz .top .tag, .quiz .top .streak { flex: none; white-space: nowrap; }
 .quiz .top .streak { margin-left: auto; font-family: 'Jua'; color: var(--red); }
-.quiz .q { font-family: 'Jua'; font-size: 1.28em; line-height: 1.45; word-break: keep-all; margin: .1em 0 .6em; }
+.quiz .q { white-space: pre-line; font-family: 'Jua'; font-size: 1.28em; line-height: 1.45; word-break: keep-all; margin: .1em 0 .6em; }
 .quiz .pic { display: flex; justify-content: center; margin: .2em 0 .7em; }
 .quiz .ans { display: grid; grid-template-columns: 1fr; gap: .55em; }
 .quiz .ans button { border: 3px solid #c9d6f3; background: #fff; border-radius: 16px; padding: .6em .7em; font-family: 'Jua'; font-size: 1.12em; min-height: 2.7em; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: .5em; word-break: keep-all; text-align: left; }
@@ -251,7 +251,11 @@ body.in-battle .goal, body.in-panel .goal, body.in-quiz .goal { display: none; }
 .quiz .ans.three button:last-child { grid-column: 1 / -1; }
 
 /* ── 강의 보기 버튼 ── */
-.quiz .lec-btn { display: block; width: 100%; margin-top: .55em; border: 2px dashed #f0a500; background: #fff8e1; color: #8a5a00; border-radius: 14px; padding: .5em .7em; font-family: 'Jua'; font-size: .95em; }
+.quiz .lec-btn, .quiz .hint-btn { display: block; width: 100%; margin-top: .55em; border: 2px dashed #f0a500; background: #fff8e1; color: #8a5a00; border-radius: 14px; padding: .5em .7em; font-family: 'Jua'; font-size: .95em; }
+.quiz .two-btn { display: flex; gap: .5em; }
+.quiz .two-btn button { flex: 1; min-width: 0; }
+.quiz .two-btn .hint-btn { flex: .7; border-color: #3b6cd4; background: #eef3ff; color: #2d55b3; }
+.quiz.done .two-btn { display: none; }
 .quiz .lec-btn.pulse { animation: lecpulse 1.1s ease-in-out infinite; border-style: solid; }
 @keyframes lecpulse { 50% { background: #ffe082; transform: scale(1.02); } }
 
@@ -320,7 +324,7 @@ body.in-lecture .pad, body.in-lecture .goal { display: none; }
 .quiz.keep-lead .jua { display: block; }
 .quiz:not(.done) .explain { display: none; }
 .quiz .ans button { -webkit-tap-highlight-color: transparent; }
-.quiz.done .lec-btn, .quiz.done .help, .quiz.done .pic, .quiz.done:not(.keep-lead) .jua, .quiz.done .ans button:not(.ok):not(.no) { display: none; }
+.quiz.done .lec-btn, .quiz.done .hint-btn, .quiz.done .help, .quiz.done .pic, .quiz.done:not(.keep-lead) .jua, .quiz.done .ans button:not(.ok):not(.no) { display: none; }
 .quiz.done .q { font-size: 1.08em; margin: 0 0 .35em; }
 .quiz.done .ans { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .45em; }
 .quiz.done .ans button { min-height: 0; padding: .2em .6em; font-size: .95em; border-width: 2px; border-radius: 12px; }

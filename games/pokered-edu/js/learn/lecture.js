@@ -2,6 +2,7 @@
  * 설명이든 유튜브든 만화든 최대한 쉽게 ELI5 같은 설명으로 점차 이해시켜 가게".
  * 순서: 이야기 슬라이드(상황 → 왜 필요 → 그림 → 예시 → 핵심) → 그 주제 만화 → 유튜브(검증된 것만).
  * 2분은 '앱이 화면에 보일 때만' 줄어든다 (다른 앱 갔다 와서 건너뛰기 방지). */
+import { THINK_BY } from './think/index.js';
 import { el } from '../util.js';
 import { Input } from '../input.js';
 import { root, portraitUrl } from '../ui.js';
@@ -40,6 +41,12 @@ async function comicCount(ep) {
 function fallbackLecture(subj, skillId) {
   const n = skillNote(skillId);
   const slides = [];
+  const k = THINK_BY[skillId];
+  if (k) { // 🧩 사고력: 생각하는 법 → 보기 문제 두 개를 그림으로 (문제 → 풀이)
+    slides.push({ h: '🧩 이렇게 생각해 봐', text: k.idea });
+    for (const no of ['첫째', '둘째']) { const ex = k.gen(); slides.push({ h: `🤔 ${no} 보기 문제`, text: ex.q + '\n먼저 혼자 생각해 봐!', viz: ex.pic }, { h: `📝 ${no} 문제 풀이`, text: `답: ${ex.a[ex.c]}\n${ex.why}`, steps: ex.steps, viz: ex.viz }); }
+    return { title: n.t, slides, key: n.idea };
+  }
   if (n.idea) slides.push({ h: '🔑 핵심 생각', text: n.idea });
   if (n.need) slides.push({ h: '💡 어디에 쓰일까?', text: n.need });
   const gen = (MATH_ALL_BY[skillId] || {}).gen;

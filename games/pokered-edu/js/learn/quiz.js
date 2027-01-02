@@ -27,7 +27,7 @@ const subjTag = (s) => SUBJ[s] || SUBJ.math;
 /** 영어로 공부하기(i18n.js): 글은 [한국어, 영어] 짝으로 두고 그 문제를 보여 주는 말로 고른다 */
 const P = (en, t) => (Array.isArray(t) ? t[en ? 1 : 0] : t);
 const whyLearn = (it, skill, en) => en ? it.need || (MATH_BY[skill] ? tr(skillNote(skill).need) : '') || enWhy(skill) : it.need || (skill && skillNote(skill).need) || (skill && (DB.lectures || {})[skill]?.why) || '';
-const KIND = { principle: ['🧠 원리', '#7c4dff', '🧠 Idea'], calc: ['✏️ 계산', '#0288d1', '✏️ Compute'], apply: ['🌍 상황', '#00897b', '🌍 Story'] };
+const KIND = { principle: ['🧠 원리', '#7c4dff', '🧠 Idea'], calc: ['✏️ 계산', '#0288d1', '✏️ Compute'], apply: ['🌍 상황', '#00897b', '🌍 Story'], think: ['🧩 사고력', '#d2691e', '🧩 Puzzle'] };
 
 /** 🔤 영어 문제의 낱말 뜻 (눌러야 나온다) */
 function vocCard(voc) {
@@ -53,7 +53,7 @@ function showQuestion(q, opts) {
     const top = el('div', { class: 'top' },
       el('span', { class: 'tag', style: { background: scol } }, sname),
       kind ? el('span', { class: 'tag', style: { background: kind[1] } }, P(en, [kind[0], kind[2]])) : null,
-      el('span', { class: 'skill' }, en ? enTitle(q.skill, q.title || skillTitle(q.skill)) : q.title || skillTitle(q.skill)),
+      el('span', { class: 'skill' }, en ? it.title || enTitle(q.skill, q.title || skillTitle(q.skill)) : q.title || skillTitle(q.skill)),
       opts.retry ? el('span', { class: 'tag', style: { background: '#f0a500' } }, P(en, ['다시 도전', 'Try again'])) : null,
       it.three ? el('span', { class: 'tag', style: { background: '#8d6e63' } }, P(en, ['쉬운 문제', 'Easier'])) : null,
       opts.head ? el('span', { class: 'streak' }, P(en, opts.head)) : null,
@@ -70,7 +70,9 @@ function showQuestion(q, opts) {
     const lec = opts.noLecture ? null
       : el('button', { class: 'lec-btn' + (opts.pulse ? ' pulse' : ''), onclick: () => toLecture() }, P(en, ['📺 모르겠으면 강의 보기 (2분)', '📺 Watch a lesson (2 min, in Korean)']));
     const left = el('div', { class: 'ql' }, lead, qq, help, pic ? el('div', { class: 'pic' }, pic) : null);
-    const right = el('div', { class: 'qr' }, ans, lec);
+    // 💡 힌트: 답 대신 '어떻게 생각할까'를 알려 준다 (사고력 문제). 눌러도 깎이는 것은 없다
+    const hint = it.hint ? el('button', { class: 'hint-btn', type: 'button', onclick: () => { if (done || document.querySelector('.voc-full, .vz-full')) return; qq.after(el('div', { class: 'help' }, el('b', {}, '💡 '), it.hint)); hint.remove(); sfx('select'); fit(); } }, P(en, ['💡 힌트 보기', '💡 Show a hint'])) : null;
+    const right = el('div', { class: 'qr' }, ans, hint && lec ? el('div', { class: 'two-btn' }, hint, lec) : hint || lec);
     const holder = el('div', { class: 'explain' });
     const body = el('div', { class: 'qbody' }, left, right, holder);
     const out = { box, result, body, holder, pic, en, it, redraw: (i) => showQuestion(q, { ...opts, en: !en, picked: i }) };
@@ -81,7 +83,8 @@ function showQuestion(q, opts) {
     box.append(top, body);
     root().append(box);
     document.body.classList.add('in-quiz');
-    watch(box, () => { box.__level = fitQuestion(box, { body, left, item: it }); });
+    const fit = () => watch(box, () => { box.__level = fitQuestion(box, { body, left, item: it }); });
+    fit();
     if (opts.picked != null) { // 답한 뒤 말만 바꿔 다시 그린 것
       done = true;
       btns.forEach((b, i) => { b.disabled = true; b.classList.toggle('no', i === opts.picked && i !== it.c); b.classList.toggle('ok', i === it.c); });
@@ -160,7 +163,7 @@ async function after(r, make, label) {
     r = await r.redraw(r.pick);
   }
 }
-const needBlock = (it, skill, head, en) => { const t = whyLearn(it, skill, en); return t ? el('div', { class: 'need' }, el('b', {}, P(en, head)), t) : null; };
+const needBlock = (it, skill, head, en) => { if (it.think) return it.idea ? el('div', { class: 'need' }, el('b', {}, P(en, ['🔑 생각하는 법: ', '🔑 How to think: '])), it.idea) : null; const t = whyLearn(it, skill, en); return t ? el('div', { class: 'need' }, el('b', {}, P(en, head)), t) : null; };
 /** 풀이 순서는 한 덩어리로 — 쪽 사이에서 1번만 따로 떨어지지 않게 */
 const stepBlock = (steps, en) => (steps && steps.length ? el('div', { class: 'steps' }, el('div', { class: 'lbl' }, P(en, ['📝 풀이 순서', '📝 Steps'])), ...steps.map((t, i) => el('div', { class: 'st' }, el('b', {}, String(i + 1)), el('span', {}, t)))) : null);
 /** 맞혔을 때: 결과 + 어디에 쓰일까 (문제 그림은 자리가 있으면). text·label 은 [한국어, 영어] 또는 글, why 면 까닭을 이어 붙인다 */
@@ -200,10 +203,10 @@ function notifyFocus(f) {
 
 /** 전투에서 기술을 쓸 때: 문제 → 결과. 반환 {hit, mastered, stepDown}
  *  lesson: 배틀 학습 묶음 (battle.js 가 상대 포켓몬마다 하나 만든다) */
-export async function moveQuiz({ monName, moveName, moveType, story, lesson }) {
+export async function moveQuiz({ monName, moveName, moveType, story, lesson, think }) {
   await readyEn();
-  const q0 = nextQuestion({ moveType, story, lesson });
-  if (q0.subj === 'math' && isNewSkill(q0.skill)) await lessonCard(q0, false);
+  const q0 = nextQuestion({ moveType, story, lesson, think });
+  if (q0.subj === 'math' && q0.kind !== 'think' && isNewSkill(q0.skill)) await lessonCard(q0, false);
   const mult = expMult();
   const x = mult.toFixed(2).replace(/\.?0+$/, ''), n = G.s.learn.streak;
   const head = n > 0 ? [`🔥 ${n}연속 · 경험치 ×${x}`, `🔥 ${n} in a row · EXP ×${x}`] : '';

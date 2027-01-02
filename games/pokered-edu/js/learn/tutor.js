@@ -8,12 +8,13 @@ import { G } from '../state.js';
 import { DB } from '../data.js';
 import { MATH as MATH_BASE } from './math.js';
 import { MATH_ADV, NOTES } from './math_adv.js';
+import { THINK, THINK_BY } from './think/index.js';
 // 수학 사다리: 미취학 ~ 미적분 (기초 36 + 심화 20)
 export const MATH_ALL = [...MATH_BASE, ...MATH_ADV];
 export const MATH_ALL_BY = Object.fromEntries(MATH_ALL.map((s) => [s.id, s]));
 const MATH = MATH_ALL, MATH_BY = MATH_ALL_BY;
 /** 주제 설명 카드용: {t, idea, need} */
-export function skillNote(id) { const s = MATH_BY[id] || SCI_BY[id] || {}; const n = NOTES[id] || {}; return { t: s.t || id, idea: s.idea || n.idea || '', need: s.need || n.need || '' }; }
+export function skillNote(id) { const k = THINK_BY[id]; if (k) return { t: k.t, idea: k.idea, need: '' }; const s = MATH_BY[id] || SCI_BY[id] || {}; const n = NOTES[id] || {}; return { t: s.t || id, idea: s.idea || n.idea || '', need: s.need || n.need || '' }; }
 import { weighted, pick, shuffle, signature } from '../util.js';
 import { prereqs, nexts, GRAPH, CROSS, QTYPES, LEVELS } from './schema.js';
 import { familyOf, familyTitle, FAMILIES } from './families.js';
@@ -31,6 +32,8 @@ export const SUBJECTS = Object.keys(SUBJ_MIX);
 export const SCI_P = SUBJ_MIX.sci;      // (예전 이름 — 테스트 호환)
 export const HUMAN_RATE = SUBJ_MIX.hum; // (예전 이름 — 테스트 호환)
 export const SAME_Q_BLOCK = 3;
+/** 수학 차례 가운데 사고력 문제(그림이 있는 논술형)로 내는 몫 — 회장님 2027-01-02: "이런 논술 문제 많이 줘" */
+export const THINK_RATE = 0.4;
 /* 문제은행 과목 → 문제 id 앞글자 */
 const PREFIX = { sci: 's_', hum: 'h_', art: 'a_', job: 'j_' };
 
@@ -341,6 +344,27 @@ export function frontier(subj) {
   return hi;
 }
 
+/* ── 🧩 사고력 문제 (think/) ──
+ * 수학 차례의 일부로 낸다. 사다리(LADDER) 밖에 있어서 수학 진도(floor·pos·지금 배우는 곳)는 전혀 움직이지 않고, 주제별 기록은 sk['t_…'] 에만 남는다.
+ * 학년은 지금 배우는 수학 주제에 맞춘다(설정에서 학년을 고정했으면 그 학년). */
+const _seenThink = []; // 방금 낸 종류 (세이브에는 안 적는다)
+export function thinkPool() {
+  const set = settings().math, g = set.mode === 'fixed' && set.g != null ? set.g : (MATH[frontier('math')] || MATH[0]).g;
+  const top = Math.min(6, g); // 가장 어려운 것이 6학년 수준 → 그 위는 4~6학년 것으로
+  return THINK.filter((s) => s.g <= top && s.g >= top - 2);
+}
+export function pickThink(not) {
+  const pool = thinkPool(); if (!pool.length) return null;
+  const rec = L().sk, late = _seenThink.slice(-Math.min(8, pool.length - 1));
+  const s = weighted(pool.filter((x) => x.id !== not && !late.includes(x.id)), (x) => { const r = rec[x.id]; return !r || !r.n ? 2 : r.wrongRecent > 0 ? 3 : r.mastered ? 0.6 : 1.5; }) || pick(pool);
+  _seenThink.push(s.id); if (_seenThink.length > 20) _seenThink.shift();
+  return s;
+}
+function makeThink(s) {
+  const it = s.gen();
+  return { ...it, _sig: `think|${s.id}`, kind: 'think', subj: 'math', think: true, idea: s.idea, en: { ...it.en, title: s.tEn, idea: s.ideaEn } };
+}
+
 /** 이번에 낼 문제 고르기. opts: {moveType, story, subject, lesson}
  *  lesson(배틀 학습 묶음)이 있으면 첫 문제에서 주제를 정하고, 그 포켓몬과 싸우는 동안은 같은 주제로 이어 간다. */
 export function nextQuestion(opts = {}) {
@@ -350,6 +374,14 @@ export function nextQuestion(opts = {}) {
   const l = L();
   let subj = opts.subject;
   if (!subj) subj = pickSubject(!!l.focus);
+  // 🧩 사고력 문제: 수학 차례의 40% (약한 곳 집중 중이거나 과목을 콕 집어 부른 때는 빼고)
+  if (opts.think || (subj === 'math' && !opts.subject && !l.focus && Math.random() < THINK_RATE)) {
+    const t = pickThink();
+    if (t) {
+      if (ls) { ls.subj = 'math'; ls.skill = t.id; return lessonQuestion(ls, opts); }
+      return { subj: 'math', skill: t.id, title: t.t, item: makeThink(t), kind: 'think' };
+    }
+  }
   // 약한 가족 집중: 수학 문제의 75%를 그 가족에서 (같은 문제가 아니라 같은 가족의 여러 주제)
   const focus = l.focus && subj === 'math' && !opts.subject && Math.random() < 0.75 ? l.focus.fam : null;
   const lad = LADDER[subj];
@@ -401,6 +433,14 @@ export function nextQuestion(opts = {}) {
 export function newLesson() { return { subj: null, skill: null, step: 0, easy: false, n: 0, wrongs: 0, used: [] }; }
 const KIND_ORDER = ['principle', 'calc', 'apply'];
 function lessonQuestion(ls, opts = {}) {
+  if (THINK_BY[ls.skill]) { // 🧩 같은 종류로 숫자·이야기만 바꿔 세 번(같은 문제 3번까지), 그다음은 다른 종류로. 틀리면 같은 종류를 보기 3개로
+    if (!ls.easy && ls.step > 0 && ls.step % 3 === 0 && ls.moved !== ls.step) { ls.moved = ls.step; ls.skill = (pickThink(ls.skill) || THINK_BY[ls.skill]).id; }
+    const t = THINK_BY[ls.skill]; let item = makeThink(t);
+    for (let i = 0; i < 12 && ls.used.includes(item.q); i++) item = makeThink(t);
+    ls.used.push(item.q); ls.lastKind = 'think'; ls.n++;
+    if (ls.easy || opts.three) item = toThree(item);
+    return { subj: 'math', skill: t.id, title: t.t, item, kind: 'think', lesson: true, easy: !!ls.easy, step: ls.step };
+  }
   const lad = LADDER[ls.subj];
   const id = ls.easy ? easierSkill(ls.subj, ls.skill) : ls.skill;
   const skill = lad.find((s) => s.id === id) || lad.find((s) => s.id === ls.skill) || lad[0];
@@ -439,11 +479,14 @@ function toThree(it) {
   const keep = [0, 1, 2, 3].filter((i) => i !== drop);
   const wrong = {};
   keep.forEach((i, j) => { if (i !== it.c && it.wrong && it.wrong[i] != null) wrong[j] = it.wrong[i]; });
-  return { ...it, a: keep.map((i) => it.a[i]), c: keep.indexOf(it.c), wrong, three: true };
+  const out = { ...it, a: keep.map((i) => it.a[i]), c: keep.indexOf(it.c), wrong, three: true };
+  if (it.en && it.en.a) { out.en = { ...it.en, a: keep.map((i) => it.en.a[i]), wrong: {} }; keep.forEach((i, j) => { if (i !== it.c) out.en.wrong[j] = it.en.wrong[i]; }); } // 사고력 문제는 영어도 함께 들고 있다
+  return out;
 }
 /** 특정 주제로 문제 하나 (강의 보기 뒤 "같은 주제 새 문제"에 쓴다) */
 export function questionFor(subj, skillId, o = {}) {
   ensureLearn();
+  if (THINK_BY[skillId]) { const t = THINK_BY[skillId], it = makeThink(t); return { subj: 'math', skill: t.id, title: t.t, item: o.three ? toThree(it) : it, kind: 'think' }; }
   const lad = LADDER[subj] || MATH;
   const skill = lad.find((s) => s.id === skillId) || lad[0];
   let item = makeItem(subj, skill, o.kind === 'apply', o.kind || (subj === 'math' ? 'calc' : 'bank'));
@@ -778,7 +821,8 @@ export function report() {
     front: Object.fromEntries(SUBJECTS.map((k) => [k, frontier(k)])),
     ready: Object.fromEntries(SUBJECTS.map((k) => [k, subjectReady(k)])),
     focus: focusInfo(), settings: settings(),
+    think: THINK.map((s, i) => { const x = l.sk[s.id]; return { id: s.id, t: s.t, g: s.g, i, n: x?.n || 0, ok: x?.ok || 0, mastered: !!x?.mastered, weak: (x?.wrongRecent || 0) > 0 }; }),
   };
 }
 export const isNewSkill = (id) => !(L().sk[id] && (L().sk[id].n > 0 || L().sk[id].placed));
-export const skillTitle = (id) => (MATH_BY[id] || SCI_BY[id] || {}).t || id;
+export const skillTitle = (id) => (THINK_BY[id] || MATH_BY[id] || SCI_BY[id] || {}).t || id;
