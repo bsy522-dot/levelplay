@@ -1,7 +1,7 @@
 // 글자 짓기: 첫소리·가운뎃소리·끝소리 조각을 손으로 끌어 글자 틀에 넣으면 글자가 모이고, 낱말이 되면 그 물건이 평상 위에 나타난다
 import { WORDS } from './data.js';
 import { split, join, VCLASS, VPART, JPART, nameOf, isVow, pp, jo } from './han.js';
-import { $, IC, shuffle, dragger, fly, later } from './ui.js';
+import { $, IC, shuffle, dragger, later } from './ui.js';
 let A, pend = null, lv = 0, list = [], idx = 0, si = 0, word = '', parts = null, got = null, miss = 0, busy = 0, F = 200, swap = null, slip = 0;
 const LV = [
   { n: '조각 맞추기', why: '받침 없는 낱말. 흐린 글자 위에 조각을 놓아요', it: () => shuffle(WORDS[0]).slice(0, 6) },
@@ -18,7 +18,7 @@ M.start = (a, l, i = 0) => {
   A = a; lv = l; const rs = A.take(); pend = rs?.s || null; // 이어 하기: 그 판의 낱말 목록과 다 지은 글자 수
   list = A.tut?.it || (rs?.it ? rs.it.map(w => l == 2 ? w.split(',') : w) : LV[l].it()); if (!list.length || list.some(w => l == 2 ? !(w.length == 2 && w.every(x => split(x))) : ![...w].every(x => split(x)))) throw Error('낱말이 아님'); idx = Math.min(i || 0, list.length - 1); A.top('글자 짓기', LV[l].n); A.W.view('make');
   A.panel(`<div class="ask"><div class="bb" id="jch" style="min-width:58px;height:58px;border-radius:14px;background:var(--p2);display:grid;place-items:center;font-size:40px;padding:0 6px"></div><div class="q" id="jq"></div><button class="ib" id="jsay" aria-label="듣기">${IC.ear}</button><button class="ib" id="jhint" aria-label="도움">${IC.hint}</button></div>
-  <div id="jw" style="display:flex;gap:6px;justify-content:center;flex:none"></div><div id="jf" style="flex:1;min-height:0;display:grid;place-items:center"><div id="jbox" style="position:relative;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px var(--line)"></div></div><div class="tray" id="jt"></div>`, .58);
+  <div class="jr"><div id="jw" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"></div><div id="jf" style="min-height:0;display:grid;place-items:center"><div id="jbox" style="position:relative;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px var(--line)"></div></div><div class="tray" id="jt"></div></div>`, .58);
   $('jsay').onclick = () => A.voice.say(word); $('jhint').onclick = hint; M.resize(); load();
 };
 M.resize = () => { const f = $('jf'); if (!f) return; const r = f.getBoundingClientRect(); F = Math.max(120, Math.min(r.width - 8, r.height - 4, 300)); const b = $('jbox'); b.style.width = b.style.height = F + 'px'; draw(); };
@@ -41,7 +41,7 @@ function start1() { const ch = word[si]; parts = need(ch); got = { c: '', v: [],
 function tray(need, nx) {
   const ex = new Set(); for (const p of need) for (const q of (isVow(p) ? VSIM[p] || '' : SIM[p] || '')) if (!need.includes(q)) ex.add(q);
   const t = shuffle([...need, ...shuffle([...ex]).slice(0, nx)]); $('jt').innerHTML = t.map(p => `<div class="tile ${isVow(p) ? 'v' : 'c'}" data-p="${p}">${p}</div>`).join('');
-  for (const e of $('jt').children) dragger(e, { drop: (x, y) => drop(e.dataset.p, x, y), tap: () => autoPut(e) });
+  for (const e of $('jt').children) dragger(e, { drop: (x, y) => drop(e.dataset.p, x, y) });
   requestAnimationFrame(() => M.resize()); // 조각 줄이 두 줄이 되면 틀 크기를 다시 잰다
 }
 const vOf = () => got.v.length == 2 ? Object.keys(VPART).find(k => VPART[k] == got.v.join('')) : got.v[0];
@@ -75,13 +75,10 @@ function check() {
   A.say(lv == 2 ? `${jo(swap[0], '이/가')} ${jo(word, '으로/로')} 바뀌었어요!` : `${word} 완성! 평상 위에 ${jo(word, '이/가')} 생겼어요.`, word);
   later(() => { busy = 0; idx++; if (idx >= list.length) { const n = list.map(w => A.stars(key(lv == 2 ? w[1] : w))), m = Math.max(1, Math.round(n.reduce((a, b) => a + b, 0) / n.length)); A.finish(m, `${LV[lv].n}, ${list.length}개 다 지었어요!`, lv < 3 ? () => M.start(A, lv + 1) : null, () => M.start(A, lv)); idx = list.length - 1; } else load(); }, 2200);
 }
-// 톡 누른 조각은 제 칸(모음은 가운뎃소리, 자음은 첫소리가 비었으면 첫소리, 아니면 받침)으로 날아간다 — 틀린 조각이면 왜 틀렸는지 말해 준다
-function autoPut(e) {
-  if (busy || !parts) return; const p = e.dataset.p; let z = isVow(p) ? 'v' : lv == 2 ? 'j' : !got.c ? 'c' : 'j'; let d = $('jbox').querySelector(`[data-z="${z}"]`); if (!d) d = $('jbox').querySelector('[data-z="c"]');
-  const r = d.getBoundingClientRect(); fly(e, r.left + r.width / 2, r.top + r.height / 2, (x, y) => drop(p, x, y));
-}
+// 조각이 들어갈 칸: 모음은 가운뎃소리, 자음은 첫소리가 비었으면 첫소리, 아니면 받침
+const zoneOf = p => { const z = isVow(p) ? 'v' : lv == 2 ? 'j' : !got.c ? 'c' : 'j', d = $('jbox').querySelector(`[data-z="${z}"]`) || $('jbox').querySelector('[data-z="c"]'), r = d.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const needTile = () => { if (busy || !parts) return null; const z = !got.c ? 'c' : got.v.length < parts.v.length ? 'v' : 'j', p = z == 'c' ? parts.c : z == 'v' ? parts.v[got.v.length] : lv == 2 && !JPART[parts.jj] ? parts.jj : parts.j[got.j.length]; return [...($('jt')?.children || [])].find(e => e.dataset.p == p && !e.classList.contains('gone')); };
-M.next = () => { const t = needTile(); return t ? { el: t, lab: '끌거나 톡', k: 'tile' } : null; };
+M.next = () => { const t = needTile(); return t ? { el: t, lab: '끌어요', k: 'tile', to: () => zoneOf(t.dataset.p) } : null; };
 function hint() { // 다음에 놓을 조각을 손가락으로 보여 준다
   if (busy || !parts) return; const z = !got.c ? 'c' : got.v.length < parts.v.length ? 'v' : 'j', p = z == 'c' ? parts.c : z == 'v' ? parts.v[got.v.length] : parts.j[got.j.length], t = [...$('jt').children].find(e => e.dataset.p == p && !e.classList.contains('gone')), d = $('jbox').querySelector(`[data-z="${z}"]`);
   if (!t || !d) return; const a = t.getBoundingClientRect(), b = d.getBoundingClientRect(); A.hand.path([[a.left + a.width / 2, a.top + a.height / 2], [b.left + b.width / 2, b.top + b.height / 2]], 1.2); later(() => A.hand.hide(), 3800); A.say(`${p}(${nameOf(p)})${pp(p, '을/를')} ${{ c: '첫소리', v: '가운뎃소리', j: '받침' }[z]} 칸에.`);

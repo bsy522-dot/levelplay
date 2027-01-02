@@ -11,7 +11,7 @@ const idx = id => L.findIndex(c => c.id == id);
 const ro = n => n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;
 export const pinAt = (i, lab, help) => () => { const s = G.scrOf(i, .02); if (!s.front || s.x < 0 || s.x > W || s.y < 0 || s.y > H) {
   /* 핀이 있는 쪽으로 미는 방향을 보여 준다 */ const c = L[i], dl = Math.atan2(Math.sin((c.lo - G.lo) * D2R), Math.cos((c.lo - G.lo) * D2R)) / D2R, da = c.la - G.la; let hx = !s.front ? (Math.abs(dl) > 12 ? -Math.sign(dl) * 140 : 0) : s.x > W ? -140 : s.x < 0 ? 140 : 0, hy = !s.front ? (Math.abs(da) > 18 ? Math.sign(da) * 110 : 0) : s.y > H ? -110 : s.y < 0 ? 110 : 0; if (!hx && !hy) hx = -140;
-  return { x: W / 2 - hx / 2, y: H * .46 - hy / 2, drag: [hx, hy], lab: '돌려요', help: () => G.look(c.la, c.lo) }; } return { x: s.x, y: s.y - 6, lab, help, r: 60 }; };
+  return { x: W / 2 - hx / 2, y: H * .46 - hy / 2, drag: [hx, hy], lab: '돌려요' }; } return { x: s.x, y: s.y - 6, lab, help, r: 60 }; };
 const stars = n => `<div class="stars">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}">${ICO.star}</i>`).join('')}</div>`;
 /* ================= 어디로 날아갈까 ================= */
 const clueOf = (c, lv, k) => { const ks = [c.base ? 'lm' : null, !c.base && 'lm', c.f && 'f', c.g && 'g', lv && c.cap && 'cap', lv && FL[c.id] && 'flag'].filter(Boolean); k = k && ks.includes(k) ? k : pick(ks);

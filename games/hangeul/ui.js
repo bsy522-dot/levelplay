@@ -40,11 +40,11 @@ export const hand = {
 };
 
 /* 끌어 놓기: 누르면 떠오른 복사본이 손가락을 따라오고, 놓은 자리에서 drop(x,y)가 참이면 받아 준다 */
-// tap 이 있으면: 끌지 않고 톡 누르기만 해도 tap() 이 대신 옮겨 준다(끌기를 못 하는 아이도 끝까지)
-export function dragger(el, { drop, move, pick, tap, cls = 'fly' } = {}) {
+// 톡 누르기만 하면 대신 옮겨 주지 않고 끌어 놓으라고 알려 준다. 놓으면 길잡이에 'dragok' 으로 알린다
+export function dragger(el, { drop, move, pick, cls = 'fly' } = {}) {
   el.onpointerdown = e => {
-    if (el.classList.contains('gone')) return; e.preventDefault(); pick?.(); const x0 = e.clientX, y0 = e.clientY, t0 = performance.now(); let far = 0; const f = el.cloneNode(true); f.classList.add(cls); document.body.append(f); const mv = q => { far = Math.max(far, Math.hypot(q.clientX - x0, q.clientY - y0)); f.style.left = q.clientX + 'px'; f.style.top = q.clientY + 'px'; move?.(q.clientX, q.clientY); }; mv(e); el.classList.add('gone');
-    const up = q => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); f.remove(); if (tap && q.type == 'pointerup' && far < 14 && performance.now() - t0 < 900) { el.classList.remove('gone'); tap(); return; } const ok = q.type == 'pointerup' && drop(q.clientX, q.clientY); if (!ok) el.classList.remove('gone'); };
+    if (el.classList.contains('gone')) return; e.preventDefault(); pick?.(); const x0 = e.clientX, y0 = e.clientY; let far = 0; const f = el.cloneNode(true); f.classList.add(cls); document.body.append(f); const mv = q => { far = Math.max(far, Math.hypot(q.clientX - x0, q.clientY - y0)); f.style.left = q.clientX + 'px'; f.style.top = q.clientY + 'px'; move?.(q.clientX, q.clientY); }; mv(e); el.classList.add('gone');
+    const up = q => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); f.remove(); if (q.type == 'pointerup' && far < 14) { el.classList.remove('gone'); dispatchEvent(new CustomEvent('dragno', { detail: el })); return; } const ok = q.type == 'pointerup' && drop(q.clientX, q.clientY); if (!ok) el.classList.remove('gone'); else dispatchEvent(new Event('dragok')); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
 }
@@ -60,9 +60,3 @@ export const voice = {
 
 // 놀이를 바꾸거나 나가면 기다리던 일(다음 문제 띄우기 등)을 모두 거둔다 — 사라진 칸에 쓰다 멈추지 않게
 const TM = new Set(); export const later = (f, ms) => { const id = setTimeout(() => { TM.delete(id); f(); }, ms); TM.add(id); return id; }; export const cancelLater = () => { TM.forEach(clearTimeout); TM.clear(); };
-// 조각이 제자리로 날아가 놓인다(톡 눌렀을 때). cb(x,y) 가 참이면 놓인 것
-export function fly(el, x, y, cb) {
-  if (!el?.isConnected || el.classList.contains('gone')) return; const r = el.getBoundingClientRect(), f = el.cloneNode(true); f.classList.add('fly'); f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + r.height / 2 + 'px'; document.body.append(f); el.classList.add('gone');
-  requestAnimationFrame(() => { f.style.transition = 'left .3s ease-in-out,top .3s ease-in-out'; f.style.left = x + 'px'; f.style.top = y + 'px'; });
-  later(() => { f.remove(); const ok = cb(x, y); if (!ok && el.isConnected) el.classList.remove('gone'); }, 330);
-}

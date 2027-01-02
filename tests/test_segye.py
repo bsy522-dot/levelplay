@@ -60,7 +60,7 @@ def main():
     if not set(part) & set("bcdefghijk"): return done(fails)
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate; gate.take()
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]); errs = []; miss = []
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]); errs = []; miss = []
         def page(w=390, h=844, q="", ctx=None):
             c = ctx or b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=1); pg = c.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" and "404" not in m.text else None)
@@ -79,6 +79,7 @@ def main():
                             dx, dy = c["drag"]; pg.mouse.move(x, y); pg.mouse.down()
                             for k in range(1, 15): pg.mouse.move(x + dx * k / 14, y + dy * k / 14); pg.wait_for_timeout(16)
                             pg.mouse.up()
+                        elif R("(e=>!!e&&(r=>r.width>0&&%f>r.left&&%f<r.right&&%f>r.top&&%f<r.bottom)(e.getBoundingClientRect()))(document.querySelector('#pan .hold'))" % (x, x, y, y)): pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(1500); pg.mouse.up()   # 꾹 누르기
                         else: pg.mouse.click(x, y)
                     pg.wait_for_timeout(dt)
                 print("   멈춘 곳", R("__g.mode()"), R("__g.view()"), R("JSON.stringify(__g.SV.pos)"), R("document.getElementById('tip').innerText.slice(0,40)")); return 0
@@ -97,6 +98,7 @@ def main():
                             dx, dy = c["drag"]; pg.mouse.move(x, y); pg.mouse.down()
                             for k in range(1, 15): pg.mouse.move(x + dx * k / 14, y + dy * k / 14); pg.wait_for_timeout(16)
                             pg.mouse.up()
+                        elif R("(e=>!!e&&(r=>r.width>0&&%f>r.left&&%f<r.right&&%f>r.top&&%f<r.bottom)(e.getBoundingClientRect()))(document.querySelector('#pan .hold'))" % (x, x, y, y)): pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(1500); pg.mouse.up()   # 꾹 누르기
                         else: pg.mouse.click(x, y)
                     pg.wait_for_timeout(350)
                 return -seen, hits

@@ -18,7 +18,7 @@ const M = { name: '쓰기', why: '획순대로 바르게 쓰면 글씨가 예쁘
 M.levels = () => { A.W.view('line'); A.levels(M, LV.slice(0, 5).map((q, i) => ({ ...q, k: i < 2 ? q.it().map(c => 'w:' + c) : [] })), i => M.start(A, i), A.hot('write', 5)); };
 M.lvName = l => l < 5 ? LV[l]?.n : null;
 M.start = (a, l, i, named) => {
-  A = a; lv = l; tapMode = 0; A.W.view('line');
+  A = a; lv = l; A.W.view('line');
   if (l == 3 && (i == null || !A.P.name) && !named) return askName();
   const rs = A.take(), it = rs?.it; pend = rs?.s || null; // 이어 하기: 그 판의 글자 목록과 쓰던 획
   items = A.tut?.it || (l == 3 ? [...A.P.name] : it && l == 2 ? (WW = it).flatMap(w => [...w]) : it && l == 4 ? it : LV[l].it()); if (!items.length || items.some(c => !glyph(c).length)) throw Error('글자 모양이 없음'); idx = Math.min(i || 0, items.length - 1); free = l == 4;
@@ -39,7 +39,7 @@ function askName() {
   later(() => $('wnm')?.focus(), 200);
 }
 M.resize = () => {
-  const p = $('wpad'); if (!p) return; const r = p.parentElement.getBoundingClientRect(), tw = 62; // 판 둘레 칸(.padw)이 남은 자리를 다 차지하므로 그 크기에 맞춘다
+  const p = $('wpad'); if (!p) return; const low = getComputedStyle(p.parentElement).display == 'contents', R = (low ? $('pin') : p.parentElement).getBoundingClientRect(), r = low ? { width: R.width - 20 - 163, height: R.height - 16 } : R, tw = low ? -10 : 62; // 아주 낮은 눕힌 화면은 판이 왼쪽을 다 쓴다. // 판 둘레 칸(.padw)이 남은 자리를 다 차지하므로 그 크기에 맞춘다
   const o = S; S = Math.max(150, Math.floor(Math.min(r.width - tw - 10, r.height - 4)));
   if (o && o != S) { const k = S / o, sc = q => q.map(([x, y]) => [x * k, y * k]); user = user.map(sc); if (red) red.s = sc(red.s); } // 화면을 돌려도 쓴 획이 제자리에
   p.style.width = p.style.height = S + 'px'; const d = Math.min(2, devicePixelRatio || 1);
@@ -47,13 +47,13 @@ M.resize = () => {
 };
 const P2 = s => s.map(([x, y]) => [x * S, y * S]);
 function load() {
-  const ch = items[idx]; ref = glyph(ch); si = 0; helped = 0; pre = lv == 5 ? new Set(GAHOEK[idx][2]) : null; ds = []; user = []; fails = 0; ans = 0; red = null; live = null; demo = null; busy = 0; k = LV[lv].k; A.hand.hide(); if (pre) { for (const j of pre) user.push(P2(ref[j].s)); while (pre.has(si)) si++; } mark(idx);
+  const ch = items[idx]; ref = glyph(ch); si = 0; pre = lv == 5 ? new Set(GAHOEK[idx][2]) : null; ds = []; user = []; fails = 0; ans = 0; red = null; live = null; demo = null; busy = 0; k = LV[lv].k; A.hand.hide(); if (pre) { for (const j of pre) user.push(P2(ref[j].s)); while (pre.has(si)) si++; } mark(idx);
   if (pend) { const q = pend, U = a => Array.isArray(a) ? a.map(s => s.map(([x, y]) => [x * S, y * S])) : []; pend = null; if (!free && q.si > 0 && q.si < ref.length && Array.isArray(q.u) && q.u.length) { user = U(q.u); si = q.si; ds = (Array.isArray(q.ds) ? q.ds : []).slice(0, si); while (ds.length < si) ds.push(.05); } else if (free && Array.isArray(q.u) && q.u.length && q.u.length < ref.length) user = U(q.u); if (user.length) A.step(snap()); } // 나갔다 와도 쓰던 획이 그대로
   const sy = split(ch), w = lv == 2 ? WW.find((q, i) => [...WW.slice(0, i + 1).join('')].length > idx) : null;
-  const ga = lv == 5 && GAHOEK[idx]; $('wch').textContent = free ? '?' : ga ? ga[0] + '→' + ch : ch; $('wok').style.display = free ? '' : 'none';
+  const ga = lv == 5 && GAHOEK[idx]; $('wch').innerHTML = free ? '?' : ga ? `<span>${ga[0]}→${ch}</span>` : ch; $('wok').style.display = free ? '' : 'none';
   $('wq').innerHTML = ga ? `<b>${ga[0]}</b>에 획을 더하면 <b>${ch}</b>` : free ? (A.voice.on && A.voice.ok ? '잘 듣고 <b>혼자</b> 써 보세요' : sy ? '평상 위 물건 이름을 써요' : `<b>${nameOf(ch)}</b>${pp(nameOf(ch), '을/를')} 써 보세요`) : sy ? `${w && w.length > 1 ? `<b>${w}</b>의 ` : ''}‘${ch}’ · ${ref.length}획` : `<b>${nameOf(ch)}</b> · ${ref.length}획`;
   $('wchips').style.display = free ? 'none' : ''; $('wchips').innerHTML = items.map((c, i) => `<button data-i="${i}" class="${i == idx ? 'on' : ''} ${A.stars(key(c)) ? 'ok' : ''}">${c}</button>`).join(''); $('wchips').querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  if (free && sy) A.W.place(ch); redraw(); tell(); if (!free && !A.stars(key(ch)) && lv < 3 && !tapMode) later(() => items[idx] == ch && !user.length && !live && runDemo(), 700); else if (!free) later(pointStart, 400);
+  if (free && sy) A.W.place(ch); redraw(); tell(); if (!free && !A.stars(key(ch)) && lv < 3) later(() => items[idx] == ch && !user.length && !live && runDemo(), 700); else if (!free) later(pointStart, 400);
 }
 const mark = i => A.cur(lv == 5 ? 'sori' : 'write', lv == 5 ? 1 : lv, i, lv == 2 ? WW : lv == 4 ? items : undefined);
 // 지금 걸음: 몇 번째 획까지 썼는지와 쓴 획(0~1 자리, 점은 줄여서)
@@ -85,16 +85,14 @@ function down(e) { if (busy) return; if (demo) { demo = null; A.hand.hide(); } /
   e.preventDefault(); try { ctx.live.setPointerCapture(e.pointerId); } catch { } live = [pt(e)]; A.hand.hide(); A.snd.on(); }
 function move(e) { if (!live) return; for (const q of e.getCoalescedEvents?.() || [e]) live.push(pt(q)); }
 function up() { if (!live) return; const s = live; live = null; if (tapLike(s)) { help(); return; } if (free) { user.push(s); redraw(); A.snd.brush(); clearTimeout(M.ct); A.step(snap()); if (user.length >= ref.length) M.ct = later(check, 650); return; } trace(s); }
-// 판을 톡 누르기만 하면(긋지 않으면) 손이 지금 획을 한 번 대신 그어 준다 — 별은 적게
+// 판을 톡 누르기만 하면(긋지 않으면) 어떻게 긋는지만 한 번 보여 준다 — 대신 써 주지는 않는다
 const tapLike = s => { let L = 0; for (let i = 1; i < s.length; i++) L += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); return L < Math.max(9, S * .035) && s.at(-1)[2] - s[0][2] < 700; };
 function help() {
-  if (busy || demo) return; tapMode = 1; redraw();
-  if (free) { const j = user.length; if (j >= ref.length) return; ans = 1; redraw(); runDemo([j], () => { user.push(P2(ref[j].s)); helped = 1; redraw(); A.snd.brush(); A.step(snap()); if (user.length >= ref.length) M.ct = later(check, 450); }, 1); return; }
-  if (si >= ref.length) return; const j = si; runDemo([j], () => { if (items[idx] == undefined || si != j) return; user.push(P2(ref[j].s)); ds.push(.06); si++; while (pre?.has(si)) si++; fails = 0; A.snd.brush(); A.good(over(ref[j].s.at(-1)), 1, { t: '함께 썼어요' }); redraw(); if (si >= ref.length) complete(); else A.step(snap()); }, 1);
+  if (busy || demo) return; redraw(); if (free) { A.say('판에 대고 획을 쭉 그어요.'); return; }
+  if (si < ref.length) { A.say('빨간 동그라미에서 누른 채 쭉 그어요.'); runDemo([si]); }
 }
 // 칭찬 글자·별은 쓰는 판 바로 위에서 뜬다(쓴 글자를 가리지 않게)
 const over = q => [M.g.screenOf(...q)[0], ctx.live.getBoundingClientRect().top - 12];
-let helped = 0, tapMode = 0; // 톡 누르기로 따라 쓰는 사람에게는 글자마다 처음에 써 보이기를 다시 하지 않는다(누를 때마다 한 획씩 써 보이므로)
 const WHY = { rev: '방향이 반대예요. 화살표 쪽으로 그어요.', start: '빨간 동그라미에서 시작해요.', scrib: '천천히 한 번에 그어요.', off: '연한 선을 따라 그어요.', short: '끝까지 이어서 그어요.', long: '선 끝에서 멈춰요.', turn: 'ㅇ은 위에서 시작해 왼쪽으로 돌려요.' };
 function trace(s) {
   const u = s.map(([x, y]) => [x / S, y / S]), r = ref[si].s, j = judge(u, r, k);
@@ -106,17 +104,17 @@ function check() {
   if (busy || !user.length) return; clearTimeout(M.ct); const us = user.map(s => s.map(([x, y]) => [x / S, y / S])), rs = ref.map(q => q.s);
   if (us.length != rs.length) { ans = 1; redraw(); A.snd.bad(); A.say(`‘${items[idx]}’${pp(items[idx], '은/는')} ${rs.length}획이에요. 초록 선을 보고 다시 써 봐요.`); later(() => { if (ans) { user = []; redraw(); } }, 2600); return; }
   const f = fit(us, rs), res = f.map((u, j) => judge(u, rs[j], k)), bad = res.findIndex(q => !q.ok);
-  if (bad < 0) { ds = res.map(q => helped ? Math.max(.06, q.d) : q.d); ans = 1; redraw(); complete(); return; }
+  if (bad < 0) { ds = res.map(q => q.d); ans = 1; redraw(); complete(); return; }
   // 획순은 흔히 배우는 차례로 보여 주고, 모양이 다 맞으면 순서가 달라도 받아 준다(보여 준 차례가 더 편하다고만 알려 줌)
   const left = new Set(rs.keys()), gd = f.map(u => { let b = -1, bd = 9; for (const r of left) { const q = judge(u, rs[r], k); if (q.ok && q.d < bd) { bd = q.d; b = r; } } if (b >= 0) left.delete(b); return bd; });
   if (gd.every(d => d < 9)) { ds = gd; ans = 1; redraw(); complete(1); return; }
   ans = 1; redraw(); red = { s: user[bad], t: 2.4 }; A.snd.bad(); A.say(`${bad + 1}번째 획: ${WHY[res[bad].why] || WHY.off}`); later(() => { if (ans && !busy) { user = []; ans = 0; redraw(); } }, 2600);
 }
 function complete(ord) {
-  busy = 1; const ch = items[idx], s = stars(ds); A.done(key(ch), s); A.ev('write', { lv, free, helped: helped || A.helped('wf' + idx), syl: !!split(ch), name: lv == 3 && items.every(c => A.stars(key(c))) }); if (idx + 1 < items.length) mark(idx + 1); /* 다 쓴 글자는 저장에서 넘긴다 */ A.W.cheer(); A.snd.done(); const st = user.map(q => q.filter((_, i) => i % 2 == 0 || i == q.length - 1).map(([x, y]) => [+(x / S).toFixed(3), +(y / S).toFixed(3)]));
+  busy = 1; const ch = items[idx], s = stars(ds); A.done(key(ch), s); A.ev('write', { lv, free, helped: A.helped('wf' + idx), syl: !!split(ch), name: lv == 3 && items.every(c => A.stars(key(c))) }); if (idx + 1 < items.length) mark(idx + 1); /* 다 쓴 글자는 저장에서 넘긴다 */ A.W.cheer(); A.snd.done(); const st = user.map(q => q.filter((_, i) => i % 2 == 0 || i == q.length - 1).map(([x, y]) => [+(x / S).toFixed(3), +(y / S).toFixed(3)]));
   A.W.hang(st); A.P.hung.push(st); A.P.hung = A.P.hung.slice(-7); A.save(); A.say(ord ? '모양이 바르게 됐어요! 획순은 보여 준 차례로 쓰면 더 편해요.' : ['', '다 썼어요! 한 번 더 써 볼까요?', '잘 썼어요!', '참 바르게 썼어요!'][s], ord ? '모양이 바르게 됐어요' : ['', '다 썼어요', '잘 썼어요', '참 바르게 썼어요'][s]);
   $('wch').textContent = ch; $('wq').innerHTML = `<b>${ch}</b> ` + '★'.repeat(s) + '☆'.repeat(3 - s);
-  later(() => { busy = 0; idx++; if (idx >= items.length) { const n = items.filter(c => A.stars(key(c))).length; A.finish(Math.max(1, Math.round(items.reduce((a, c) => a + A.stars(key(c)), 0) / items.length)), n >= items.length ? `${LV[lv].n}, ${n}자 모두 썼어요!` : `${LV[lv].n} 끝! ${items.length}자 가운데 ${n}자를 썼어요`, lv == 5 ? () => A.go('sori', 2) : lv < 4 ? () => M.start(A, lv + 1) : null, () => M.start(A, lv, 0)); idx = items.length - 1; } else load(); }, tapMode ? 850 : 1100);
+  later(() => { busy = 0; idx++; if (idx >= items.length) { const n = items.filter(c => A.stars(key(c))).length; A.finish(Math.max(1, Math.round(items.reduce((a, c) => a + A.stars(key(c)), 0) / items.length)), n >= items.length ? `${LV[lv].n}, ${n}자 모두 썼어요!` : `${LV[lv].n} 끝! ${items.length}자 가운데 ${n}자를 썼어요`, lv == 5 ? () => A.go('sori', 2) : lv < 4 ? () => M.start(A, lv + 1) : null, () => M.start(A, lv, 0)); idx = items.length - 1; } else load(); }, 1100);
 }
 // 길잡이: 지금 그을 획의 시작점(빨간 동그라미). 듣고 쓰기는 가만히 있으면 다음 획 자리를 알려 준다
 M.next = () => {

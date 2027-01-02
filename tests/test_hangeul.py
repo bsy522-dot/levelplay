@@ -23,7 +23,7 @@ def main():
     def ok(name, v): print("통과" if v else "FAIL", name); v or fails.append(name)
     def note(name): print("건너뜀", name)
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
         pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2).new_page(); errs = []; miss = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "/hangeul" in r.url else None)
         pg.goto(base + "index.html", wait_until="load"); pg.wait_for_timeout(1500)
@@ -42,6 +42,11 @@ def main():
                 for i in range(1, n + 1): pg.mouse.move(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n); pg.wait_for_timeout(10)
             pg.mouse.up(); pg.wait_for_timeout(200)
         drag = lambda a, c, n=10: path([a, c], n)
+        def hand1(q):   # 손 그림대로: 끌 자리면 끌고 아니면 누른다
+            w = f.evaluate("(()=>{const W=__g.MODES.write.g;if(__g.mode!==__g.MODES.write||W.busy||W.demo||__g.Q.isOpen)return null;const r=W.ref[W.free?W.user:W.si];return r?r.s.map(p=>W.screenOf(p[0],p[1])):null})()")
+            if w: path([(ox + x, oy + y) for x, y in w])
+            elif len(q) > 2: drag((ox + q[0], oy + q[1]), (ox + q[2], oy + q[3]), 8)
+            else: pg.mouse.click(ox + q[0], oy + q[1])
         bub = lambda: f.evaluate("document.getElementById('bub').textContent")
         pick = lambda i: tap(f"#sheet [data-a='{i}']")
         ok("첫 화면 글꼴", f.evaluate("document.fonts.check('900 20px BB','한글 마을')"))
@@ -54,7 +59,7 @@ def main():
         t0 = time.time(); n = 0
         while time.time() - t0 < 70 and not f.evaluate("__g.P.tut==1&&!__g.mode"):
             q = f.evaluate("__g.gd()")
-            if q: pg.mouse.click(ox + q[0], oy + q[1]); n += 1; pg.wait_for_timeout(350)
+            if q: hand1(q); n += 1; pg.wait_for_timeout(350)
             else: pg.wait_for_timeout(150)
         ok(f"첫 판 배우기를 손 그림만 {n}번 눌러 끝까지 ({time.time() - t0:.0f}초)", f.evaluate("__g.P.tut==1&&!__g.mode"))
         # 미션: 첫 판을 손 그림만 따라 하면 '첫걸음' 세 미션을 깨고 축하 창이 뜸 → 축하 창의 손도 따라 누르면 선물(색동 저고리)
@@ -64,7 +69,7 @@ def main():
         t1 = time.time(); n = 0
         while time.time() - t1 < 12 and f.evaluate("__g.Q.isOpen"):
             q = f.evaluate("__g.gd()")
-            if q: pg.mouse.click(ox + q[0], oy + q[1]); n += 1
+            if q: hand1(q); n += 1
             pg.wait_for_timeout(400)
         ok(f"축하 창도 손 그림만 {n}번 눌러 닫힘 → 첫걸음 3개 깸·누리가 색동 저고리를 입음", f.evaluate("!__g.Q.isOpen&&['brush','build','first'].every(i=>__g.Q.done(i))&&__g.Q.k==3&&__g.gift().wear=='saekdong'"))
         ok("다 배운 뒤에는 첫 자리가 '이어서 하기'", f.evaluate("document.querySelector('#menu .m [data-m]').dataset.m") == "go")
@@ -87,6 +92,7 @@ def main():
         pick(0); pg.wait_for_timeout(1500)
         ok("아이가 위쪽 장면 안에서 이쪽을 보고 섬(머리가 위 막대 아래)", f.evaluate("(()=>{const W=__g.W,r=W.rect,h=W.screen(W.headAt()),c=W.screen(W.headC()),tb=document.getElementById('top').getBoundingClientRect().bottom;return h.y>tb&&c.x>r.x&&c.x<r.x+r.w&&c.y<r.y+r.h})()"))
         W = "__g.MODES.write.g"
+        p0 = f.evaluate(f"{W}.screenOf(.5,.5)"); pg.mouse.click(ox + p0[0], oy + p0[1]); pg.wait_for_timeout(2600); ok("판을 톡 누르면 긋는 법만 보여 주고 대신 써 주지 않음", f.evaluate(W + ".si") == 0 and f.evaluate(W + ".user") == 0 and "누른 채" in bub())
         for j in range(f.evaluate(W + ".ref.length")):
             path([(ox + x, oy + y) for x, y in f.evaluate(f"{W}.ref[{j}].s.map(p=>{W}.screenOf(p[0],p[1]))")])
         st = f.evaluate("__g.A.stars('w:ㄱ')"); ok(f"붓으로 ㄱ 쓰기 → 별 {st}", st >= 2)
@@ -108,7 +114,7 @@ def main():
         a, t = f.evaluate(f"(()=>{{const m={S}.MO[{S}.list[{S}.idx]],M=document.getElementById('sv').getScreenCTM(),q=(x,y)=>{{const p=new DOMPoint(x,y).matrixTransform(M);return [p.x,p.y]}};return [q(...{S}.REST[m.p]),q(...m.to)]}})()")
         drag((ox + a[0], oy + a[1]), (ox + t[0], oy + t[1]), 14); pg.wait_for_timeout(300)
         ok(f"입 모양 끌기 ({bub()[:22]})", "본떴어요" in bub())
-        # 글자 이름: 글자를 두 칸에 끌거나 톡 → 이름, 그다음 이름 맞히기(보기 셋, 자리 섞임)
+        # 글자 이름: 글자를 두 칸에 끌기 → 이름, 그다음 이름 맞히기(보기 셋, 자리 섞임)
         tap("#back"); play("sori"); pick(5); pg.wait_for_timeout(900); L = f.evaluate(S + ".list"); nm, at = [], set()
         ok(f"글자 이름 판: 이름 짓기 일곱 + 맞히기 다섯 {L}", len(L) == 12 and [len(x) for x in L] == [1] * 7 + [2] * 5)
         for i, q in enumerate(L):
@@ -117,8 +123,8 @@ def main():
                 pg.wait_for_timeout(150)
             if len(q) == 1:
                 if i == 1: drag(cen("#nt .tile:not(.gone)"), cen("#sw [data-z='1']"), 8)
-                else: tap("#nt .tile:not(.gone)")
-                pg.wait_for_timeout(650); tap("#nt .tile:not(.gone)"); pg.wait_for_timeout(700); nm.append(f.evaluate("document.getElementById('sw').innerText.replace(/\\s/g,'')"))
+                else: drag(cen("#nt .tile:not(.gone)"), cen("#sw [data-z='0']"), 8)
+                pg.wait_for_timeout(450); drag(cen("#nt .tile:not(.gone)"), cen("#sw [data-z='0']" if i == 1 else "#sw [data-z='1']"), 8); pg.wait_for_timeout(700); nm.append(f.evaluate("document.getElementById('sw').innerText.replace(/\\s/g,'')"))
             else: o = f.evaluate("[...document.querySelectorAll('#sopt button')].map(b=>b.dataset.c)"); at.add(o.index(q[-1])); assert len(set(o)) == 3, o; tap(f"#sopt [data-c='{q[-1]}']")
         ok(f"두 칸에 넣으면 이름이 됨 {nm}", nm == ["니은", "리을", "미음", "비읍", "이응", "지읒", "치읓"]); ok(f"맞히기 정답 자리가 섞임 {sorted(at)}", len(at) > 1); pg.wait_for_timeout(2300); ok("미션 '글자 이름 일곱' 깸", f.evaluate("__g.Q.done('names')"))
         f.wait_for_selector("#sheet.on", timeout=9000); f.evaluate("__g.home()"); pg.wait_for_timeout(500)

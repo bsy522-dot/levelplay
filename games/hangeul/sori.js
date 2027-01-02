@@ -2,7 +2,7 @@
 import write from './write.js';
 import { SAY, WORDS, GAHOEK } from './data.js';
 import { nameOf, soundOf, split, join, CHO, pp, jo } from './han.js';
-import { $, IC, shuffle, mixAns, dragger, fly, R, later } from './ui.js';
+import { $, IC, shuffle, mixAns, dragger, R, later } from './ui.js';
 let A, lv = 0, sub = null, list = [], idx = 0, st = {}, busy = 0, T = 0;
 const LV = [
   { n: '입 모양 다섯 자', why: 'ㄱ ㄴ ㅁ ㅅ ㅇ은 혀·입술·이·목구멍 모양을 본떴어요', k: [...'ㄱㄴㅁㅅㅇ'].map(c => 's0:' + c) },
@@ -42,7 +42,7 @@ const MO = {
 };
 const REST = { tip: [74, 152], back: [170, 138], lip: [54, 156], throat: [214, 262] };
 function mouth() {
-  list = [...'ㄱㄴㅁㅅㅇ']; let quiz = 0, qa = null, qk = 0, auto = 0, d0 = null, moved = 0, slip = 0; const cur = () => quiz ? qa : list[idx];
+  list = [...'ㄱㄴㅁㅅㅇ']; let quiz = 0, qa = null, qk = 0, d0 = null, moved = 0, slip = 0; const cur = () => quiz ? qa : list[idx];
   A.panel(`<div class="ask"><div class="bb" id="sl" style="min-width:52px;height:52px;border-radius:14px;background:var(--p2);display:grid;place-items:center;font-size:34px"></div><div class="q" id="sq"></div><button class="ib" id="ssay" aria-label="듣기">${IC.ear}</button></div>
   <div style="flex:1;min-height:0;display:flex;gap:8px;align-items:stretch"><svg id="sv" viewBox="0 0 300 300" style="flex:1;min-width:0;height:100%;touch-action:none;border-radius:14px;background:#fbefe0"></svg></div><div class="opt" id="sopt" style="grid-template-columns:1fr 1fr 1fr;display:none"></div>`, .62);
   const sv = $('sv'), ps = { ...Object.fromEntries(Object.entries(REST).map(([k, v]) => [k, [...v]])) }, air = [];
@@ -72,8 +72,8 @@ function mouth() {
   $('ssay').onclick = () => A.voice.say(soundOf(cur()));
   sv.onpointerdown = e => { if (!goal || hit || quiz) return; const m = MO[cur()], [x, y] = svp(e), [hx, hy] = ps[m.p]; if (Math.hypot(x - hx, y - hy) > 40) { A.hand.hide(); point(); return; } drag = 1; d0 = [e.clientX, e.clientY]; moved = 0; A.hand.hide(); try { sv.setPointerCapture(e.pointerId); } catch { } A.snd.on(); };
   sv.onpointermove = e => { if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - d0[0], e.clientY - d0[1])); if (moved < 12) return; const m = MO[cur()], u = uOf(svp(e)); setU(m.p, u); if (u > .9) { drag = 0; done(); } };
-  // 혀·입술을 끌지 않고 톡 누르면 저절로 제자리까지 움직인다
-  sv.onpointerup = sv.onpointercancel = e => { if (drag) { drag = 0; if (e.type == 'pointerup' && moved < 12 && !hit) auto = .001; else A.snd.tick(); } };
+  // 혀·입술은 손가락으로 끌어야 움직인다
+  sv.onpointerup = sv.onpointercancel = e => { if (drag) { drag = 0; if (e.type == 'pointerup' && moved < 12 && !hit) { A.say('점을 누른 채 동그라미까지 끌어요.'); point(); } else A.snd.tick(); } };
   const point = () => { const m = MO[cur()], r = sv.getBoundingClientRect(), k = Math.min(r.width, r.height) / 300, ox = r.left + (r.width - 300 * k) / 2, oy = r.top + (r.height - 300 * k) / 2, a = ps[m.p], b = m.to; A.hand.path([[ox + a[0] * k, oy + a[1] * k], [ox + b[0] * k, oy + b[1] * k]], 1.1); };
   const hpos = () => { const m = MO[cur()], P = new DOMPoint(...ps[m.p]).matrixTransform(sv.getScreenCTM()); return [P.x, P.y]; };
   function done() { const L = cur(), m = MO[L]; hit = 1; hlT = 0; setU(m.p, 1); A.good(hpos()); A.snd.done(); A.W.cheer(); A.done('s0:' + L, 3); A.ev('mouth', { n: list.filter(c => A.stars('s0:' + c)).length }); A.cur('sori', 0, idx + 1); if (m.air) for (let i = 0; i < 14; i++) air.push({ t: -i * .12, a: 0, x: 0, y: 0 }); A.voice.say(soundOf(L)); $('sq').innerHTML = `<b>${L}</b> ${m.t}`; A.say(`${nameOf(L)}: ${m.t}${pp(m.t, '을/를')} 본떴어요.`, false); later(() => { if (st.load == load) next(5, startQuiz); }, 3400); }
@@ -81,8 +81,8 @@ function mouth() {
   function startQuiz() { quiz = 1; let n = 0; const ask = () => { if (n >= 3) { endLv('입 모양 다섯 자를 다 알아요!'); return; } const L = shuffle(list)[0]; qa = L; qk++; slip = 0; for (const k in REST) ps[k] = [...REST[k]]; setU(MO[L].p, 1); hit = 0; goal = 0; air.length = 0; $('sl').textContent = '?'; $('sq').innerHTML = '이 입 모양에서 온 글자는?'; A.say('이 입 모양에서 온 글자는 무엇일까요?');
     const o = $('sopt'); o.style.display = 'grid'; o.innerHTML = mixAns(L, shuffle(list.filter(c => c != L)).slice(0, 2)).map(c => `<button data-c="${c}">${c}</button>`).join(''); o.onclick = e => { const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; if (b.dataset.c == qa) { b.className = 'y'; A.good(b, slip ? 1 : 2); A.snd.great(); hit = 1; hlT = 0; $('sl').textContent = qa; A.say(`맞아요! ${qa}: ${MO[qa].t}`); [...o.children].forEach(x => x.disabled = true); n++; later(ask, 2200); } else { b.className = 'n'; b.disabled = true; slip = 1; A.miss(); A.snd.bad(); A.say(`${jo(b.dataset.c, '은/는')} ${MO[b.dataset.c].t}${pp(MO[b.dataset.c].t, '이에요/예요')}. 다시 골라 봐요.`); } }; };
     ask(); }
-  st = { load, next: () => { if (quiz) return pick($('sopt'), b => b.dataset.c == qa, 'mq' + qk); if (!goal || hit || drag || auto) return null; const [x, y] = hpos(); return { x, y, lab: '끌거나 톡', k: 'mouth' }; },
-    tick: dt => { hlT += dt; if (auto && !hit) { auto += dt * 1.6; setU(MO[cur()].p, Math.min(1, auto)); if (auto >= 1) { auto = 0; done(); } } for (const k in REST) if (!drag && !hit && !quiz && !auto) { const a = REST[k]; ps[k][0] += (a[0] - ps[k][0]) * Math.min(1, dt * 6); ps[k][1] += (a[1] - ps[k][1]) * Math.min(1, dt * 6); } const m = MO[cur()];
+  st = { load, next: () => { if (quiz) return pick($('sopt'), b => b.dataset.c == qa, 'mq' + qk); if (!goal || hit || drag) return null; const [x, y] = hpos(); return { x, y, lab: '끌어요', k: 'mouth', to: () => { const P = new DOMPoint(...MO[cur()].to).matrixTransform(sv.getScreenCTM()); return [P.x, P.y]; } }; },
+    tick: dt => { hlT += dt; for (const k in REST) if (!drag && !hit && !quiz ) { const a = REST[k]; ps[k][0] += (a[0] - ps[k][0]) * Math.min(1, dt * 6); ps[k][1] += (a[1] - ps[k][1]) * Math.min(1, dt * 6); } const m = MO[cur()];
     if (m?.air) for (const q of air) { q.t += dt; if (q.t < 0) continue; const P = m.air, f = q.t * 1.6 % 1 * (P.length - 1), i = f | 0, u = f - i; q.x = P[i][0] + (P[i + 1][0] - P[i][0]) * u; q.y = P[i][1] + (P[i + 1][1] - P[i][1]) * u; q.a = Math.min(1, q.t * 3) * (q.t > 2.6 ? Math.max(0, 1 - (q.t - 2.6) * 2) : 1); }
     if (cur() == 'ㅇ' && hit) ps.throat[0] = 226 + Math.sin(T * 30) * 1.2; draw(); } };
   if (idx >= list.length) startQuiz(); else load(); // 다섯 자를 다 하고 나갔으면 바로 문제로
@@ -94,9 +94,9 @@ const formed = (b, z) => { for (const k in VW) { const v = VW[k]; if (v[0] == b 
 function vowel() {
   list = Object.keys(VW); idx = Math.min(idx, list.length - 1);
   A.panel(`<div class="ask"><div class="bb" id="sl" style="min-width:52px;height:52px;border-radius:14px;background:var(--p2);display:grid;place-items:center;font-size:34px"></div><div class="q" id="sq"></div><button class="ib" id="ssay" aria-label="듣기">${IC.ear}</button></div>
-  <div style="display:flex;gap:6px;justify-content:center;flex:none" id="sleg"></div>
-  <div id="vb" style="flex:1;min-height:0;position:relative;border-radius:14px;background:#fffaf0;box-shadow:inset 0 0 0 2px var(--line);touch-action:none"></div>
-  <div class="tray" id="vt" style="min-height:58px"></div>`, .64);
+  <div class="jr vo"><div style="display:flex;gap:6px;justify-content:center" id="sleg"></div>
+  <div id="vb" style="min-height:0;position:relative;border-radius:14px;background:#fffaf0;box-shadow:inset 0 0 0 2px var(--line);touch-action:none"></div>
+  <div class="tray" id="vt" style="min-height:58px"></div></div>`, .64);
   $('sleg').innerHTML = [['·', '하늘', '둥근 하늘'], ['ㅡ', '땅', '평평한 땅'], ['ㅣ', '사람', '서 있는 사람']].map(([c, n, s]) => `<div style="display:flex;align-items:center;gap:6px;background:var(--p2);border-radius:12px;padding:4px 10px 4px 6px"><span class="bb" style="font-size:24px;width:26px;text-align:center">${c}</span><span style="font-size:13px;line-height:1.2"><b style="font-size:14px">${n}</b><br>${s}</span></div>`).join('');
   let z = null, base = '';
   const B = $('vb'), zones = () => { const r = B.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = Math.min(r.width, r.height) * .28; return base == 'ㅣ' ? { R: [cx + d, cy], L: [cx - d, cy] } : { U: [cx, cy - d], D: [cx, cy + d] }; };
@@ -105,7 +105,7 @@ function vowel() {
     for (const k in Z) { const [x, y] = Z[k], on = z && z[0] == k; h += `<div style="position:absolute;left:${x - r.left}px;top:${y - r.top}px;width:${s * .2}px;height:${s * .2}px;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed ${on ? 'transparent' : '#e2a32c'};background:${on ? 'none' : 'rgba(226,163,44,.08)'}"></div>`; if (on) for (let i = 0; i < z[1]; i++) { const o = z[1] == 2 ? (i ? 1 : -1) * s * .09 : 0, hz = base == 'ㅣ', bar = made ? (hz ? [s * .17, w] : [w, s * .17]) : [w * 1.5, w * 1.5]; h += `<div style="position:absolute;left:${x - r.left + (hz ? -(k == 'R' ? 1 : -1) * (made ? s * .05 : 0) : o)}px;top:${y - r.top + (hz ? o : (k == 'U' ? 1 : -1) * (made ? s * .05 : 0))}px;width:${bar[0]}px;height:${bar[1]}px;transform:translate(-50%,-50%);background:#cf4a2e;border-radius:${w}px;transition:all .5s"></div>`; } }
     B.innerHTML = h;
   };
-  const tray = n => { $('vt').innerHTML = Array.from({ length: n }, () => `<div class="tile" style="border-radius:50%;width:58px"><span style="width:18px;height:18px;border-radius:50%;background:#cf4a2e;display:block"></span></div>`).join(''); [...$('vt').children].forEach(t => dragger(t, { drop, tap: () => { if (busy) return; const p = zones()[VW[list[idx]][1]]; if (p) fly(t, p[0], p[1], drop); } })); };
+  const tray = n => { $('vt').innerHTML = Array.from({ length: n }, () => `<div class="tile" style="border-radius:50%;width:58px"><span style="width:18px;height:18px;border-radius:50%;background:#cf4a2e;display:block"></span></div>`).join(''); [...$('vt').children].forEach(t => dragger(t, { drop })); };
   function drop(x, y) {
     if (busy) return false; const Z = zones(); let best = null, bd = 1e9; for (const k in Z) { const d = Math.hypot(x - Z[k][0], y - Z[k][1]); if (d < bd) { bd = d; best = k; } }
     const r = B.getBoundingClientRect(); if (bd > Math.min(r.width, r.height) * .3) { A.say(base == 'ㅣ' ? '점을 사람(ㅣ)의 왼쪽이나 오른쪽 동그라미에 놓아요.' : '점을 땅(ㅡ)의 위나 아래 동그라미에 놓아요.'); return false; }
@@ -120,7 +120,7 @@ function vowel() {
   function load() { const L = list[idx], v = VW[L]; base = v[0]; z = null; busy = 0; $('sl').textContent = L; $('sq').innerHTML = `<b>${L}</b> 만들기: 하늘 점 ${v[2]}개를 ${v[0] == 'ㅣ' ? '사람(ㅣ)' : '땅(ㅡ)'} ${{ R: '오른쪽', L: '왼쪽', U: '위', D: '아래' }[v[1]]}에`; tray(v[2]); requestAnimationFrame(() => draw()); A.say(`${jo(nameOf(L), '을/를')} 만들어요. 점을 끌어다 붙여요.`, nameOf(L)); A.cur('sori', 2, idx);
     if (idx < 2) later(() => { const t = $('vt')?.firstElementChild, Z = zones(); if (!t || z || !Z[v[1]]) return; const a = t.getBoundingClientRect(); A.hand.path([[a.left + 29, a.top + 29], Z[v[1]]], 1.3); later(() => A.hand.hide(), 4000); }, 700); }
   $('ssay').onclick = () => A.voice.say(nameOf(list[idx]));
-  st = { load, resize: () => draw(busy), next: () => { const t = !busy && [...($('vt')?.children || [])].find(e => !e.classList.contains('gone')); return t ? { el: t, lab: '끌거나 톡', k: 'dot' } : null; } }; load();
+  st = { load, resize: () => draw(busy), next: () => { const t = !busy && [...($('vt')?.children || [])].find(e => !e.classList.contains('gone')); return t ? { el: t, lab: '끌어요', k: 'dot', to: () => zones()[VW[list[idx]][1]] } : null; } }; load();
 }
 
 /* ---------- 4. 소리 나는 대로: 받침을 끌어 옮기거나, 들리는 소리 고르기 ---------- */
@@ -139,14 +139,14 @@ function say(it) {
       const ws = [...q.w], i = ws.findIndex((c, j) => split(c)?.[2] && split(ws[j + 1] || '')?.[0] == 'ㅇ'), a = split(ws[i]), b = split(ws[i + 1]);
       $('sq').innerHTML = `<b>${q.w}</b>: 받침 <b>${a[2]}</b>${pp(a[2], '을/를')} 옆 글자로 옮겨 보세요`; A.say(`받침 ${jo(a[2], '을/를')} 끌어서 옆 글자의 ㅇ 자리에 놓아 보세요.`);
       $('sw').innerHTML = `<div style="display:flex;gap:6px;align-items:flex-end">${ws.map((c, j) => j == i ? `<span style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="bb" style="font-size:46px;min-width:62px;height:70px;display:grid;place-items:center;border-radius:14px;background:var(--p2)">${join(a[0], a[1])}</span><span class="tile j" id="sj">${a[2]}</span></span>` : j == i + 1 ? `<span id="sd" class="bb" style="font-size:46px;min-width:62px;height:70px;display:grid;place-items:center;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 3px #e2a32c">${c}</span>` : `<span class="bb" style="font-size:46px;min-width:62px;height:70px;display:grid;place-items:center;border-radius:14px;background:var(--p2)">${c}</span>`).join('')}</div>`;
-      const sj = $('sj'); dragger(sj, { tap: () => { const r = $('sd').getBoundingClientRect(); fly(sj, r.left + r.width / 2, r.top + r.height / 2, (x, y) => mv(x, y)); }, drop: (x, y) => mv(x, y) }); const mv = (x, y) => { const r = $('sd').getBoundingClientRect(); if (x < r.left - 30 || x > r.right + 30 || y < r.top - 40 || y > r.bottom + 40) { A.say('옆 글자 위에 놓아요.'); return false; } const nw = ws.map((c, j) => j == i ? join(a[0], a[1]) : j == i + 1 ? join(q.to || a[2], b[1], b[2]) : c).join(''); $('sw').innerHTML = big(q.w) + `<div style="font-size:22px">▼</div>` + big(nw, [i + 1]); A.good([r.left + r.width / 2, r.top - 12]); show(q); return true; };
+      const sj = $('sj'); dragger(sj, { drop: (x, y) => mv(x, y) }); const mv = (x, y) => { const r = $('sd').getBoundingClientRect(); if (x < r.left - 30 || x > r.right + 30 || y < r.top - 40 || y > r.bottom + 40) { A.say('옆 글자 위에 놓아요.'); return false; } const nw = ws.map((c, j) => j == i ? join(a[0], a[1]) : j == i + 1 ? join(q.to || a[2], b[1], b[2]) : c).join(''); $('sw').innerHTML = big(q.w) + `<div style="font-size:22px">▼</div>` + big(nw, [i + 1]); A.good([r.left + r.width / 2, r.top - 12]); show(q); return true; };
       later(() => { const s = $('sj'), d = $('sd'); if (!s || !d || idx > 1) return; const p = s.getBoundingClientRect(), r = d.getBoundingClientRect(); A.hand.path([[p.left + 27, p.top + 29], [r.left + r.width / 2, r.top + r.height / 2]], 1.2); later(() => A.hand.hide(), 3600); }, 800);
     } else {
       $('sq').innerHTML = `<b>${q.w}</b>${pp(q.w, '은/는')} 어떻게 소리 날까요?`; A.say(`${q.w}, 어떻게 소리 날까요?`, false); $('sw').innerHTML = big(q.w);
       $('sopt').style.gridTemplateColumns = '1fr 1fr 1fr'; $('sopt').innerHTML = mixAns(q.p, q.x.filter(x => x != q.p).slice(0, 2)).map(c => `<button data-c="${c}">[${c}]</button>`).join('');
     }
   }
-  st = { load, next: () => { const j = $('sj'); if (j && !j.classList.contains('gone') && $('swhy').style.display == 'none') return { el: j, lab: '끌거나 톡', k: 'move' }; return pick($('sopt'), b => b.dataset.c == list[idx].p, 'sa' + idx); } }; load();
+  st = { load, next: () => { const j = $('sj'); if (j && !j.classList.contains('gone') && $('swhy').style.display == 'none') return { el: j, lab: '끌어요', k: 'move', to: () => { const r = $('sd').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; } }; return pick($('sopt'), b => b.dataset.c == list[idx].p, 'sa' + idx); } }; load();
 }
 
 /* ---------- 5. 첫소리·받침 찾기: 마을 물건을 보고 고르기 ---------- */
@@ -183,10 +183,10 @@ function names(it) {
   function load() {
     const c = cur(), z = quiz(); got = []; wrong = 0; busy = 0; A.cur('sori', 5, idx, list); $('nt').style.display = z ? 'none' : ''; $('sopt').style.display = z ? '' : 'none';
     if (z) { const o = mixAns(c, [...LIKE[c]]); $('sopt').innerHTML = o.map(q => `<button data-c="${q}" style="min-height:72px;font-size:${z == '?' ? 22 : 36}px">${z == '?' ? nameOf(q) : q}</button>`).join(''); $('sw').innerHTML = z == '?' ? `<div class="nb full"><b>${c}</b></div>` : `<div class="nn">${nameOf(c)}</div>`; $('sq').innerHTML = z == '?' ? '이 글자의 이름은?' : `<b>${nameOf(c)}</b>은 어느 글자?`; A.say(z == '?' ? '이 글자의 이름은 무엇일까요?' : `${jo(nameOf(c), '은/는')} 어느 글자일까요?`); return; }
-    $('sq').innerHTML = `<b>${c}</b>의 이름 만들기`; frame(); $('nt').innerHTML = `<div class="tile c nt">${c}</div>`.repeat(2); [...$('nt').children].forEach(t => dragger(t, { drop, tap: () => { if (busy) return; const k = got[0] ? 1 : 0, p = zone(k); if (p) fly(t, p[0], p[1], () => { if (!got[k] && !busy) put(k); return true; }); } }));
+    $('sq').innerHTML = `<b>${c}</b>의 이름 만들기`; frame(); $('nt').innerHTML = `<div class="tile c nt">${c}</div>`.repeat(2); [...$('nt').children].forEach(t => dragger(t, { drop }));
     A.say(idx ? `${jo(c, '을/를')} 두 칸에 넣어 이름을 만들어요.` : `글자에도 이름이 있어요. ${jo(c, '을/를')} 두 칸에 넣어 보세요.`, soundOf(c));
   }
-  st = { load, next: () => { if (busy) return null; if (quiz()) return pick($('sopt'), b => b.dataset.c == cur(), 'sn' + idx); const t = [...$('nt').children].find(e => !e.classList.contains('gone')); return t ? { el: t, lab: '끌거나 톡', k: 'name' } : null; } }; load();
+  st = { load, next: () => { if (busy) return null; if (quiz()) return pick($('sopt'), b => b.dataset.c == cur(), 'sn' + idx); const t = [...$('nt').children].find(e => !e.classList.contains('gone')); return t ? { el: t, lab: '끌어요', k: 'name', to: () => zone(got[0] ? 1 : 0) } : null; } }; load();
 }
 M.g = { MO, REST, get sub() { return !!sub; }, get list() { return list; }, get idx() { return idx; }, get lv() { return lv; }, get busy() { return busy; } };
 export default M;

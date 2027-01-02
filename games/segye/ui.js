@@ -34,7 +34,7 @@ export const modal = (h, on, big) => { const m = $('modal'), d = m.firstChild; d
 export const shut = () => { $('modal').classList.remove('on'); $('modal').firstChild.innerHTML = ''; hush(); }, isOpen = () => $('modal').classList.contains('on');
 export const fade = (c = '#fff', d = .5) => { const e = $('fade'); e.style.transition = 'none'; e.style.background = c; e.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transition = `opacity ${d}s`; e.style.opacity = 0; })); };
 /* ---------- 손 그림·화살표: 다음에 할 것 하나를 늘 가리킨다 ----------
-   hint(f, key): f() → {x, y, lab(화살표 글), drag:[dx,dy](끌기 손짓), help(톡 누르면 대신 해 줌)} 또는 null.
+   hint(f, key): f() → {x, y, lab(화살표 글), drag:[dx,dy](끌기 손짓), help(가리킨 것을 톡 눌렀을 때 할 일)} 또는 null.
    같은 손길(key)을 세 번 해 본 사람에게는 잠깐 기다렸다가 보여 준다 */
 export const fam = { n: {}, save: () => { } }; let hp = null, hk = '', since = 0, idle = 0;
 addEventListener('pointerdown', () => idle = performance.now(), true);
@@ -44,7 +44,7 @@ export const did = k => { if (!k) return; fam.n[k] = (fam.n[k] || 0) + 1; fam.sa
 export const hintAt = () => { if (!hp) return null; try { return hp(); } catch { return null; } };
 const overEl = sel => { const e = typeof sel == 'string' ? document.querySelector(sel) : sel; if (!e || !e.isConnected) return null; const r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + r.width * .5, y: r.top + r.height * .55 }; };
 export const at = (sel, o = {}) => () => { const p = overEl(sel); return p && { ...p, ...o }; };
-hand.help = (x, y) => { const q = hintAt(); if (!q || !q.help) return 0; if (Math.hypot(x - q.x, y - q.y) > (q.r || 90)) return 0; q.help(); did(hk); return 1; };
+hand.help = (x, y) => { const q = hintAt(); if (!q || !(q.help || q.drag) || Math.hypot(x - q.x, y - q.y) > (q.r || 90)) return 0; /* 미는 일은 대신 해 주지 않는다 */ if (q.drag) { toast('손가락을 대고 쭉 밀어요', 1.8); return 1; } q.help(); did(hk); return 1; };
 /* 손·이름표는 글을 가리지 않는다: 보이는 글자 칸을 모아, 손끝은 그대로 두고 손 방향·이름표 자리만 고른다 */
 const ROOTS = '#card,#pan,#tip,#modal.on,#top,#menu,#bar,#toast.on,#say.on,#qs,.qx-l,.qx-c,.qx-mini';
 const shown = e => { for (let p = e; p && p != document.body; p = p.parentElement) { const q = getComputedStyle(p); if (q.display == 'none' || q.visibility == 'hidden' || (+q.opacity < .05 && !p.classList.contains('on')) || p.classList.contains('off')) return 0; } return 1; };

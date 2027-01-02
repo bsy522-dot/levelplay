@@ -23,7 +23,7 @@ def main():
     def ok(name, v): print("통과" if v else "FAIL", name); v or fails.append(name)
     if os.path.isdir(GATE): sys.path.insert(0, GATE); import gate; gate._f or gate.take()   # gt.py 로 이미 잡았으면 또 잡지 않음. 켜 둔 시험 창 하나를 나눠 쓴다(chromium.launch 가 거기에 붙음)
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        b = p.chromium.launch(channel=os.environ.get("CHAN") or None, args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
         def page(w=390, h=844, q="", ctx=None):
             c = ctx or b.new_context(viewport={"width": w, "height": h}); pg = c.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)[:200])); pg.on("response", lambda r: miss.append(r.url) if r.status >= 400 and "/suhak" in r.url else None)
@@ -108,12 +108,12 @@ def main():
         ok(f"9곳 {sum(PLACES.values())}단계 모두 열리고 처음엔 안 풀린 상태 {bad}", not bad)
         ok(f"로봇이 9곳 마지막 단계 첫 문제를 마우스로 풂 {slow}", not slow)
         ok("시험 모드는 저장 안 남김", R(pg, "localStorage.getItem('suhakTown')") is None)
-        # 8-2. 어려운 단계는 전구를 누르면 손이 나오고, 손 자리를 톡 누르면 한 번 대신 해 줌
+        # 8-2. 어려운 단계는 전구를 누르면 손이 나오고, 손 자리를 톡 눌러도 대신 해 주지 않고 방법만 알려 줌
         R(pg, "__g.start('park',5)"); pg.wait_for_timeout(1500); s0 = R(pg, "JSON.stringify(__g.state())")
         h0 = R(pg, "document.getElementById('hand').classList.contains('on')"); pg.click("#help"); pg.wait_for_timeout(700)
         a = R(pg, "__g.aim()"); ok(f"어려운 단계: 처음엔 손 없음 → 전구 누르면 손 {a}", not h0 and a is not None)
-        if a: pg.mouse.click(*a); pg.wait_for_timeout(2200)
-        ok("손 자리를 톡 누르면 손이 대신 한 번 함", R(pg, "JSON.stringify(__g.state())") != s0)
+        if a: pg.mouse.click(*a); pg.wait_for_timeout(700)
+        ok("손 자리를 톡 눌러도 대신 해 주지 않고 '끌어·밀어' 를 알려 줌", R(pg, "JSON.stringify(__g.state())") == s0 and R(pg, "document.getElementById('htag').textContent").startswith('누른 채'))
         # 9. 오래 켜도 그대로: 같은 단계 15번 다시 열기
         R(pg, "__g.start('scale',3)"); pg.wait_for_timeout(600); g0 = R(pg, "__g.info().geo")
         for i in range(15): R(pg, "__g.start('scale',3)"); pg.wait_for_timeout(120)
@@ -149,12 +149,19 @@ def main():
                 if R(pg, until): return n, time.time() - t0
                 if R(pg, "__g.busy"): pg.wait_for_timeout(120); continue
                 a = R(pg, AIM)
-                if a: pg.mouse.click(*a); n += 1; pg.wait_for_timeout(260)
+                P = a and R(pg, "__g.aimPts()")
+                if P and len(P) > 1:   # 끌거나 미는 자리는 진짜로 끈다
+                    pg.mouse.move(*P[0]); pg.mouse.down()
+                    for u, v in zip(P, P[1:]):
+                        m = 10 if len(P) == 2 else 3
+                        for i in range(1, m + 1): pg.mouse.move(u[0] + (v[0] - u[0]) * i / m, u[1] + (v[1] - u[1]) * i / m); pg.wait_for_timeout(12)
+                    pg.mouse.up(); n += 1; pg.wait_for_timeout(260)
+                elif a: pg.mouse.click(*a); n += 1; pg.wait_for_timeout(260)
                 else: pg.wait_for_timeout(150)
             return -1, time.time() - t0
         ok("첫 화면 아래 미션 띠 '미션 0 / 14 · 다음 첫 판 배우기'", "미션 0 / 14" in (R(pg, "document.querySelector('#msn')?.textContent") or ""))
         pg.click("#learn"); n, t = follow("__g.M.Q.done('learn')", 60)
-        ok(f"손 그림만 따라 톡톡 → 첫 미션 '첫 판 배우기' 깸 ({t:.0f}초 톡 {n}번)", n >= 0 and "첫 판 배우기" in (R(pg, "document.querySelector('.qx-mini.on')?.textContent") or ""))
+        ok(f"손 그림대로 직접 → 첫 미션 '첫 판 배우기' 깸 ({t:.0f}초 톡 {n}번)", n >= 0 and "첫 판 배우기" in (R(pg, "document.querySelector('.qx-mini.on')?.textContent") or ""))
         n, t = follow("!!document.querySelector('#sheet.on [data-b]')", 15); pg.click("#sheet [data-b='0']"); pg.wait_for_timeout(900)
         n, t = follow("__g.M.Q.isOpen", 10)
         ok("마을: 손이 미션 띠를 가리키고 누르면 목록", n == 1 and R(pg, "document.querySelectorAll('.qx-l .r').length") == 14)

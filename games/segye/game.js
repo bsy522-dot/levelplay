@@ -90,7 +90,7 @@ MO.tour = { key: 'tour',
   async run(p) { const k = tok, ok = () => live(k), s0 = p.s || 0, set = (s, x = {}) => { SV.pos = { m: 'tour', s, ...x }; save(); }; title('첫 여행', '하나씩 배워요'); G.names = 1; const kr = BY.kr, fr = BY.fr;
     if (s0 <= 0) { set(0); G.at = { la: kr.la, lo: kr.lo }; SV.at = 'kr'; G.look(32, 112, G.dFit); await this.pin('kr', '우리나라를 찾아 톡 눌러요', '빨간 핀이 대한민국이에요', [0, 5]); if (!ok()) return; Q.hit('home'); say('찾았어요', 1, 'g');
       await this.note(`${stampOf(kr)}<div><h2>대한민국</h2><small>우리 집</small></div>`, '여기가 우리나라예요. 오른쪽 바다가 동해, 동해 가운데 작은 섬이 독도예요.'); if (!ok()) return; }
-    if (s0 <= 1) { set(1); G.sel = -1; tip('지구를 손가락으로 밀어서 돌려요', '유럽 쪽으로 돌려 봐요', [1, 5]); this.dragged = 0; hint(() => ({ x: W / 2 + 70, y: H * .47, drag: [-140, 0], lab: '밀어 돌려요', help: () => G.look(46, 14, G.td) }), 'drag');
+    if (s0 <= 1) { set(1); G.sel = -1; tip('지구를 손가락으로 밀어서 돌려요', '유럽 쪽으로 돌려 봐요', [1, 5]); this.dragged = 0; hint(() => ({ x: W / 2 + 70, y: H * .47, drag: [-140, 0], lab: '밀어 돌려요' }), 'drag');
       await this.until(() => this.dragged > 260 || Math.abs(wrap((G.lo - 14) * D2R)) < 32 * D2R && Math.abs(G.la - 46) < 30); if (!ok()) return; hint(null); snd.ok(); }
     if (s0 <= 2) { set(2); G.look(46, 8, G.td); tip('두 손가락으로 벌리면 가까이 보여요', '오른쪽 + 단추를 눌러도 돼요', [2, 5]); hint(at('#zoom [data-z="1"]', { lab: '가까이' }), 'zoom'); await this.until(() => G.td < G.dFit * .74); if (!ok()) return; hint(null); snd.ok(); }
     if (s0 <= 3) { set(3); G.look(46, 6, Math.min(G.td, G.dFit * .74)); await this.pin('fr', '프랑스를 찾아 톡 눌러요', '에펠탑이 있는 나라예요', [3, 5]); if (!ok()) return; const d = km(G.at, fr);

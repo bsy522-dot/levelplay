@@ -1,6 +1,6 @@
 // 낱말·문장: 마을 물건에 이름표를 붙이고, 말 조각으로 문장을 짓고, 띄어 쓸 곳을 손으로 짚고, 헷갈리는 맞춤법을 까닭과 함께 고른다
 import { WORDS, SENT, SPACE, SPELL } from './data.js';
-import { $, IC, shuffle, mixAns, dragger, fly, later } from './ui.js';
+import { $, IC, shuffle, mixAns, dragger, later } from './ui.js';
 import { pp, jo } from './han.js';
 let A, lv = 0, list = [], idx = 0, st = {}, busy = 0, labs = [];
 const LV = [
@@ -33,7 +33,7 @@ function tags(it) {
   function load() {
     ws = pool.slice(idx * 4, idx * 4 + 4); done = 0; miss = 0; labs.forEach(e => e.remove()); labs = []; A.W.setTable(ws, [7, 8, 9, 10]); A.cur('mal', 0, idx, pool.slice(0, 12));
     $('mt').innerHTML = shuffle(ws).map(w => `<div class="tag" data-w="${w}">${w}</div>`).join('');
-    for (const e of $('mt').children) dragger(e, { pick: () => A.voice.say(e.dataset.w), drop: (x, y) => drop(e.dataset.w, x, y), tap: () => { const q = A.W.table.find(q => q.w == e.dataset.w && !q.tagged); if (!q || busy) return; const p = q.o.position.clone(); p.y += .15; const s = A.W.screen(p); fly(e, s.x, s.y, (x, y) => drop(e.dataset.w, x, y)); } });
+    for (const e of $('mt').children) dragger(e, { pick: () => A.voice.say(e.dataset.w), drop: (x, y) => drop(e.dataset.w, x, y) });
     A.say(idx ? '다음 물건들이에요.' : '이름표를 끌어서 물건 위에 놓아요.');
     if (!idx) later(() => { const t = $('mt')?.firstElementChild, q = A.W.table.find(q => q.w == t?.dataset.w); if (!t || !q) return; const a = t.getBoundingClientRect(), s = A.W.screen(q.o.position); A.hand.path([[a.left + a.width / 2, a.top + a.height / 2], [s.x, s.y]], 1.4); later(() => A.hand.hide(), 4300); }, 900);
   }
@@ -46,7 +46,7 @@ function tags(it) {
     return true;
   }
   $('msay').onclick = () => A.voice.say([...$('mt').children].filter(e => !e.classList.contains('gone')).map(e => e.dataset.w).join(', '));
-  st = { tags: 1, load, tick: placeLabs, next: () => { const t = !busy && left('mt')[0]; return t ? { el: t, lab: '끌거나 톡', k: 'tag' } : null; } }; load();
+  st = { tags: 1, load, tick: placeLabs, next: () => { const t = !busy && left('mt')[0]; return t ? { el: t, lab: '끌어요', k: 'tag', wait: A.tut || !idx ? 0 : 4, to: () => { const q = A.W.table.find(q => q.w == t.dataset.w), p = q.o.position.clone(); p.y += .15; const s = A.W.screen(p); return [s.x, s.y]; } } : null; } }; load();
 }
 
 /* ---------- 2. 문장 만들기 ---------- */
@@ -58,7 +58,7 @@ function sent(it) {
   function load() {
     const q = list[idx]; have = []; miss = 0; A.W.setTable(q.o); A.cur('mal', 1, idx, list.map(q => q.s)); line(); A.say('말 조각을 차례대로 놓아 문장을 만들어요.');
     $('mt').innerHTML = mixAns(ws()[0], ws().slice(1)).map(w => `<div class="tag" data-w="${w}">${w}</div>`).join('');
-    for (const e of $('mt').children) dragger(e, { pick: () => A.voice.say(e.dataset.w.replace('.', '')), drop: (x, y) => drop(e.dataset.w, x, y), tap: () => { if (busy) return; const r = $('ml').getBoundingClientRect(); fly(e, r.left + r.width / 2, r.top + r.height / 2, (x, y) => drop(e.dataset.w, x, y)); } });
+    for (const e of $('mt').children) dragger(e, { pick: () => A.voice.say(e.dataset.w.replace('.', '')), drop: (x, y) => drop(e.dataset.w, x, y) });
   }
   function drop(w, x, y) {
     const r = $('ml').getBoundingClientRect(); if (y < r.top - 50 || y > r.bottom + 50) { A.say('문장 줄(노란 칸) 위에 놓아요.'); return false; }
@@ -69,7 +69,7 @@ function sent(it) {
     return true;
   }
   $('msay').onclick = () => A.voice.say(list[idx].s);
-  st = { load, next: () => { const want = ws()[have.length], t = !busy && left('mt').find(e => e.dataset.w == want); return t ? { el: t, lab: '끌거나 톡', k: 'tag' } : null; } }; load();
+  st = { load, next: () => { const want = ws()[have.length], t = !busy && left('mt').find(e => e.dataset.w == want); return t ? { el: t, lab: '끌어요', k: 'tag', to: () => { const r = $('ml').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; } } : null; } }; load();
 }
 
 /* ---------- 3. 띄어쓰기: 글자 사이를 짚어 띄우기 ---------- */
