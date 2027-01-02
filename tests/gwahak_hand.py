@@ -76,6 +76,7 @@ def serve(root=ROOT):
         def handle(s):
             try: super().handle()
             except (ConnectionError, OSError): pass
+    socketserver.ThreadingTCPServer.request_queue_size = 128  # 기본 5는 파일이 한꺼번에 몰리면 요청을 흘린다
     srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=root)); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start(); return f'http://127.0.0.1:{srv.server_address[1]}/'
 
 def main():
